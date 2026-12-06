@@ -15,8 +15,10 @@ import {
   Leaf,
   ZoomIn,
   X,
+  Star,
+  MessageSquare,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product, ProductReview } from '../types/commerce';
 import {
   formatVND,
   calculateDiscountPercent,
@@ -31,7 +33,7 @@ import {
   type PrepStep,
   type YinYangNature,
 } from '../data/v2Catalog';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { RelatedArticlesForProduct } from '../components/HealthArticleComponents';
 import {
@@ -92,14 +94,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [selectedBundleIds, setSelectedBundleIds] = useState<number[]>([]);
   const [comboJustAdded, setComboJustAdded] = useState(false);
   const [showFullHtmlDesc, setShowFullHtmlDesc] = useState(false);
+  const [liveReviews, setLiveReviews] = useState<ProductReview[]>([]);
+  const [reviewName, setReviewName] = useState('');
+  const [reviewPhone, setReviewPhone] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewIsQuestion, setReviewIsQuestion] = useState(false);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
 
-  // Fetch authoritative /api/v2/products/:slug detail + Smart Bundle
+  // Fetch authoritative /api/v2/products/:slug detail + Smart Bundle + Live Reviews
   useEffect(() => {
     let active = true;
     setSelectedImageIdx(0);
     setQuantity(1);
     setComboJustAdded(false);
     setShowFullHtmlDesc(false);
+    setReviewFeedback(null);
 
     if (product?.variants[0]?.id) {
       setSelectedVariantId(product.variants[0].id);
@@ -109,7 +120,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       setSelectedBundleIds(localBundle.items.map((i) => i.product.id));
     }
 
-    HaravanApi.getV2ProductDetail(productHandle, allProducts)
+    PhucThoApi.getV2ProductDetail(productHandle, allProducts)
       .then((res) => {
         if (!active || !res) return;
         setV2Detail({
@@ -128,10 +139,47 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         // Local fallback already active
       });
 
+    PhucThoApi.getProductByHandle(productHandle)
+      .then((res) => {
+        if (!active) return;
+        setLiveReviews(Array.isArray(res.reviews) ? res.reviews : []);
+      })
+      .catch(() => {
+        if (active) setLiveReviews([]);
+      });
+
     return () => {
       active = false;
     };
   }, [productHandle, product?.id]);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!product || !reviewName.trim() || !reviewComment.trim()) return;
+    setReviewSubmitting(true);
+    setReviewFeedback(null);
+    try {
+      const res = await PhucThoApi.submitProductReview({
+        product_id: product.id,
+        customer_name: reviewName.trim(),
+        customer_phone: reviewPhone.trim() || undefined,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        is_question: reviewIsQuestion,
+      });
+      setReviewFeedback(res.message);
+      setReviewName('');
+      setReviewPhone('');
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err) {
+      setReviewFeedback(
+        err instanceof Error ? err.message : 'Không thể gửi đánh giá lúc này. Vui lòng thử lại.'
+      );
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
 
   if (!product || !localEnriched) {
     return (
@@ -837,6 +885,190 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         {/* Reverse-linked Scientific Health Guide Articles */}
         <RelatedArticlesForProduct productHandle={product.handle} onNavigate={onNavigate} />
+
+        {/* Live Customer Reviews & Q&A synced with Admin CRM Moderation */}
+        <section
+          aria-label="Đánh giá và Hỏi đáp sản phẩm"
+          className="bg-white border border-[var(--border-subtle)] p-5 sm:p-7 space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5">
+                <MessageSquare className="w-4 h-4" />
+                <span>Cảm nhận thực tế &amp; Hỏi đáp cùng Phúc Thọ</span>
+              </p>
+              <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[var(--color-primary)]">
+                Đánh Giá &amp; Câu Hỏi Về {cleanTitle}
+              </h2>
+            </div>
+            <span className="text-xs text-[var(--text-muted)]">
+              {liveReviews.length} phản hồi đã xác thực
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Approved Reviews List */}
+            <div className="lg:col-span-7 space-y-3">
+              {liveReviews.length === 0 ? (
+                <div className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
+                  Chưa có đánh giá hoặc câu hỏi nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận hoặc đặt câu hỏi cho chuyên viên Phúc Thọ!
+                </div>
+              ) : (
+                liveReviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="p-4 bg-[var(--bg-page)] border border-[var(--border-subtle)] space-y-2 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="text-sm text-[var(--text-main)]">
+                          {rev.author_name}
+                        </strong>
+                        {rev.is_verified_buyer === 1 && (
+                          <span className="px-2 py-0.5 bg-[#EAF3EE] text-[#2D4A3E] text-[10px] font-bold">
+                            Đã mua hàng
+                          </span>
+                        )}
+                        {rev.review_type === 'QA' ? (
+                          <span className="px-2 py-0.5 bg-[#DBEAFE] text-[#1E40AF] text-[10px] font-bold">
+                            Câu hỏi
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 text-[#B8863B]">
+                            {Array.from({ length: Math.max(1, Math.min(5, rev.rating || 5)) }).map(
+                              (_, i) => (
+                                <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                              )
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-[var(--text-muted)]">
+                        {new Date(rev.created_at).toLocaleDateString('vi-VN')}
+                      </span>
+                    </div>
+                    <p className="text-[13.5px] text-[var(--text-main)] leading-relaxed">
+                      {rev.content}
+                    </p>
+                    {rev.admin_reply && (
+                      <div className="p-3 bg-white border-l-3 border-[var(--color-primary)] text-xs space-y-1">
+                        <p className="font-bold text-[var(--color-primary)]">
+                          Phản hồi từ Thực Dưỡng Hiện Đại Phúc Thọ:
+                        </p>
+                        <p className="text-[var(--text-main)] leading-relaxed">{rev.admin_reply}</p>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Submit Review / Question Form */}
+            <form
+              onSubmit={handleReviewSubmit}
+              className="lg:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-3.5 text-xs h-fit"
+            >
+              <h3 className="font-serif-display text-base font-bold text-[var(--color-primary)]">
+                Gửi đánh giá hoặc đặt câu hỏi
+              </h3>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReviewIsQuestion(false)}
+                  className={`flex-1 py-2 font-bold border cursor-pointer ${
+                    !reviewIsQuestion
+                      ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                      : 'bg-white text-[var(--text-main)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  Đánh giá sản phẩm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewIsQuestion(true)}
+                  className={`flex-1 py-2 font-bold border cursor-pointer ${
+                    reviewIsQuestion
+                      ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                      : 'bg-white text-[var(--text-main)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  Đặt câu hỏi tư vấn
+                </button>
+              </div>
+
+              {!reviewIsQuestion && (
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-[var(--text-main)]">Mức độ hài lòng:</span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        aria-label={`${star} sao`}
+                        className="cursor-pointer"
+                      >
+                        <Star
+                          className={`w-5 h-5 ${
+                            star <= reviewRating
+                              ? 'text-[#B8863B] fill-[#B8863B]'
+                              : 'text-[#D6D3CD]'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <input
+                type="text"
+                required
+                value={reviewName}
+                onChange={(e) => setReviewName(e.target.value)}
+                placeholder="Họ và tên của bạn *"
+                className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+              />
+              <input
+                type="tel"
+                value={reviewPhone}
+                onChange={(e) => setReviewPhone(e.target.value)}
+                placeholder="Số điện thoại (để xác thực đơn hàng đã mua - bảo mật)"
+                className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+              />
+              <textarea
+                rows={3}
+                required
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder={
+                  reviewIsQuestion
+                    ? 'Nhập câu hỏi của bạn về cách nấu, hạn dùng, đối tượng phù hợp...'
+                    : 'Chia sẻ cảm nhận hương vị và trải nghiệm khi dùng sản phẩm...'
+                }
+                className="w-full p-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+              />
+
+              {reviewFeedback && (
+                <p className="p-2.5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] font-semibold">
+                  {reviewFeedback}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={reviewSubmitting}
+                className="w-full min-h-[42px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 text-white font-bold uppercase tracking-wider cursor-pointer"
+              >
+                {reviewSubmitting
+                  ? 'Đang gửi...'
+                  : reviewIsQuestion
+                  ? 'Gửi câu hỏi tới Phúc Thọ'
+                  : 'Gửi đánh giá của bạn'}
+              </button>
+            </form>
+          </div>
+        </section>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

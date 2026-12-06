@@ -1,6 +1,6 @@
 {
-  "name": "thucduongphuctho_haravan_main",
-  "description": "Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ (Ăn Lành - Hưởng Phúc - Sống Thọ) với hệ thống Storefront và Haravan Multi-module Commerce Backend.",
+  "name": "thucduongphuctho-commerce",
+  "description": "Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ (Ăn Lành - Hưởng Phúc - Sống Thọ) với hệ thống Storefront & Enterprise Commerce Backend trên Cloudflare Workers, D1, KV và R2.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

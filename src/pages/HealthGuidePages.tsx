@@ -16,7 +16,7 @@ import {
   ShoppingBag,
   X,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import {
   HEALTH_ARTICLES_20,
   HEALTH_CLUSTERS,
@@ -25,7 +25,7 @@ import {
   getRelatedHealthArticles,
   type HealthArticleRecord,
 } from '../data/healthArticles20';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 import {
   MarkdownArticleRenderer,
   MedicalDisclaimer,
@@ -98,7 +98,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
     });
     setArticles(localFiltered);
 
-    HaravanApi.getHealthArticles({ cluster: selectedCluster, q: searchText })
+    PhucThoApi.getHealthArticles({ cluster: selectedCluster, q: searchText })
       .then((res) => {
         if (active && Array.isArray(res.articles)) {
           setArticles(res.articles);
@@ -444,7 +444,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
     setRefsOpen(false);
 
     let active = true;
-    HaravanApi.getHealthArticleBySlug(slug, allProducts)
+    PhucThoApi.getHealthArticleBySlug(slug, allProducts)
       .then((res) => {
         if (active && res?.article) {
           setArticle(res.article);

@@ -1,10 +1,10 @@
 /**
- * Cloudflare Worker Backend — Thực Dưỡng Hiện Đại PHÚC THỌ (Haravan Commerce Core)
+ * Cloudflare Worker Backend — Thực Dưỡng Hiện Đại PHÚC THỌ (Enterprise Commerce Core)
  * 100% Pure Web Standard Cloudflare Workers Runtime (Zero Node.js fs/path/crypto APIs)
  * Bound Infrastructure:
- * - D1 Database (DB): thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
- * - KV Namespace (KV): thucduongphuctho-haravanbackup-kv (3e7553792d064b7ea305ba7991d91cfd)
- * - R2 Bucket (R2): thucduongphuctho-haravanbackup-r2
+ * - D1 Database (DB): thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+ * - KV Namespace (KV): thucduongphuctho-kv (3e7553792d064b7ea305ba7991d91cfd)
+ * - R2 Bucket (R2): thucduongphuctho-r2
  */
 
 import {
@@ -17,13 +17,11 @@ import {
   CATALOG_COLLECTIONS,
   CATALOG_PRODUCT_BY_HANDLE,
   CATALOG_COLLECTION_BY_HANDLE,
-  IMAGE_MANIFEST_BY_R2_KEY,
   resolveProductImageSrc,
 } from './src/data/catalog';
 import {
   HOMEPAGE_MEDIA_LIST,
   HOMEPAGE_MEDIA_BY_SLOT,
-  HOMEPAGE_MEDIA_BY_R2_KEY,
   toHomepageMediaBySlot,
   applyHomepageMedia,
   type HomepageMediaItem,
@@ -34,6 +32,8 @@ import {
   normalizeVnPhone,
   getRoleLabel,
   sanitizeAdminUser,
+  canAccessAdminModule,
+  isFullPrivilegedRole,
   type AdminUserRecord,
 } from './src/data/adminUsers';
 import {
@@ -43,6 +43,14 @@ import {
   type PriceRangeKey,
   type SortOptionKey,
 } from './src/utils/commerceRules';
+import {
+  buildVietQrInfo,
+  normalizeBankConfig,
+  MACROBIOTIC_PLACEHOLDER_SVG,
+  slugifyVietnamese,
+  buildAdminAnalyticsOverview,
+  VALID_ADMIN_ROLES,
+} from './src/utils/vietqr';
 import {
   INITIAL_THEME_SCHEDULER_CONFIG,
   computeThemeState,
@@ -71,6 +79,8 @@ import type {
   Product,
   ProductVariant,
   ProductImage,
+  ProductCombo,
+  ProductReview,
   Collection,
   Promotion,
   Article,
@@ -81,11 +91,14 @@ import type {
   Lead,
   Customer,
   AdminUser,
+  AdminRole,
+  AdminAuditLog,
+  InventoryLog,
   PaymentMethod,
   FinancialStatus,
   FulfillmentStatus,
   ShippingCarrier,
-} from './src/types/haravan';
+} from './src/types/commerce';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -406,7 +419,7 @@ async function getAdminSession(request: Request, env: Env): Promise<AdminUser | 
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw) as AdminUser;
-      if (parsed && typeof parsed.id === 'number' && (parsed.role === 'superadmin' || parsed.role === 'admin')) {
+      if (parsed && typeof parsed.id === 'number' && VALID_ADMIN_ROLES.includes(parsed.role)) {
         return parsed;
       }
       return null;
@@ -525,22 +538,24 @@ async function loadAdminUsers(env: Env): Promise<AdminUserRecord[]> {
     if (results && results.length > 0) {
       const normalizedDbUsers = results
         .filter((u) => u && typeof u.email === 'string' && u.email.trim().length > 0)
-        .map((u) => ({
-          ...u,
-          email: u.email.trim().toLowerCase(),
-          role: (u.role === 'superadmin' ? 'superadmin' : 'admin') as AdminUserRecord['role'],
-          role_label: u.role_label || getRoleLabel(u.role === 'superadmin' ? 'superadmin' : 'admin'),
-          auth_method: (u.auth_method === 'google' ? 'google' : 'password') as AdminUserRecord['auth_method'],
-          is_active: u.is_active === undefined || u.is_active === null ? 1 : Number(u.is_active),
-        }));
+        .map((u) => {
+          const safeRole: AdminRole = VALID_ADMIN_ROLES.includes(u.role as AdminRole)
+            ? (u.role as AdminRole)
+            : 'admin';
+          return {
+            ...u,
+            email: u.email.trim().toLowerCase(),
+            role: safeRole,
+            role_label: u.role_label || getRoleLabel(safeRole),
+            auth_method: (u.auth_method === 'google' ? 'google' : 'password') as AdminUserRecord['auth_method'],
+            is_active: u.is_active === undefined || u.is_active === null ? 1 : Number(u.is_active),
+          };
+        });
 
-      // Ensure all built-in seed admins (including dunglnt68@gmail.com) are always available
-      // even before manual D1 migration is executed
       const existingEmails = new Set(normalizedDbUsers.map((u) => u.email.toLowerCase()));
       for (const seed of seedUsers) {
         if (!existingEmails.has(seed.email.toLowerCase())) {
           normalizedDbUsers.push(seed);
-          // Opportunistically persist missing seed admin into D1
           env.DB.prepare(
             `INSERT OR IGNORE INTO admin_users (
               id, full_name, role, role_label, email, phone, auth_method, password_hash, is_active
@@ -575,7 +590,7 @@ async function ensureAdminUsersTable(env: Env): Promise<void> {
     `CREATE TABLE IF NOT EXISTS admin_users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       full_name TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('superadmin', 'admin')),
+      role TEXT NOT NULL,
       role_label TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       phone TEXT UNIQUE,
@@ -606,6 +621,111 @@ async function ensureAdminUsersTable(env: Env): Promise<void> {
       )
       .run();
   }
+}
+
+async function ensureEnterpriseTables(env: Env): Promise<void> {
+  if (!env?.DB) return;
+  await Promise.allSettled([
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS admin_audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        admin_email TEXT NOT NULL,
+        admin_name TEXT NOT NULL,
+        action TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT,
+        payload_summary TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`
+    ).run(),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS product_combos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL,
+        companion_product_id INTEGER NOT NULL,
+        bundle_discount_percent INTEGER DEFAULT 8,
+        bundle_label TEXT DEFAULT 'Mua kèm tiết kiệm 8%',
+        sort_order INTEGER DEFAULT 1
+      )`
+    ).run(),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS product_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL,
+        author_name TEXT NOT NULL,
+        author_phone TEXT,
+        rating INTEGER DEFAULT 5,
+        title TEXT,
+        content TEXT NOT NULL,
+        review_type TEXT DEFAULT 'REVIEW',
+        is_verified_buyer INTEGER DEFAULT 0,
+        is_approved INTEGER DEFAULT 0,
+        is_pinned INTEGER DEFAULT 0,
+        admin_reply TEXT,
+        replied_at DATETIME,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`
+    ).run(),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS inventory_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        variant_id INTEGER NOT NULL,
+        delta_quantity INTEGER NOT NULL,
+        quantity_before INTEGER NOT NULL,
+        quantity_after INTEGER NOT NULL,
+        reason TEXT NOT NULL,
+        reference_order_code TEXT,
+        note TEXT,
+        admin_email TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`
+    ).run(),
+  ]);
+}
+
+async function recordAuditD1(
+  env: Env,
+  admin: AdminUser,
+  action: string,
+  entityType: string,
+  entityId: string | number | null,
+  summary: string
+): Promise<void> {
+  if (!env?.DB) return;
+  try {
+    await ensureEnterpriseTables(env);
+    await env.DB.prepare(
+      `INSERT INTO admin_audit_logs (admin_email, admin_name, action, entity_type, entity_id, payload_summary)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        admin.email,
+        admin.full_name,
+        action,
+        entityType,
+        entityId !== null && entityId !== undefined ? String(entityId) : null,
+        summary.slice(0, 400)
+      )
+      .run();
+  } catch {
+    // Non-blocking audit log
+  }
+}
+
+async function getCustomerIdFromSession(request: Request, env: Env): Promise<number | null> {
+  const token = extractBearerToken(request);
+  if (!token) return null;
+  if (env?.KV) {
+    try {
+      const val = await env.KV.get(`customer_session:${token}`);
+      if (val && Number.isFinite(Number(val))) return Number(val);
+    } catch {
+      // fallback to memory
+    }
+  }
+  const mem = memoryCustomerSessions.get(token);
+  if (mem && mem.expiresAt > Date.now()) return mem.customerId;
+  return null;
 }
 
 async function generateVietQrSvg(orderCode: string, amount: number): Promise<string> {
@@ -650,7 +770,7 @@ async function generateVietQrSvg(orderCode: string, amount: number): Promise<str
 }
 
 // ============================================================================
-// D1 Hydration Layer (D1 Tables -> Real Haravan Products & R2 Media Paths)
+// D1 Hydration Layer (D1 Tables -> Native Phúc Thọ Products & R2 Media Paths)
 // ============================================================================
 
 const FALLBACK_ARTICLE_BY_HANDLE = new Map(INITIAL_ARTICLES.map((a) => [a.handle, a]));
@@ -669,6 +789,7 @@ async function loadStoreSettings(env: Env): Promise<StoreSettings> {
     return {
       ...structuredClone(INITIAL_STORE_SETTINGS),
       ...parsed,
+      bank_config: normalizeBankConfig(parsed.bank_config || INITIAL_STORE_SETTINGS.bank_config),
     };
   } catch {
     return structuredClone(INITIAL_STORE_SETTINGS);
@@ -687,7 +808,7 @@ async function loadHomepageMedia(env: Env): Promise<HomepageMediaItem[]> {
     );
 
     for (const row of results) {
-      const slot = String(row.slot || row.key || '').trim();
+      const slot = String(row.slot_key || row.slot || row.key || '').trim();
       if (!slot) continue;
       const fallback = HOMEPAGE_MEDIA_BY_SLOT[slot];
       const rawR2Key = String(row.r2_key || row.object_key || fallback?.r2_key || '').trim();
@@ -700,22 +821,12 @@ async function loadHomepageMedia(env: Env): Promise<HomepageMediaItem[]> {
           (rawR2Key ? `/media/${rawR2Key}` : fallback?.public_url || '')
       ).trim();
 
-      // Only accept safe relative /media/* paths or allowlisted Haravan HTTPS URLs
-      const safePublicUrl =
-        rawUrl.startsWith('/media/') ||
-        rawUrl.startsWith('https://theme.hstatic.net/') ||
-        rawUrl.startsWith('https://cdn.hstatic.net/')
-          ? rawUrl
-          : fallback?.public_url || `/media/${rawR2Key}`;
+      // Strictly allow safe internal /media/* paths only (zero legacy third-party CDNs)
+      const safePublicUrl = rawUrl.startsWith('/media/')
+        ? rawUrl
+        : fallback?.public_url || (rawR2Key ? `/media/${rawR2Key}` : '/media/defaults/product-placeholder.svg');
 
-      const rawFallback = String(
-        row.fallback_src || row.source_url || row.haravan_src || fallback?.fallback_src || ''
-      ).trim();
-      const safeFallbackSrc =
-        rawFallback.startsWith('https://theme.hstatic.net/') ||
-        rawFallback.startsWith('https://cdn.hstatic.net/')
-          ? rawFallback
-          : fallback?.fallback_src || '';
+      const safeFallbackSrc = '/media/defaults/product-placeholder.svg';
 
       const isActive = row.is_active !== undefined && row.is_active !== null ? Number(row.is_active) : 1;
       if (isActive === 0) {
@@ -809,12 +920,11 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
     const imagesByProduct = new Map<number, ProductImage[]>();
     for (const img of imagesRes.results) {
       const r2Key = img.r2_key || (img.src?.startsWith('/media/') ? img.src.slice('/media/'.length) : null);
-      const manifestEntry = r2Key ? IMAGE_MANIFEST_BY_R2_KEY.get(r2Key) : undefined;
       const normalizedImg: ProductImage = {
         ...img,
         r2_key: r2Key,
         src: resolveProductImageSrc({ ...img, r2_key: r2Key }),
-        fallback_src: img.fallback_src || manifestEntry?.haravan_src || null,
+        fallback_src: '/media/defaults/product-placeholder.svg',
       };
       const list = imagesByProduct.get(img.product_id) || [];
       list.push(normalizedImg);
@@ -1030,21 +1140,14 @@ export default {
           return new Response(method === 'HEAD' ? null : obj.body, { headers });
         }
 
-        // If R2 bucket doesn't have the uploaded WebP yet, redirect strictly to allowlisted Haravan CDN URL from static manifest
-        const manifestEntry = IMAGE_MANIFEST_BY_R2_KEY.get(objectKey);
-        if (manifestEntry?.haravan_src?.startsWith('https://cdn.hstatic.net/')) {
-          return Response.redirect(manifestEntry.haravan_src, 302);
-        }
-
-        const homepageEntry = HOMEPAGE_MEDIA_BY_R2_KEY.get(objectKey);
-        if (
-          homepageEntry?.fallback_src?.startsWith('https://theme.hstatic.net/') ||
-          homepageEntry?.fallback_src?.startsWith('https://cdn.hstatic.net/')
-        ) {
-          return Response.redirect(homepageEntry.fallback_src, 302);
-        }
-
-        return jsonResponse({ error: 'Media asset not found in R2' }, 404);
+        // Serve clean macrobiotic SVG placeholder if asset is not yet in R2 (zero legacy CDN redirects)
+        return new Response(method === 'HEAD' ? null : MACROBIOTIC_PLACEHOLDER_SVG, {
+          status: 200,
+          headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+          },
+        });
       }
 
       // ======================================================================
@@ -1063,7 +1166,7 @@ export default {
 
         const items = await loadHomepageMedia(env);
         const payload = JSON.stringify({
-          worker: 'thucduongphuctho-haravan-main',
+          worker: 'thucduongphuctho-commerce',
           items,
           media_by_slot: toHomepageMediaBySlot(items),
         });
@@ -1618,13 +1721,10 @@ export default {
 
         const collection =
           collections.find((c) => c.handle === handle) ||
-          (handle === 'khuyen-mai' || handle === 'khuyen-mai-30-04-2026'
+          (handle === 'khuyen-mai'
             ? {
                 id: 99,
-                title:
-                  handle === 'khuyen-mai-30-04-2026'
-                    ? 'Khuyến Mãi 30/04/2026'
-                    : 'Chương Trình Khuyến Mãi',
+                title: 'Chương Trình Khuyến Mãi',
                 handle,
                 description:
                   'Tổng hợp các sản phẩm thực dưỡng giảm giá đặc biệt và có chương trình tặng quà kèm theo tại Thực Dưỡng Phúc Thọ.',
@@ -1632,6 +1732,8 @@ export default {
                 parent_id: null,
                 sort_order: 0,
                 is_featured_banner: 0,
+                allowed_filters_json: JSON.stringify(['vendor', 'price', 'weight', 'health_need']),
+                is_active: 1,
               }
             : {
                 id: 0,
@@ -1642,10 +1744,12 @@ export default {
                 parent_id: null,
                 sort_order: 0,
                 is_featured_banner: 0,
+                allowed_filters_json: JSON.stringify(['vendor', 'price', 'weight', 'volume', 'health_need']),
+                is_active: 1,
               });
 
         const filtered = filterAndSortProducts(allProducts, {
-          collectionHandle: handle === 'khuyen-mai-30-04-2026' ? 'khuyen-mai-30-04-2026' : handle,
+          collectionHandle: handle,
           vendors: vendorParam ? vendorParam.split(',').filter(Boolean) : [],
           priceRanges: priceRangeParam
             ? (priceRangeParam.split(',').filter(Boolean) as PriceRangeKey[])
@@ -1696,10 +1800,38 @@ export default {
 
         const activeGiftPromo = activePromotions.find((pr) => pr.promo_type === 'BUY_X_GET_Y');
 
+        let companions: ProductCombo[] = [];
+        let approvedReviews: ProductReview[] = [];
+        if (env?.DB) {
+          try {
+            const [comboRes, reviewRes] = await Promise.all([
+              env.DB.prepare('SELECT * FROM product_combos WHERE product_id = ? ORDER BY sort_order ASC')
+                .bind(product.id)
+                .all<ProductCombo>(),
+              env.DB.prepare(
+                'SELECT * FROM product_reviews WHERE product_id = ? AND is_approved = 1 ORDER BY is_pinned DESC, id DESC'
+              )
+                .bind(product.id)
+                .all<ProductReview>(),
+            ]);
+            companions = (comboRes.results || [])
+              .map((c) => ({
+                ...c,
+                companion_product: activeProducts.find((p) => p.id === c.companion_product_id),
+              }))
+              .filter((c) => Boolean(c.companion_product));
+            approvedReviews = reviewRes.results || [];
+          } catch {
+            // Tables optional before migration
+          }
+        }
+
         return jsonResponse({
-          product,
+          product: { ...product, companions, reviews: approvedReviews },
           related_products: related,
           gift_promotion: product.has_gift_promo ? activeGiftPromo || null : null,
+          companions,
+          reviews: approvedReviews,
         });
       }
 
@@ -1993,18 +2125,158 @@ export default {
         };
 
         if (validPayment === 'BANK_TRANSFER_VIETQR') {
-          createdOrder.vietqr_info = {
-            bank_id: 'VCB',
-            bank_name: 'Vietcombank - CN TP. Hồ Chí Minh',
-            account_no: '0071008899668',
-            account_name: 'HO KINH DOANH CUA HANG PHUC THO',
+          const settings = await loadStoreSettings(env);
+          createdOrder.vietqr_info = buildVietQrInfo({
+            orderCode,
+            customerPhone: customer_phone.trim(),
             amount: calc.totalPrice,
-            transfer_content: `${orderCode} ${customer_phone.trim()}`,
-            qr_svg_data_uri: await generateVietQrSvg(orderCode, calc.totalPrice),
-          };
+            bankConfig: settings.bank_config,
+            qrSvgDataUri: await generateVietQrSvg(orderCode, calc.totalPrice),
+          });
         }
 
         return jsonResponse({ order: createdOrder }, 201);
+      }
+
+      // GET /api/storefront/orders/lookup?code=&phone=
+      if (pathname === '/api/storefront/orders/lookup' && method === 'GET') {
+        const code = (url.searchParams.get('code') || '').trim().toUpperCase();
+        const phone = normalizeVnPhone(url.searchParams.get('phone') || '');
+        if (!code || !phone || phone.length < 9) {
+          return jsonResponse(
+            { error: 'Vui lòng nhập đầy đủ Mã đơn hàng (VD: PT20260001) và Số điện thoại đặt hàng.' },
+            400
+          );
+        }
+
+        const [allOrders, settings] = await Promise.all([
+          loadHydratedOrders(env),
+          loadStoreSettings(env),
+        ]);
+        const found = allOrders.find(
+          (o) => o.order_code.toUpperCase() === code && normalizeVnPhone(o.customer_phone) === phone
+        );
+        if (!found) {
+          return jsonResponse(
+            { error: 'Không tìm thấy đơn hàng khớp với Mã đơn và Số điện thoại đã nhập.' },
+            404
+          );
+        }
+
+        const maskedName =
+          found.customer_name.length > 4
+            ? `${found.customer_name.slice(0, 2)}***${found.customer_name.slice(-2)}`
+            : found.customer_name;
+
+        return jsonResponse({
+          order: {
+            order_code: found.order_code,
+            customer_name_masked: maskedName,
+            subtotal_price: found.subtotal_price,
+            discount_amount: found.discount_amount,
+            shipping_fee: found.shipping_fee,
+            total_price: found.total_price,
+            payment_method: found.payment_method,
+            financial_status: found.financial_status,
+            fulfillment_status: found.fulfillment_status,
+            shipping_carrier: found.shipping_carrier,
+            tracking_code: found.tracking_code,
+            created_at: found.created_at,
+            items: found.items,
+            vietqr_info:
+              found.payment_method === 'BANK_TRANSFER_VIETQR' && found.financial_status === 'pending'
+                ? buildVietQrInfo({
+                    orderCode: found.order_code,
+                    customerPhone: found.customer_phone,
+                    amount: found.total_price,
+                    bankConfig: settings.bank_config,
+                    qrSvgDataUri: await generateVietQrSvg(found.order_code, found.total_price),
+                  })
+                : undefined,
+          },
+        });
+      }
+
+      // POST /api/storefront/reviews
+      if (pathname === '/api/storefront/reviews' && method === 'POST') {
+        const body = await parseJsonBody<{
+          product_id?: number;
+          author_name?: string;
+          author_phone?: string;
+          rating?: number;
+          title?: string;
+          content?: string;
+          review_type?: string;
+        }>(request);
+        if (!body?.author_name?.trim() || !body?.content?.trim() || body.content.trim().length < 6) {
+          return jsonResponse({ error: 'Vui lòng nhập họ tên và nội dung tối thiểu 6 ký tự.' }, 400);
+        }
+        const prodId = Number(body.product_id);
+        if (!Number.isFinite(prodId)) {
+          return jsonResponse({ error: 'Mã sản phẩm không hợp lệ.' }, 400);
+        }
+
+        await ensureEnterpriseTables(env);
+        const cleanPhone = normalizeVnPhone(body.author_phone);
+        const reviewType = body.review_type === 'QA' ? 'QA' : 'REVIEW';
+        const safeRating = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
+
+        const insertRes = await env.DB.prepare(
+          `INSERT INTO product_reviews (product_id, author_name, author_phone, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0)`
+        )
+          .bind(
+            prodId,
+            body.author_name.trim().slice(0, 80),
+            cleanPhone || null,
+            safeRating,
+            body.title?.trim().slice(0, 140) || null,
+            body.content.trim().slice(0, 1200),
+            reviewType
+          )
+          .run();
+
+        return jsonResponse(
+          {
+            review: {
+              id: Number(insertRes.meta.last_row_id || 0),
+              product_id: prodId,
+              author_name: body.author_name.trim(),
+              rating: safeRating,
+              content: body.content.trim(),
+              review_type: reviewType,
+              is_approved: 0,
+              created_at: new Date().toISOString(),
+            },
+            message: 'Cảm ơn Quý khách! Nội dung đã được ghi nhận và sẽ hiển thị sau khi Phúc Thọ duyệt.',
+          },
+          201
+        );
+      }
+
+      // GET /api/customer/orders
+      if (pathname === '/api/customer/orders' && method === 'GET') {
+        const customerId = await getCustomerIdFromSession(request, env);
+        if (!customerId) {
+          return jsonResponse({ error: 'Vui lòng đăng nhập tài khoản khách hàng.' }, 401);
+        }
+        const customer = await env.DB.prepare(
+          'SELECT id, email, phone, full_name, accepts_marketing, orders_count, total_spent, created_at FROM customers WHERE id = ?'
+        )
+          .bind(customerId)
+          .first<Customer>();
+        if (!customer) {
+          return jsonResponse({ error: 'Không tìm thấy tài khoản.' }, 404);
+        }
+        const allOrders = await loadHydratedOrders(env);
+        const normPhone = normalizeVnPhone(customer.phone);
+        const myOrders = allOrders.filter(
+          (o) =>
+            o.customer_id === customer.id ||
+            (normPhone && normalizeVnPhone(o.customer_phone) === normPhone) ||
+            (customer.email && (o.customer_email || '').toLowerCase() === customer.email.toLowerCase())
+        );
+        return jsonResponse({ customer, orders: myOrders });
       }
 
       // POST /api/storefront/leads
@@ -2341,11 +2613,11 @@ export default {
           return jsonResponse({ ok: true });
         }
 
-        // SuperAdmin-only: Manage Admin Accounts (/api/admin/users)
+        // SuperAdmin / Owner: Manage Admin Accounts (/api/admin/users)
         if (pathname === '/api/admin/users' && method === 'GET') {
-          if (currentAdmin.role !== 'superadmin') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
             return jsonResponse(
-              { error: 'Chỉ SuperAdmin mới có quyền xem danh sách tài khoản quản trị.' },
+              { error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền xem danh sách tài khoản quản trị.' },
               403
             );
           }
@@ -2354,9 +2626,9 @@ export default {
         }
 
         if (pathname === '/api/admin/users' && method === 'POST') {
-          if (currentAdmin.role !== 'superadmin') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
             return jsonResponse(
-              { error: 'Chỉ SuperAdmin mới có quyền tạo tài khoản quản trị mới.' },
+              { error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền tạo tài khoản quản trị mới.' },
               403
             );
           }
@@ -2365,12 +2637,19 @@ export default {
             email?: string;
             phone?: string;
             password?: string;
+            role?: string;
           }>(request);
 
           const fullName = typeof body?.full_name === 'string' ? body.full_name.trim() : '';
           const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
           const phone = normalizeVnPhone(body?.phone);
           const password = typeof body?.password === 'string' ? body.password : '';
+          const nextRole: AdminRole =
+            typeof body?.role === 'string' &&
+            VALID_ADMIN_ROLES.includes(body.role as AdminRole) &&
+            body.role !== 'superadmin'
+              ? (body.role as AdminRole)
+              : 'staff';
 
           if (!fullName) {
             return jsonResponse({ error: 'Vui lòng nhập họ tên quản trị viên.' }, 400);
@@ -2394,26 +2673,27 @@ export default {
           }
 
           const passwordHash = await hashPasswordPbkdf2(password);
-          const roleLabel = getRoleLabel('admin');
+          const roleLabel = getRoleLabel(nextRole);
           const insertRes = await env.DB.prepare(
             `INSERT INTO admin_users (full_name, role, role_label, email, phone, auth_method, password_hash, is_active)
-             VALUES (?, 'admin', ?, ?, ?, 'password', ?, 1)`
+             VALUES (?, ?, ?, ?, ?, 'password', ?, 1)`
           )
-            .bind(fullName, roleLabel, email, phone || null, passwordHash)
+            .bind(fullName, nextRole, roleLabel, email, phone || null, passwordHash)
             .run();
 
           const created = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
             .bind(Number(insertRes.meta.last_row_id || 0))
             .first<AdminUserRecord>();
 
+          await recordAuditD1(env, currentAdmin, 'ADMIN_USER_CREATE', 'admin_user', email, `Tạo tài khoản ${email} (${nextRole})`);
           return jsonResponse({ user: created ? sanitizeAdminUser(created) : null }, 201);
         }
 
         const adminUserIdMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
         if (adminUserIdMatch && method === 'PATCH') {
-          if (currentAdmin.role !== 'superadmin') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
             return jsonResponse(
-              { error: 'Chỉ SuperAdmin mới có quyền chỉnh sửa tài khoản quản trị.' },
+              { error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền chỉnh sửa tài khoản quản trị.' },
               403
             );
           }
@@ -2431,6 +2711,7 @@ export default {
             phone?: string;
             password?: string;
             is_active?: boolean;
+            role?: string;
           }>(request)) || {};
 
           if (target.role === 'superadmin' && body.is_active === false) {
@@ -2442,6 +2723,17 @@ export default {
             body.phone !== undefined ? normalizeVnPhone(body.phone) || null : target.phone;
           const nextActive =
             body.is_active !== undefined ? (body.is_active ? 1 : 0) : target.is_active;
+          let nextRole: AdminRole = target.role;
+          let nextRoleLabel = target.role_label;
+          if (
+            target.role !== 'superadmin' &&
+            typeof body.role === 'string' &&
+            VALID_ADMIN_ROLES.includes(body.role as AdminRole) &&
+            body.role !== 'superadmin'
+          ) {
+            nextRole = body.role as AdminRole;
+            nextRoleLabel = getRoleLabel(nextRole);
+          }
 
           let nextHash = target.password_hash;
           if (typeof body.password === 'string' && body.password.length > 0) {
@@ -2458,22 +2750,23 @@ export default {
           }
 
           await env.DB.prepare(
-            'UPDATE admin_users SET full_name = ?, phone = ?, password_hash = ?, is_active = ? WHERE id = ?'
+            'UPDATE admin_users SET full_name = ?, phone = ?, role = ?, role_label = ?, password_hash = ?, is_active = ? WHERE id = ?'
           )
-            .bind(nextName, nextPhone, nextHash, nextActive, targetId)
+            .bind(nextName, nextPhone, nextRole, nextRoleLabel, nextHash, nextActive, targetId)
             .run();
 
           const updated = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
             .bind(targetId)
             .first<AdminUserRecord>();
 
+          await recordAuditD1(env, currentAdmin, 'ADMIN_USER_UPDATE', 'admin_user', target.email, `Cập nhật ${target.email} (${nextRole})`);
           return jsonResponse({ user: updated ? sanitizeAdminUser(updated) : null });
         }
 
         if (adminUserIdMatch && method === 'DELETE') {
-          if (currentAdmin.role !== 'superadmin') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
             return jsonResponse(
-              { error: 'Chỉ SuperAdmin mới có quyền xóa tài khoản quản trị.' },
+              { error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền xóa tài khoản quản trị.' },
               403
             );
           }
@@ -2489,6 +2782,7 @@ export default {
             return jsonResponse({ error: 'Không thể xóa tài khoản SuperAdmin.' }, 400);
           }
           await env.DB.prepare('DELETE FROM admin_users WHERE id = ?').bind(targetId).run();
+          await recordAuditD1(env, currentAdmin, 'ADMIN_USER_DELETE', 'admin_user', target.email, `Xóa tài khoản ${target.email}`);
           return jsonResponse({ deleted_id: targetId });
         }
 
@@ -2648,14 +2942,106 @@ export default {
               body.status === 'active' || body.status === 'draft' || body.status === 'archived'
                 ? body.status
                 : String(existing.status || 'active');
+            const nextBodyHtml =
+              typeof body.body_html === 'string' ? body.body_html : String(existing.body_html || '');
+            const nextTags =
+              typeof body.tags === 'string' ? body.tags : String(existing.tags || '');
+            const nextProductType =
+              typeof body.product_type === 'string' && body.product_type.trim()
+                ? body.product_type.trim()
+                : String(existing.product_type || 'Thực Phẩm Thực Dưỡng');
+            const nextGiftMin =
+              body.gift_min_quantity !== undefined
+                ? Math.max(1, Math.round(Number(body.gift_min_quantity) || 2))
+                : Number(existing.gift_min_quantity || 2);
 
             await env.DB.prepare(
               `UPDATE products
-               SET title = ?, vendor = ?, has_gift_promo = ?, is_new = ?, is_best_seller = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+               SET title = ?, vendor = ?, product_type = ?, body_html = ?, tags = ?, has_gift_promo = ?, gift_min_quantity = ?, is_new = ?, is_best_seller = ?, status = ?, updated_at = CURRENT_TIMESTAMP
                WHERE id = ?`
             )
-              .bind(nextTitle, nextVendor, nextGift, nextNew, nextBest, nextStatus, prodId)
+              .bind(
+                nextTitle,
+                nextVendor,
+                nextProductType,
+                nextBodyHtml,
+                nextTags,
+                nextGift,
+                nextGiftMin,
+                nextNew,
+                nextBest,
+                nextStatus,
+                prodId
+              )
               .run();
+
+            // Optional enterprise columns (migration 0010)
+            try {
+              const fields: string[] = [];
+              const binds: unknown[] = [];
+              const optionalCols = [
+                'tab_ingredients_html',
+                'tab_usage_html',
+                'tab_benefits_html',
+                'tab_preservation_html',
+                'health_needs',
+                'seo_title',
+                'seo_description',
+              ] as const;
+              for (const col of optionalCols) {
+                if (typeof body[col] === 'string') {
+                  fields.push(`${col} = ?`);
+                  binds.push(body[col]);
+                }
+              }
+              if (fields.length > 0) {
+                binds.push(prodId);
+                await env.DB.prepare(`UPDATE products SET ${fields.join(', ')} WHERE id = ?`)
+                  .bind(...binds)
+                  .run();
+              }
+            } catch {
+              // Columns not yet migrated
+            }
+
+            if (Array.isArray(body.collection_handles)) {
+              try {
+                await env.DB.prepare('DELETE FROM product_collections WHERE product_id = ?').bind(prodId).run();
+                for (let idx = 0; idx < body.collection_handles.length; idx++) {
+                  const handle = String(body.collection_handles[idx] || '').trim();
+                  if (!handle) continue;
+                  const cRow = await env.DB.prepare('SELECT id FROM collections WHERE handle = ?')
+                    .bind(handle)
+                    .first<{ id: number }>();
+                  if (cRow) {
+                    await env.DB.prepare(
+                      'INSERT OR IGNORE INTO product_collections (product_id, collection_id, position) VALUES (?, ?, ?)'
+                    )
+                      .bind(prodId, cRow.id, idx)
+                      .run();
+                  }
+                }
+              } catch {
+                // ignore collection sync error
+              }
+            }
+
+            if (Array.isArray(body.images)) {
+              try {
+                await env.DB.prepare('DELETE FROM product_images WHERE product_id = ?').bind(prodId).run();
+                for (let idx = 0; idx < body.images.length; idx++) {
+                  const img = body.images[idx] as { src?: string; alt_text?: string };
+                  if (!img?.src) continue;
+                  await env.DB.prepare(
+                    'INSERT INTO product_images (product_id, src, alt_text, position) VALUES (?, ?, ?, ?)'
+                  )
+                    .bind(prodId, String(img.src), String(img.alt_text || nextTitle), idx + 1)
+                    .run();
+                }
+              } catch {
+                // ignore image sync error
+              }
+            }
 
             const firstVar = await env.DB.prepare(
               'SELECT * FROM product_variants WHERE product_id = ? ORDER BY position ASC, id ASC LIMIT 1'
@@ -2686,6 +3072,7 @@ export default {
                 .run();
             }
 
+            await recordAuditD1(env, currentAdmin, 'PRODUCT_UPDATE', 'product', String(prodId), `Cập nhật SP: ${nextTitle}`);
             await invalidateStorefrontCaches(env);
             const updated = (await loadHydratedProducts(env, false)).find((p) => p.id === prodId);
             return jsonResponse({ product: updated });
@@ -2745,8 +3132,77 @@ export default {
             .bind(nextFinancial, nextFulfillment, nextCarrier, nextTracking, nextAdminNote, orderId)
             .run();
 
+          // Auto-Restock on cancelled / returned if not already restocked
+          let restockedCount = 0;
+          const alreadyRestocked = Number(existing.is_restocked || 0) === 1;
+          const shouldAutoRestock =
+            !alreadyRestocked &&
+            (nextFinancial === 'cancelled' || nextFulfillment === 'returned');
+
+          if (shouldAutoRestock) {
+            const { results: orderItems } = await env.DB.prepare(
+              'SELECT * FROM order_items WHERE order_id = ?'
+            )
+              .bind(orderId)
+              .all<OrderItem>();
+
+            for (const item of orderItems) {
+              if (item.is_gift === 1 || !item.variant_id) continue;
+              const vRow = await env.DB.prepare(
+                'SELECT id, inventory_quantity, sku, title FROM product_variants WHERE id = ?'
+              )
+                .bind(item.variant_id)
+                .first<{ id: number; inventory_quantity: number; sku: string; title: string }>();
+              if (!vRow) continue;
+              const beforeQty = Number(vRow.inventory_quantity || 0);
+              const afterQty = beforeQty + item.quantity;
+              await env.DB.prepare('UPDATE product_variants SET inventory_quantity = ? WHERE id = ?')
+                .bind(afterQty, vRow.id)
+                .run();
+              restockedCount += item.quantity;
+              try {
+                await ensureEnterpriseTables(env);
+                await env.DB.prepare(
+                  `INSERT INTO inventory_logs (product_id, variant_id, sku, product_title, variant_title, change_amount, quantity_before, quantity_after, reason, reference_order_code, admin_name)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                )
+                  .bind(
+                    item.product_id || null,
+                    vRow.id,
+                    vRow.sku || '',
+                    item.title_snapshot || '',
+                    vRow.title || item.variant_title_snapshot || '',
+                    item.quantity,
+                    beforeQty,
+                    afterQty,
+                    `Tự động hoàn kho do đơn ${String(existing.order_code)} chuyển trạng thái ${nextFinancial}/${nextFulfillment}`,
+                    String(existing.order_code || ''),
+                    currentAdmin.full_name
+                  )
+                  .run();
+              } catch {
+                // ignore optional table error
+              }
+            }
+            try {
+              await env.DB.prepare('UPDATE orders SET is_restocked = 1 WHERE id = ?').bind(orderId).run();
+            } catch {
+              // column may not exist before migration 0010
+            }
+            await invalidateStorefrontCaches(env);
+          }
+
+          await recordAuditD1(
+            env,
+            currentAdmin,
+            'ORDER_UPDATE',
+            'order',
+            String(existing.order_code || orderId),
+            `Cập nhật đơn ${String(existing.order_code)}: ${nextFinancial} / ${nextFulfillment}${restockedCount > 0 ? ` (Tự hoàn kho +${restockedCount})` : ''}`
+          );
+
           const updated = (await loadHydratedOrders(env)).find((o) => o.id === orderId);
-          return jsonResponse({ order: updated });
+          return jsonResponse({ order: updated, auto_restocked_units: restockedCount });
         }
 
         // GET & POST /api/admin/promotions
@@ -2841,12 +3297,27 @@ export default {
           const body = (await parseJsonBody<Partial<StoreSettings>>(request)) || {};
           const updated: StoreSettings = {
             ...current,
+            brand_name: body.brand_name?.trim() || current.brand_name,
+            legal_entity: body.legal_entity?.trim() || current.legal_entity,
+            business_license: body.business_license?.trim() || current.business_license,
             topbar_text: body.topbar_text?.trim() || current.topbar_text,
             hotlines: body.hotlines?.trim() || current.hotlines,
             address: body.address?.trim() || current.address,
             email: body.email?.trim() || current.email,
             zalo_url: body.zalo_url?.trim() || current.zalo_url,
             messenger_url: body.messenger_url?.trim() || current.messenger_url,
+            copyright_text: body.copyright_text?.trim() || current.copyright_text,
+            freeship_threshold:
+              body.freeship_threshold !== undefined
+                ? Math.max(0, Math.round(Number(body.freeship_threshold) || 500000))
+                : current.freeship_threshold ?? 500000,
+            bank_config: body.bank_config
+              ? normalizeBankConfig(body.bank_config)
+              : current.bank_config,
+            hero_slides:
+              Array.isArray(body.hero_slides) && body.hero_slides.length > 0
+                ? body.hero_slides
+                : current.hero_slides,
           };
 
           if (env?.DB) {
@@ -2860,6 +3331,7 @@ export default {
               .run();
           }
 
+          await recordAuditD1(env, currentAdmin, 'SETTINGS_UPDATE', 'settings', 'main', 'Cập nhật cấu hình cửa hàng & VietQR');
           await invalidateStorefrontCaches(env);
           return jsonResponse({ settings: updated });
         }
@@ -2999,6 +3471,451 @@ export default {
           return jsonResponse({ ok: true, imported_count: importedCount });
         }
 
+        // GET /api/admin/analytics/overview
+        if (pathname === '/api/admin/analytics/overview' && method === 'GET') {
+          const [allOrders, allProducts] = await Promise.all([
+            loadHydratedOrders(env),
+            loadHydratedProducts(env, false),
+          ]);
+          let allLeads: Lead[] = [];
+          let allReviews: ProductReview[] = [];
+          try {
+            const [lRes, rRes] = await Promise.all([
+              env.DB.prepare('SELECT * FROM leads').all<Lead>(),
+              env.DB.prepare('SELECT * FROM product_reviews').all<ProductReview>(),
+            ]);
+            allLeads = lRes.results || [];
+            allReviews = rRes.results || [];
+          } catch {
+            // optional tables
+          }
+          return jsonResponse(buildAdminAnalyticsOverview(allOrders, allProducts, allLeads, allReviews));
+        }
+
+        // Multi-variant CRUD: POST /api/admin/products/:id/variants
+        const variantCreateMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/variants$/);
+        if (variantCreateMatch && method === 'POST') {
+          if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+            return jsonResponse({ error: 'Không có quyền quản lý sản phẩm.' }, 403);
+          }
+          const prodId = Number(variantCreateMatch[1]);
+          const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+          const price = Math.max(1000, Math.round(Number(b.price) || 50000));
+          const title = String(b.title || 'Quy cách mới').trim();
+          const sku = String(b.sku || `PT-${prodId}-${Date.now().toString().slice(-4)}`).trim();
+          const cmp = b.compare_at_price && Number(b.compare_at_price) > price ? Math.round(Number(b.compare_at_price)) : null;
+          const weight = Math.max(0, Math.round(Number(b.weight_grams) || 500));
+          const vol = Math.max(0, Math.round(Number(b.volume_ml) || 0));
+          const qty = Math.max(0, Math.round(Number(b.inventory_quantity) ?? 20));
+
+          const ins = await env.DB.prepare(
+            `INSERT INTO product_variants (product_id, title, sku, price, compare_at_price, weight_grams, volume_ml, option1_label, option1_value, inventory_quantity, inventory_policy, position)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'Quy cách', ?, ?, 'deny', 2)`
+          )
+            .bind(prodId, title, sku, price, cmp, weight, vol, title, qty)
+            .run();
+          await invalidateStorefrontCaches(env);
+          await recordAuditD1(env, currentAdmin, 'VARIANT_CREATE', 'product_variant', ins.meta.last_row_id ?? sku, `Thêm biến thể ${sku}`);
+          const product = (await loadHydratedProducts(env, false)).find((p) => p.id === prodId);
+          return jsonResponse({ product }, 201);
+        }
+
+        const variantItemMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/variants\/(\d+)$/);
+        if (variantItemMatch) {
+          if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+            return jsonResponse({ error: 'Không có quyền quản lý sản phẩm.' }, 403);
+          }
+          const prodId = Number(variantItemMatch[1]);
+          const varId = Number(variantItemMatch[2]);
+          if (method === 'DELETE') {
+            await env.DB.prepare('DELETE FROM product_variants WHERE id = ? AND product_id = ?')
+              .bind(varId, prodId)
+              .run();
+            await invalidateStorefrontCaches(env);
+            const product = (await loadHydratedProducts(env, false)).find((p) => p.id === prodId);
+            return jsonResponse({ deleted_id: varId, product });
+          }
+          if (method === 'PUT') {
+            const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+            const existing = await env.DB.prepare('SELECT * FROM product_variants WHERE id = ? AND product_id = ?')
+              .bind(varId, prodId)
+              .first<ProductVariant>();
+            if (!existing) return jsonResponse({ error: 'Không tìm thấy biến thể.' }, 404);
+            const nextPrice = b.price !== undefined && Number(b.price) > 0 ? Math.round(Number(b.price)) : existing.price;
+            await env.DB.prepare(
+              `UPDATE product_variants SET title = ?, sku = ?, price = ?, compare_at_price = ?, weight_grams = ?, volume_ml = ?, inventory_quantity = ? WHERE id = ?`
+            )
+              .bind(
+                typeof b.title === 'string' && b.title.trim() ? b.title.trim() : existing.title,
+                typeof b.sku === 'string' && b.sku.trim() ? b.sku.trim() : existing.sku,
+                nextPrice,
+                b.compare_at_price !== undefined ? (Number(b.compare_at_price) > nextPrice ? Math.round(Number(b.compare_at_price)) : null) : existing.compare_at_price,
+                b.weight_grams !== undefined ? Math.max(0, Math.round(Number(b.weight_grams))) : existing.weight_grams,
+                b.volume_ml !== undefined ? Math.max(0, Math.round(Number(b.volume_ml))) : existing.volume_ml,
+                b.inventory_quantity !== undefined ? Math.max(0, Math.round(Number(b.inventory_quantity))) : existing.inventory_quantity,
+                varId
+              )
+              .run();
+            await invalidateStorefrontCaches(env);
+            const product = (await loadHydratedProducts(env, false)).find((p) => p.id === prodId);
+            return jsonResponse({ product });
+          }
+        }
+
+        // PUT /api/admin/products/:id/combos
+        const prodCombosMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/combos$/);
+        if (prodCombosMatch && method === 'PUT') {
+          const prodId = Number(prodCombosMatch[1]);
+          const body = (await parseJsonBody<{ combos?: Partial<ProductCombo>[] }>(request)) || {};
+          await ensureEnterpriseTables(env);
+          await env.DB.prepare('DELETE FROM product_combos WHERE product_id = ?').bind(prodId).run();
+          const list = Array.isArray(body.combos) ? body.combos.slice(0, 8) : [];
+          for (let i = 0; i < list.length; i++) {
+            const c = list[i];
+            const compId = Number(c.companion_product_id);
+            if (!Number.isFinite(compId) || compId === prodId) continue;
+            await env.DB.prepare(
+              'INSERT INTO product_combos (product_id, companion_product_id, bundle_discount_percent, bundle_label, sort_order) VALUES (?, ?, ?, ?, ?)'
+            )
+              .bind(prodId, compId, Math.min(50, Math.max(0, Math.round(Number(c.bundle_discount_percent) || 8))), String(c.bundle_label || 'Mua kèm tiết kiệm 8%'), i + 1)
+              .run();
+          }
+          await invalidateStorefrontCaches(env);
+          return jsonResponse({ ok: true, count: list.length });
+        }
+
+        // Collections CRUD: /api/admin/collections
+        if (pathname === '/api/admin/collections' && method === 'GET') {
+          const cols = await loadCollections(env);
+          return jsonResponse({ collections: cols });
+        }
+        if (pathname === '/api/admin/collections' && method === 'POST') {
+          const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+          const title = typeof b.title === 'string' ? b.title.trim() : '';
+          if (!title) return jsonResponse({ error: 'Vui lòng nhập tên danh mục.' }, 400);
+          const handle = (typeof b.handle === 'string' && b.handle.trim() ? slugifyVietnamese(b.handle) : slugifyVietnamese(title)) || `danh-muc-${Date.now()}`;
+          const ins = await env.DB.prepare(
+            `INSERT INTO collections (title, handle, description, banner_url, sort_order, is_featured_banner)
+             VALUES (?, ?, ?, ?, ?, ?)`
+          )
+            .bind(
+              title,
+              handle,
+              typeof b.description === 'string' ? b.description.trim() : '',
+              typeof b.banner_url === 'string' && b.banner_url.trim() ? b.banner_url.trim() : '/media/defaults/product-placeholder.svg',
+              Number(b.sort_order) || 10,
+              b.is_featured_banner ? 1 : 0
+            )
+            .run();
+          await invalidateStorefrontCaches(env);
+          await recordAuditD1(env, currentAdmin, 'COLLECTION_CREATE', 'collection', ins.meta.last_row_id ?? handle, `Tạo danh mục "${title}"`);
+          const created = await env.DB.prepare('SELECT * FROM collections WHERE id = ?')
+            .bind(Number(ins.meta.last_row_id || 0))
+            .first<Collection>();
+          return jsonResponse({ collection: created }, 201);
+        }
+        const colIdMatch = pathname.match(/^\/api\/admin\/collections\/(\d+)$/);
+        if (colIdMatch) {
+          const colId = Number(colIdMatch[1]);
+          if (method === 'DELETE') {
+            await env.DB.prepare('DELETE FROM collections WHERE id = ?').bind(colId).run();
+            await invalidateStorefrontCaches(env);
+            return jsonResponse({ deleted_id: colId });
+          }
+          if (method === 'PUT') {
+            const existing = await env.DB.prepare('SELECT * FROM collections WHERE id = ?').bind(colId).first<Collection>();
+            if (!existing) return jsonResponse({ error: 'Không tìm thấy danh mục.' }, 404);
+            const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+            await env.DB.prepare(
+              'UPDATE collections SET title = ?, description = ?, banner_url = ?, sort_order = ?, is_featured_banner = ? WHERE id = ?'
+            )
+              .bind(
+                typeof b.title === 'string' && b.title.trim() ? b.title.trim() : existing.title,
+                typeof b.description === 'string' ? b.description.trim() : existing.description,
+                typeof b.banner_url === 'string' && b.banner_url.trim() ? b.banner_url.trim() : existing.banner_url,
+                b.sort_order !== undefined ? Math.round(Number(b.sort_order) || 0) : existing.sort_order,
+                b.is_featured_banner !== undefined ? (b.is_featured_banner ? 1 : 0) : existing.is_featured_banner,
+                colId
+              )
+              .run();
+            await invalidateStorefrontCaches(env);
+            const updated = await env.DB.prepare('SELECT * FROM collections WHERE id = ?').bind(colId).first<Collection>();
+            return jsonResponse({ collection: updated });
+          }
+        }
+
+        // POST /api/admin/orders/:id/restock
+        const orderRestockMatch = pathname.match(/^\/api\/admin\/orders\/(\d+)\/restock$/);
+        if (orderRestockMatch && method === 'POST') {
+          const orderId = Number(orderRestockMatch[1]);
+          const allOrders = await loadHydratedOrders(env);
+          const order = allOrders.find((o) => o.id === orderId);
+          if (!order) return jsonResponse({ error: 'Không tìm thấy đơn hàng.' }, 404);
+          await ensureEnterpriseTables(env);
+          for (const item of order.items) {
+            if (item.is_gift) continue;
+            const v = await env.DB.prepare('SELECT inventory_quantity FROM product_variants WHERE id = ?')
+              .bind(item.variant_id)
+              .first<{ inventory_quantity: number }>();
+            if (!v) continue;
+            const before = Number(v.inventory_quantity || 0);
+            const after = before + Math.max(1, item.quantity);
+            await env.DB.prepare('UPDATE product_variants SET inventory_quantity = ? WHERE id = ?')
+              .bind(after, item.variant_id)
+              .run();
+            await env.DB.prepare(
+              `INSERT INTO inventory_logs (variant_id, delta_quantity, quantity_before, quantity_after, reason, reference_order_code, note, admin_email)
+               VALUES (?, ?, ?, ?, 'ORDER_CANCELLED_RESTOCK', ?, ?, ?)`
+            )
+              .bind(item.variant_id, item.quantity, before, after, order.order_code, `Hoàn kho đơn ${order.order_code}`, currentAdmin.email)
+              .run();
+          }
+          await invalidateStorefrontCaches(env);
+          await recordAuditD1(env, currentAdmin, 'ORDER_RESTOCK', 'order', order.order_code, `Hoàn kho đơn ${order.order_code}`);
+          return jsonResponse({ order, restocked: true });
+        }
+
+        // GET /api/admin/inventory & POST /api/admin/inventory/adjust
+        if (pathname === '/api/admin/inventory' && method === 'GET') {
+          await ensureEnterpriseTables(env);
+          const [allProducts, logsRes] = await Promise.all([
+            loadHydratedProducts(env, false),
+            env.DB.prepare('SELECT * FROM inventory_logs ORDER BY id DESC LIMIT 120').all<InventoryLog>(),
+          ]);
+          const items = allProducts.flatMap((p) =>
+            p.variants.map((v) => ({
+              variant_id: v.id,
+              product_id: p.id,
+              product_title: p.title,
+              product_status: p.status,
+              variant_title: v.title,
+              sku: v.sku,
+              price: v.price,
+              cost_price: v.cost_price ?? Math.round(v.price * 0.65),
+              inventory_quantity: v.inventory_quantity,
+              low_stock_threshold: v.low_stock_threshold ?? 10,
+            }))
+          );
+          return jsonResponse({ items, logs: logsRes.results || [] });
+        }
+
+        if (pathname === '/api/admin/inventory/adjust' && method === 'POST') {
+          const b = (await parseJsonBody<{ variant_id?: number; delta_quantity?: number; reason?: string; note?: string }>(request)) || {};
+          const varId = Number(b.variant_id);
+          const delta = Math.round(Number(b.delta_quantity) || 0);
+          if (!Number.isFinite(varId) || delta === 0) {
+            return jsonResponse({ error: 'Vui lòng chọn SKU và số lượng điều chỉnh khác 0.' }, 400);
+          }
+          await ensureEnterpriseTables(env);
+          const variant = await env.DB.prepare('SELECT * FROM product_variants WHERE id = ?')
+            .bind(varId)
+            .first<ProductVariant>();
+          if (!variant) return jsonResponse({ error: 'Không tìm thấy SKU.' }, 404);
+          const before = Number(variant.inventory_quantity || 0);
+          const after = Math.max(0, before + delta);
+          await env.DB.prepare('UPDATE product_variants SET inventory_quantity = ? WHERE id = ?')
+            .bind(after, varId)
+            .run();
+          const reason = String(b.reason || 'MANUAL_ADJUST');
+          await env.DB.prepare(
+            `INSERT INTO inventory_logs (variant_id, delta_quantity, quantity_before, quantity_after, reason, note, admin_email)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(varId, after - before, before, after, reason, String(b.note || ''), currentAdmin.email)
+            .run();
+          await invalidateStorefrontCaches(env);
+          await recordAuditD1(env, currentAdmin, 'INVENTORY_ADJUST', 'product_variant', variant.sku, `${variant.sku}: ${before} -> ${after}`);
+          return jsonResponse({ variant: { ...variant, inventory_quantity: after } }, 201);
+        }
+
+        // DELETE /api/admin/promotions/:id
+        const promoDeleteMatch = pathname.match(/^\/api\/admin\/promotions\/(\d+)$/);
+        if (promoDeleteMatch && method === 'DELETE') {
+          const promoId = Number(promoDeleteMatch[1]);
+          await env.DB.prepare('DELETE FROM promotions WHERE id = ?').bind(promoId).run();
+          await invalidateStorefrontCaches(env);
+          return jsonResponse({ deleted_id: promoId });
+        }
+
+        // GET /api/admin/customers
+        if (pathname === '/api/admin/customers' && method === 'GET') {
+          await ensureCustomersTable(env);
+          const { results } = await env.DB.prepare(
+            'SELECT id, email, phone, full_name, accepts_marketing, orders_count, total_spent, created_at FROM customers ORDER BY id DESC'
+          ).all<Customer>();
+          return jsonResponse({ customers: results || [] });
+        }
+
+        // PATCH /api/admin/leads/:id
+        const leadIdMatch = pathname.match(/^\/api\/admin\/leads\/(\d+)$/);
+        if (leadIdMatch && method === 'PATCH') {
+          const leadId = Number(leadIdMatch[1]);
+          const b = (await parseJsonBody<{ status?: string; admin_note?: string }>(request)) || {};
+          try {
+            await env.DB.prepare('UPDATE leads SET status = ?, admin_note = ? WHERE id = ?')
+              .bind(String(b.status || 'contacted'), String(b.admin_note || ''), leadId)
+              .run();
+          } catch {
+            // columns added by 0010 migration
+          }
+          const updated = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(leadId).first<Lead>();
+          return jsonResponse({ lead: updated });
+        }
+
+        // Reviews Moderation: GET / PUT / DELETE /api/admin/reviews
+        if (pathname === '/api/admin/reviews' && method === 'GET') {
+          await ensureEnterpriseTables(env);
+          const { results } = await env.DB.prepare('SELECT * FROM product_reviews ORDER BY id DESC').all<ProductReview>();
+          return jsonResponse({ reviews: results || [] });
+        }
+        const reviewIdMatch = pathname.match(/^\/api\/admin\/reviews\/(\d+)$/);
+        if (reviewIdMatch) {
+          const revId = Number(reviewIdMatch[1]);
+          await ensureEnterpriseTables(env);
+          if (method === 'DELETE') {
+            await env.DB.prepare('DELETE FROM product_reviews WHERE id = ?').bind(revId).run();
+            return jsonResponse({ deleted_id: revId });
+          }
+          if (method === 'PUT') {
+            const existing = await env.DB.prepare('SELECT * FROM product_reviews WHERE id = ?').bind(revId).first<ProductReview>();
+            if (!existing) return jsonResponse({ error: 'Không tìm thấy đánh giá.' }, 404);
+            const b = (await parseJsonBody<{ is_approved?: boolean; is_pinned?: boolean; admin_reply?: string }>(request)) || {};
+            const nextApp = b.is_approved !== undefined ? (b.is_approved ? 1 : 0) : existing.is_approved;
+            const nextPin = b.is_pinned !== undefined ? (b.is_pinned ? 1 : 0) : existing.is_pinned;
+            const nextReply = b.admin_reply !== undefined ? b.admin_reply.trim() || null : existing.admin_reply || null;
+            await env.DB.prepare(
+              'UPDATE product_reviews SET is_approved = ?, is_pinned = ?, admin_reply = ?, replied_at = CASE WHEN ? IS NOT NULL THEN CURRENT_TIMESTAMP ELSE replied_at END WHERE id = ?'
+            )
+              .bind(nextApp, nextPin, nextReply, nextReply, revId)
+              .run();
+            const updated = await env.DB.prepare('SELECT * FROM product_reviews WHERE id = ?').bind(revId).first<ProductReview>();
+            return jsonResponse({ review: updated });
+          }
+        }
+
+        // CMS Articles & Static Pages & Media Slots
+        if (pathname === '/api/admin/articles' && method === 'GET') {
+          const arts = await loadArticles(env);
+          return jsonResponse({ articles: arts });
+        }
+        if (pathname === '/api/admin/articles' && method === 'POST') {
+          const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+          const title = typeof b.title === 'string' ? b.title.trim() : '';
+          if (!title) return jsonResponse({ error: 'Vui lòng nhập tiêu đề bài viết.' }, 400);
+          const handle = `${slugifyVietnamese(title)}-${Date.now().toString().slice(-4)}`;
+          const ins = await env.DB.prepare(
+            `INSERT INTO articles (blog_handle, title, handle, excerpt, body_html, cover_image, published_at, is_published)
+             VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)`
+          )
+            .bind(
+              String(b.blog_handle || 'cam-nang-suc-khoe'),
+              title,
+              handle,
+              String(b.excerpt || ''),
+              String(b.body_html || ''),
+              String(b.cover_image || '/media/defaults/product-placeholder.svg'),
+              b.is_published === false || b.is_published === 0 ? 0 : 1
+            )
+            .run();
+          await invalidateStorefrontCaches(env);
+          const created = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(Number(ins.meta.last_row_id || 0)).first<Article>();
+          return jsonResponse({ article: created }, 201);
+        }
+        const artIdMatch = pathname.match(/^\/api\/admin\/articles\/(\d+)$/);
+        if (artIdMatch) {
+          const artId = Number(artIdMatch[1]);
+          if (method === 'DELETE') {
+            await env.DB.prepare('DELETE FROM articles WHERE id = ?').bind(artId).run();
+            await invalidateStorefrontCaches(env);
+            return jsonResponse({ deleted_id: artId });
+          }
+          if (method === 'PUT') {
+            const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+            const ex = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(artId).first<Article>();
+            if (!ex) return jsonResponse({ error: 'Không tìm thấy bài viết.' }, 404);
+            await env.DB.prepare(
+              'UPDATE articles SET title = ?, excerpt = ?, body_html = ?, cover_image = ?, is_published = ? WHERE id = ?'
+            )
+              .bind(
+                typeof b.title === 'string' && b.title.trim() ? b.title.trim() : ex.title,
+                typeof b.excerpt === 'string' ? b.excerpt : ex.excerpt,
+                typeof b.body_html === 'string' ? b.body_html : ex.body_html,
+                typeof b.cover_image === 'string' && b.cover_image.trim() ? b.cover_image.trim() : ex.cover_image,
+                b.is_published !== undefined ? (b.is_published ? 1 : 0) : ex.is_published,
+                artId
+              )
+              .run();
+            await invalidateStorefrontCaches(env);
+            const updated = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(artId).first<Article>();
+            return jsonResponse({ article: updated });
+          }
+        }
+
+        if (pathname === '/api/admin/pages' && method === 'GET') {
+          const allPages = await loadPages(env);
+          return jsonResponse({ pages: allPages });
+        }
+        if (pathname.startsWith('/api/admin/pages/') && method === 'PUT') {
+          const handle = (safeDecode(pathname.slice('/api/admin/pages/'.length)) || '').trim();
+          const b = (await parseJsonBody<{ title?: string; body_html?: string; is_published?: boolean }>(request)) || {};
+          await env.DB.prepare('UPDATE pages SET title = COALESCE(?, title), body_html = COALESCE(?, body_html), is_published = COALESCE(?, is_published) WHERE handle = ?')
+            .bind(b.title?.trim() || null, b.body_html ?? null, b.is_published !== undefined ? (b.is_published ? 1 : 0) : null, handle)
+            .run();
+          await invalidateStorefrontCaches(env);
+          const updated = await env.DB.prepare('SELECT * FROM pages WHERE handle = ?').bind(handle).first<StaticPage>();
+          return jsonResponse({ page: updated });
+        }
+
+        if (pathname === '/api/admin/media-slots' && method === 'GET') {
+          const [items, settings] = await Promise.all([loadHomepageMedia(env), loadStoreSettings(env)]);
+          return jsonResponse({ items, hero_slides: settings.hero_slides });
+        }
+        if (pathname.startsWith('/api/admin/media-slots/') && method === 'PUT') {
+          const slot = (safeDecode(pathname.slice('/api/admin/media-slots/'.length)) || '').trim();
+          const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS site_media (
+              slot_key TEXT PRIMARY KEY,
+              title TEXT NOT NULL,
+              r2_key TEXT NOT NULL,
+              public_url TEXT NOT NULL,
+              link_url TEXT,
+              alt_text TEXT,
+              sort_order INTEGER DEFAULT 0,
+              is_active INTEGER DEFAULT 1,
+              updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )`
+          ).run();
+          await env.DB.prepare(
+            `INSERT OR REPLACE INTO site_media (slot_key, title, r2_key, public_url, link_url, alt_text, sort_order, is_active, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`
+          )
+            .bind(
+              slot,
+              String(b.title || slot),
+              String(b.r2_key || ''),
+              String(b.public_url || '/media/defaults/product-placeholder.svg'),
+              typeof b.target_link === 'string' ? b.target_link : null,
+              String(b.alt_text || slot),
+              Number(b.sort_order) || 1,
+              b.is_active === false || b.is_active === 0 ? 0 : 1
+            )
+            .run();
+          await invalidateStorefrontCaches(env);
+          const items = await loadHomepageMedia(env);
+          return jsonResponse({ items });
+        }
+
+        // GET /api/admin/audit-logs
+        if (pathname === '/api/admin/audit-logs' && method === 'GET') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
+            return jsonResponse({ error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền xem nhật ký hệ thống.' }, 403);
+          }
+          await ensureEnterpriseTables(env);
+          const { results } = await env.DB.prepare('SELECT * FROM admin_audit_logs ORDER BY id DESC LIMIT 200').all<AdminAuditLog>();
+          return jsonResponse({ logs: results || [] });
+        }
+
         // POST /api/admin/r2-upload
         if (pathname === '/api/admin/r2-upload' && method === 'POST') {
           const rawContentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
@@ -3014,18 +3931,21 @@ export default {
             return jsonResponse({ error: 'Kích thước ảnh phải từ 1 byte đến 5MB.' }, 400);
           }
 
-          const key = `products/${Date.now()}-${randomHex(6)}.${ext}`;
+          const folderRaw = (url.searchParams.get('folder') || 'products').replace(/[^a-z0-9_-]/gi, '');
+          const folder = ['products', 'banners', 'articles', 'media'].includes(folderRaw) ? folderRaw : 'products';
+          const key = `${folder}/${Date.now()}-${randomHex(6)}.${ext}`;
           await env.R2.put(key, arrayBuf, {
             httpMetadata: { contentType: rawContentType },
           });
+          await recordAuditD1(env, currentAdmin, 'R2_UPLOAD', 'media', key, `Upload ảnh ${key}`);
           return jsonResponse({ key, public_url: `/media/${key}` }, 201);
         }
 
-        // GET /api/admin/cloudflare/blueprint (SuperAdmin only)
+        // GET /api/admin/cloudflare/blueprint (SuperAdmin / Owner only)
         if (pathname === '/api/admin/cloudflare/blueprint' && method === 'GET') {
-          if (currentAdmin.role !== 'superadmin') {
+          if (!isFullPrivilegedRole(currentAdmin.role)) {
             return jsonResponse(
-              { error: 'Chỉ SuperAdmin mới có quyền xem thông tin hạ tầng Cloudflare.' },
+              { error: 'Chỉ SuperAdmin hoặc Chủ cửa hàng mới có quyền xem thông tin hạ tầng Cloudflare.' },
               403
             );
           }
@@ -3050,25 +3970,25 @@ export default {
             )
             .join('\n');
 
-          const liveSqlDump = `-- Live D1 SQL Snapshot for thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)\n-- Generated at ${new Date().toISOString()}\n\n${productInserts}\n\n${orderInserts}`;
+          const liveSqlDump = `-- Live D1 SQL Snapshot for thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)\n-- Generated at ${new Date().toISOString()}\n\n${productInserts}\n\n${orderInserts}`;
 
           return jsonResponse({
-            project_dir: './thucduongphuctho_haravan_main',
-            worker_name: 'thucduongphuctho-haravan-main',
+            project_dir: './thucduongphuctho-commerce',
+            worker_name: 'thucduongphuctho-commerce',
             d1: {
               binding: 'DB',
-              database_name: 'thucduongphuctho-haravanbackup-db',
+              database_name: 'thucduongphuctho-db',
               database_id: '41721ef3-7398-4204-9ada-43ee8e3bc049',
-              tables_count: 15,
+              tables_count: 19,
             },
             kv: {
               binding: 'KV',
-              namespace_name: 'thucduongphuctho-haravanbackup-kv',
+              namespace_name: 'thucduongphuctho-kv',
               id: '3e7553792d064b7ea305ba7991d91cfd',
             },
             r2: {
               binding: 'R2',
-              bucket_name: 'thucduongphuctho-haravanbackup-r2',
+              bucket_name: 'thucduongphuctho-r2',
             },
             live_sql_dump: liveSqlDump,
           });
@@ -3089,7 +4009,7 @@ export default {
         return env.ASSETS.fetch(request);
       }
 
-      return jsonResponse({ status: 'ok', service: 'thucduongphuctho-haravan-main' });
+      return jsonResponse({ status: 'ok', service: 'thucduongphuctho-commerce' });
     } catch (err) {
       console.error('[Cloudflare Worker Error]', err);
       return jsonResponse({ error: 'Lỗi hệ thống máy chủ Cloudflare Worker.' }, 500);

@@ -1,5 +1,5 @@
 import homepageMediaRaw from './homepage-media.json';
-import type { Collection, StoreSettings } from '../types/haravan';
+import type { Collection, StoreSettings } from '../types/commerce';
 
 export type HomepageMediaSlot =
   | 'hero_slide_1'

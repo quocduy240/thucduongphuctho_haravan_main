@@ -9,11 +9,12 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
-import type { Collection, Product } from '../types/haravan';
+import type { Collection, Product } from '../types/commerce';
 import {
   cleanNavCollections,
   formatVND,
   formatProductTitle,
+  getDynamicFiltersForCollection,
   type PriceRangeKey,
   type SortOptionKey,
 } from '../utils/commerceRules';
@@ -112,6 +113,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   });
   const [selectedPrices, setSelectedPrices] = useState<PriceRangeKey[]>([]);
+  const [selectedVendor, setSelectedVendor] = useState<string>('');
+  const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<SortOptionKey>('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -124,12 +127,32 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     const parsedPrep = Number(maxPrepParam);
     setMaxPrepMinutes(Number.isFinite(parsedPrep) && parsedPrep > 0 ? parsedPrep : null);
     setSelectedPrices([]);
+    setSelectedVendor('');
+    setSelectedWeight('');
   }, [collectionHandle, goalParam, dietParam, maxPrepParam, needParam]);
 
   const activeCollection = collections.find((c) => c.handle === collectionHandle) || null;
   const activeGoalDef = selectedGoal ? V2_HEALTH_GOAL_BY_SLUG.get(selectedGoal) || null : null;
   const sidebarCollections = useMemo(() => cleanNavCollections(collections), [collections]);
   const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
+
+  // Dynamic facets honoring Admin Collection allowed_filters_json
+  const dynamicFacets = useMemo(
+    () => getDynamicFiltersForCollection(allProducts, collectionHandle, activeCollection),
+    [allProducts, collectionHandle, activeCollection]
+  );
+  const allowedFilterSet = useMemo(() => {
+    if (!activeCollection?.allowed_filters_json) {
+      return new Set(['vendor', 'price', 'weight', 'flavor']);
+    }
+    try {
+      const arr = JSON.parse(activeCollection.allowed_filters_json);
+      if (Array.isArray(arr) && arr.length > 0) return new Set<string>(arr);
+    } catch {
+      // fallback
+    }
+    return new Set(['vendor', 'price', 'weight', 'flavor']);
+  }, [activeCollection]);
 
   // Step 1.2: Connect each Health Goal to a curated Landing Hub (flagship guide + 30-day combo)
   const goalLandingHub = useMemo(() => {
@@ -172,19 +195,21 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       collection: collectionHandle,
     });
 
-    const priceFiltered =
-      selectedPrices.length > 0
-        ? base.filter((p) => {
-            const price = p.variants[0]?.price || 0;
-            return selectedPrices.some((r) => matchesPriceRange(price, r));
-          })
-        : base;
+    const facetFiltered = base.filter((p) => {
+      if (selectedPrices.length > 0) {
+        const price = p.variants[0]?.price || 0;
+        if (!selectedPrices.some((r) => matchesPriceRange(price, r))) return false;
+      }
+      if (selectedVendor && p.vendor !== selectedVendor) return false;
+      if (selectedWeight && !p.variants.some((v) => v.title === selectedWeight)) return false;
+      return true;
+    });
 
     if (sortOption === 'featured') {
-      return priceFiltered;
+      return facetFiltered;
     }
 
-    const sorted = [...priceFiltered];
+    const sorted = [...facetFiltered];
     sorted.sort((a, b) => {
       const pa = a.variants[0]?.price || 0;
       const pb = b.variants[0]?.price || 0;
@@ -203,6 +228,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     searchQueryParam,
     collectionHandle,
     selectedPrices,
+    selectedVendor,
+    selectedWeight,
     sortOption,
   ]);
 
@@ -217,6 +244,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     setSelectedDiet('');
     setMaxPrepMinutes(null);
     setSelectedPrices([]);
+    setSelectedVendor('');
+    setSelectedWeight('');
     setSortOption('featured');
     if (goalParam || dietParam || maxPrepParam || needParam) {
       onNavigate(`/collections/${collectionHandle || 'all'}`);
@@ -226,6 +255,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   const hasActiveFilters =
     Boolean(selectedGoal) ||
     Boolean(selectedDiet) ||
+    Boolean(selectedVendor) ||
+    Boolean(selectedWeight) ||
     maxPrepMinutes !== null ||
     selectedPrices.length > 0;
 
@@ -347,7 +378,63 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         </div>
       </div>
 
+      {/* Dynamic Vendor & Weight Facets configured by Admin allowed_filters_json */}
+      {allowedFilterSet.has('vendor') && dynamicFacets.availableVendors.length > 1 && (
+        <div className="border border-[var(--border-subtle)] bg-white">
+          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+            Thương hiệu
+          </div>
+          <div className="p-3 flex flex-wrap gap-1.5">
+            {dynamicFacets.availableVendors.map((v: string) => {
+              const active = selectedVendor === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setSelectedVendor(active ? '' : v)}
+                  className={`px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                    active
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  {v}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {allowedFilterSet.has('weight') && dynamicFacets.availableWeights.length > 1 && (
+        <div className="border border-[var(--border-subtle)] bg-white">
+          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+            Quy cách / Khối lượng
+          </div>
+          <div className="p-3 flex flex-wrap gap-1.5">
+            {dynamicFacets.availableWeights.slice(0, 8).map((w: string) => {
+              const active = selectedWeight === w;
+              return (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setSelectedWeight(active ? '' : w)}
+                  className={`px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                    active
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  {w}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 4. Mức giá */}
+      {allowedFilterSet.has('price') && (
       <div className="border border-[var(--border-subtle)] bg-white">
         <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
           Mức giá
@@ -369,6 +456,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* 5. Nhóm sản phẩm truyền thống (Phụ) */}
       <div className="border border-[var(--border-subtle)] bg-white">

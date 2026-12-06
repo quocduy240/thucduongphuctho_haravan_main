@@ -1,4 +1,4 @@
-import type { Product, CartItem } from '../types/haravan';
+import type { Product, CartItem } from '../types/commerce';
 import { formatProductTitle } from '../utils/commerceRules';
 import { resolveProductImageSrc } from './catalog';
 

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Cloudflare D1 Catalog Schema (5 Core Tables + R2 Media Keys)
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;

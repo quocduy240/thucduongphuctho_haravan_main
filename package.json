@@ -1,7 +1,7 @@
 {
-  "name": "thucduongphuctho_haravan_main",
+  "name": "thucduongphuctho-commerce",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -10,11 +10,11 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "cf:migrate:local": "npx wrangler d1 migrations apply thucduongphuctho-haravanbackup-db --local",
-    "cf:migrate:remote": "npx wrangler d1 migrations apply thucduongphuctho-haravanbackup-db --remote",
-    "cf:d1:catalog": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0001_haravan_catalog_schema.sql && npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0002_seed_products_and_images.sql",
-    "cf:d1:homepage": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0003_homepage_media_schema_and_seed.sql",
-    "cf:d1:admins": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0004_admin_users_rbac.sql",
+    "cf:migrate:local": "npx wrangler d1 migrations apply thucduongphuctho-db --local",
+    "cf:migrate:remote": "npx wrangler d1 migrations apply thucduongphuctho-db --remote",
+    "cf:d1:catalog": "npx wrangler d1 execute thucduongphuctho-db --remote --file=./d1/0001_phuctho_catalog_schema.sql && npx wrangler d1 execute thucduongphuctho-db --remote --file=./d1/0002_seed_products_and_images.sql",
+    "cf:d1:homepage": "npx wrangler d1 execute thucduongphuctho-db --remote --file=./d1/0003_homepage_media_schema_and_seed.sql",
+    "cf:d1:admins": "npx wrangler d1 execute thucduongphuctho-db --remote --file=./d1/0004_admin_users_rbac.sql",
     "cf:dev": "npm run build && npx wrangler dev",
     "cf:deploy": "npm run build && npx wrangler deploy"
   },

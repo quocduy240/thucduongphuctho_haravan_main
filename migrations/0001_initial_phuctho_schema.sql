@@ -1,6 +1,6 @@
 -- ============================================================================
--- Migration 0001: Haravan Relational Commerce Schema for Cloudflare D1 (SQLite)
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Migration 0001: Phúc Thọ Relational Commerce Schema for Cloudflare D1 (SQLite)
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;

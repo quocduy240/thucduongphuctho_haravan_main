@@ -1,4 +1,4 @@
-name = "thucduongphuctho-haravan-main"
+name = "thucduongphuctho-commerce"
 main = "worker.ts"
 compatibility_date = "2026-04-01"
 
@@ -8,10 +8,10 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*", "/media/*", "/r2/*"]
 
-# 1. Cloudflare D1 Database (Haravan Relational Schema)
+# 1. Cloudflare D1 Database (Phuc Tho Enterprise Commerce Relational Schema)
 [[d1_databases]]
 binding = "DB"
-database_name = "thucduongphuctho-haravanbackup-db"
+database_name = "thucduongphuctho-db"
 database_id = "41721ef3-7398-4204-9ada-43ee8e3bc049"
 migrations_dir = "migrations"
 
@@ -23,4 +23,4 @@ id = "3e7553792d064b7ea305ba7991d91cfd"
 # 3. Cloudflare R2 Bucket (Product Images & Banner Media Assets)
 [[r2_buckets]]
 binding = "R2"
-bucket_name = "thucduongphuctho-haravanbackup-r2"
+bucket_name = "thucduongphuctho-r2"

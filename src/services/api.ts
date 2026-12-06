@@ -10,8 +10,16 @@ import type {
   Customer,
   CustomerAddress,
   AdminUser,
+  AdminRole,
   PaymentMethod,
-} from '../types/haravan';
+  ProductVariant,
+  ProductCombo,
+  ProductReview,
+  InventoryLog,
+  AdminAuditLog,
+  SiteMediaRecord,
+  AdminAnalyticsOverview,
+} from '../types/commerce';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_PROMOTIONS,
@@ -60,7 +68,7 @@ import {
   type HealthArticleRecord,
   type HealthClusterDefinition,
 } from '../data/healthArticles20';
-import type { CartItem } from '../types/haravan';
+import type { CartItem } from '../types/commerce';
 
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
@@ -86,7 +94,7 @@ export interface HomepageMediaApiResponse {
   media_by_slot: Record<string, HomepageMediaItem>;
 }
 
-const CART_STORAGE_KEY = 'phuctho_haravan_cart_v1';
+const CART_STORAGE_KEY = 'phuctho_cart_v1';
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -103,7 +111,7 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   return data as T;
 }
 
-export const HaravanApi = {
+export const PhucThoApi = {
   // Primary Products API (D1 via Cloudflare Worker GET /api/products, fallback to products-catalog.json)
   async getProducts(params?: { collection?: string; q?: string }): Promise<ProductsApiResponse> {
     const qs = new URLSearchParams();
@@ -151,7 +159,7 @@ export const HaravanApi = {
       // Fallback to local static src/data/homepage-media.json
     }
     return {
-      worker: 'thucduongphuctho-haravan-main',
+      worker: 'thucduongphuctho-phuctho-main',
       items: HOMEPAGE_MEDIA_LIST,
       media_by_slot: HOMEPAGE_MEDIA_BY_SLOT,
     };
@@ -240,8 +248,35 @@ export const HaravanApi = {
     product: Product;
     related_products: Product[];
     gift_promotion: Promotion | null;
+    combos?: ProductCombo[];
+    reviews?: ProductReview[];
   }> {
     return fetchJson(`/api/storefront/products/${encodeURIComponent(handle)}`);
+  },
+
+  async lookupOrder(code: string, phone: string): Promise<{ order: Order }> {
+    const qs = new URLSearchParams({ code: code.trim(), phone: phone.trim() });
+    return fetchJson<{ order: Order }>(`/api/storefront/orders/lookup?${qs.toString()}`);
+  },
+
+  async submitProductReview(payload: {
+    product_id: number;
+    customer_name: string;
+    customer_phone?: string;
+    rating?: number;
+    comment: string;
+    is_question?: boolean;
+  }): Promise<{ review: ProductReview; message: string }> {
+    return fetchJson('/api/storefront/reviews', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getCustomerOrders(token: string): Promise<{ orders: Order[] }> {
+    return fetchJson('/api/auth/me/orders', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
   },
 
   async validateProductPromo(productId: number, quantity: number): Promise<PromoValidationResult> {
@@ -372,6 +407,12 @@ export const HaravanApi = {
     });
   },
 
+  async getAdminAnalytics(token: string): Promise<AdminAnalyticsOverview> {
+    return fetchJson('/api/admin/analytics/overview', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
   async createAdminUser(
     token: string,
     payload: {
@@ -379,6 +420,7 @@ export const HaravanApi = {
       email: string;
       phone?: string;
       password: string;
+      role?: AdminRole;
     }
   ): Promise<{ user: AdminUser }> {
     return fetchJson('/api/admin/users', {
@@ -396,6 +438,7 @@ export const HaravanApi = {
       phone?: string;
       password?: string;
       is_active?: boolean;
+      role?: AdminRole;
     }
   ): Promise<{ user: AdminUser }> {
     return fetchJson(`/api/admin/users/${id}`, {
@@ -423,15 +466,27 @@ export const HaravanApi = {
     payload: {
       title: string;
       vendor: string;
+      product_type?: string;
       price: number;
       compare_at_price?: number | null;
+      cost_price?: number;
       sku?: string;
       weight_grams?: number;
       inventory_quantity?: number;
       collection_handle?: string;
+      collection_handles?: string[];
       has_gift_promo?: boolean;
+      gift_min_quantity?: number;
       is_new?: boolean;
       is_best_seller?: boolean;
+      body_html?: string;
+      tags?: string;
+      health_needs?: string;
+      tab_ingredients_html?: string;
+      tab_usage_html?: string;
+      tab_benefits_html?: string;
+      tab_preservation_html?: string;
+      images?: Array<{ src: string; alt_text?: string }>;
     }
   ): Promise<{ product: Product }> {
     return fetchJson('/api/admin/products', {
@@ -447,13 +502,27 @@ export const HaravanApi = {
     payload: Partial<{
       title: string;
       vendor: string;
+      product_type: string;
       price: number;
       compare_at_price: number | null;
+      cost_price: number;
       inventory_quantity: number;
       has_gift_promo: boolean;
+      gift_min_quantity: number;
       is_new: boolean;
       is_best_seller: boolean;
       status: 'active' | 'draft' | 'archived';
+      body_html: string;
+      tags: string;
+      health_needs: string;
+      tab_ingredients_html: string;
+      tab_usage_html: string;
+      tab_benefits_html: string;
+      tab_preservation_html: string;
+      seo_title: string;
+      seo_description: string;
+      collection_handles: string[];
+      images: Array<{ src: string; alt_text?: string }>;
     }>
   ): Promise<{ product: Product }> {
     return fetchJson(`/api/admin/products/${id}`, {
@@ -465,6 +534,85 @@ export const HaravanApi = {
 
   async deleteAdminProduct(token: string, id: number): Promise<{ deleted_id: number }> {
     return fetchJson(`/api/admin/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createAdminVariant(
+    token: string,
+    productId: number,
+    payload: Partial<ProductVariant>
+  ): Promise<{ variant: ProductVariant }> {
+    return fetchJson(`/api/admin/products/${productId}/variants`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminVariant(
+    token: string,
+    variantId: number,
+    payload: Partial<ProductVariant>
+  ): Promise<{ variant: ProductVariant }> {
+    return fetchJson(`/api/admin/variants/${variantId}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdminVariant(token: string, variantId: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/variants/${variantId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminProductCombos(
+    token: string,
+    productId: number,
+    combos: Array<{ companion_product_id: number; bundle_note?: string; discount_percent?: number }>
+  ): Promise<{ combos: ProductCombo[] }> {
+    return fetchJson(`/api/admin/products/${productId}/combos`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ combos }),
+    });
+  },
+
+  async getAdminCollections(token: string): Promise<{ collections: Collection[] }> {
+    return fetchJson('/api/admin/collections', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createAdminCollection(
+    token: string,
+    payload: Partial<Collection>
+  ): Promise<{ collection: Collection }> {
+    return fetchJson('/api/admin/collections', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminCollection(
+    token: string,
+    id: number,
+    payload: Partial<Collection>
+  ): Promise<{ collection: Collection }> {
+    return fetchJson(`/api/admin/collections/${id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdminCollection(token: string, id: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/collections/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -486,9 +634,66 @@ export const HaravanApi = {
       tracking_code: string | null;
       admin_note: string | null;
     }>
-  ): Promise<{ order: Order }> {
+  ): Promise<{ order: Order; auto_restocked_units?: number }> {
     return fetchJson(`/api/admin/orders/${id}`, {
       method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async restockAdminOrder(
+    token: string,
+    id: number
+  ): Promise<{ order: Order; restocked_units: number }> {
+    return fetchJson(`/api/admin/orders/${id}/restock`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminInventory(token: string): Promise<{
+    items: Array<{
+      variant_id: number;
+      product_id: number;
+      product_title: string;
+      product_handle: string;
+      variant_title: string;
+      sku: string;
+      price: number;
+      cost_price: number;
+      inventory_quantity: number;
+      low_stock_threshold: number;
+      is_low_stock: boolean;
+      retail_value: number;
+      cost_value: number;
+    }>;
+    logs: InventoryLog[];
+    summary: {
+      total_skus: number;
+      total_units: number;
+      low_stock_count: number;
+      total_retail_value: number;
+      total_cost_value: number;
+    };
+  }> {
+    return fetchJson('/api/admin/inventory', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async adjustAdminInventory(
+    token: string,
+    payload: {
+      variant_id: number;
+      change_amount: number;
+      reason: string;
+      cost_price?: number;
+      low_stock_threshold?: number;
+    }
+  ): Promise<{ variant: ProductVariant; log: InventoryLog }> {
+    return fetchJson('/api/admin/inventory/adjust', {
+      method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
     });
@@ -509,6 +714,10 @@ export const HaravanApi = {
       min_order_amount: number;
       min_quantity: number;
       discount_value: number;
+      gift_variant_id?: number | null;
+      starts_at?: string;
+      ends_at?: string;
+      usage_limit?: number;
     }
   ): Promise<{ promotion: Promotion }> {
     return fetchJson('/api/admin/promotions', {
@@ -530,8 +739,157 @@ export const HaravanApi = {
     });
   },
 
+  async deleteAdminPromotion(token: string, id: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/promotions/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminCustomers(token: string): Promise<{ customers: Customer[] }> {
+    return fetchJson('/api/admin/customers', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
   async getAdminLeads(token: string): Promise<{ leads: Lead[] }> {
     return fetchJson('/api/admin/leads', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminLead(
+    token: string,
+    id: number,
+    payload: { status?: Lead['status']; admin_note?: string }
+  ): Promise<{ lead: Lead }> {
+    return fetchJson(`/api/admin/leads/${id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminReviews(token: string): Promise<{ reviews: ProductReview[] }> {
+    return fetchJson('/api/admin/reviews', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminReview(
+    token: string,
+    id: number,
+    payload: { is_approved?: number; is_pinned?: number; admin_reply?: string | null }
+  ): Promise<{ review: ProductReview }> {
+    return fetchJson(`/api/admin/reviews/${id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdminReview(token: string, id: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/reviews/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminArticles(token: string): Promise<{ articles: Article[] }> {
+    return fetchJson('/api/admin/articles', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createAdminArticle(token: string, payload: Partial<Article>): Promise<{ article: Article }> {
+    return fetchJson('/api/admin/articles', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminArticle(
+    token: string,
+    id: number,
+    payload: Partial<Article>
+  ): Promise<{ article: Article }> {
+    return fetchJson(`/api/admin/articles/${id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdminArticle(token: string, id: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/articles/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminPages(token: string): Promise<{ pages: StaticPage[] }> {
+    return fetchJson('/api/admin/pages', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminPage(
+    token: string,
+    slug: string,
+    payload: { title?: string; content_html: string }
+  ): Promise<{ page: StaticPage }> {
+    return fetchJson(`/api/admin/pages/${encodeURIComponent(slug)}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminMediaSlots(token: string): Promise<{ items: SiteMediaRecord[] }> {
+    return fetchJson('/api/admin/media-slots', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminMediaSlot(
+    token: string,
+    slotKey: string,
+    payload: Partial<SiteMediaRecord>
+  ): Promise<{ item: SiteMediaRecord }> {
+    return fetchJson(`/api/admin/media-slots/${encodeURIComponent(slotKey)}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async uploadAdminR2Image(
+    token: string,
+    file: File,
+    folder: 'products' | 'banners' | 'articles' | 'media' = 'products'
+  ): Promise<{ url: string; r2_key: string; content_type: string; size: number }> {
+    const qs = new URLSearchParams({
+      folder,
+      filename: file.name || 'image.webp',
+    });
+    const res = await fetch(`/api/admin/r2-upload?${qs.toString()}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': file.type || 'image/webp',
+      },
+      body: file,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `Upload failed (${res.status})`);
+    }
+    return data;
+  },
+
+  async getAdminAuditLogs(token: string): Promise<{ logs: AdminAuditLog[] }> {
+    return fetchJson('/api/admin/audit-logs', {
       headers: { Authorization: `Bearer ${token}` },
     });
   },

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Migration 0003: Seed Multi-Variants, Articles & Store Settings for D1
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
 -- ============================================================================
 
 INSERT OR IGNORE INTO product_variants (id, product_id, title, sku, price, compare_at_price, weight_grams, volume_ml, option1_label, option1_value, inventory_quantity, position) VALUES
@@ -41,5 +41,5 @@ INSERT OR IGNORE INTO articles (id, blog_handle, title, handle, excerpt, body_ht
 
 INSERT OR IGNORE INTO store_settings (key, value_json) VALUES (
   'main',
-  '{"brand_name":"PHÚC THỌ","legal_entity":"HỘ KINH DOANH CỬA HÀNG PHÚC THỌ","business_license":"GPKD số 089185004882 cấp ngày 23/10/2025 tại Phòng Kinh Tế Thành phố Hồ Chí Minh","address":"Ấp 1, Xã Bình Hưng, TP Hồ Chí Minh","hotlines":"0767.518.592 - 0858.816.070","primary_phone":"0767518592","secondary_phone":"0858816070","email":"thucduonghiendaiphuctho@gmail.com","topbar_text":"Liên hệ mua hàng : 0767.518.592 - 0858.816.070 Tư vấn miễn phí - nhiệt tình","slogan":"ĂN LÀNH - HƯỞNG PHÚC - SỐNG THỌ","copyright_text":"Copyright © 2026 PHÚC THỌ. Powered by Haravan","zalo_url":"https://zalo.me/0767518592","messenger_url":"https://m.me/thucduongphuctho"}'
+  '{"brand_name":"PHÚC THỌ","legal_entity":"HỘ KINH DOANH CỬA HÀNG PHÚC THỌ","business_license":"GPKD số 089185004882 cấp ngày 23/10/2025 tại Phòng Kinh Tế Thành phố Hồ Chí Minh","address":"Ấp 1, Xã Bình Hưng, TP Hồ Chí Minh","hotlines":"0767.518.592 - 0858.816.070","primary_phone":"0767518592","secondary_phone":"0858816070","email":"thucduonghiendaiphuctho@gmail.com","topbar_text":"Liên hệ mua hàng : 0767.518.592 - 0858.816.070 Tư vấn miễn phí - nhiệt tình","slogan":"ĂN LÀNH - HƯỞNG PHÚC - SỐNG THỌ","copyright_text":"Copyright © 2026 Thực Dưỡng Hiện Đại Phúc Thọ. Bảo lưu mọi quyền.","zalo_url":"https://zalo.me/0767518592","messenger_url":"https://m.me/thucduongphuctho"}'
 );

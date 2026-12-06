@@ -5,7 +5,7 @@
       "title": "Gạo Sạch Hữu Cơ",
       "handle": "gao-sach-huu-co",
       "description": "Thực dưỡng Phúc Thọ chuyên cung cấp các loại gạo sạch , không thuốc trừ sâu , không chất bảo quản. Mang lại sự an tâm cho người tiêu dùng.",
-      "banner_url": "https://cdn.hstatic.net/files/200000945025/collection/banner_nhom_gao_sach_huu_co_9e42fba928d746afb05711c9f7b0c991.png",
+      "banner_url": "/media/defaults/product-placeholder.svg",
       "parent_id": null,
       "sort_order": 1,
       "is_featured_banner": 1
@@ -15,7 +15,7 @@
       "title": "Ngũ Cốc - Đậu Hạt Sạch Hữu Cơ",
       "handle": "ngu-coc-dau-hat-sach-huu-co",
       "description": "Ngũ cốc đậu hạt sạch trồng thuận tự nhiên, không dùng phân bón hóa học không thuốc trừ sâu",
-      "banner_url": "https://cdn.hstatic.net/files/200000945025/collection/banner_ngu_coc_1920x600_36e6362de36347898f95b57e4afb5b6d.png",
+      "banner_url": "/media/defaults/product-placeholder.svg",
       "parent_id": null,
       "sort_order": 2,
       "is_featured_banner": 0
@@ -55,7 +55,7 @@
       "title": "Thức Uống Dưỡng Sinh",
       "handle": "thuc-uong-duong-sinh",
       "description": "&nbsp;&nbsp;",
-      "banner_url": "https://cdn.hstatic.net/files/200000945025/collection/banner_thuc_uong_duong_sinh_1920x600_6aae114d2516499ab1a7a8f9f2c0a65a.png",
+      "banner_url": "/media/defaults/product-placeholder.svg",
       "parent_id": null,
       "sort_order": 6,
       "is_featured_banner": 1
@@ -65,7 +65,7 @@
       "title": "Thực Phẩm Thực Dưỡng",
       "handle": "thuc-pham-thuc-duong",
       "description": "Tuyển chọn các sản phẩm Thực Phẩm Thực Dưỡng chính hãng tại Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ.",
-      "banner_url": "https://cdn.hstatic.net/files/200000945025/collection/banner_thuc_pham_thuc_duong_b973dd0933274790b8251e8a467e6c08.png",
+      "banner_url": "/media/defaults/product-placeholder.svg",
       "parent_id": null,
       "sort_order": 7,
       "is_featured_banner": 0
@@ -75,7 +75,7 @@
       "title": "Ưu Đãi & Combo Thực Dưỡng",
       "handle": "combo-uu-dai-thuc-duong",
       "description": "Tuyển chọn các sản phẩm thực dưỡng ưu đãi tiết kiệm và liệu trình chăm sóc sức khỏe toàn diện tại Phúc Thọ.",
-      "banner_url": "https://cdn.hstatic.net/files/200000945025/collection/canh-duong-sinh-hoa-tan-cac_thanh_phan_e90faf12af59414086def8795078bb30.png",
+      "banner_url": "/media/defaults/product-placeholder.svg",
       "parent_id": null,
       "sort_order": 8,
       "is_featured_banner": 0
@@ -155,7 +155,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/01.webp",
           "r2_key": "products/bot-nem-rau-cu-tu-nhien-450g-my-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_rau_c__t__nhi_n_c_a_m__a93bed6c13ae4b14a7be8a2ae8365cfa.jpg",
           "alt": "BỘT NÊM RAU CỦ TỰ NHIÊN 450g - MỸ (Gói)",
           "position": 1
         },
@@ -165,7 +164,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/02.webp",
           "r2_key": "products/bot-nem-rau-cu-tu-nhien-450g-my-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_rau_c__t__nhi_n_c_a_m__h2_3d754de455cb4b5d9f0b070189fc16d3.jpg",
           "alt": "BỘT NÊM RAU CỦ TỰ NHIÊN 450g - MỸ (Gói)",
           "position": 2
         }
@@ -214,7 +212,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-dinh-duong-phuc-tho-1kg/01.webp",
           "r2_key": "products/gao-lut-dinh-duong-phuc-tho-1kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_dinh_d__ng_ph_c_th__8dd4c2439b16432da09b5e772095b2ee.jpg",
           "alt": "GẠO LỨT DINH DƯỠNG PHÚC THỌ 1KG",
           "position": 1
         }
@@ -263,7 +260,6 @@
           "variant_id": null,
           "src": "/media/products/dau-dua-duong-sanh-ep-thu-cong-500ml/01.webp",
           "r2_key": "products/dau-dua-duong-sanh-ep-thu-cong-500ml/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/d_u_d_a_d__ng_sinh__p_l_nh_8badbaaa02134c9f865b51ac433f76bb.jpg",
           "alt": "Dầu Dừa Dưỡng Sanh - Ép lạnh - 500ml",
           "position": 1
         }
@@ -312,7 +308,6 @@
           "variant_id": null,
           "src": "/media/products/xich-tieu-dau-song-1-kg/01.webp",
           "r2_key": "products/xich-tieu-dau-song-1-kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_x_ch_ti_u_d_u_34fd033b55254b61809e9c4764cce778.jpg",
           "alt": "Xích Tiểu Đậu Sống (1 kg)",
           "position": 1
         }
@@ -361,7 +356,6 @@
           "variant_id": null,
           "src": "/media/products/nep-cam-nguyen-cam-1kg/01.webp",
           "r2_key": "products/nep-cam-nguyen-cam-1kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/n_p_c_m_11cb3d7ee45e448e9e67adb339afb8b6.jpg",
           "alt": "Nếp Cẩm Nguyên Cám 1kg",
           "position": 1
         },
@@ -371,7 +365,6 @@
           "variant_id": null,
           "src": "/media/products/nep-cam-nguyen-cam-1kg/02.webp",
           "r2_key": "products/nep-cam-nguyen-cam-1kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/n_p_c_m_2_dbf506c62d324b2ca54d261eefac6f4f.jpg",
           "alt": "Nếp Cẩm Nguyên Cám 1kg",
           "position": 2
         }
@@ -420,7 +413,6 @@
           "variant_id": null,
           "src": "/media/products/pho-lut-do-500g/01.webp",
           "r2_key": "products/pho-lut-do-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/ph__g_o_l_t_d__h3_e6d90415833648bca988e026c676f910.jpg",
           "alt": "Phở Lứt Đỏ 500g",
           "position": 1
         },
@@ -430,7 +422,6 @@
           "variant_id": null,
           "src": "/media/products/pho-lut-do-500g/02.webp",
           "r2_key": "products/pho-lut-do-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/ph__g_o_l_t_d__h2_13dfad9960fa4835854406ac23d143c2.jpg",
           "alt": "Phở Lứt Đỏ 500g",
           "position": 2
         }
@@ -479,7 +470,6 @@
           "variant_id": null,
           "src": "/media/products/nu-lut-do-dai-500g/01.webp",
           "r2_key": "products/nu-lut-do-dai-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/nui_l_t_d__61052d9272ba4d73bb49c269b5a7dcf7.jpg",
           "alt": "Nui Lứt Đỏ Dài 500g",
           "position": 1
         },
@@ -489,7 +479,6 @@
           "variant_id": null,
           "src": "/media/products/nu-lut-do-dai-500g/02.webp",
           "r2_key": "products/nu-lut-do-dai-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/nui_s__l_t_d__81a54cb560e54ff7bf136ac9bb52e707.jpg",
           "alt": "Nui Lứt Đỏ Dài 500g",
           "position": 2
         }
@@ -538,7 +527,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-do/01.webp",
           "r2_key": "products/bun-gao-lut-do/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_b_n_l_t_d_-_den_4511eef5b28d4e20b427454e77d1ac03.jpg",
           "alt": "Bún Gạo Lứt Đỏ 500g",
           "position": 1
         },
@@ -548,7 +536,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-do/02.webp",
           "r2_key": "products/bun-gao-lut-do/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_b_n_l_t_d__4d8a55ed6bde498e90c625bb40fcebac.jpg",
           "alt": "Bún Gạo Lứt Đỏ 500g",
           "position": 2
         }
@@ -597,7 +584,6 @@
           "variant_id": null,
           "src": "/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/01.webp",
           "r2_key": "products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/d_u_d__azuki_h_u_c__clavie_42e1341ece1a4bc987aa2f28fe036a01.jpg",
           "alt": "Đậu Đỏ Azuki Hữu Cơ C'Lavie VN ( Xích Tiểu Đậu ) 200g",
           "position": 1
         },
@@ -607,7 +593,6 @@
           "variant_id": null,
           "src": "/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/02.webp",
           "r2_key": "products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/d_u_d__azuki_h_u_c__clavie_h2_0510a36aee544a919e3cec4cd124c9c7.jpg",
           "alt": "Đậu Đỏ Azuki Hữu Cơ C'Lavie VN ( Xích Tiểu Đậu ) 200g",
           "position": 2
         }
@@ -656,7 +641,6 @@
           "variant_id": null,
           "src": "/media/products/duong-mia-huu-co-c-lavie-vn-450g/01.webp",
           "r2_key": "products/duong-mia-huu-co-c-lavie-vn-450g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/d__ng_m_a_h_u_c__c_lavie_450gr_-_h2_24b1c696109b4314a09ef4977088b587.jpg",
           "alt": "Đường Mía Hữu Cơ C'Lavie VN 450g",
           "position": 1
         },
@@ -666,7 +650,6 @@
           "variant_id": null,
           "src": "/media/products/duong-mia-huu-co-c-lavie-vn-450g/02.webp",
           "r2_key": "products/duong-mia-huu-co-c-lavie-vn-450g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/d__ng_m_a_h_u_c__c_lavie_450gr_2946f228561b46f88613f242ab0673a6.png",
           "alt": "Đường Mía Hữu Cơ C'Lavie VN 450g",
           "position": 2
         }
@@ -715,7 +698,6 @@
           "variant_id": null,
           "src": "/media/products/me-den-huu-co-c-lavie-vn-200g/01.webp",
           "r2_key": "products/me-den-huu-co-c-lavie-vn-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m__den_clavie_vn_b777337c9d154d18a03c49f717a8bc49.jpg",
           "alt": "Mè Đen Hữu Cơ C'Lavie VN 200g",
           "position": 1
         },
@@ -725,7 +707,6 @@
           "variant_id": null,
           "src": "/media/products/me-den-huu-co-c-lavie-vn-200g/02.webp",
           "r2_key": "products/me-den-huu-co-c-lavie-vn-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m__den_clavie_vn_h2_566d8c8f70ac41d589e7a198ea5b63ce.jpg",
           "alt": "Mè Đen Hữu Cơ C'Lavie VN 200g",
           "position": 2
         }
@@ -774,7 +755,6 @@
           "variant_id": null,
           "src": "/media/products/dau-nanh-huu-co-c-lavie-vn-450g/01.webp",
           "r2_key": "products/dau-nanh-huu-co-c-lavie-vn-450g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_d_u_n_nh_h_u_c__clavie_450gr_0c357d0d8b6144aa9f97e1ac657414ec.jpg",
           "alt": "Đậu Nành Hữu Cơ C'Lavie VN 450g",
           "position": 1
         },
@@ -784,7 +764,6 @@
           "variant_id": null,
           "src": "/media/products/dau-nanh-huu-co-c-lavie-vn-450g/02.webp",
           "r2_key": "products/dau-nanh-huu-co-c-lavie-vn-450g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_d_u_n_nh_h_u_c__clavie_450gr_h2_22e1ec1b65974ade96795feed91a5472.jpg",
           "alt": "Đậu Nành Hữu Cơ C'Lavie VN 450g",
           "position": 2
         }
@@ -833,7 +812,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-nep-huu-co-c-lavie-vn-450g/01.webp",
           "r2_key": "products/hat-ke-nep-huu-co-c-lavie-vn-450g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__n_p_h_u_c__clavie_450gr_237d4ff3deae4e9381b8f552b875b6a1.jpg",
           "alt": "Hạt Kê Nếp Hữu Cơ C'Lavie VN 450g",
           "position": 1
         },
@@ -843,7 +821,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-nep-huu-co-c-lavie-vn-450g/02.webp",
           "r2_key": "products/hat-ke-nep-huu-co-c-lavie-vn-450g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__n_p_h_u_c__clavie_7fd08217ddbd43cd920fbb487cbb3981.jpg",
           "alt": "Hạt Kê Nếp Hữu Cơ C'Lavie VN 450g",
           "position": 2
         }
@@ -885,7 +862,17 @@
           "position": 1
         }
       ],
-      "images": []
+      "images": [
+        {
+          "id": 1401,
+          "product_id": 14,
+          "variant_id": 1014,
+          "src": "/media/products/hat-lanh-vang-huu-co-c-lavie-200g/01.webp",
+          "r2_key": "products/hat-lanh-vang-huu-co-c-lavie-200g/01.webp",
+          "alt": "Hạt Lanh Vàng Hữu Cơ C'Lavie 200g",
+          "position": 1
+        }
+      ]
     },
     {
       "id": 15,
@@ -930,7 +917,6 @@
           "variant_id": null,
           "src": "/media/products/hat-me-vang-huu-co-c-lavie-200g/01.webp",
           "r2_key": "products/hat-me-vang-huu-co-c-lavie-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_m__v_ng_h_u_c__200gr_7d6ade8c01cf48c290f5dbaa6650f5a1.jpg",
           "alt": "Hạt Mè Vàng Hữu Cơ C'Lavie 200g",
           "position": 1
         },
@@ -940,7 +926,6 @@
           "variant_id": null,
           "src": "/media/products/hat-me-vang-huu-co-c-lavie-200g/02.webp",
           "r2_key": "products/hat-me-vang-huu-co-c-lavie-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_m__v_ng_h_u_c__200gr_h2_38a05176c4bb4b6f805fa04b508f7f02.jpg",
           "alt": "Hạt Mè Vàng Hữu Cơ C'Lavie 200g",
           "position": 2
         }
@@ -989,7 +974,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-nep-huu-co-c-lavie-vn-110g/01.webp",
           "r2_key": "products/hat-ke-nep-huu-co-c-lavie-vn-110g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_nh_h_t_k__n_p_h_u_c__clavie_110gr_623572b5929b4db4898e5172f5709702.jpg",
           "alt": "Hạt Kê Nếp Hữu Cơ C'Lavie VN 110g",
           "position": 1
         },
@@ -999,7 +983,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-nep-huu-co-c-lavie-vn-110g/02.webp",
           "r2_key": "products/hat-ke-nep-huu-co-c-lavie-vn-110g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__n_p_h_u_c__clavie_203a35ef58c14636ae15a8fb5ee002df.jpg",
           "alt": "Hạt Kê Nếp Hữu Cơ C'Lavie VN 110g",
           "position": 2
         }
@@ -1048,7 +1031,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/01.webp",
           "r2_key": "products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__h_u_c__d__t_ch_v__clavie_200gr_83ed2d0305e446808d0efb6e0374bccf.jpg",
           "alt": "Hạt Kê Hữu Cơ Đã Tách Vỏ C'Lavie 200g",
           "position": 1
         },
@@ -1058,7 +1040,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/02.webp",
           "r2_key": "products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__h_u_c__d__t_ch_v__clavie_200gr_h3_e3b544b4e1124aee95cc29314a2f8c73.jpg",
           "alt": "Hạt Kê Hữu Cơ Đã Tách Vỏ C'Lavie 200g",
           "position": 2
         },
@@ -1068,7 +1049,6 @@
           "variant_id": null,
           "src": "/media/products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/03.webp",
           "r2_key": "products/hat-ke-huu-co-da-tach-vo-c-lavie-200g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/h_t_k__h_u_c__d__t_ch_v__clavie_200gr_h2_f7b8fd96cb11420aa436558417c9a1d6.jpg",
           "alt": "Hạt Kê Hữu Cơ Đã Tách Vỏ C'Lavie 200g",
           "position": 3
         }
@@ -1117,7 +1097,6 @@
           "variant_id": null,
           "src": "/media/products/ky-tu-huu-co-c-lavie-170g/01.webp",
           "r2_key": "products/ky-tu-huu-co-c-lavie-170g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/k__t__h_u_c__clavie_170gr_bb92662bfc494bb6a894cb76df483e4d.jpg",
           "alt": "Kỷ Tử Hữu Cơ C'Lavie 170g",
           "position": 1
         },
@@ -1127,7 +1106,6 @@
           "variant_id": null,
           "src": "/media/products/ky-tu-huu-co-c-lavie-170g/02.webp",
           "r2_key": "products/ky-tu-huu-co-c-lavie-170g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/k__t__h_u_c__clavie_170gr_h2_99fcb99fb84b496ea5d1664dcfccd4f4.jpg",
           "alt": "Kỷ Tử Hữu Cơ C'Lavie 170g",
           "position": 2
         }
@@ -1176,7 +1154,6 @@
           "variant_id": null,
           "src": "/media/products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/01.webp",
           "r2_key": "products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m_t_d_a_n__c_c__d_c_h_u_c__vietnipa_-_h_p_10_g_i_-h1_0255b57b0ded464ea8faebe7d4906d57.jpg",
           "alt": "Mật Dừa Nước Cô Đặc Hữu Cơ VIETNIPA - Hộp 10 gói",
           "position": 1
         },
@@ -1186,7 +1163,6 @@
           "variant_id": null,
           "src": "/media/products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/02.webp",
           "r2_key": "products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m_t_d_a_n__c_c__d_c_h_u_c__vietnipa_-_h_p_10_g_i_-h2_a9a58bc3be1a4bb69ce0d94427f19795.jpg",
           "alt": "Mật Dừa Nước Cô Đặc Hữu Cơ VIETNIPA - Hộp 10 gói",
           "position": 2
         },
@@ -1196,7 +1172,6 @@
           "variant_id": null,
           "src": "/media/products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/03.webp",
           "r2_key": "products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m_t_d_a_n__c_c__d_c_h_u_c__vietnipa_-_h_p_10_g_i_-_h4_eca0909d391844be90bd5330930c1334.jpg",
           "alt": "Mật Dừa Nước Cô Đặc Hữu Cơ VIETNIPA - Hộp 10 gói",
           "position": 3
         },
@@ -1206,7 +1181,6 @@
           "variant_id": null,
           "src": "/media/products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/04.webp",
           "r2_key": "products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/m_t_d_a_n__c_c__d_c_h_u_c__vietnipa_-_h_p_10_g_i_-_h3_58570e178ff148ccbe0b3143a229dd03.jpg",
           "alt": "Mật Dừa Nước Cô Đặc Hữu Cơ VIETNIPA - Hộp 10 gói",
           "position": 4
         }
@@ -1255,7 +1229,6 @@
           "variant_id": null,
           "src": "/media/products/nuoc-tuong-dau-den-huu-co-joyspring-210ml/01.webp",
           "r2_key": "products/nuoc-tuong-dau-den-huu-co-joyspring-210ml/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/n__c_t__ng_d_u_den_h_u_c__joyspring_c7a1d64f181b4320952ee2e56877da97.jpg",
           "alt": "Nước Tương Đậu Đen Hữu Cơ JoySpring 210ml",
           "position": 1
         }
@@ -1303,7 +1276,6 @@
           "variant_id": null,
           "src": "/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/01.webp",
           "r2_key": "products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_tui_loc_h_nh_h_p_ngo_i_824f92b8f76b410db0c6a15d32d199e9.jpg",
           "alt": "Trà Rau Củ Túi Lọc ( Canh dưỡng sinh túi lọc 90 gói/Hộp)",
           "position": 1
         },
@@ -1313,7 +1285,6 @@
           "variant_id": null,
           "src": "/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/02.webp",
           "r2_key": "products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_tui_loc_h_nh_trong_h_p_-_g_i_cf4172797a534e0792b15266ad5684f1.jpg",
           "alt": "Trà Rau Củ Túi Lọc ( Canh dưỡng sinh túi lọc 90 gói/Hộp)",
           "position": 2
         },
@@ -1323,7 +1294,6 @@
           "variant_id": null,
           "src": "/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/03.webp",
           "r2_key": "products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_tui_loc_g_i_a86865b893da49418ba6c69eb900a1bb.jpg",
           "alt": "Trà Rau Củ Túi Lọc ( Canh dưỡng sinh túi lọc 90 gói/Hộp)",
           "position": 3
         }
@@ -1371,7 +1341,6 @@
           "variant_id": null,
           "src": "/media/products/ca-phe-huu-co-robusta-500gr/01.webp",
           "r2_key": "products/ca-phe-huu-co-robusta-500gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/c__ph__th_i_d_c_robusta_8a4df04c9688429fae5005f9d6681612.jpg",
           "alt": "Cà Phê Hữu Cơ Robusta 500gr",
           "position": 1
         }
@@ -1420,7 +1389,6 @@
           "variant_id": null,
           "src": "/media/products/muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g/01.webp",
           "r2_key": "products/muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mu_i_h_ng_himalaya_xay_nhuyen_vipep_h__nh_a_500g_1969996360c84a03b3b0144b564c1c3b.jpg",
           "alt": "Muối Hồng Himalaya Xay Nhuyễn Vipep Hũ Nhựa 500g",
           "position": 1
         },
@@ -1430,7 +1398,6 @@
           "variant_id": null,
           "src": "/media/products/muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g/02.webp",
           "r2_key": "products/muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mu_i_h_ng_himalaya_xay_nhuyen_vipep_h__nh_a_500g_h2__7746e44602894c33a42d7563da20aa53.jpg",
           "alt": "Muối Hồng Himalaya Xay Nhuyễn Vipep Hũ Nhựa 500g",
           "position": 2
         }
@@ -1479,7 +1446,6 @@
           "variant_id": null,
           "src": "/media/products/muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g/01.webp",
           "r2_key": "products/muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mu_i_h_ng_himalaya_nguy_n_h_t_vipep_h__nh_a_500g_266dc38f4a334637a4caaf9daafa9667.jpg",
           "alt": "Muối Hồng Himalaya Nguyên Hạt Vipep Hũ Nhựa 500g",
           "position": 1
         },
@@ -1489,7 +1455,6 @@
           "variant_id": null,
           "src": "/media/products/muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g/02.webp",
           "r2_key": "products/muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mu_i_h_ng_himalaya_nguy_n_h_t_vipep_h__nh_a_500g_h2_45d1474e80084eeca0d8d27f4f781f6e.jpg",
           "alt": "Muối Hồng Himalaya Nguyên Hạt Vipep Hũ Nhựa 500g",
           "position": 2
         }
@@ -1541,7 +1506,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/01.webp",
           "r2_key": "products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_ng__c_c_tami_kh_ng_d__ng_900gr_h2_98d53216a272437ca71adf0b786e7b61.jpg",
           "alt": "Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)",
           "position": 1
         },
@@ -1551,7 +1515,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/02.webp",
           "r2_key": "products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-nay-mam-khong-duong-3_523cecb037b4457c94a57f0e2af1e939.png",
           "alt": "Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)",
           "position": 2
         },
@@ -1561,7 +1524,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/03.webp",
           "r2_key": "products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_ng__c_c_tami_kh_ng_d__ng_900gr_af7c0672b98a48fc83c94abe65fc8e2a.jpg",
           "alt": "Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)",
           "position": 3
         },
@@ -1571,7 +1533,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/04.webp",
           "r2_key": "products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_ng__c_c_tami_kh_ng_d__ng_900gr_h3_75d8b746b8a64b0395d0588a50bf79f4.jpg",
           "alt": "Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)",
           "position": 4
         }
@@ -1621,7 +1582,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-tao-bien-hu-350gr/01.webp",
           "r2_key": "products/bot-nem-tao-bien-hu-350gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_t_o_bi_n_-_h_p_350gr_-_2_fbe4a209456c4b209177c721167fb29c.jpg",
           "alt": "Bột Nêm Tảo Biển hũ 350gr",
           "position": 1
         },
@@ -1631,7 +1591,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-tao-bien-hu-350gr/02.webp",
           "r2_key": "products/bot-nem-tao-bien-hu-350gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_nem_tao_bien_350g_mat_sau_1_e2b5f3d84c9f48728bb1203c1f65d0b7.png",
           "alt": "Bột Nêm Tảo Biển hũ 350gr",
           "position": 2
         },
@@ -1641,7 +1600,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-tao-bien-hu-350gr/03.webp",
           "r2_key": "products/bot-nem-tao-bien-hu-350gr/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_nem_tao_bien_350g_mat_sau_2_f66ae43eb4d5400c8f39b21fabc35867.png",
           "alt": "Bột Nêm Tảo Biển hũ 350gr",
           "position": 3
         }
@@ -1691,7 +1649,6 @@
           "variant_id": null,
           "src": "/media/products/bot-san-day-460gr/01.webp",
           "r2_key": "products/bot-san-day-460gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_san_day_hop_460g_02ad9e9ad37641259ac252e18a3ae7eb.png",
           "alt": "Bột Sắn Dây 460gr",
           "position": 1
         },
@@ -1701,7 +1658,6 @@
           "variant_id": null,
           "src": "/media/products/bot-san-day-460gr/02.webp",
           "r2_key": "products/bot-san-day-460gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_san_day_hop_460g_n_m_81c53006da1d423ba6a3f004937b1eb4.png",
           "alt": "Bột Sắn Dây 460gr",
           "position": 2
         },
@@ -1711,7 +1667,6 @@
           "variant_id": null,
           "src": "/media/products/bot-san-day-460gr/03.webp",
           "r2_key": "products/bot-san-day-460gr/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_san_day_hop_460g_mat_ben_1_55eda35e3a1c4f7aa195c1f8f8690d28.png",
           "alt": "Bột Sắn Dây 460gr",
           "position": 3
         },
@@ -1721,7 +1676,6 @@
           "variant_id": null,
           "src": "/media/products/bot-san-day-460gr/04.webp",
           "r2_key": "products/bot-san-day-460gr/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_san_day_hop_460g_mat_ben_2_77f83bb8aa6744fc946b7c297ca5cfae.png",
           "alt": "Bột Sắn Dây 460gr",
           "position": 4
         }
@@ -1774,7 +1728,6 @@
           "variant_id": null,
           "src": "/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/01.webp",
           "r2_key": "products/nhan-ban-tu-bot-nem-nguu-bang-1kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_ng_u_b_ng_1_kg_13f6cfd1656f4364beb9cacad671ea65.jpg",
           "alt": "Bột Nêm Ngưu Báng 1kg",
           "position": 1
         },
@@ -1784,7 +1737,6 @@
           "variant_id": null,
           "src": "/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/02.webp",
           "r2_key": "products/nhan-ban-tu-bot-nem-nguu-bang-1kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_ng_u_b_ng_1_kg_h2_0139e37bebc143ed8ed91fd02d0b728a.jpg",
           "alt": "Bột Nêm Ngưu Báng 1kg",
           "position": 2
         },
@@ -1794,7 +1746,6 @@
           "variant_id": null,
           "src": "/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/03.webp",
           "r2_key": "products/nhan-ban-tu-bot-nem-nguu-bang-1kg/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/b_t_n_m_ng_u_b_ng_1_kg_h3_cb01f4d5d7d34446a8caeddf1e2a8f04.jpg",
           "alt": "Bột Nêm Ngưu Báng 1kg",
           "position": 3
         }
@@ -1844,7 +1795,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-green-300gr/01.webp",
           "r2_key": "products/bot-ngu-coc-tami-green-300gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tami_greens_h1_1e9df5a7b521442295bec355ec7e9f95.jpg",
           "alt": "Bột Ngũ Cốc Tami Green 300gr",
           "position": 1
         },
@@ -1854,7 +1804,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-green-300gr/02.webp",
           "r2_key": "products/bot-ngu-coc-tami-green-300gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tami_greens_h2_fc4224906e464b0e888b4ece56a58e85.jpg",
           "alt": "Bột Ngũ Cốc Tami Green 300gr",
           "position": 2
         },
@@ -1864,7 +1813,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-green-300gr/03.webp",
           "r2_key": "products/bot-ngu-coc-tami-green-300gr/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tami_greens_h3_b75136fc76f646c398e963acaefbbdd0.jpg",
           "alt": "Bột Ngũ Cốc Tami Green 300gr",
           "position": 3
         },
@@ -1874,7 +1822,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-green-300gr/04.webp",
           "r2_key": "products/bot-ngu-coc-tami-green-300gr/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tami_greens_h4-_t_i_nh__adae3b87ae8e467abc05bcfd290d8ae7.jpg",
           "alt": "Bột Ngũ Cốc Tami Green 300gr",
           "position": 4
         }
@@ -1925,7 +1872,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-nau-2kg/01.webp",
           "r2_key": "products/gao-lut-nau-2kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/gao_lut_nau_co_may_2kg_-_1_f8afebac7cae4ae692726fecd88c2038.png",
           "alt": "GẠO LỨT NÂU NGUYÊN CÁM (2KG)",
           "position": 1
         },
@@ -1935,7 +1881,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-nau-2kg/02.webp",
           "r2_key": "products/gao-lut-nau-2kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_n_u_organic_-_2kg_c__may_4e54dc657b5b4d5b85b377729132e0c3.jpg",
           "alt": "GẠO LỨT NÂU NGUYÊN CÁM (2KG)",
           "position": 2
         },
@@ -1945,7 +1890,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-nau-2kg/03.webp",
           "r2_key": "products/gao-lut-nau-2kg/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_n_u_organic_-_2kg_c__may__h2_adfadaf402874fb692c16b9c2220112f.jpg",
           "alt": "GẠO LỨT NÂU NGUYÊN CÁM (2KG)",
           "position": 3
         },
@@ -1955,7 +1899,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-nau-2kg/04.webp",
           "r2_key": "products/gao-lut-nau-2kg/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_n_u_organic_-_2kg_c__may__h3_0fc136b6448a4cd68ed2339ecc7e07e0.jpg",
           "alt": "GẠO LỨT NÂU NGUYÊN CÁM (2KG)",
           "position": 4
         }
@@ -2004,7 +1947,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-den-huyen-ngoc-2kg/01.webp",
           "r2_key": "products/gao-lut-den-huyen-ngoc-2kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_den_huy_n_ng_c_2_kg_c__may_h5_7f5cb1685b674eeba6e6b2d043aa66ce.jpg",
           "alt": "Gạo Lứt Đen Huyền Ngọc (2kg)",
           "position": 1
         },
@@ -2014,7 +1956,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-den-huyen-ngoc-2kg/02.webp",
           "r2_key": "products/gao-lut-den-huyen-ngoc-2kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_den_huy_n_ng_c_2_kg_c__may_h6_390b9aec43af43ea9efdbd60429339e8.jpg",
           "alt": "Gạo Lứt Đen Huyền Ngọc (2kg)",
           "position": 2
         },
@@ -2024,7 +1965,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-den-huyen-ngoc-2kg/03.webp",
           "r2_key": "products/gao-lut-den-huyen-ngoc-2kg/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_den_huy_n_ng_c_2_kg_c__may_h4_c16db227c4b24ebfa93a58197bbd6b52.jpg",
           "alt": "Gạo Lứt Đen Huyền Ngọc (2kg)",
           "position": 3
         },
@@ -2034,7 +1974,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-den-huyen-ngoc-2kg/04.webp",
           "r2_key": "products/gao-lut-den-huyen-ngoc-2kg/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_den_huy_n_ng_c_2_kg_c__may_h3_3731c683c37e44fa84b8ddd2cdb307fd.jpg",
           "alt": "Gạo Lứt Đen Huyền Ngọc (2kg)",
           "position": 4
         },
@@ -2044,7 +1983,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-den-huyen-ngoc-2kg/05.webp",
           "r2_key": "products/gao-lut-den-huyen-ngoc-2kg/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/g_o_l_t_den_huy_n_ng_c_2_kg_c__may_h2_88d88af860d0405d82a220c09967e6fc.jpg",
           "alt": "Gạo Lứt Đen Huyền Ngọc (2kg)",
           "position": 5
         }
@@ -2096,7 +2034,6 @@
           "variant_id": null,
           "src": "/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/01.webp",
           "r2_key": "products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_hoa_tan_adb7713629ac4e95b51f3eab8c091863.jpg",
           "alt": "Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )",
           "position": 1
         },
@@ -2106,7 +2043,6 @@
           "variant_id": null,
           "src": "/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/02.webp",
           "r2_key": "products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_hoa_tan_nguyen_hop_1ce11c26fc6641fda73c9120c38a8f66.jpg",
           "alt": "Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )",
           "position": 2
         },
@@ -2116,7 +2052,6 @@
           "variant_id": null,
           "src": "/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/03.webp",
           "r2_key": "products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_hoa_tan_h2_6d13b36968a04d44869eca3c26928759.jpg",
           "alt": "Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )",
           "position": 3
         },
@@ -2126,7 +2061,6 @@
           "variant_id": null,
           "src": "/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/04.webp",
           "r2_key": "products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_duong_sinh_hoa_tan_-_h_nh_trong_h_p_c__nhi_u_g_i_trong_nhieu_ngan_c070218f06074342823778a05d2af749.jpg",
           "alt": "Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )",
           "position": 4
         }
@@ -2175,7 +2109,6 @@
           "variant_id": null,
           "src": "/media/products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/01.webp",
           "r2_key": "products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/diem_mach_quinoa_trang_huu_co_clavie_200g_mat_truoc_e3d469c376cc465b8bf15e0f7cad82dc.png",
           "alt": "Hạt Diêm Mạch Quinoa Trắng Hữu Cơ C'Lavie 200gr",
           "position": 1
         },
@@ -2185,7 +2118,6 @@
           "variant_id": null,
           "src": "/media/products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/02.webp",
           "r2_key": "products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/diem_mach_quinoa_trang_huu_co_clavie_200g_mat_sau_e758fdcd2a394fc6852b55a2a99b7cb3.png",
           "alt": "Hạt Diêm Mạch Quinoa Trắng Hữu Cơ C'Lavie 200gr",
           "position": 2
         },
@@ -2195,7 +2127,6 @@
           "variant_id": null,
           "src": "/media/products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/03.webp",
           "r2_key": "products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/diem_mach_quinoa_trang_huu_co_clavie_200g_hdsd_a3bc30caa26347b7b03c57ad87db46d1.png",
           "alt": "Hạt Diêm Mạch Quinoa Trắng Hữu Cơ C'Lavie 200gr",
           "position": 3
         },
@@ -2205,7 +2136,6 @@
           "variant_id": null,
           "src": "/media/products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/04.webp",
           "r2_key": "products/hat-diem-mach-quinoa-trang-huu-co-c-lavie-200gr/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/diem_mach_quinoa_trang_huu_co_clavie_200g_mo_ta_8e0796065bf2485eafaa620619149a22.png",
           "alt": "Hạt Diêm Mạch Quinoa Trắng Hữu Cơ C'Lavie 200gr",
           "position": 4
         }
@@ -2257,7 +2187,6 @@
           "variant_id": null,
           "src": "/media/products/yen-mach-can-mong-huu-co-markal-500g/01.webp",
           "r2_key": "products/yen-mach-can-mong-huu-co-markal-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/yen-mach-can-mong-huu-co-markal-500g-2_308f181fe87c4d4381361021b9053af8.jpg",
           "alt": "Yến Mạch Cán Mỏng Hữu Cơ Markal 500g",
           "position": 1
         },
@@ -2267,7 +2196,6 @@
           "variant_id": null,
           "src": "/media/products/yen-mach-can-mong-huu-co-markal-500g/02.webp",
           "r2_key": "products/yen-mach-can-mong-huu-co-markal-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/yen-mach-can-mong-huu-co-markal-500g_2b13230cdfd84941a178b34ec0fb09bd.jpg",
           "alt": "Yến Mạch Cán Mỏng Hữu Cơ Markal 500g",
           "position": 2
         },
@@ -2277,7 +2205,6 @@
           "variant_id": null,
           "src": "/media/products/yen-mach-can-mong-huu-co-markal-500g/03.webp",
           "r2_key": "products/yen-mach-can-mong-huu-co-markal-500g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/yen_mach_can_mong_huu_co_markal_500g_-_h_nh_m__t__sp_8c45d2eeebd94f03b5953556934e377e.png",
           "alt": "Yến Mạch Cán Mỏng Hữu Cơ Markal 500g",
           "position": 3
         }
@@ -2325,7 +2252,6 @@
           "variant_id": null,
           "src": "/media/products/tra-la-sen-20-goi/01.webp",
           "r2_key": "products/tra-la-sen-20-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tra_la_sen_1_1f5bec4ee1cd40d2b8863adacaeb2eb0.png",
           "alt": "Trà Lá Sen (20 gói)",
           "position": 1
         },
@@ -2335,7 +2261,6 @@
           "variant_id": null,
           "src": "/media/products/tra-la-sen-20-goi/02.webp",
           "r2_key": "products/tra-la-sen-20-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/tra_la_sen_2_53ae376e2c234588a9d599c056726774.png",
           "alt": "Trà Lá Sen (20 gói)",
           "position": 2
         }
@@ -2385,7 +2310,6 @@
           "variant_id": null,
           "src": "/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/01.webp",
           "r2_key": "products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/nuoc-tuong-huu-co-it-muoi-joyspring-210ml_50b86a4429d5401fbc6cb4169f1a04dc.png",
           "alt": "Nước tương hữu cơ ít muối JoySpring 210ml",
           "position": 1
         },
@@ -2395,7 +2319,6 @@
           "variant_id": null,
           "src": "/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/02.webp",
           "r2_key": "products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/nuoc-tuong-huu-co-it-muoi-joyspring-210mlb-2_e1ad948669b14639b81155e24c650781.png",
           "alt": "Nước tương hữu cơ ít muối JoySpring 210ml",
           "position": 2
         }
@@ -2444,7 +2367,6 @@
           "variant_id": null,
           "src": "/media/products/mi-spaghetti-trang-huu-co-markal-500gr/01.webp",
           "r2_key": "products/mi-spaghetti-trang-huu-co-markal-500gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mi_spaghetti_trang_huu_co_markal_500gr_e197a04cbaeb4a249a04f90b7c8ddbda.png",
           "alt": "Mì Spaghetti Trắng Hữu Cơ Markal 500gr",
           "position": 1
         },
@@ -2454,7 +2376,6 @@
           "variant_id": null,
           "src": "/media/products/mi-spaghetti-trang-huu-co-markal-500gr/02.webp",
           "r2_key": "products/mi-spaghetti-trang-huu-co-markal-500gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/mi_spaghetti_trang_huu_co_markal_500gr_-_1_164fc58c31fc4bc994dde13eb5237998.png",
           "alt": "Mì Spaghetti Trắng Hữu Cơ Markal 500gr",
           "position": 2
         }
@@ -2503,7 +2424,6 @@
           "variant_id": null,
           "src": "/media/products/giam-tao-huu-co-bragg-473ml/01.webp",
           "r2_key": "products/giam-tao-huu-co-bragg-473ml/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/giam-tao-huu-co-bragg-473ml-mat-truoc_85718209c4794e1b9ca6c5e6649c24a3.png",
           "alt": "Giấm Táo Hữu Cơ Bragg 473ml",
           "position": 1
         },
@@ -2513,7 +2433,6 @@
           "variant_id": null,
           "src": "/media/products/giam-tao-huu-co-bragg-473ml/02.webp",
           "r2_key": "products/giam-tao-huu-co-bragg-473ml/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/giam-tao-huu-co-bragg-473-mat-sau-2_c602bece431041629193a9985d1657dc.png",
           "alt": "Giấm Táo Hữu Cơ Bragg 473ml",
           "position": 2
         },
@@ -2523,7 +2442,6 @@
           "variant_id": null,
           "src": "/media/products/giam-tao-huu-co-bragg-473ml/03.webp",
           "r2_key": "products/giam-tao-huu-co-bragg-473ml/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/giam-tao-huu-co-bragg-473-mat-sau-1_25f7fa5768584743a2299694387d4b74.png",
           "alt": "Giấm Táo Hữu Cơ Bragg 473ml",
           "position": 3
         }
@@ -2572,7 +2490,6 @@
           "variant_id": null,
           "src": "/media/products/gao-trang-st25-loai-6-thang-tui-5kg/01.webp",
           "r2_key": "products/gao-trang-st25-loai-6-thang-tui-5kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/gao-st25-tui_5kg_e86d00fe970e4d1f95857e8693370e0d.jpg",
           "alt": "Gạo Trắng ST25 loại 6 tháng - túi 5kg",
           "position": 1
         },
@@ -2582,7 +2499,6 @@
           "variant_id": null,
           "src": "/media/products/gao-trang-st25-loai-6-thang-tui-5kg/02.webp",
           "r2_key": "products/gao-trang-st25-loai-6-thang-tui-5kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/gao-st25-tui_5kg_mat_sau_9c33887ecf0145c5a2046797013707d9.jpg",
           "alt": "Gạo Trắng ST25 loại 6 tháng - túi 5kg",
           "position": 2
         },
@@ -2592,7 +2508,6 @@
           "variant_id": null,
           "src": "/media/products/gao-trang-st25-loai-6-thang-tui-5kg/03.webp",
           "r2_key": "products/gao-trang-st25-loai-6-thang-tui-5kg/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chen_gao_trang_st25_03f86ee2532244689946d4f4440508f2.jpg",
           "alt": "Gạo Trắng ST25 loại 6 tháng - túi 5kg",
           "position": 3
         }
@@ -2644,7 +2559,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-tim-than-export-1kg/01.webp",
           "r2_key": "products/gao-lut-tim-than-export-1kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/z6976643432747_56ca60713156e0633d222e222b7df592_3c122cf12fd44747bdf022883d5f6c96.jpg",
           "alt": "Gạo lứt tím than Export - 1kg",
           "position": 1
         },
@@ -2654,7 +2568,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-tim-than-export-1kg/02.webp",
           "r2_key": "products/gao-lut-tim-than-export-1kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/z6976643436760_903fd52fccbd34080ae6471dff074f47_4ee73cf7b8d144c5884d394097aa82f6.jpg",
           "alt": "Gạo lứt tím than Export - 1kg",
           "position": 2
         }
@@ -2706,7 +2619,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-st25-export-tui-2kg/01.webp",
           "r2_key": "products/gao-lut-st25-export-tui-2kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/z6976643426929_734a2f255f3a2659d48a71e2b88d5c5f_a27cd306268a46a69abf2d2930913153.jpg",
           "alt": "Gạo Lứt ST25 Export - túi 2kg",
           "position": 1
         },
@@ -2716,7 +2628,6 @@
           "variant_id": null,
           "src": "/media/products/gao-lut-st25-export-tui-2kg/02.webp",
           "r2_key": "products/gao-lut-st25-export-tui-2kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/gao-lut-st25_e566ad2b9a9f48ad97ab78c881c30e40.png",
           "alt": "Gạo Lứt ST25 Export - túi 2kg",
           "position": 2
         }
@@ -2765,7 +2676,6 @@
           "variant_id": null,
           "src": "/media/products/dau-trang-kidney-huu-co-clavievn-200g/01.webp",
           "r2_key": "products/dau-trang-kidney-huu-co-clavievn-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-trang-kydney-clavie-200g-mat-truoc_ee098b8d167141668f35ea78ad2ec0d0.png",
           "alt": "Đậu Trắng Kidney Hữu Cơ CLavieVN 200g",
           "position": 1
         },
@@ -2775,7 +2685,6 @@
           "variant_id": null,
           "src": "/media/products/dau-trang-kidney-huu-co-clavievn-200g/02.webp",
           "r2_key": "products/dau-trang-kidney-huu-co-clavievn-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-trang-kydney-clavie-200g-hdsd_b50552f727f84056b3a2718156d0dcd4.png",
           "alt": "Đậu Trắng Kidney Hữu Cơ CLavieVN 200g",
           "position": 2
         },
@@ -2785,7 +2694,6 @@
           "variant_id": null,
           "src": "/media/products/dau-trang-kidney-huu-co-clavievn-200g/03.webp",
           "r2_key": "products/dau-trang-kidney-huu-co-clavievn-200g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-trang-kydney-clavie-200g-2_eae40c7aa2f44606813e308506bf7689.png",
           "alt": "Đậu Trắng Kidney Hữu Cơ CLavieVN 200g",
           "position": 3
         }
@@ -2836,7 +2744,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-huu-co-c-lavie-200g/01.webp",
           "r2_key": "products/dau-lang-do-huu-co-c-lavie-200g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-lang-do-huu-co-clavie-200g-mat-truoc_b8f34d299a8745a3a9f207bc8f9e10ac.jpg",
           "alt": "Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g",
           "position": 1
         },
@@ -2846,7 +2753,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-huu-co-c-lavie-200g/02.webp",
           "r2_key": "products/dau-lang-do-huu-co-c-lavie-200g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-lang-do-huu-co-clavie-200g-loi-ich_c9571d55540e4fac89519f31467f6d83.jpg",
           "alt": "Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g",
           "position": 2
         },
@@ -2856,7 +2762,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-huu-co-c-lavie-200g/03.webp",
           "r2_key": "products/dau-lang-do-huu-co-c-lavie-200g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-lang-do-huu-co-clavie-200g-hdsd-2_3fdcac22e8814bd3b2aff5be50b7572f.jpg",
           "alt": "Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g",
           "position": 3
         },
@@ -2866,7 +2771,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-huu-co-c-lavie-200g/04.webp",
           "r2_key": "products/dau-lang-do-huu-co-c-lavie-200g/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-lang-do-huu-co-clavie-200g-hdsd_8069b6eab9e1478a883aee1ac39becc4.jpg",
           "alt": "Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g",
           "position": 4
         }
@@ -2915,7 +2819,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/01.webp",
           "r2_key": "products/dau-lang-do-cam-san-ho-huu-co-markal-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau_lang_do_cam_san_ho_markal_500g_mat_truoc_4f651e336a7c4aff8e0e43719999430f.png",
           "alt": "Đậu Lăng Đỏ Cam San Hô Hữu Cơ Markal 500g",
           "position": 1
         },
@@ -2925,7 +2828,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/02.webp",
           "r2_key": "products/dau-lang-do-cam-san-ho-huu-co-markal-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau_lang_do_cam_san_ho_markal_500g_mat_sau_a126369499db4adeaa76495150af1f7b.png",
           "alt": "Đậu Lăng Đỏ Cam San Hô Hữu Cơ Markal 500g",
           "position": 2
         },
@@ -2935,7 +2837,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/03.webp",
           "r2_key": "products/dau-lang-do-cam-san-ho-huu-co-markal-500g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau_lang_do_cam_san_ho_markal_500g_mat_ben_2_5db236422a6b408cb22042e32dd5588b.png",
           "alt": "Đậu Lăng Đỏ Cam San Hô Hữu Cơ Markal 500g",
           "position": 3
         },
@@ -2945,7 +2846,6 @@
           "variant_id": null,
           "src": "/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/04.webp",
           "r2_key": "products/dau-lang-do-cam-san-ho-huu-co-markal-500g/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau_lang_do_cam_san_ho_markal_500g_mat_ben_1_275ee2cf5fdb4172b8ccc662d1a2cb0e.png",
           "alt": "Đậu Lăng Đỏ Cam San Hô Hữu Cơ Markal 500g",
           "position": 4
         }
@@ -2997,7 +2897,6 @@
           "variant_id": null,
           "src": "/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/01.webp",
           "r2_key": "products/dau-ha-lan-huu-co-markal-xanh-vang-500g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-ha-lan-huu-co-markal-xanh-vang-500g-mat-truoc_bb019b47ff554c96b8995e4379867ab6.png",
           "alt": "ĐẬU HÀ LAN HỮU CƠ MARKAL (xanh & vàng ) 500G",
           "position": 1
         },
@@ -3007,7 +2906,6 @@
           "variant_id": null,
           "src": "/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/02.webp",
           "r2_key": "products/dau-ha-lan-huu-co-markal-xanh-vang-500g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-ha-lan-huu-co-markal-xanh-vang-500g-mat-sau_a7a7e845a2244abba20ad2946287318f.png",
           "alt": "ĐẬU HÀ LAN HỮU CƠ MARKAL (xanh & vàng ) 500G",
           "position": 2
         },
@@ -3017,7 +2915,6 @@
           "variant_id": null,
           "src": "/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/03.webp",
           "r2_key": "products/dau-ha-lan-huu-co-markal-xanh-vang-500g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/dau-ha-lan-huu-co-markal-xanh-vang-500g-mat_ben_5c64d1e58cba4c2d87463e9cace7dac6.png",
           "alt": "ĐẬU HÀ LAN HỮU CƠ MARKAL (xanh & vàng ) 500G",
           "position": 3
         }
@@ -3065,7 +2962,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-tam-minh-goi-50g/01.webp",
           "r2_key": "products/chao-yen-mach-tam-minh-goi-50g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi--tam-minh-foods-1_876a1fce62f2478e962b53eb9d381d8d.jpg",
           "alt": "Cháo Yến Mạch Tâm Minh Gói 50g",
           "position": 1
         },
@@ -3075,7 +2971,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-tam-minh-goi-50g/02.webp",
           "r2_key": "products/chao-yen-mach-tam-minh-goi-50g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi-tam-minh-foods-poster-4_4dd4390195784911b4afc2ccdaf4d17f.png",
           "alt": "Cháo Yến Mạch Tâm Minh Gói 50g",
           "position": 2
         },
@@ -3085,7 +2980,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-tam-minh-goi-50g/03.webp",
           "r2_key": "products/chao-yen-mach-tam-minh-goi-50g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi-tam-minh-foods-poster-2_eff40c9d6eed497b82d0d6e49c3197f3.png",
           "alt": "Cháo Yến Mạch Tâm Minh Gói 50g",
           "position": 3
         },
@@ -3095,7 +2989,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-tam-minh-goi-50g/04.webp",
           "r2_key": "products/chao-yen-mach-tam-minh-goi-50g/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi-tam-minh-foods-poster-3_0c87d8699a7144b49d842d3c5d83ae51.png",
           "alt": "Cháo Yến Mạch Tâm Minh Gói 50g",
           "position": 4
         },
@@ -3105,7 +2998,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-tam-minh-goi-50g/05.webp",
           "r2_key": "products/chao-yen-mach-tam-minh-goi-50g/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi--tam-minh-foods-5_828e159f6ee944ef86d559380842bc5a.jpg",
           "alt": "Cháo Yến Mạch Tâm Minh Gói 50g",
           "position": 5
         }
@@ -3153,7 +3045,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-ly/01.webp",
           "r2_key": "products/chao-yen-mach-ly/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-ly-moi_5db171d1bb864079b53e3b7b0b764bed.jpg",
           "alt": "Cháo Yến Mạch - ly 43gr",
           "position": 1
         },
@@ -3163,7 +3054,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-ly/02.webp",
           "r2_key": "products/chao-yen-mach-ly/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao_yen_mach_ly_mat_sau_bd9723b5a97f4b60ab0e0c6d2846245e.png",
           "alt": "Cháo Yến Mạch - ly 43gr",
           "position": 2
         },
@@ -3173,7 +3063,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-ly/03.webp",
           "r2_key": "products/chao-yen-mach-ly/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi-tam-minh-foods-poster-4_f47b5eab66d346aa944feee0bbebe736.png",
           "alt": "Cháo Yến Mạch - ly 43gr",
           "position": 3
         },
@@ -3183,7 +3072,6 @@
           "variant_id": null,
           "src": "/media/products/chao-yen-mach-ly/04.webp",
           "r2_key": "products/chao-yen-mach-ly/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-mach-goi-tam-minh-foods-poster-3_bb3f707a3cf14875957c90aa39bb6d24.png",
           "alt": "Cháo Yến Mạch - ly 43gr",
           "position": 4
         }
@@ -3233,7 +3121,6 @@
           "variant_id": null,
           "src": "/media/products/chao-gao-lut-rong-bien-45gr/01.webp",
           "r2_key": "products/chao-gao-lut-rong-bien-45gr/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-yen-gao-lut-rong-bien-tam-minh-foods_77f9d4d28aa842fc9b4f14e5e3d07f54.jpg",
           "alt": "Cháo Gạo Lứt Rong Biển - Ly 45gr",
           "position": 1
         },
@@ -3243,7 +3130,6 @@
           "variant_id": null,
           "src": "/media/products/chao-gao-lut-rong-bien-45gr/02.webp",
           "r2_key": "products/chao-gao-lut-rong-bien-45gr/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-gao-lut-rong-bien-an-lien-3_8b7293f3a2b54fc1ab05fe246fcb9c53.jpg",
           "alt": "Cháo Gạo Lứt Rong Biển - Ly 45gr",
           "position": 2
         },
@@ -3253,7 +3139,6 @@
           "variant_id": null,
           "src": "/media/products/chao-gao-lut-rong-bien-45gr/03.webp",
           "r2_key": "products/chao-gao-lut-rong-bien-45gr/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/chao-gao-lut-rong-bien-an-lien-1_5d716c883f8b46e897e254989ceb9c68.jpg",
           "alt": "Cháo Gạo Lứt Rong Biển - Ly 45gr",
           "position": 3
         }
@@ -3301,7 +3186,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/01.webp",
           "r2_key": "products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bun-gao-lut-ngon-va-thon-rau-cu-hat-ngu-coc_f18b272f0c344145b9124b996b961e27.png",
           "alt": "Bún Gạo Lứt Ăn Liền - vị rau củ hạt ngũ cốc",
           "position": 1
         },
@@ -3311,7 +3195,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/02.webp",
           "r2_key": "products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bun-gao-lut-an-lien-ngon-va-thon-rau-cu-hat-ngu-coc-2_fb73c75f098541ffbdfbb0bbcf704d92.jpg",
           "alt": "Bún Gạo Lứt Ăn Liền - vị rau củ hạt ngũ cốc",
           "position": 2
         },
@@ -3321,7 +3204,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/03.webp",
           "r2_key": "products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bun-gao-lut-an-lien-ngon-va-thon-rau-cu-hat-ngu-coc-4_d293b8a735a7450d817e8785e8e082cc.jpg",
           "alt": "Bún Gạo Lứt Ăn Liền - vị rau củ hạt ngũ cốc",
           "position": 3
         },
@@ -3331,7 +3213,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/04.webp",
           "r2_key": "products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bun-gao-lut-an-lien-ngon-va-thon-rau-cu-hat-ngu-coc-5_8068f0c3d95f43328e7e720c3eb42031.jpg",
           "alt": "Bún Gạo Lứt Ăn Liền - vị rau củ hạt ngũ cốc",
           "position": 4
         },
@@ -3341,7 +3222,6 @@
           "variant_id": null,
           "src": "/media/products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/05.webp",
           "r2_key": "products/bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bun_gao_lut_ngu_coc_vi_rau_cu_mat_sau_2_88f8779e28b34d18ab0fc71c92c46088.png",
           "alt": "Bún Gạo Lứt Ăn Liền - vị rau củ hạt ngũ cốc",
           "position": 5
         }
@@ -3351,7 +3231,7 @@
       "id": 50,
       "title": "Canh rong biển 1,2,3 Ngon 55g",
       "handle": "1071825815",
-      "body_html": "<div>Canh Rong Biển là món ăn tiện lợi, giàu dưỡng chất và rất tốt cho sức khỏe. Với thành phần chính là rong biển chứa hàm lượng cao sắt, khoáng chất và các nguyên tố vi lượng, sản phẩm giúp bổ sung vitamin và khoáng chất thiết yếu vào chế độ ăn uống hằng ngày. Không chỉ tốt cho hệ tiêu hóa và sức khỏe tim mạch, canh rong biển còn là lựa chọn lý tưởng cho người ăn uống lành mạnh nhờ ít calo và dễ tiêu. Sản phẩm được đóng thành từng gói nhỏ, tiện mang theo và dễ sử dụng – chỉ cần cho nước sôi vào, đợi 3 phút là bạn đã có ngay một chén canh thơm ngon, nóng hổi, thanh ngọt, rất hợp dùng cùng cơm trắng. Canh Rong Biển là người bạn đồng hành lý tưởng trong những ngày bận rộn, giúp giải nhiệt, bổ sung năng lượng và chăm sóc sức khỏe một cách nhẹ nhàng, tự nhiên.</div><div><table><tbody><tr><td>Thành phần dinh dưỡng</td><td><p>Rong biển (43%), lúa mạch (26%), hành (6%), mè (4%), gia vị (củ ngưu bàng, cà rốt, nấm đông cô, đường, muối, tiêu, miso)</p></td></tr><tr><td>Ưu điểm sản phẩm:</td><td><ul><li>Nguyên liệu hoàn toàn từ thiên nhiên và được sấy bằng phương pháp thăng hoa</li><li>Không sử dụng chất bảo quản</li><li>Không sử dụng bột ngọt công nghiệp</li><li>Không hương liệu, phẩm màu công nghiệp</li></ul></td></tr><tr><td>Đối tượng sử dụng:&nbsp;</td><td><p>Sản phẩm phù hợp cho mọi thành viên trong gia đình, từ người lớn tuổi cho đến trẻ nhỏ.</p></td></tr><tr><td>Hướng dẫn sử dụng</td><td><ul><li>Bước 1: Cho gói canh vào chén</li><li>Bước 2: Cho nước sôi vào đủ 140ml</li><li>Bước 3: Trộn đều, chờ 3 phút là dùng được ngay.</li></ul></td></tr><tr><td>Hướng dẫn bảo quản</td><td><p>Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.</p></td></tr><tr><td>Ngày sản xuất</td><td><p>Xem trên bao bì</p></td></tr><tr><td>Hạn sử dụng</td><td><p>12 tháng kể từ ngày sản xuất</p><p style=\"text-align: center\"><img src=\"//cdn.hstatic.net/files/200000945025/file/b_a__n_th_c_d__ng_grande.jpg\"></p><p>&nbsp;</p></td></tr></tbody></table></div>",
+      "body_html": "<div>Canh Rong Biển là món ăn tiện lợi, giàu dưỡng chất và rất tốt cho sức khỏe. Với thành phần chính là rong biển chứa hàm lượng cao sắt, khoáng chất và các nguyên tố vi lượng, sản phẩm giúp bổ sung vitamin và khoáng chất thiết yếu vào chế độ ăn uống hằng ngày. Không chỉ tốt cho hệ tiêu hóa và sức khỏe tim mạch, canh rong biển còn là lựa chọn lý tưởng cho người ăn uống lành mạnh nhờ ít calo và dễ tiêu. Sản phẩm được đóng thành từng gói nhỏ, tiện mang theo và dễ sử dụng – chỉ cần cho nước sôi vào, đợi 3 phút là bạn đã có ngay một chén canh thơm ngon, nóng hổi, thanh ngọt, rất hợp dùng cùng cơm trắng. Canh Rong Biển là người bạn đồng hành lý tưởng trong những ngày bận rộn, giúp giải nhiệt, bổ sung năng lượng và chăm sóc sức khỏe một cách nhẹ nhàng, tự nhiên.</div><div><table><tbody><tr><td>Thành phần dinh dưỡng</td><td><p>Rong biển (43%), lúa mạch (26%), hành (6%), mè (4%), gia vị (củ ngưu bàng, cà rốt, nấm đông cô, đường, muối, tiêu, miso)</p></td></tr><tr><td>Ưu điểm sản phẩm:</td><td><ul><li>Nguyên liệu hoàn toàn từ thiên nhiên và được sấy bằng phương pháp thăng hoa</li><li>Không sử dụng chất bảo quản</li><li>Không sử dụng bột ngọt công nghiệp</li><li>Không hương liệu, phẩm màu công nghiệp</li></ul></td></tr><tr><td>Đối tượng sử dụng:&nbsp;</td><td><p>Sản phẩm phù hợp cho mọi thành viên trong gia đình, từ người lớn tuổi cho đến trẻ nhỏ.</p></td></tr><tr><td>Hướng dẫn sử dụng</td><td><ul><li>Bước 1: Cho gói canh vào chén</li><li>Bước 2: Cho nước sôi vào đủ 140ml</li><li>Bước 3: Trộn đều, chờ 3 phút là dùng được ngay.</li></ul></td></tr><tr><td>Hướng dẫn bảo quản</td><td><p>Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.</p></td></tr><tr><td>Ngày sản xuất</td><td><p>Xem trên bao bì</p></td></tr><tr><td>Hạn sử dụng</td><td><p>12 tháng kể từ ngày sản xuất</p><p style=\"text-align: center\"></p><p>&nbsp;</p></td></tr></tbody></table></div>",
       "vendor": "TÂM MINH FOODS",
       "product_type": "Thực Phẩm Dinh Dưỡng Ăn Liền",
       "tags": "500gr,khuyen-mai",
@@ -3392,7 +3272,6 @@
           "variant_id": null,
           "src": "/media/products/1071825815/01.webp",
           "r2_key": "products/1071825815/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_rong_bi_n_1_2_3_ngon_tmf_a1cffd30e2bc4c0ca958387caae7b6d8.jpg",
           "alt": "Canh rong biển 1,2,3 Ngon 55g",
           "position": 1
         },
@@ -3402,7 +3281,6 @@
           "variant_id": null,
           "src": "/media/products/1071825815/02.webp",
           "r2_key": "products/1071825815/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_rong_bi_n_1_2_3_ngon_tmf_h2_be4ae10d544e4c33b2c59fed415bd532.jpg",
           "alt": "Canh rong biển 1,2,3 Ngon 55g",
           "position": 2
         },
@@ -3412,7 +3290,6 @@
           "variant_id": null,
           "src": "/media/products/1071825815/03.webp",
           "r2_key": "products/1071825815/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/canh_rong_bi_n_1_2_3_ngon_tmf_h3_da02602ba7e44c91adbf04b854d6048b.jpg",
           "alt": "Canh rong biển 1,2,3 Ngon 55g",
           "position": 3
         }
@@ -3464,7 +3341,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/01.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_ngu_coc_tami_900gr_mat_truoc_390d0d4190d048a7b3966af85b4833ab.png",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 1
         },
@@ -3474,7 +3350,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/02.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-1_628f251e78384059b113fa01c7239859.png",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 2
         },
@@ -3484,7 +3359,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/03.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-tam-minh-5_f1f0d0ca349148b5ae37d5b969ee9168.jpg",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 3
         },
@@ -3494,7 +3368,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/04.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-co-duong-4_6b90bb03d3e147299dcf3bd0724d0114.png",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 4
         },
@@ -3504,7 +3377,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/05.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-tam-minh-che-bien-mon_0bcc9a30b5e84398952de35ad15f725c.jpg",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 5
         },
@@ -3514,7 +3386,6 @@
           "variant_id": null,
           "src": "/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/06.webp",
           "r2_key": "products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/06.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-ngu-coc-tami-2_a5be3b28d7234d4ebbf16d3b72610bab.png",
           "alt": "Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)",
           "position": 6
         }
@@ -3566,7 +3437,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-450g/01.webp",
           "r2_key": "products/bot-nem-nguu-bang-450g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-1_1758c1a2f75440dcb0402c64a6541eee.png",
           "alt": "Bột Nêm Ngưu Báng 450g",
           "position": 1
         },
@@ -3576,7 +3446,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-450g/02.webp",
           "r2_key": "products/bot-nem-nguu-bang-450g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-2_0b11cc4d894643ab93a6a27c2f700ebc.png",
           "alt": "Bột Nêm Ngưu Báng 450g",
           "position": 2
         },
@@ -3586,7 +3455,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-450g/03.webp",
           "r2_key": "products/bot-nem-nguu-bang-450g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-3_de431663b17b40a2b3efc1cb51d51f92.png",
           "alt": "Bột Nêm Ngưu Báng 450g",
           "position": 3
         },
@@ -3596,7 +3464,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-450g/04.webp",
           "r2_key": "products/bot-nem-nguu-bang-450g/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-4_b565ba2a736b47a0ae5fe44d8958774c.png",
           "alt": "Bột Nêm Ngưu Báng 450g",
           "position": 4
         },
@@ -3606,7 +3473,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-450g/05.webp",
           "r2_key": "products/bot-nem-nguu-bang-450g/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-5_9b8da7db651e4154b6a7b7638469ed62.png",
           "alt": "Bột Nêm Ngưu Báng 450g",
           "position": 5
         }
@@ -3655,7 +3521,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-200-g/01.webp",
           "r2_key": "products/bot-nem-nguu-bang-200-g/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot_nem_nguu_bang_200g_mat_truoc_c6f4d37d734948d8a0a5e728168866df.png",
           "alt": "Bột nêm Ngưu Báng 200 g",
           "position": 1
         },
@@ -3665,7 +3530,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-200-g/02.webp",
           "r2_key": "products/bot-nem-nguu-bang-200-g/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-2_5a0befb5af8b4d74b7c098f82127047a.png",
           "alt": "Bột nêm Ngưu Báng 200 g",
           "position": 2
         },
@@ -3675,7 +3539,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-200-g/03.webp",
           "r2_key": "products/bot-nem-nguu-bang-200-g/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-1_10e036e6fd104746af8259436e49c2e4.png",
           "alt": "Bột nêm Ngưu Báng 200 g",
           "position": 3
         },
@@ -3685,7 +3548,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-200-g/04.webp",
           "r2_key": "products/bot-nem-nguu-bang-200-g/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-4_0bf60a1337734f82b08ea59576cd845f.png",
           "alt": "Bột nêm Ngưu Báng 200 g",
           "position": 4
         },
@@ -3695,7 +3557,6 @@
           "variant_id": null,
           "src": "/media/products/bot-nem-nguu-bang-200-g/05.webp",
           "r2_key": "products/bot-nem-nguu-bang-200-g/05.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-nem-nguu-bang-poster-3_434ea507363b43848c91536efe6cf00d.png",
           "alt": "Bột nêm Ngưu Báng 200 g",
           "position": 5
         }
@@ -3744,7 +3605,6 @@
           "variant_id": null,
           "src": "/media/products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/01.webp",
           "r2_key": "products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/01.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg_7c4cbc94807e45b8adb351efbb7e9859.png",
           "alt": "Bột Mì Nguyên Cám Hữu Cơ LE CENTENARIE 1kg",
           "position": 1
         },
@@ -3754,7 +3614,6 @@
           "variant_id": null,
           "src": "/media/products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/02.webp",
           "r2_key": "products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/02.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg-mat-sau_65a64efce3f44edba7df50d6155a2fc7.png",
           "alt": "Bột Mì Nguyên Cám Hữu Cơ LE CENTENARIE 1kg",
           "position": 2
         },
@@ -3764,7 +3623,6 @@
           "variant_id": null,
           "src": "/media/products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/03.webp",
           "r2_key": "products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/03.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg-mat-ben-1_50d9cef968624a0b8fc6a6b333835868.png",
           "alt": "Bột Mì Nguyên Cám Hữu Cơ LE CENTENARIE 1kg",
           "position": 3
         },
@@ -3774,7 +3632,6 @@
           "variant_id": null,
           "src": "/media/products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/04.webp",
           "r2_key": "products/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg/04.webp",
-          "fallback_src": "https://cdn.hstatic.net/products/200000945025/bot-mi-nguyen-cam-huu-co-le-centenarie-1kg-mat-ben-2_b62bdbd5a9b74febbd49bbc7eed7e550.png",
           "alt": "Bột Mì Nguyên Cám Hữu Cơ LE CENTENARIE 1kg",
           "position": 4
         }

@@ -20,7 +20,7 @@ import {
   Play,
   Clock,
 } from 'lucide-react';
-import type { StoreSettings, Collection, Product, Article, CartItem } from '../types/haravan';
+import type { StoreSettings, Collection, Product, Article, CartItem } from '../types/commerce';
 import { resolveProductImageSrc } from '../data/catalog';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { VIDEO_LIBRARY_12, getVideoThumbnailUrl } from '../data/videoLibrary12';

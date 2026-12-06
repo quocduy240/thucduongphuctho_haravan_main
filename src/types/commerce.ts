@@ -6,11 +6,13 @@ export interface ProductVariant {
   barcode?: string;
   price: number;
   compare_at_price: number | null;
+  cost_price?: number;
   weight_grams: number;
   volume_ml: number;
   option1_label: string;
   option1_value: string;
   inventory_quantity: number;
+  low_stock_threshold?: number;
   inventory_policy: 'deny' | 'continue';
   position: number;
 }
@@ -26,6 +28,35 @@ export interface ProductImage {
   position: number;
 }
 
+export interface ProductCombo {
+  id?: number;
+  product_id: number;
+  companion_product_id: number;
+  companion_product?: Product;
+  bundle_discount_percent: number;
+  bundle_label: string;
+  sort_order: number;
+}
+
+export interface ProductReview {
+  id: number;
+  product_id: number;
+  product_title?: string;
+  product_handle?: string;
+  author_name: string;
+  author_phone?: string | null;
+  rating: number;
+  title?: string | null;
+  content: string;
+  review_type: 'REVIEW' | 'QA';
+  is_verified_buyer: number;
+  is_approved: number;
+  is_pinned: number;
+  admin_reply?: string | null;
+  replied_at?: string | null;
+  created_at: string;
+}
+
 export interface Product {
   id: number;
   title: string;
@@ -34,6 +65,14 @@ export interface Product {
   vendor: string;
   product_type: string;
   tags: string; // CSV tags
+  health_needs_tags?: string; // CSV: nguoi-moi,duong-huyet-tim-mach,thanh-loc-duong-sinh,gia-vi-tu-nhien
+  macrobiotic_properties_html?: string;
+  cooking_guide_html?: string;
+  origin_certification_html?: string;
+  badge_labels_json?: string;
+  cost_price?: number;
+  rating_avg?: number;
+  rating_count?: number;
   has_gift_promo: number; // 0 or 1
   gift_min_quantity?: number;
   gift_description?: string;
@@ -47,6 +86,8 @@ export interface Product {
   variants: ProductVariant[];
   images: ProductImage[];
   collection_handles: string[];
+  companions?: ProductCombo[];
+  reviews?: ProductReview[];
 }
 
 export interface Collection {
@@ -59,6 +100,8 @@ export interface Collection {
   parent_id: number | null;
   sort_order: number;
   is_featured_banner: number; // 0 or 1
+  allowed_filters_json?: string; // JSON array: ["vendor","price","weight","health_need","volume"]
+  is_active?: number; // 0 or 1
 }
 
 export interface CustomerAddress {
@@ -106,6 +149,18 @@ export type FinancialStatus = 'pending' | 'paid' | 'refunded' | 'cancelled';
 export type FulfillmentStatus = 'unfulfilled' | 'packing' | 'shipping' | 'delivered' | 'returned';
 export type ShippingCarrier = 'GHN' | 'GHTK' | 'VIETTEL_POST' | 'AHAMOVE' | 'SELF_DELIVERY';
 
+export interface VietQrInfo {
+  bank_id: string;
+  bank_bin?: string;
+  bank_name: string;
+  account_no: string;
+  account_name: string;
+  amount: number;
+  transfer_content: string;
+  qr_image_url: string;
+  qr_svg_data_uri: string;
+}
+
 export interface Order {
   id: number;
   order_code: string;
@@ -127,17 +182,12 @@ export interface Order {
   promo_code: string | null;
   customer_note: string | null;
   admin_note: string | null;
+  cancelled_reason?: string | null;
+  restocked_at?: string | null;
+  payment_verified_at?: string | null;
   created_at: string;
   items: OrderItem[];
-  vietqr_info?: {
-    bank_id: string;
-    bank_name: string;
-    account_no: string;
-    account_name: string;
-    amount: number;
-    transfer_content: string;
-    qr_svg_data_uri: string;
-  };
+  vietqr_info?: VietQrInfo;
 }
 
 export type PromoType = 'PERCENT' | 'FIXED_AMOUNT' | 'FREE_SHIPPING' | 'BUY_X_GET_Y';
@@ -171,6 +221,8 @@ export interface Article {
   is_published: number;
   author?: string;
   read_time?: string;
+  seo_title?: string;
+  seo_description?: string;
 }
 
 export interface StaticPage {
@@ -181,6 +233,8 @@ export interface StaticPage {
   is_published: number;
 }
 
+export type LeadStatus = 'new' | 'contacted' | 'converted' | 'closed';
+
 export interface Lead {
   id: number;
   lead_type: 'NEWSLETTER' | 'CONTACT_MESSAGE';
@@ -189,6 +243,8 @@ export interface Lead {
   phone: string | null;
   message: string | null;
   interests_json: string | null;
+  status?: LeadStatus;
+  admin_note?: string | null;
   created_at: string;
 }
 
@@ -201,6 +257,15 @@ export interface HeroSlide {
   image_url: string;
   fallback_image_url?: string;
   badge_text?: string;
+}
+
+export interface BankConfig {
+  bank_id: string;
+  bank_bin: string;
+  bank_name: string;
+  account_no: string;
+  account_name: string;
+  branch?: string;
 }
 
 export interface StoreSettings {
@@ -217,6 +282,8 @@ export interface StoreSettings {
   copyright_text: string;
   zalo_url: string;
   messenger_url: string;
+  freeship_threshold?: number;
+  bank_config?: BankConfig;
   hero_slides: HeroSlide[];
   about_heading: string;
   about_paragraphs: string[];
@@ -241,7 +308,7 @@ export interface CartItem {
   gift_description?: string;
 }
 
-export type AdminRole = 'superadmin' | 'admin';
+export type AdminRole = 'superadmin' | 'owner' | 'manager' | 'admin' | 'editor' | 'staff';
 export type AdminAuthMethod = 'google' | 'password';
 
 export interface AdminUser {
@@ -258,3 +325,77 @@ export interface AdminUser {
   last_login_at?: string | null;
 }
 
+export type InventoryReason =
+  | 'PURCHASE_IN'
+  | 'ORDER_DEDUCT'
+  | 'ORDER_CANCELLED_RESTOCK'
+  | 'MANUAL_ADJUST'
+  | 'DAMAGED';
+
+export interface InventoryLog {
+  id: number;
+  variant_id: number;
+  sku?: string;
+  product_title?: string;
+  variant_title?: string;
+  delta_quantity: number;
+  quantity_before: number;
+  quantity_after: number;
+  reason: InventoryReason;
+  reference_order_code?: string | null;
+  note?: string | null;
+  admin_email?: string | null;
+  created_at: string;
+}
+
+export interface AdminAuditLog {
+  id: number;
+  admin_email: string;
+  admin_name: string;
+  action: string;
+  entity_type: string;
+  entity_id?: string | null;
+  payload_summary?: string | null;
+  created_at: string;
+}
+
+export interface SiteMediaRecord {
+  slot_key: string;
+  title: string;
+  r2_key: string;
+  public_url: string;
+  link_url?: string | null;
+  alt_text?: string | null;
+  sort_order: number;
+  is_active: number;
+  updated_at?: string;
+}
+
+export interface AdminAnalyticsOverview {
+  total_revenue: number;
+  paid_revenue: number;
+  total_orders: number;
+  pending_orders: number;
+  new_leads_count: number;
+  pending_reviews_count: number;
+  low_stock_variants: Array<{
+    variant_id: number;
+    product_id: number;
+    product_title: string;
+    variant_title: string;
+    sku: string;
+    inventory_quantity: number;
+    low_stock_threshold: number;
+    price: number;
+  }>;
+  revenue_series_7d: Array<{ date: string; label: string; revenue: number; orders: number }>;
+  revenue_series_30d: Array<{ date: string; label: string; revenue: number; orders: number }>;
+  top_products: Array<{
+    product_id: number;
+    title: string;
+    units_sold: number;
+    revenue: number;
+  }>;
+  total_inventory_cost_value: number;
+  total_inventory_retail_value: number;
+}

@@ -1,4 +1,4 @@
-import type { Collection, Product, Promotion } from '../types/haravan';
+import type { Collection, Product, Promotion } from '../types/commerce';
 
 export type PriceRangeKey = 'UNDER_100K' | '100K_300K' | '300K_500K' | 'OVER_500K';
 export type HealthNeedKey =
@@ -332,7 +332,8 @@ export function getProductVolumeTags(product: Product): string[] {
  */
 export function getDynamicFiltersForCollection(
   productsInScope: Product[],
-  collectionHandle?: string
+  collectionHandle?: string,
+  collection?: Collection | null
 ): DynamicFilterOptions {
   const vendorSet = new Set<string>();
   const weightSet = new Set<string>();
@@ -345,6 +346,18 @@ export function getDynamicFiltersForCollection(
     for (const vol of getProductVolumeTags(p)) volumeSet.add(vol);
   }
 
+  let allowedFacets: string[] | null = null;
+  if (collection?.allowed_filters_json) {
+    try {
+      const parsed = JSON.parse(collection.allowed_filters_json);
+      if (Array.isArray(parsed)) {
+        allowedFacets = parsed.map((item) => String(item).toLowerCase());
+      }
+    } catch {
+      allowedFacets = null;
+    }
+  }
+
   const dryOnlyCollections = new Set([
     'gao-sach-huu-co',
     'ngu-coc-dau-hat-sach-huu-co',
@@ -354,16 +367,22 @@ export function getDynamicFiltersForCollection(
 
   const availableVolumes = ORDERED_VOLUMES.filter((v) => volumeSet.has(v));
   const availableWeights = ORDERED_WEIGHTS.filter((w) => weightSet.has(w));
-  const showVolumeFilter =
-    !dryOnlyCollections.has((collectionHandle || '').toLowerCase()) &&
-    availableVolumes.length > 0;
+  const volumeAllowedByCollection = allowedFacets
+    ? allowedFacets.includes('volume')
+    : !dryOnlyCollections.has((collectionHandle || '').toLowerCase());
+  const weightAllowedByCollection = allowedFacets
+    ? allowedFacets.includes('weight')
+    : true;
+
+  const showVolumeFilter = volumeAllowedByCollection && availableVolumes.length > 0;
+  const showWeightFilter = weightAllowedByCollection && availableWeights.length > 0;
 
   return {
     availableVendors: Array.from(vendorSet).sort((a, b) => a.localeCompare(b, 'vi')),
     availableWeights,
     availableVolumes,
     showVolumeFilter,
-    showWeightFilter: availableWeights.length > 0,
+    showWeightFilter,
   };
 }
 

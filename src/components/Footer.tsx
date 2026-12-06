@@ -11,9 +11,9 @@ import {
   Headphones,
   Leaf,
 } from 'lucide-react';
-import type { StoreSettings, StaticPage, Collection } from '../types/haravan';
+import type { StoreSettings, StaticPage, Collection } from '../types/commerce';
 import { cleanNavCollections } from '../utils/commerceRules';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface FooterProps {
   settings: StoreSettings;
@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({
     if (!newsletterEmail.trim()) return;
     setNewsletterStatus('submitting');
     try {
-      await HaravanApi.submitLead({
+      await PhucThoApi.submitLead({
         lead_type: 'NEWSLETTER',
         email: newsletterEmail.trim(),
         interests: ['Thực đơn thực dưỡng 7 ngày', 'Cẩm nang sức khỏe', 'Ưu đãi thành viên'],
@@ -407,8 +407,8 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="w-full bg-[var(--color-primary-dark)] border-t border-white/10 pt-themed pb-mobile-nav sm:pb-0">
           <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/80">
             <p className="text-center sm:text-left">
-              © 2026 Thực Dưỡng Hiện Đại Phúc Thọ · Hộ Kinh Doanh Cửa Hàng Phúc Thọ · Ăn Lành –
-              Hưởng Phúc – Sống Thọ.
+              {settings.copyright_text ||
+                'Copyright © 2026 Thực Dưỡng Hiện Đại Phúc Thọ. Bảo lưu mọi quyền.'}
             </p>
             {themeBadge && <div className="shrink-0">{themeBadge}</div>}
           </div>
@@ -441,7 +441,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim() && !name.trim()) return;
-    await HaravanApi.submitLead({
+    await PhucThoApi.submitLead({
       lead_type: 'CONTACT_MESSAGE',
       full_name: name,
       phone,

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Home, LayoutGrid, MessageCircle, ShoppingBag, X, ArrowRight } from 'lucide-react';
-import type { Collection, StoreSettings } from '../types/haravan';
+import type { Collection, StoreSettings } from '../types/commerce';
 import { cleanNavCollections } from '../utils/commerceRules';
 import { V2_HEALTH_GOALS } from '../data/v2Catalog';
 

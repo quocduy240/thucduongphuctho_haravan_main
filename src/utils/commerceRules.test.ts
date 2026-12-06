@@ -7,7 +7,7 @@ import {
   validateProductPromoRequirement,
   calculateOrderTotals,
 } from './commerceRules';
-import type { Product, Promotion } from '../types/haravan';
+import type { Product, Promotion } from '../types/commerce';
 
 const sampleProducts: Product[] = [
   {
@@ -156,7 +156,7 @@ test('filterAndSortProducts filters by collection, price range, weight, and acce
   assert.equal(bySearch[0].id, 3);
 });
 
-test('validateProductPromoRequirement triggers Haravan promo warning modal when quantity < min_quantity', () => {
+test('validateProductPromoRequirement triggers Phúc Thọ promo warning modal when quantity < min_quantity', () => {
   const warning = validateProductPromoRequirement(
     { has_gift_promo: 1, gift_min_quantity: 2, gift_description: 'Mua 2 tặng 1 trà gạo lứt' },
     1

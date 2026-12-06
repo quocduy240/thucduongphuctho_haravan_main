@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Migration 0007: Add Admin dunglnt68@gmail.com + D1 admin_sessions fallback
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
--- Worker: thucduongphuctho-haravan-main
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Worker: thucduongphuctho-commerce
 -- ============================================================================
 
 INSERT OR IGNORE INTO admin_users (

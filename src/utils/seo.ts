@@ -1,4 +1,4 @@
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import type { HealthArticleRecord } from '../data/healthArticles20';
 import { resolveProductImageSrc } from '../data/catalog';
 

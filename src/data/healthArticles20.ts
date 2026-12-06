@@ -1,4 +1,4 @@
-import type { Article } from '../types/haravan';
+import type { Article } from '../types/commerce';
 import { normalizeVietnamese } from '../utils/commerceRules';
 
 export interface HealthClusterDefinition {
@@ -1792,7 +1792,7 @@ export function extractEmbeddedHandlesFromMarkdown(markdown: string): string[] {
 }
 
 /**
- * Converts a HealthArticleRecord to legacy Haravan Article shape for HomePage & compatibility.
+ * Converts a HealthArticleRecord to legacy Phúc Thọ Article shape for HomePage & compatibility.
  */
 export function toLegacyArticle(record: HealthArticleRecord): Article {
   return {

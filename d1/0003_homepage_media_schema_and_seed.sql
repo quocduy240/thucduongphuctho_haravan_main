@@ -1,8 +1,8 @@
 -- ============================================================================
 -- Thực Dưỡng Hiện Đại PHÚC THỌ — Homepage Media Schema & Seed (Cloudflare D1 + R2)
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
--- Worker: thucduongphuctho-haravan-main
--- R2 Bucket: thucduongphuctho-haravanbackup-r2
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Worker: thucduongphuctho-commerce
+-- R2 Bucket: thucduongphuctho-r2
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS site_media (
@@ -34,7 +34,7 @@ INSERT OR REPLACE INTO site_media (
     '/collections/gao-sach-huu-co',
     'homepage/hero-slide-01.webp',
     '/media/homepage/hero-slide-01.webp',
-    'https://theme.hstatic.net/200000945025/1001313985/14/slideshow_1.jpg?v=254',
+    '/media/defaults/product-placeholder.svg',
     'Thực dưỡng PHÚC THỌ - Ăn Lành, Hưởng Phúc, Sống Thọ',
     1,
     1
@@ -47,7 +47,7 @@ INSERT OR REPLACE INTO site_media (
     '/collections/gia-vi-tu-nhien',
     'homepage/banner-01-gia-vi-tu-nhien.webp',
     '/media/homepage/banner-01-gia-vi-tu-nhien.webp',
-    'https://theme.hstatic.net/200000945025/1001313985/14/home_category_1_banner.jpg?v=254',
+    '/media/defaults/product-placeholder.svg',
     'Gia Vị Tự Nhiên - Thực Dưỡng Phúc Thọ',
     2,
     1
@@ -60,7 +60,7 @@ INSERT OR REPLACE INTO site_media (
     '/collections/gao-sach-huu-co',
     'homepage/banner-02-gao-sach-huu-co.webp',
     '/media/homepage/banner-02-gao-sach-huu-co.webp',
-    'https://theme.hstatic.net/200000945025/1001313985/14/home_category_2_banner.jpg?v=254',
+    '/media/defaults/product-placeholder.svg',
     'Gạo Sạch Hữu Cơ - Thực Dưỡng Phúc Thọ',
     3,
     1
@@ -73,7 +73,7 @@ INSERT OR REPLACE INTO site_media (
     '/collections/thuc-uong-duong-sinh',
     'homepage/banner-03-thuc-uong-duong-sinh.webp',
     '/media/homepage/banner-03-thuc-uong-duong-sinh.webp',
-    'https://theme.hstatic.net/200000945025/1001313985/14/home_category_3_banner.jpg?v=254',
+    '/media/defaults/product-placeholder.svg',
     'Thức Uống Dưỡng Sinh - Thực Dưỡng Phúc Thọ',
     4,
     1
@@ -86,7 +86,7 @@ INSERT OR REPLACE INTO site_media (
     '/pages/ve-chung-toi',
     'homepage/about-ve-chung-toi.webp',
     '/media/homepage/about-ve-chung-toi.webp',
-    'https://theme.hstatic.net/200000945025/1001313985/14/home_about_image.jpg?v=254',
+    '/media/defaults/product-placeholder.svg',
     'Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ',
     5,
     1

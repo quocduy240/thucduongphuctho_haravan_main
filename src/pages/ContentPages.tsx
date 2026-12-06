@@ -15,12 +15,12 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import type { Article, Product, StaticPage, StoreSettings } from '../types/haravan';
+import type { Article, Product, StaticPage, StoreSettings } from '../types/commerce';
 import { resolveBlogCoverImage } from '../data/upgradeContent';
 import { resolveProductImageSrc } from '../data/catalog';
 import { ARTICLE_SHOPPABLE_HANDLES, enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface BlogPageProps {
   articles: Article[];
@@ -342,7 +342,7 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await HaravanApi.submitLead({
+    await PhucThoApi.submitLead({
       lead_type: 'CONTACT_MESSAGE',
       full_name: name,
       phone,
@@ -525,17 +525,21 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [lookupResult, setLookupResult] = useState<{
-    found: boolean;
-    code: string;
-    statusLabel: string;
-    detail: string;
-    reorderPath?: string;
-    reorderCycleDays?: number;
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [foundOrder, setFoundOrder] = useState<import('../types/commerce').Order | null>(null);
+  const [reorderInfo, setReorderInfo] = useState<{
+    reorderPath: string;
+    reorderCycleDays: number;
     nextReorderDisplay?: string;
     recommendedGoalName?: string;
-    itemCount?: number;
   } | null>(null);
+
+  const FULFILLMENT_STEPS = [
+    { key: 'unfulfilled', label: 'Tiếp nhận' },
+    { key: 'packing', label: 'Đóng gói' },
+    { key: 'shipping', label: 'Đang giao' },
+    { key: 'delivered', label: 'Hoàn tất' },
+  ];
 
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -545,33 +549,33 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
 
     setLoading(true);
     setCopiedLink(false);
+    setLookupError(null);
+    setFoundOrder(null);
+    setReorderInfo(null);
+
     try {
-      if (cleanCode.startsWith('PT2026')) {
-        let reorderData: Awaited<ReturnType<typeof HaravanApi.getV2OrderReorderLink>> | null = null;
-        try {
-          reorderData = await HaravanApi.getV2OrderReorderLink(cleanCode);
-        } catch {
-          reorderData = null;
-        }
-        setLookupResult({
-          found: true,
-          code: cleanCode,
-          statusLabel: 'Đã tiếp nhận & đang xử lý đóng gói',
-          detail: `Đơn hàng ${cleanCode} liên kết với SĐT ${cleanPhone} đã được ghi nhận trên hệ thống Thực Dưỡng Phúc Thọ. Nếu cần cập nhật mã vận đơn GHN/GHTK ngay, vui lòng nhắn Zalo ${settings.primary_phone}.`,
-          reorderPath: reorderData?.reorder_path || `/?reorder=${encodeURIComponent(cleanCode)}`,
-          reorderCycleDays: reorderData?.reorder_cycle_days || 21,
-          nextReorderDisplay: reorderData?.next_reorder_display,
-          recommendedGoalName: reorderData?.recommended_goal_name,
-          itemCount: reorderData?.items?.length,
+      const res = await PhucThoApi.lookupOrder(cleanCode, cleanPhone);
+      setFoundOrder(res.order);
+      try {
+        const reorderData = await PhucThoApi.getV2OrderReorderLink(res.order.order_code);
+        setReorderInfo({
+          reorderPath: reorderData.reorder_path,
+          reorderCycleDays: reorderData.reorder_cycle_days,
+          nextReorderDisplay: reorderData.next_reorder_display,
+          recommendedGoalName: reorderData.recommended_goal_name,
         });
-      } else {
-        setLookupResult({
-          found: false,
-          code: cleanCode,
-          statusLabel: 'Chưa tìm thấy mã đơn hàng',
-          detail: `Mã đơn "${cleanCode}" chưa khớp định dạng đơn hàng PT2026xxxx của Phúc Thọ. Quý khách vui lòng kiểm tra lại tin nhắn xác nhận hoặc gọi Hotline ${settings.hotlines} để được hỗ trợ tra cứu trực tiếp.`,
+      } catch {
+        setReorderInfo({
+          reorderPath: `/?reorder=${encodeURIComponent(res.order.order_code)}`,
+          reorderCycleDays: 21,
         });
       }
+    } catch (err) {
+      setLookupError(
+        err instanceof Error
+          ? err.message
+          : `Không tìm thấy đơn hàng "${cleanCode}" khớp với số điện thoại ${cleanPhone}. Vui lòng kiểm tra lại hoặc liên hệ Hotline ${settings.hotlines}.`
+      );
     } finally {
       setLoading(false);
     }
@@ -587,6 +591,13 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
       setCopiedLink(false);
     }
   };
+
+  const activeStepIdx = foundOrder
+    ? Math.max(
+        0,
+        FULFILLMENT_STEPS.findIndex((s) => s.key === foundOrder.fulfillment_status)
+      )
+    : 0;
 
   return (
     <div className="w-full bg-[var(--bg-page)] pb-16 pt-themed">
@@ -607,7 +618,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
         </div>
       </div>
 
-      <div className="max-w-[680px] mx-auto px-4 md:px-6 pt-12 space-y-6">
+      <div className="max-w-[740px] mx-auto px-4 md:px-6 pt-12 space-y-6">
         <div className="text-center space-y-2">
           <PackageSearch className="w-10 h-10 text-[var(--color-primary)] mx-auto" />
           <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)]">
@@ -615,7 +626,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
           </h1>
           <p className="text-sm text-[#5C646D]">
             Nhập mã đơn hàng (ví dụ: <strong>PT20260001</strong>) và số điện thoại đặt hàng để
-            theo dõi tiến độ giao nhận hoặc đặt lại đơn cũ chỉ với 1 chạm.
+            theo dõi tiến độ giao nhận trực tuyến từ hệ thống Phúc Thọ.
           </p>
         </div>
 
@@ -623,80 +634,209 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
           onSubmit={handleLookup}
           className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 md:p-8 space-y-4"
         >
-          <div>
-            <label htmlFor="track-code" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
-              Mã đơn hàng *
-            </label>
-            <input
-              id="track-code"
-              type="text"
-              required
-              value={orderCode}
-              onChange={(e) => setOrderCode(e.target.value)}
-              placeholder="Ví dụ: PT20260001"
-              className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] uppercase focus:outline-none focus:border-[var(--color-primary)]"
-            />
-          </div>
-          <div>
-            <label htmlFor="track-phone" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
-              Số điện thoại nhận hàng *
-            </label>
-            <input
-              id="track-phone"
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Ví dụ: 0908123456"
-              className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="track-code" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
+                Mã đơn hàng *
+              </label>
+              <input
+                id="track-code"
+                type="text"
+                required
+                value={orderCode}
+                onChange={(e) => setOrderCode(e.target.value)}
+                placeholder="Ví dụ: PT20260001"
+                className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] uppercase focus:outline-none focus:border-[var(--color-primary)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="track-phone" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
+                Số điện thoại nhận hàng *
+              </label>
+              <input
+                id="track-phone"
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Ví dụ: 0908123456"
+                className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+              />
+            </div>
           </div>
           <button
             type="submit"
             disabled={loading}
             className="w-full h-11 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
           >
-            {loading ? 'Đang tra cứu...' : 'Tra cứu đơn hàng'}
+            {loading ? 'Đang tra cứu hệ thống...' : 'Tra cứu đơn hàng ngay'}
           </button>
         </form>
 
-        {lookupResult && (
-          <div
-            className={`p-5 border space-y-3 ${
-              lookupResult.found
-                ? 'bg-white border-[var(--color-primary)]'
-                : 'bg-[#FFF8F5] border-[#C85A32]'
-            }`}
-          >
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]">
-              <Truck className="w-4 h-4 text-[var(--color-accent)]" />
-              <span>{lookupResult.statusLabel}</span>
-            </div>
-            <p className="text-xs text-[#22252A] leading-relaxed">{lookupResult.detail}</p>
+        {lookupError && (
+          <div className="p-5 bg-[#FFF8F5] border border-[#C85A32] text-xs text-[#991B1B] leading-relaxed">
+            {lookupError}
+          </div>
+        )}
 
-            {lookupResult.found && lookupResult.reorderPath && (
+        {foundOrder && (
+          <div className="p-6 bg-white border border-[var(--color-primary)] space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <div>
+                <p className="text-[11px] uppercase text-[#5C646D] font-bold">Mã đơn hàng</p>
+                <p className="text-lg font-extrabold font-mono text-[var(--color-primary)]">
+                  {foundOrder.order_code}
+                </p>
+              </div>
+              <div className="text-right text-xs">
+                <p className="font-bold text-[#22252A]">
+                  {foundOrder.financial_status === 'paid'
+                    ? 'Đã thanh toán'
+                    : foundOrder.financial_status === 'cancelled'
+                    ? 'Đơn đã hủy'
+                    : 'Chờ thanh toán'}
+                </p>
+                <p className="text-[#5C646D]">
+                  Đặt lúc {new Date(foundOrder.created_at).toLocaleString('vi-VN')}
+                </p>
+              </div>
+            </div>
+
+            {/* Fulfillment Timeline */}
+            {foundOrder.financial_status !== 'cancelled' && foundOrder.fulfillment_status !== 'returned' ? (
+              <div className="grid grid-cols-4 gap-2 text-center">
+                {FULFILLMENT_STEPS.map((step, idx) => {
+                  const done = idx <= activeStepIdx;
+                  return (
+                    <div
+                      key={step.key}
+                      className={`p-2.5 border text-xs font-bold ${
+                        done
+                          ? 'bg-[var(--bg-surface)] border-[var(--color-primary)] text-[var(--color-primary)]'
+                          : 'bg-white border-[#E5E2DC] text-[#A8A29E]'
+                      }`}
+                    >
+                      <span className="block text-[10px] mb-0.5">Bước {idx + 1}</span>
+                      <span>{step.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="p-3 bg-[#FEE2E2] text-[#991B1B] text-xs font-bold">
+                Đơn hàng này đã chuyển trạng thái hủy / hoàn trả.
+              </div>
+            )}
+
+            {/* Shipping & Carrier */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[var(--bg-surface)] p-4 border border-[var(--border-subtle)]">
+              <div className="space-y-1">
+                <p className="font-bold text-[var(--color-primary)]">Thông tin người nhận</p>
+                <p className="font-semibold">{foundOrder.customer_name} · {foundOrder.customer_phone}</p>
+                {foundOrder.shipping_address && (
+                  <p className="text-[#5C646D]">
+                    {foundOrder.shipping_address.street_address}, {foundOrder.shipping_address.ward_name},{' '}
+                    {foundOrder.shipping_address.district_name}, {foundOrder.shipping_address.province_name}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <p className="font-bold text-[var(--color-primary)] flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5" />
+                  <span>Vận chuyển &amp; Thanh toán</span>
+                </p>
+                <p>
+                  Đơn vị vận chuyển:{' '}
+                  <strong>{foundOrder.shipping_carrier || 'Đang điều phối giao hàng'}</strong>
+                </p>
+                {foundOrder.tracking_code && (
+                  <p>
+                    Mã vận đơn: <strong className="font-mono">{foundOrder.tracking_code}</strong>
+                  </p>
+                )}
+                <p>
+                  Tổng thanh toán:{' '}
+                  <strong className="text-[var(--color-accent)]">
+                    {foundOrder.total_price.toLocaleString('vi-VN')}₫
+                  </strong>
+                </p>
+              </div>
+            </div>
+
+            {/* Pending VietQR quick scan */}
+            {foundOrder.payment_method === 'BANK_TRANSFER_VIETQR' &&
+              foundOrder.financial_status === 'pending' &&
+              foundOrder.vietqr_info && (
+                <div className="p-4 bg-[#FAF7F2] border border-[var(--color-primary)] flex flex-col sm:flex-row items-center gap-4 text-xs">
+                  <img
+                    src={foundOrder.vietqr_info.qr_image_url || foundOrder.vietqr_info.qr_svg_data_uri}
+                    onError={(e) => {
+                      if (foundOrder.vietqr_info?.qr_svg_data_uri) {
+                        (e.currentTarget as HTMLImageElement).src =
+                          foundOrder.vietqr_info.qr_svg_data_uri;
+                      }
+                    }}
+                    alt={`VietQR ${foundOrder.order_code}`}
+                    className="w-32 h-32 bg-white p-1 border border-[#E5E2DC] object-contain shrink-0"
+                  />
+                  <div className="space-y-1">
+                    <p className="font-bold text-[var(--color-primary)] uppercase">
+                      Chuyển khoản nhanh BIDV VietQR
+                    </p>
+                    <p>Ngân hàng: <strong>{foundOrder.vietqr_info.bank_name}</strong></p>
+                    <p>
+                      STK:{' '}
+                      <strong className="font-mono text-[var(--color-primary)]">
+                        {foundOrder.vietqr_info.account_no}
+                      </strong>{' '}
+                      ({foundOrder.vietqr_info.account_name})
+                    </p>
+                    <p>
+                      Nội dung: <strong className="font-mono">{foundOrder.vietqr_info.transfer_content}</strong>
+                    </p>
+                  </div>
+                </div>
+              )}
+
+            {/* Items */}
+            <div className="divide-y divide-[#EFECE4] border border-[#EFECE4] text-xs">
+              {foundOrder.items.map((it) => (
+                <div key={it.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-[#22252A]">
+                      {it.title_snapshot} {it.is_gift === 1 ? '(Quà tặng)' : ''}
+                    </p>
+                    <p className="text-[#5C646D]">
+                      {it.variant_title_snapshot} × {it.quantity}
+                    </p>
+                  </div>
+                  <span className="font-bold text-[var(--color-primary)] tabular-nums">
+                    {(it.unit_price * it.quantity).toLocaleString('vi-VN')}₫
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {reorderInfo && (
               <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
                 <div className="flex items-center gap-2 text-xs text-[#22252A]">
                   <CalendarClock className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
                   <span>
-                    Chu kỳ dùng dự kiến: <strong>{lookupResult.reorderCycleDays} ngày</strong>
-                    {lookupResult.nextReorderDisplay && (
+                    Chu kỳ dùng dự kiến: <strong>{reorderInfo.reorderCycleDays} ngày</strong>
+                    {reorderInfo.nextReorderDisplay && (
                       <>
-                        {' '}· Gợi ý tái đặt tiếp theo:{' '}
+                        {' '}· Gợi ý tái đặt:{' '}
                         <strong className="text-[var(--color-primary)]">
-                          {lookupResult.nextReorderDisplay}
+                          {reorderInfo.nextReorderDisplay}
                         </strong>
                       </>
-                    )}
-                    {lookupResult.recommendedGoalName && (
-                      <> ({lookupResult.recommendedGoalName})</>
                     )}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => onNavigate(lookupResult.reorderPath!)}
+                    onClick={() => onNavigate(reorderInfo.reorderPath)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -704,7 +844,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleCopyReorderUrl(lookupResult.reorderPath!)}
+                    onClick={() => handleCopyReorderUrl(reorderInfo.reorderPath)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--color-primary)] text-xs font-semibold text-[#1A2420] cursor-pointer"
                   >
                     {copiedLink ? (

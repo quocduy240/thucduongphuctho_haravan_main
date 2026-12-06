@@ -1,0 +1,563 @@
+import React, { useState } from 'react';
+import {
+  Plus,
+  Trash2,
+  CheckCircle2,
+  Pin,
+  Star,
+  MessageSquare,
+  Users,
+  Mail,
+  Save,
+} from 'lucide-react';
+import type { Promotion, Product, Customer, Lead, ProductReview } from '../../types/commerce';
+import { formatVND } from '../../utils/commerceRules';
+import { PhucThoApi } from '../../services/api';
+
+// ============================================================================
+// MODULE 6: PROMOTIONS CRUD (PERCENT, FIXED, FREESHIP, BUY_X_GET_Y)
+// ============================================================================
+
+interface AdminPromotionsTabProps {
+  adminToken: string;
+  promotions: Promotion[];
+  products: Product[];
+  onReload: () => Promise<void>;
+  onNotify: (msg: string) => void;
+}
+
+export const AdminPromotionsTab: React.FC<AdminPromotionsTabProps> = ({
+  adminToken,
+  promotions,
+  products,
+  onReload,
+  onNotify,
+}) => {
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [promoType, setPromoType] = useState<'PERCENT' | 'FIXED_AMOUNT' | 'FREE_SHIPPING' | 'BUY_X_GET_Y'>(
+    'PERCENT'
+  );
+  const [discountValue, setDiscountValue] = useState('10');
+  const [minOrderAmount, setMinOrderAmount] = useState('300000');
+  const [minQuantity, setMinQuantity] = useState('2');
+  const [giftVariantId, setGiftVariantId] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const allVariants = products.flatMap((p) =>
+    p.variants.map((v) => ({ id: v.id, label: `${p.title} (${v.title})` }))
+  );
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      await PhucThoApi.createAdminPromotion(adminToken, {
+        name: name.trim(),
+        code: code.trim() || undefined,
+        promo_type: promoType,
+        min_order_amount: Number(minOrderAmount) || 0,
+        min_quantity: Number(minQuantity) || 1,
+        discount_value: promoType === 'FREE_SHIPPING' ? 0 : Number(discountValue) || 0,
+        gift_variant_id:
+          promoType === 'BUY_X_GET_Y' && giftVariantId ? Number(giftVariantId) : null,
+      });
+      setName('');
+      setCode('');
+      onNotify('Đã tạo chương trình khuyến mãi mới.');
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể tạo khuyến mãi.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggle = async (p: Promotion) => {
+    try {
+      await PhucThoApi.toggleAdminPromotion(adminToken, p.id, p.is_active !== 1);
+      onNotify(`Đã ${p.is_active === 1 ? 'tạm tắt' : 'kích hoạt'} chương trình "${p.name}".`);
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi cập nhật trạng thái khuyến mãi.');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await PhucThoApi.deleteAdminPromotion(adminToken, id);
+      onNotify('Đã xóa chương trình khuyến mãi.');
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể xóa khuyến mãi.');
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <form onSubmit={handleCreate} className="bg-white border border-[#E5E2DC] p-4 space-y-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#2D4A3E]">
+          Tạo mã giảm giá / Chương trình Mua X Tặng Y mới
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div className="md:col-span-2">
+            <label className="block text-[11px] text-[#57534E] mb-1">Tên chương trình *</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="VD: Giảm 10% đơn thực dưỡng đầu tiên"
+              className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#57534E] mb-1">Mã Voucher (nếu có)</label>
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="PHUCTHO10"
+              className="w-full h-9 px-2.5 font-mono uppercase border border-[#D8D3C8]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#57534E] mb-1">Loại ưu đãi</label>
+            <select
+              value={promoType}
+              onChange={(e) => setPromoType(e.target.value as typeof promoType)}
+              className="w-full h-9 px-2 border border-[#D8D3C8] bg-white"
+            >
+              <option value="PERCENT">Giảm theo %</option>
+              <option value="FIXED_AMOUNT">Giảm tiền trực tiếp (₫)</option>
+              <option value="FREE_SHIPPING">Miễn phí vận chuyển</option>
+              <option value="BUY_X_GET_Y">Mua X Tặng Quà Y</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#57534E] mb-1">
+              {promoType === 'PERCENT' ? 'Mức giảm (%)' : 'Giá trị giảm (₫)'}
+            </label>
+            <input
+              type="number"
+              disabled={promoType === 'FREE_SHIPPING'}
+              value={discountValue}
+              onChange={(e) => setDiscountValue(e.target.value)}
+              className="w-full h-9 px-2.5 border border-[#D8D3C8] disabled:bg-[#F3F4F6]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#57534E] mb-1">Đơn tối thiểu (₫)</label>
+            <input
+              type="number"
+              value={minOrderAmount}
+              onChange={(e) => setMinOrderAmount(e.target.value)}
+              className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+            />
+          </div>
+        </div>
+
+        {promoType === 'BUY_X_GET_Y' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
+            <div>
+              <label className="block text-[11px] text-[#57534E] mb-1">Số lượng mua tối thiểu (X)</label>
+              <input
+                type="number"
+                min={1}
+                value={minQuantity}
+                onChange={(e) => setMinQuantity(e.target.value)}
+                className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-[11px] text-[#57534E] mb-1">Sản phẩm quà tặng (Y)</label>
+              <select
+                value={giftVariantId}
+                onChange={(e) => setGiftVariantId(e.target.value)}
+                className="w-full h-9 px-2 border border-[#D8D3C8] bg-white"
+              >
+                <option value="">-- Chọn biến thể quà tặng --</option>
+                {allVariants.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-1.5 h-9 px-4 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-xs font-bold uppercase cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{saving ? 'Đang tạo...' : 'Tạo khuyến mãi'}</span>
+          </button>
+        </div>
+      </form>
+
+      <div className="bg-white border border-[#E5E2DC] overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-[#FAF7F2] border-b border-[#E5E2DC] text-[11px] uppercase tracking-wider text-[#57534E]">
+              <th className="py-2.5 px-4 font-bold">Tên chương trình</th>
+              <th className="py-2.5 px-3 font-bold">Mã Code</th>
+              <th className="py-2.5 px-3 font-bold">Loại / Giá trị</th>
+              <th className="py-2.5 px-3 font-bold text-right">Đơn tối thiểu</th>
+              <th className="py-2.5 px-3 font-bold text-center">Trạng thái</th>
+              <th className="py-2.5 px-4 font-bold text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#F0ECE4] text-xs">
+            {promotions.map((p) => (
+              <tr key={p.id} className="hover:bg-[#FAF7F2]/60">
+                <td className="py-3 px-4 font-semibold text-[#2C2A26]">{p.name}</td>
+                <td className="py-3 px-3 font-mono font-bold text-[#2D4A3E]">
+                  {p.code || 'Tự động áp dụng'}
+                </td>
+                <td className="py-3 px-3">
+                  {p.promo_type === 'PERCENT'
+                    ? `Giảm ${p.discount_value}%`
+                    : p.promo_type === 'FIXED_AMOUNT'
+                    ? `Giảm ${formatVND(p.discount_value)}`
+                    : p.promo_type === 'FREE_SHIPPING'
+                    ? 'Miễn phí vận chuyển'
+                    : `Mua ${p.min_quantity} tặng quà`}
+                </td>
+                <td className="py-3 px-3 text-right tabular-nums">
+                  {formatVND(p.min_order_amount)}
+                </td>
+                <td className="py-3 px-3 text-center">
+                  <button
+                    type="button"
+                    onClick={() => handleToggle(p)}
+                    className={`px-2.5 py-0.5 text-[10px] font-bold uppercase cursor-pointer ${
+                      p.is_active === 1
+                        ? 'bg-[#EAF3EE] text-[#2D4A3E]'
+                        : 'bg-[#F3F4F6] text-[#6B7280]'
+                    }`}
+                  >
+                    {p.is_active === 1 ? 'Đang bật' : 'Đã tắt'}
+                  </button>
+                </td>
+                <td className="py-3 px-4 text-right">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(p.id)}
+                    className="p-1.5 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+                    title="Xóa chương trình"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// MODULE 7: CRM (CUSTOMERS, LEADS PIPELINE, PRODUCT REVIEWS & Q&A)
+// ============================================================================
+
+interface AdminCrmTabProps {
+  adminToken: string;
+  customers: Customer[];
+  leads: Lead[];
+  reviews: ProductReview[];
+  products: Product[];
+  onReload: () => Promise<void>;
+  onNotify: (msg: string) => void;
+}
+
+export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
+  adminToken,
+  customers,
+  leads,
+  reviews,
+  products,
+  onReload,
+  onNotify,
+}) => {
+  const [subTab, setSubTab] = useState<'leads' | 'reviews' | 'customers'>('leads');
+  const [leadNotes, setLeadNotes] = useState<Record<number, string>>({});
+  const [leadStatuses, setLeadStatuses] = useState<Record<number, Lead['status']>>({});
+  const [reviewReplies, setReviewReplies] = useState<Record<number, string>>({});
+
+  const handleSaveLead = async (l: Lead) => {
+    try {
+      await PhucThoApi.updateAdminLead(adminToken, l.id, {
+        status: leadStatuses[l.id] || l.status || 'new',
+        admin_note: leadNotes[l.id] ?? l.admin_note ?? '',
+      });
+      onNotify(`Đã cập nhật trạng thái liên hệ #${l.id}.`);
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi cập nhật Lead.');
+    }
+  };
+
+  const handleModerateReview = async (
+    r: ProductReview,
+    patch: { is_approved?: number; is_pinned?: number; admin_reply?: string | null }
+  ) => {
+    try {
+      await PhucThoApi.updateAdminReview(adminToken, r.id, patch);
+      onNotify('Đã cập nhật đánh giá / câu hỏi khách hàng.');
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi duyệt đánh giá.');
+    }
+  };
+
+  const handleDeleteReview = async (id: number) => {
+    try {
+      await PhucThoApi.deleteAdminReview(adminToken, id);
+      onNotify('Đã xóa đánh giá.');
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi xóa đánh giá.');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white border border-[#E5E2DC] p-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSubTab('leads')}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'leads' ? 'bg-[#2D4A3E] text-white' : 'bg-[#FAF7F2] text-[#57534E]'
+          }`}
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>Leads &amp; Tư vấn ({leads.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('reviews')}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'reviews' ? 'bg-[#2D4A3E] text-white' : 'bg-[#FAF7F2] text-[#57534E]'
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Đánh giá &amp; Hỏi đáp ({reviews.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('customers')}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'customers' ? 'bg-[#2D4A3E] text-white' : 'bg-[#FAF7F2] text-[#57534E]'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Khách hàng ({customers.length})</span>
+        </button>
+      </div>
+
+      {subTab === 'leads' && (
+        <div className="bg-white border border-[#E5E2DC] divide-y divide-[#F0ECE4]">
+          {leads.map((l) => {
+            const st = leadStatuses[l.id] || l.status || 'new';
+            const note = leadNotes[l.id] ?? l.admin_note ?? '';
+            return (
+              <div key={l.id} className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+                <div className="space-y-1 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-[#FAF7F2] border border-[#E5E2DC] text-[#2D4A3E]">
+                      {l.lead_type}
+                    </span>
+                    <span className="font-bold text-[#2C2A26]">{l.full_name || 'Khách đăng ký'}</span>
+                    {l.phone && <span className="text-[#57534E]">· {l.phone}</span>}
+                    {l.email && <span className="text-[#57534E]">· {l.email}</span>}
+                    <span className="text-[11px] text-[#78716C]">
+                      {new Date(l.created_at).toLocaleString('vi-VN')}
+                    </span>
+                  </div>
+                  {l.message && <p className="text-[#2C2A26] bg-[#FAF7F2] p-2 border border-[#F0ECE4]">{l.message}</p>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <select
+                    value={st}
+                    onChange={(e) =>
+                      setLeadStatuses((prev) => ({ ...prev, [l.id]: e.target.value as Lead['status'] }))
+                    }
+                    className="h-8 px-2 border border-[#D8D3C8] bg-white"
+                  >
+                    <option value="new">Mới tiếp nhận</option>
+                    <option value="contacted">Đã liên hệ</option>
+                    <option value="converted">Đã chốt đơn</option>
+                    <option value="archived">Lưu trữ</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setLeadNotes((prev) => ({ ...prev, [l.id]: e.target.value }))}
+                    placeholder="Ghi chú CSKH..."
+                    className="w-44 h-8 px-2 border border-[#D8D3C8]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleSaveLead(l)}
+                    className="inline-flex items-center gap-1 h-8 px-3 bg-[#2D4A3E] text-white font-semibold cursor-pointer"
+                  >
+                    <Save className="w-3 h-3" />
+                    <span>Lưu</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {leads.length === 0 && (
+            <div className="p-8 text-center text-xs text-[#78716C]">Chưa có yêu cầu tư vấn nào.</div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'reviews' && (
+        <div className="bg-white border border-[#E5E2DC] divide-y divide-[#F0ECE4]">
+          {reviews.map((r) => {
+            const prod = products.find((p) => p.id === r.product_id);
+            const replyText = reviewReplies[r.id] ?? r.admin_reply ?? '';
+            return (
+              <div key={r.id} className="p-4 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-[#2C2A26]">{r.author_name}</span>
+                    {r.review_type === 'QA' ? (
+                      <span className="px-2 py-0.5 text-[10px] font-bold bg-[#DBEAFE] text-[#1E40AF]">
+                        HỎI ĐÁP
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-0.5 text-[#B8863B] font-bold">
+                        {r.rating} <Star className="w-3 h-3 fill-current" />
+                      </span>
+                    )}
+                    {r.is_verified_buyer === 1 && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#EAF3EE] text-[#2D4A3E]">
+                        Đã mua hàng
+                      </span>
+                    )}
+                    <span className="text-[#78716C]">
+                      · SP: <strong>{prod?.title || `#${r.product_id}`}</strong>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleModerateReview(r, { is_approved: r.is_approved === 1 ? 0 : 1 })
+                      }
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                        r.is_approved === 1
+                          ? 'bg-[#EAF3EE] text-[#2D4A3E]'
+                          : 'bg-[#FEF3C7] text-[#92400E]'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>{r.is_approved === 1 ? 'Đã duyệt' : 'Duyệt hiển thị'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleModerateReview(r, { is_pinned: r.is_pinned === 1 ? 0 : 1 })
+                      }
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] border cursor-pointer ${
+                        r.is_pinned === 1
+                          ? 'bg-[#2D4A3E] text-white border-[#2D4A3E]'
+                          : 'bg-white text-[#57534E] border-[#D8D3C8]'
+                      }`}
+                    >
+                      <Pin className="w-3 h-3" />
+                      <span>{r.is_pinned === 1 ? 'Đã ghim' : 'Ghim'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteReview(r.id)}
+                      className="p-1 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[#2C2A26] bg-[#FAF7F2] p-2.5 border border-[#F0ECE4]">{r.content}</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={replyText}
+                    onChange={(e) =>
+                      setReviewReplies((prev) => ({ ...prev, [r.id]: e.target.value }))
+                    }
+                    placeholder="Nhập phản hồi chính thức từ Thực Dưỡng Phúc Thọ..."
+                    className="flex-1 h-8 px-2.5 border border-[#D8D3C8]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleModerateReview(r, { admin_reply: replyText, is_approved: 1 })
+                    }
+                    className="px-3 h-8 bg-[#2D4A3E] text-white font-semibold cursor-pointer"
+                  >
+                    Gửi phản hồi
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {reviews.length === 0 && (
+            <div className="p-8 text-center text-xs text-[#78716C]">Chưa có đánh giá nào.</div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'customers' && (
+        <div className="bg-white border border-[#E5E2DC] overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-[#FAF7F2] border-b border-[#E5E2DC] text-[11px] uppercase tracking-wider text-[#57534E]">
+                <th className="py-2.5 px-4 font-bold">Khách hàng</th>
+                <th className="py-2.5 px-3 font-bold">Email / SĐT</th>
+                <th className="py-2.5 px-3 font-bold text-right">Số đơn</th>
+                <th className="py-2.5 px-3 font-bold text-right">Tổng chi tiêu</th>
+                <th className="py-2.5 px-4 font-bold">Ngày tạo</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0ECE4] text-xs">
+              {customers.map((c) => (
+                <tr key={c.id} className="hover:bg-[#FAF7F2]/60">
+                  <td className="py-2.5 px-4 font-semibold text-[#2C2A26]">{c.full_name}</td>
+                  <td className="py-2.5 px-3 text-[#57534E]">
+                    {c.email} {c.phone ? `· ${c.phone}` : ''}
+                  </td>
+                  <td className="py-2.5 px-3 text-right tabular-nums font-semibold">
+                    {c.orders_count}
+                  </td>
+                  <td className="py-2.5 px-3 text-right tabular-nums font-bold text-[#2D4A3E]">
+                    {formatVND(c.total_spent)}
+                  </td>
+                  <td className="py-2.5 px-4 text-[#78716C]">
+                    {new Date(c.created_at).toLocaleDateString('vi-VN')}
+                  </td>
+                </tr>
+              ))}
+              {customers.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-xs text-[#78716C]">
+                    Chưa có tài khoản khách hàng đăng ký.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};

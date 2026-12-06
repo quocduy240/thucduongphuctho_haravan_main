@@ -8,7 +8,11 @@ import type {
   Order,
   Lead,
   Customer,
-} from '../types/haravan';
+  ProductReview,
+  InventoryLog,
+  AdminAuditLog,
+  ProductCombo,
+} from '../types/commerce';
 
 function escapeXml(unsafe: string): string {
   return (unsafe || '')
@@ -137,10 +141,19 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   secondary_phone: '0858816070',
   email: 'thucduonghiendaiphuctho@gmail.com',
   topbar_text: 'Liên hệ mua hàng : 0767.518.592 - 0858.816.070 Tư vấn miễn phí - nhiệt tình',
-  slogan: 'ĂN LÀNH - HƯỞNG PHÚC - SỐNG THỌ',
-  copyright_text: 'Copyright © 2026 PHÚC THỌ. Powered by Haravan',
+  slogan: 'Ăn Lành · Hưởng Phúc · Sống Thọ',
+  copyright_text: 'Copyright © 2026 Thực Dưỡng Hiện Đại Phúc Thọ. Bảo lưu mọi quyền.',
   zalo_url: 'https://zalo.me/0767518592',
   messenger_url: 'https://m.me/thucduongphuctho',
+  freeship_threshold: 500000,
+  bank_config: {
+    bank_id: 'BIDV',
+    bank_bin: '970418',
+    bank_name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)',
+    account_no: '8610312888',
+    account_name: 'HO KINH DOANH CUA HANG PHUC THO',
+    branch: 'Chi nhánh TP. Hồ Chí Minh',
+  },
   hero_slides: [
     {
       id: 1,
@@ -196,10 +209,10 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   ],
   about_heading: 'Về chúng tôi',
   about_paragraphs: [
-    'CỬA HÀNG THỰC DƯỠNG HIỆN ĐẠI PHÚC THỌ',
-    'VỚI PHƯƠNG CHÂM : ĂN LÀNH - HƯỞNG PHÚC - SỐNG THỌ',
-    'CHÚNG TÔI CHUYÊN CUNG CẤP CÁC SẢN PHẨM THỰC DƯỠNG - THẢO DƯỢC - THỨC ĂN - THỨC UỐNG - GIA VỊ SẠCH HỮU CƠ CHẤT LƯỢNG UY TÍN - VỚI MONG MUỐN MANG ĐẾN CHO QUÝ KHÁCH HÀNG SỰ AN TÂM KHI ĐƯỢC DÙNG CÁC SẢN PHẨM ĐẢM BẢO SỨC KHỎE, CHỮA LÀNH TỰ NHIÊN !',
-    'CHÚNG TÔI LUÔN TRI ÂN SỰ TIN TƯỞNG ỦNG HỘ CỦA QUÝ KHÁCH DÀNH CHO CHÚNG TÔI !',
+    'Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ',
+    'Với phương châm: Ăn Lành · Hưởng Phúc · Sống Thọ.',
+    'Chúng tôi chuyên cung cấp các sản phẩm thực dưỡng, thảo dược, thức ăn, thức uống và gia vị sạch hữu cơ chất lượng uy tín — mang đến cho Quý khách hàng sự an tâm khi sử dụng sản phẩm bảo vệ sức khỏe và chữa lành tự nhiên.',
+    'Phúc Thọ luôn tri ân sự tin tưởng và đồng hành của Quý khách trên hành trình sống khỏe mỗi ngày.',
   ],
   about_image_url: makeBannerSvgDataUri({
     bgLeft: '#1B4332',
@@ -594,7 +607,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: 'active',
     created_at: '2026-02-05T08:00:00Z',
     updated_at: '2026-02-05T08:00:00Z',
-    collection_handles: ['thuc-uong-duong-sinh', 'khuyen-mai-30-04-2026'],
+    collection_handles: ['thuc-uong-duong-sinh'],
     variants: [
       {
         id: 105,
@@ -828,7 +841,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     status: 'active',
     created_at: '2026-02-09T08:00:00Z',
     updated_at: '2026-02-09T08:00:00Z',
-    collection_handles: ['thuc-pham-dinh-duong-an-lien', 'khuyen-mai-30-04-2026'],
+    collection_handles: ['thuc-pham-dinh-duong-an-lien'],
     variants: [
       {
         id: 109,
@@ -1482,8 +1495,17 @@ export const INITIAL_PAGES: StaticPage[] = [
       <h3>Các phương thức thanh toán linh hoạt</h3>
       <ol>
         <li><strong>Thanh toán tiền mặt khi nhận hàng (COD):</strong> Quý khách kiểm tra hàng rồi thanh toán trực tiếp cho nhân viên giao hàng.</li>
-        <li><strong>Chuyển khoản ngân hàng qua mã VietQR:</strong> Hệ thống tự động tạo mã QR chứa sẵn số tiền và mã đơn hàng <code>PT2026xxxx</code> giúp chuyển khoản chính xác trong 5 giây.</li>
+        <li><strong>Chuyển khoản ngân hàng qua mã VietQR (BIDV):</strong> Hệ thống tự động tạo mã VietQR chuẩn Napas chứa sẵn số tiền và mã đơn hàng <code>PT2026xxxx</code> giúp chuyển khoản chính xác trong 5 giây.</li>
       </ol>
+      <div style="margin-top:12px;padding:12px 16px;border:1px solid #d1e7dd;border-radius:8px;background:#f8faf9;">
+        <p><strong>Thông tin tài khoản chính thức:</strong></p>
+        <ul>
+          <li><strong>Ngân hàng:</strong> BIDV — Ngân hàng TMCP Đầu tư và Phát triển Việt Nam</li>
+          <li><strong>Số tài khoản:</strong> <code>8610312888</code></li>
+          <li><strong>Chủ tài khoản:</strong> HO KINH DOANH CUA HANG PHUC THO</li>
+          <li><strong>Nội dung chuyển khoản:</strong> <code>PHUCTHO [Mã đơn hàng] [SĐT]</code></li>
+        </ul>
+      </div>
     `,
     is_published: 1,
   },
@@ -1599,3 +1621,91 @@ export const INITIAL_CUSTOMERS: Customer[] = [
     created_at: '2026-04-20T08:00:00Z',
   },
 ];
+
+export const INITIAL_REVIEWS: ProductReview[] = [
+  {
+    id: 1,
+    product_id: 13,
+    product_title: 'Gạo Lứt ST25 Export - túi 2kg',
+    product_handle: 'gao-lut-st25-export-tui-2kg',
+    author_name: 'Cô Nguyễn Thị Lan',
+    author_phone: '0903456789',
+    rating: 5,
+    title: 'Cơm mềm dẻo thơm mùi lá dứa',
+    content: 'Gạo lứt ST25 nấu tỉ lệ 1:1.4 không cần ngâm lâu mà vẫn dẻo mềm, cả nhà lớn tuổi ăn rất hợp bụng.',
+    review_type: 'REVIEW',
+    is_verified_buyer: 1,
+    is_approved: 1,
+    is_pinned: 1,
+    admin_reply: 'Thực Dưỡng Phúc Thọ cảm ơn cô Lan đã tin tưởng! Chúc gia đình cô luôn dồi dào sức khỏe.',
+    replied_at: '2026-04-15T10:30:00Z',
+    created_at: '2026-04-14T08:20:00Z',
+  },
+  {
+    id: 2,
+    product_id: 1,
+    product_title: 'Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)',
+    product_handle: 'bot-ngu-coc-tami-khong-duong-900g',
+    author_name: 'Anh Phạm Quốc Bảo',
+    author_phone: '0918223344',
+    rating: 5,
+    title: 'Người tiểu đường uống mỗi sáng có bị tăng đường không?',
+    content: 'Mình muốn mua cho ba bị tiểu đường tuýp 2 uống bữa sáng, loại TAMI không đường này có pha thêm đường hay sữa bột không shop?',
+    review_type: 'QA',
+    is_verified_buyer: 0,
+    is_approved: 1,
+    is_pinned: 0,
+    admin_reply: 'Dạ chào anh Bảo, Bột Ngũ Cốc TAMI Không Đường làm 100% từ đậu hạt nảy mầm tự nhiên, hoàn toàn không thêm đường tinh luyện hay sữa bò, rất phù hợp cho người cần kiểm soát đường huyết ạ.',
+    replied_at: '2026-04-19T14:00:00Z',
+    created_at: '2026-04-19T09:10:00Z',
+  },
+];
+
+export const INITIAL_INVENTORY_LOGS: InventoryLog[] = [
+  {
+    id: 1,
+    variant_id: 113,
+    sku: 'PT-ST25-EXP-2KG',
+    product_title: 'Gạo Lứt ST25 Export - túi 2kg',
+    variant_title: 'Túi 2kg',
+    delta_quantity: 50,
+    quantity_before: 40,
+    quantity_after: 90,
+    reason: 'PURCHASE_IN',
+    reference_order_code: null,
+    note: 'Nhập lô Gạo Lứt ST25 vụ mới từ Sóc Trăng',
+    admin_email: 'cherry05tran@gmail.com',
+    created_at: '2026-04-20T09:00:00Z',
+  },
+  {
+    id: 2,
+    variant_id: 101,
+    sku: 'PT-TAMI-KD-900',
+    product_title: 'Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)',
+    variant_title: '900G (50 gói x 18g)',
+    delta_quantity: -1,
+    quantity_before: 46,
+    quantity_after: 45,
+    reason: 'ORDER_DEDUCT',
+    reference_order_code: 'PT20260001',
+    note: 'Trừ kho tự động khi tạo đơn hàng PT20260001',
+    admin_email: null,
+    created_at: '2026-04-28T10:15:00Z',
+  },
+];
+
+export const INITIAL_AUDIT_LOGS: AdminAuditLog[] = [
+  {
+    id: 1,
+    admin_email: 'duyweb5@gmail.com',
+    admin_name: 'SuperAdmin',
+    action: 'SETTINGS_UPDATE',
+    entity_type: 'settings',
+    entity_id: 'bank_config',
+    payload_summary: 'Cấu hình tài khoản VietQR BIDV 8610312888 - HO KINH DOANH CUA HANG PHUC THO',
+    created_at: '2026-04-28T08:00:00Z',
+  },
+];
+
+export const INITIAL_PRODUCT_COMBOS: ProductCombo[] = [];
+

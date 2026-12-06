@@ -13,7 +13,7 @@ import {
   Leaf,
   ArrowRight,
 } from 'lucide-react';
-import type { StoreSettings, Collection, CartItem, Customer, Product } from '../types/haravan';
+import type { StoreSettings, Collection, CartItem, Customer, Product } from '../types/commerce';
 import {
   formatVND,
   cleanNavCollections,
@@ -22,7 +22,7 @@ import {
 } from '../utils/commerceRules';
 import { resolveProductImageSrc } from '../data/catalog';
 import { getHealthGoalStats } from '../data/v2Catalog';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface HeaderProps {
   settings: StoreSettings;
@@ -122,13 +122,13 @@ export const Header: React.FC<HeaderProps> = ({
     setAuthLoading(true);
     try {
       if (authModalMode === 'login') {
-        const res = await HaravanApi.loginCustomer({
+        const res = await PhucThoApi.loginCustomer({
           email: authEmail,
           password: authPassword,
         });
         onCustomerAuthSuccess(res.customer, res.token);
       } else {
-        const res = await HaravanApi.registerCustomer({
+        const res = await PhucThoApi.registerCustomer({
           full_name: authName,
           email: authEmail,
           phone: authPhone,

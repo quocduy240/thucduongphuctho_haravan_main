@@ -1,4 +1,4 @@
-import type { CartItem, Product } from '../types/haravan';
+import type { CartItem, Product } from '../types/commerce';
 import {
   resolveReviewProductLinks,
   type CustomerReviewCategory,

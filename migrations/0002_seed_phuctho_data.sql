@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Migration 0002: Seed Data for Thực Dưỡng Hiện Đại Phúc Thọ (14 Real Products)
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
 -- ============================================================================
 
 INSERT OR IGNORE INTO collections (id, title, handle, description, sort_order, is_featured_banner) VALUES

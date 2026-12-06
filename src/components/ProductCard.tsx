@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Check } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import {
   formatVND,
   calculateDiscountPercent,

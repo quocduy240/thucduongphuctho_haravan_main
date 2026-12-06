@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Thực Dưỡng Hiện Đại PHÚC THỌ — Admin Users & RBAC Schema + Seed (Cloudflare D1)
--- Database: thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
--- Worker: thucduongphuctho-haravan-main
+-- Database: thucduongphuctho-db (41721ef3-7398-4204-9ada-43ee8e3bc049)
+-- Worker: thucduongphuctho-commerce
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS admin_users (

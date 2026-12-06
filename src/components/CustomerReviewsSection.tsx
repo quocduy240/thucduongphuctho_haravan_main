@@ -22,7 +22,7 @@ import {
   Shuffle,
   Sparkles,
 } from 'lucide-react';
-import type { CartItem, Product } from '../types/haravan';
+import type { CartItem, Product } from '../types/commerce';
 import {
   CUSTOMER_REVIEWS_200,
   REVIEW_CATEGORIES,

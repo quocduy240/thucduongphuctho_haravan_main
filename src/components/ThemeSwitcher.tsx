@@ -10,7 +10,7 @@ import {
   type ComputedThemeState,
   type ThemeGroup,
 } from '../data/themes';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 const USER_OVERRIDE_KEY = 'phuctho_user_theme_override_v1';
 
@@ -49,7 +49,7 @@ export function useDynamicTheme(): DynamicThemeController {
 
   const refreshThemeState = useCallback(async () => {
     try {
-      const next = await HaravanApi.getPublicThemeState();
+      const next = await PhucThoApi.getPublicThemeState();
       if (next && isValidThemeId(next.active_theme)) {
         setServerState(next);
       }

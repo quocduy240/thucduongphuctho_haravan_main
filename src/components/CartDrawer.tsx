@@ -11,11 +11,11 @@ import {
   CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
-import type { CartItem, Product } from '../types/haravan';
+import type { CartItem, Product } from '../types/commerce';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
 import { evaluateCartV2, type CartEvaluationV2 } from '../data/v2Catalog';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -50,7 +50,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (!isOpen) return;
 
     let active = true;
-    HaravanApi.evaluateV2Cart(cart, allProducts)
+    PhucThoApi.evaluateV2Cart(cart, allProducts)
       .then((res) => {
         if (active) setEvaluation(res);
       })

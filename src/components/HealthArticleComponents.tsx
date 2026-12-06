@@ -15,7 +15,7 @@ import {
   Truck,
   Plus,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import type {
   ArticleComboCta,
   ArticleProductLink,
@@ -24,7 +24,7 @@ import type {
 import { resolveProductImageSrc } from '../data/catalog';
 import { enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
@@ -74,7 +74,7 @@ export const ProductEmbedCard: React.FC<ProductEmbedCardProps> = ({
     if (!inStock || adding) return;
     setAdding(true);
     try {
-      await HaravanApi.addToCartApi({
+      await PhucThoApi.addToCartApi({
         product_id: product.id,
         variant_id: variant?.id,
         handle: product.handle,
@@ -712,7 +712,7 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
     if (!inStock || adding) return;
     setAdding(true);
     try {
-      await HaravanApi.addToCartApi({
+      await PhucThoApi.addToCartApi({
         product_id: product.id,
         variant_id: variant?.id,
         handle: product.handle,
@@ -1355,7 +1355,7 @@ export const RelatedArticlesForProduct: React.FC<RelatedArticlesForProductProps>
 
   useEffect(() => {
     let active = true;
-    HaravanApi.getRelatedArticlesByProduct(productHandle).then((rows) => {
+    PhucThoApi.getRelatedArticlesByProduct(productHandle).then((rows) => {
       if (active) setArticles(rows);
     });
     return () => {

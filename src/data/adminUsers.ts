@@ -1,10 +1,22 @@
-import type { AdminAuthMethod, AdminRole, AdminUser } from '../types/haravan';
+import type { AdminAuthMethod, AdminRole, AdminUser } from '../types/commerce';
 
 export interface AdminUserRecord extends AdminUser {
   password_hash: string | null;
 }
 
 export const SUPERADMIN_EMAIL = 'duyweb5@gmail.com';
+
+export type AdminModuleKey =
+  | 'dashboard'
+  | 'products'
+  | 'collections'
+  | 'orders'
+  | 'inventory'
+  | 'promotions'
+  | 'crm'
+  | 'cms'
+  | 'theme-scheduler'
+  | 'settings';
 
 /**
  * Normalizes Vietnamese phone numbers for consistent Email-or-Phone admin lookup.
@@ -22,9 +34,47 @@ export function normalizeVnPhone(raw: string | null | undefined): string {
 }
 
 export function getRoleLabel(role: AdminRole): string {
-  return role === 'superadmin'
-    ? 'SuperAdmin (Toàn quyền hệ thống)'
-    : 'Admin (Quản lý cửa hàng)';
+  switch (role) {
+    case 'superadmin':
+      return 'SuperAdmin (Toàn quyền hệ thống)';
+    case 'owner':
+      return 'Chủ Cửa Hàng (Owner)';
+    case 'manager':
+      return 'Quản Lý Vận Hành (Manager)';
+    case 'editor':
+      return 'Biên Tập Nội Dung (Editor)';
+    case 'staff':
+      return 'Nhân Viên Đơn Hàng (Staff)';
+    case 'admin':
+    default:
+      return 'Admin (Quản lý cửa hàng)';
+  }
+}
+
+export function isFullPrivilegedRole(role: AdminRole): boolean {
+  return role === 'superadmin' || role === 'owner' || role === 'admin';
+}
+
+export function canAccessAdminModule(role: AdminRole, moduleKey: AdminModuleKey): boolean {
+  if (role === 'superadmin' || role === 'owner' || role === 'admin') {
+    return true;
+  }
+  if (role === 'manager') {
+    return moduleKey !== 'settings';
+  }
+  if (role === 'editor') {
+    return (
+      moduleKey === 'dashboard' ||
+      moduleKey === 'products' ||
+      moduleKey === 'collections' ||
+      moduleKey === 'cms' ||
+      moduleKey === 'theme-scheduler'
+    );
+  }
+  if (role === 'staff') {
+    return moduleKey === 'dashboard' || moduleKey === 'orders' || moduleKey === 'crm';
+  }
+  return false;
 }
 
 export function sanitizeAdminUser(record: AdminUserRecord): AdminUser {
@@ -66,8 +116,8 @@ export const INITIAL_ADMIN_USERS: AdminUserRecord[] = [
   {
     id: 2,
     full_name: 'Mrs.Tran',
-    role: 'admin',
-    role_label: 'Admin (Quản lý cửa hàng)',
+    role: 'owner',
+    role_label: 'Chủ Cửa Hàng (Owner)',
     email: 'cherry05tran@gmail.com',
     phone: '0767518592',
     auth_method: 'password' as AdminAuthMethod,
@@ -81,8 +131,8 @@ export const INITIAL_ADMIN_USERS: AdminUserRecord[] = [
   {
     id: 3,
     full_name: 'Mrs.Dung',
-    role: 'admin',
-    role_label: 'Admin (Quản lý cửa hàng)',
+    role: 'owner',
+    role_label: 'Chủ Cửa Hàng (Owner)',
     email: 'thucduonghiendaiphuctho@gmail.com',
     phone: '0858816070',
     auth_method: 'password' as AdminAuthMethod,

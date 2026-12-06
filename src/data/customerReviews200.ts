@@ -1,4 +1,4 @@
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 
 export type CustomerReviewCategory =
   | 'Kiều bào & Quốc tế'

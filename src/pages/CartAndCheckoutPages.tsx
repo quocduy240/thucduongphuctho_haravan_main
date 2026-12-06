@@ -21,7 +21,7 @@ import type {
   PaymentMethod,
   Product,
   Promotion,
-} from '../types/haravan';
+} from '../types/commerce';
 import { VN_PROVINCES } from '../data/vnLocations';
 import {
   formatVND,
@@ -30,7 +30,7 @@ import {
 } from '../utils/commerceRules';
 import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
 import { computeReorderSchedule, evaluateCartV2 } from '../data/v2Catalog';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface CartPageProps {
   cart: CartItem[];
@@ -442,7 +442,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     setSubmitError(null);
     setSubmitting(true);
     try {
-      const res = await HaravanApi.createOrder({
+      const res = await PhucThoApi.createOrder({
         customer_name: customerName,
         customer_phone: customerPhone,
         customer_email: customerEmail,
@@ -518,28 +518,52 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               <div className="p-5 bg-[var(--bg-surface)] border border-[var(--color-primary)] grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-4 flex flex-col items-center">
                   <img
-                    src={completedOrder.vietqr_info.qr_svg_data_uri}
-                    alt={`Mã VietQR đơn hàng ${completedOrder.order_code}`}
-                    className="w-44 h-44 object-contain bg-white p-2 border border-[var(--border-subtle)]"
+                    src={
+                      completedOrder.vietqr_info.qr_image_url ||
+                      completedOrder.vietqr_info.qr_svg_data_uri
+                    }
+                    onError={(e) => {
+                      if (completedOrder.vietqr_info?.qr_svg_data_uri) {
+                        (e.currentTarget as HTMLImageElement).src =
+                          completedOrder.vietqr_info.qr_svg_data_uri;
+                      }
+                    }}
+                    alt={`Mã VietQR BIDV đơn hàng ${completedOrder.order_code}`}
+                    className="w-52 h-52 object-contain bg-white p-2 border border-[var(--border-subtle)]"
                   />
-                  <span className="text-[11px] font-bold text-[var(--color-primary)] mt-2">
-                    Quét mã VietQR bằng App Ngân hàng
+                  <span className="text-[11px] font-bold text-[var(--color-primary)] mt-2 text-center">
+                    Quét mã VietQR bằng App Ngân hàng bất kỳ
                   </span>
                 </div>
-                <div className="md:col-span-8 space-y-2 text-sm">
+                <div className="md:col-span-8 space-y-2.5 text-sm">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[var(--color-primary)]">
                     <QrCode className="w-4 h-4" />
-                    <span>Thông tin chuyển khoản VietQR tự động</span>
+                    <span>Thông tin chuyển khoản BIDV VietQR chuẩn Napas</span>
                   </div>
                   <p>
-                    Ngân hàng: <strong>{completedOrder.vietqr_info.bank_name}</strong>
-                  </p>
-                  <p>
-                    Số tài khoản:{' '}
-                    <strong className="tabular-nums text-[var(--color-primary)]">
-                      {completedOrder.vietqr_info.account_no}
+                    Ngân hàng:{' '}
+                    <strong>
+                      {completedOrder.vietqr_info.bank_name} ({completedOrder.vietqr_info.bank_id || 'BIDV'})
                     </strong>
                   </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>Số tài khoản:</span>
+                    <strong className="tabular-nums text-[var(--color-primary)] text-base">
+                      {completedOrder.vietqr_info.account_no}
+                    </strong>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigator.clipboard
+                          ?.writeText(completedOrder.vietqr_info?.account_no || '8610312888')
+                          .catch(() => null)
+                      }
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)] cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>Chép STK</span>
+                    </button>
+                  </div>
                   <p>
                     Chủ tài khoản: <strong>{completedOrder.vietqr_info.account_name}</strong>
                   </p>
@@ -549,12 +573,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       {formatVND(completedOrder.vietqr_info.amount)}
                     </strong>
                   </p>
-                  <p>
-                    Nội dung chuyển khoản:{' '}
-                    <strong className="bg-white px-2 py-0.5 border border-[var(--border-subtle)] text-[var(--color-primary)]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>Nội dung chuyển khoản:</span>
+                    <strong className="bg-white px-2.5 py-0.5 border border-[var(--border-subtle)] text-[var(--color-primary)] font-mono">
                       {completedOrder.vietqr_info.transfer_content}
                     </strong>
-                  </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigator.clipboard
+                          ?.writeText(completedOrder.vietqr_info?.transfer_content || '')
+                          .catch(() => null)
+                      }
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)] cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>Chép nội dung</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

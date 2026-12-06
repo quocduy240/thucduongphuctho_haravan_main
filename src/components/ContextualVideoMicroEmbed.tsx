@@ -7,7 +7,7 @@ import {
   ChevronUp,
   Video,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import type { ContextualVideoInjection } from '../utils/contextualVideoEmbed';
 import { getVideoThumbnailUrl } from '../data/videoLibrary12';
 import { resolveProductImageSrc } from '../data/catalog';

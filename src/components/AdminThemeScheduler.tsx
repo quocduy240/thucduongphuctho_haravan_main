@@ -30,7 +30,7 @@ import {
   type ComputedThemeState,
   type CustomThemeSchedule,
 } from '../data/themes';
-import { HaravanApi } from '../services/api';
+import { PhucThoApi } from '../services/api';
 
 interface AdminThemeSchedulerProps {
   adminToken: string;
@@ -137,7 +137,7 @@ export const AdminThemeScheduler: React.FC<AdminThemeSchedulerProps> = ({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await HaravanApi.getAdminThemeConfig(adminToken);
+      const res = await PhucThoApi.getAdminThemeConfig(adminToken);
       setConfig(res.config);
       setLiveState(res.state);
     } catch (err) {
@@ -164,7 +164,7 @@ export const AdminThemeScheduler: React.FC<AdminThemeSchedulerProps> = ({
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await HaravanApi.updateAdminThemeConfig(adminToken, nextConfig);
+      const res = await PhucThoApi.updateAdminThemeConfig(adminToken, nextConfig);
       setConfig(res.config);
       setLiveState(res.state);
       onPreviewTheme(null);

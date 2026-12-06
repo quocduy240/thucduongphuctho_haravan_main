@@ -33,7 +33,7 @@ import type {
   CartItem,
   Customer,
   AdminUser,
-} from './types/haravan';
+} from './types/commerce';
 import { formatProductTitle } from './utils/commerceRules';
 import { updatePageSeo } from './utils/seo';
 import {
@@ -41,7 +41,7 @@ import {
   trackRouteInteraction,
 } from './utils/reviewPersonalization';
 import { BRAND_IMAGES } from './data/upgradeContent';
-import { HaravanApi } from './services/api';
+import { PhucThoApi } from './services/api';
 import { Header } from './components/Header';
 import { Footer, FloatingWidgets } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -103,7 +103,7 @@ export default function App() {
   );
   const [pages, setPages] = useState<StaticPage[]>(INITIAL_PAGES);
 
-  const [cart, setCart] = useState<CartItem[]>(() => HaravanApi.loadCart());
+  const [cart, setCart] = useState<CartItem[]>(() => PhucThoApi.loadCart());
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [_customerToken, setCustomerToken] = useState<string | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -134,7 +134,7 @@ export default function App() {
   }, []);
 
   const refreshStorefrontData = useCallback(async () => {
-    const data = await HaravanApi.getHomeData();
+    const data = await PhucThoApi.getHomeData();
     setSettings(data.settings);
     setCollections(data.collections);
     setFeaturedBanners(data.featured_banners);
@@ -218,7 +218,7 @@ export default function App() {
             },
           ];
         }
-        HaravanApi.saveCart(updated);
+        PhucThoApi.saveCart(updated);
         return updated;
       });
 
@@ -288,7 +288,7 @@ export default function App() {
           : prev.map((item) =>
               item.variant_id === variantId ? { ...item, quantity: newQty } : item
             );
-      HaravanApi.saveCart(updated);
+      PhucThoApi.saveCart(updated);
       return updated;
     });
   };
@@ -296,7 +296,7 @@ export default function App() {
   const handleRemoveCartItem = (variantId: number) => {
     setCart((prev) => {
       const updated = prev.filter((item) => item.variant_id !== variantId);
-      HaravanApi.saveCart(updated);
+      PhucThoApi.saveCart(updated);
       return updated;
     });
   };
@@ -343,7 +343,7 @@ export default function App() {
     if (!reorderQueryParam) return;
     let active = true;
 
-    HaravanApi.getV2OrderReorderLink(reorderQueryParam)
+    PhucThoApi.getV2OrderReorderLink(reorderQueryParam)
       .then((res) => {
         if (!active || !res.items || res.items.length === 0) return;
         setCart((prev) => {
@@ -356,7 +356,7 @@ export default function App() {
               merged.push(incoming);
             }
           }
-          HaravanApi.saveCart(merged);
+          PhucThoApi.saveCart(merged);
           return merged;
         });
         setCartDrawerOpen(true);
@@ -597,14 +597,14 @@ export default function App() {
           onOrderSuccess={() => {
             setCart([]);
             persistSuggestedPromo(null);
-            HaravanApi.saveCart([]);
+            PhucThoApi.saveCart([]);
             refreshStorefrontData();
           }}
         />
       );
     }
 
-    if (pathname === '/tra-cuu-don-hang') {
+    if (pathname === '/tra-cuu-don-hang' || pathname === '/kiem-tra-don-hang') {
       return <OrderTrackingPage settings={settings} onNavigate={navigate} />;
     }
 

@@ -21,7 +21,7 @@ import {
   Check,
   ShieldCheck,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import {
   VIDEO_LIBRARY_12,
   VIDEO_TOPIC_CATEGORIES,

@@ -1,4 +1,4 @@
-import type { Product } from '../types/haravan';
+import type { Product } from '../types/commerce';
 import { formatProductTitle, normalizeVietnamese } from '../utils/commerceRules';
 import type { HealthNeedKey } from '../utils/commerceRules';
 
