@@ -43,6 +43,17 @@ export const HomePage: React.FC<HomePageProps> = ({
     .map((h) => featuredBanners.find((b) => b.handle === h))
     .filter((b): b is Collection => Boolean(b));
 
+  const handleImageFallback = (
+    e: React.SyntheticEvent<HTMLImageElement>,
+    fallbackUrl?: string
+  ) => {
+    const img = e.currentTarget;
+    if (fallbackUrl && img.dataset.fallbackApplied !== '1') {
+      img.dataset.fallbackApplied = '1';
+      img.src = fallbackUrl;
+    }
+  };
+
   return (
     <div className="w-full bg-white">
       {/* 3. Hero Slider (Full-Width) */}
@@ -50,9 +61,12 @@ export const HomePage: React.FC<HomePageProps> = ({
         <section aria-label="Banner chính" className="relative w-full overflow-hidden bg-[#0B3B24]">
           <div className="relative w-full h-[280px] sm:h-[360px] lg:h-[440px]">
             <img
+              key={`${currentSlide.id}-${currentSlide.image_url}`}
               src={currentSlide.image_url}
               alt={currentSlide.title}
               referrerPolicy="no-referrer"
+              loading="eager"
+              onError={(e) => handleImageFallback(e, currentSlide.fallback_image_url)}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent flex items-center">
@@ -139,6 +153,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 src={banner.banner_url}
                 alt={banner.title}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                onError={(e) => handleImageFallback(e, banner.fallback_banner_url)}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex flex-col justify-end p-5">
@@ -218,6 +234,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               src={settings.about_image_url}
               alt="Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ"
               referrerPolicy="no-referrer"
+              loading="lazy"
+              onError={(e) => handleImageFallback(e, settings.about_fallback_image_url)}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center p-8 text-center">

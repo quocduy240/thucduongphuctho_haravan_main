@@ -55,6 +55,7 @@ export interface Collection {
   handle: string;
   description: string;
   banner_url: string;
+  fallback_banner_url?: string;
   parent_id: number | null;
   sort_order: number;
   is_featured_banner: number; // 0 or 1
@@ -198,6 +199,7 @@ export interface HeroSlide {
   cta_text: string;
   cta_link: string;
   image_url: string;
+  fallback_image_url?: string;
   badge_text?: string;
 }
 
@@ -219,6 +221,7 @@ export interface StoreSettings {
   about_heading: string;
   about_paragraphs: string[];
   about_image_url: string;
+  about_fallback_image_url?: string;
 }
 
 export interface CartItem {

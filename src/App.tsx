@@ -15,6 +15,10 @@ import {
   CATALOG_PRODUCTS,
   resolveProductImageSrc,
 } from './data/catalog';
+import {
+  HOMEPAGE_MEDIA_LIST,
+  applyHomepageMedia,
+} from './data/homepageMedia';
 import type {
   StoreSettings,
   Collection,
@@ -36,16 +40,24 @@ import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
 import { BlogPage, PolicyAndContactPage } from './pages/ContentPages';
 import { AdminPage } from './pages/AdminPage';
 
+const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
+  INITIAL_STORE_SETTINGS,
+  CATALOG_COLLECTIONS,
+  HOMEPAGE_MEDIA_LIST
+);
+
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<string>(() => {
     const hash = window.location.hash.replace(/^#/, '');
     return hash || '/';
   });
 
-  const [settings, setSettings] = useState<StoreSettings>(INITIAL_STORE_SETTINGS);
-  const [collections, setCollections] = useState<Collection[]>(CATALOG_COLLECTIONS);
+  const [settings, setSettings] = useState<StoreSettings>(INITIAL_HOMEPAGE_HYDRATED.settings);
+  const [collections, setCollections] = useState<Collection[]>(
+    INITIAL_HOMEPAGE_HYDRATED.collections
+  );
   const [featuredBanners, setFeaturedBanners] = useState<Collection[]>(
-    CATALOG_COLLECTIONS.filter((c) => c.is_featured_banner === 1)
+    INITIAL_HOMEPAGE_HYDRATED.collections.filter((c) => c.is_featured_banner === 1)
   );
   const [allProducts, setAllProducts] = useState<Product[]>(CATALOG_PRODUCTS);
   const [newProducts, setNewProducts] = useState<Product[]>(

@@ -21,6 +21,14 @@ import {
   resolveProductImageSrc,
 } from './src/data/catalog';
 import {
+  HOMEPAGE_MEDIA_LIST,
+  HOMEPAGE_MEDIA_BY_SLOT,
+  HOMEPAGE_MEDIA_BY_R2_KEY,
+  toHomepageMediaBySlot,
+  applyHomepageMedia,
+  type HomepageMediaItem,
+} from './src/data/homepageMedia';
+import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
@@ -87,8 +95,9 @@ export interface Env {
   ADMIN_PASSCODE?: string;
 }
 
-const HOME_CACHE_KEY = 'cache:storefront:home:v2';
+const HOME_CACHE_KEY = 'cache:storefront:home:v3';
 const PRODUCTS_CACHE_KEY = 'cache:storefront:products:v2';
+const HOMEPAGE_MEDIA_CACHE_KEY = 'cache:storefront:homepage-media:v1';
 const ADMIN_CLAIMED_HASH_KEY = 'admin_auth:claimed_hash';
 const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 const CUSTOMER_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -315,6 +324,86 @@ async function loadStoreSettings(env: Env): Promise<StoreSettings> {
   }
 }
 
+async function loadHomepageMedia(env: Env): Promise<HomepageMediaItem[]> {
+  try {
+    const { results } = await env.DB.prepare('SELECT * FROM site_media').all<Record<string, unknown>>();
+    if (!results || results.length === 0) {
+      return structuredClone(HOMEPAGE_MEDIA_LIST);
+    }
+
+    const mergedBySlot = new Map<string, HomepageMediaItem>(
+      HOMEPAGE_MEDIA_LIST.map((item) => [item.slot, { ...item }])
+    );
+
+    for (const row of results) {
+      const slot = String(row.slot || row.key || '').trim();
+      if (!slot) continue;
+      const fallback = HOMEPAGE_MEDIA_BY_SLOT[slot];
+      const rawR2Key = String(row.r2_key || row.object_key || fallback?.r2_key || '').trim();
+      const rawUrl = String(
+        row.public_url ||
+          row.web_url ||
+          row.url ||
+          row.image_url ||
+          row.src ||
+          (rawR2Key ? `/media/${rawR2Key}` : fallback?.public_url || '')
+      ).trim();
+
+      // Only accept safe relative /media/* paths or allowlisted Haravan HTTPS URLs
+      const safePublicUrl =
+        rawUrl.startsWith('/media/') ||
+        rawUrl.startsWith('https://theme.hstatic.net/') ||
+        rawUrl.startsWith('https://cdn.hstatic.net/')
+          ? rawUrl
+          : fallback?.public_url || `/media/${rawR2Key}`;
+
+      const rawFallback = String(
+        row.fallback_src || row.source_url || row.haravan_src || fallback?.fallback_src || ''
+      ).trim();
+      const safeFallbackSrc =
+        rawFallback.startsWith('https://theme.hstatic.net/') ||
+        rawFallback.startsWith('https://cdn.hstatic.net/')
+          ? rawFallback
+          : fallback?.fallback_src || '';
+
+      const isActive = row.is_active !== undefined && row.is_active !== null ? Number(row.is_active) : 1;
+      if (isActive === 0) {
+        mergedBySlot.delete(slot);
+        continue;
+      }
+
+      mergedBySlot.set(slot, {
+        slot,
+        title: String(row.title || row.label || fallback?.title || slot),
+        section: String(row.section || fallback?.section || 'homepage'),
+        target_handle:
+          typeof row.target_handle === 'string'
+            ? row.target_handle
+            : fallback?.target_handle ?? null,
+        target_link:
+          typeof row.target_link === 'string'
+            ? row.target_link
+            : typeof row.link === 'string'
+            ? row.link
+            : fallback?.target_link ?? null,
+        r2_key: rawR2Key,
+        public_url: safePublicUrl,
+        fallback_src: safeFallbackSrc,
+        alt_text: String(row.alt_text || row.alt || row.title || fallback?.alt_text || slot),
+        sort_order:
+          row.sort_order !== undefined && row.sort_order !== null
+            ? Number(row.sort_order)
+            : fallback?.sort_order ?? 99,
+        is_active: isActive,
+      });
+    }
+
+    return Array.from(mergedBySlot.values()).sort((a, b) => a.sort_order - b.sort_order);
+  } catch {
+    return structuredClone(HOMEPAGE_MEDIA_LIST);
+  }
+}
+
 async function loadCollections(env: Env): Promise<Collection[]> {
   try {
     const { results } = await env.DB.prepare(
@@ -534,7 +623,11 @@ async function loadHydratedOrders(env: Env): Promise<Order[]> {
 }
 
 async function invalidateStorefrontCaches(env: Env): Promise<void> {
-  await Promise.all([env.KV.delete(HOME_CACHE_KEY), env.KV.delete(PRODUCTS_CACHE_KEY)]);
+  await Promise.all([
+    env.KV.delete(HOME_CACHE_KEY),
+    env.KV.delete(PRODUCTS_CACHE_KEY),
+    env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
+  ]);
 }
 
 // ============================================================================
@@ -585,7 +678,45 @@ export default {
           return Response.redirect(manifestEntry.haravan_src, 302);
         }
 
+        const homepageEntry = HOMEPAGE_MEDIA_BY_R2_KEY.get(objectKey);
+        if (
+          homepageEntry?.fallback_src?.startsWith('https://theme.hstatic.net/') ||
+          homepageEntry?.fallback_src?.startsWith('https://cdn.hstatic.net/')
+        ) {
+          return Response.redirect(homepageEntry.fallback_src, 302);
+        }
+
         return jsonResponse({ error: 'Media asset not found in R2' }, 404);
+      }
+
+      // ======================================================================
+      // 1B. GET /api/homepage-media — D1 site_media + KV Edge Cache
+      // ======================================================================
+      if (pathname === '/api/homepage-media' && method === 'GET') {
+        const cached = await env.KV.get(HOMEPAGE_MEDIA_CACHE_KEY);
+        if (cached) {
+          return new Response(cached, {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Edge-Cache': 'HIT',
+            },
+          });
+        }
+
+        const items = await loadHomepageMedia(env);
+        const payload = JSON.stringify({
+          worker: 'thucduongphuctho-haravan-main',
+          items,
+          media_by_slot: toHomepageMediaBySlot(items),
+        });
+
+        await env.KV.put(HOMEPAGE_MEDIA_CACHE_KEY, payload, { expirationTtl: 60 });
+        return new Response(payload, {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Edge-Cache': 'MISS',
+          },
+        });
       }
 
       // ======================================================================
@@ -655,19 +786,34 @@ export default {
           });
         }
 
-        const [settings, collections, activeProducts, activePromotions, publishedArticles, publishedPages] =
-          await Promise.all([
-            loadStoreSettings(env),
-            loadCollections(env),
-            loadHydratedProducts(env, true),
-            loadPromotions(env, true),
-            loadArticles(env),
-            loadPages(env),
-          ]);
+        const [
+          rawSettings,
+          rawCollections,
+          homepageMedia,
+          activeProducts,
+          activePromotions,
+          publishedArticles,
+          publishedPages,
+        ] = await Promise.all([
+          loadStoreSettings(env),
+          loadCollections(env),
+          loadHomepageMedia(env),
+          loadHydratedProducts(env, true),
+          loadPromotions(env, true),
+          loadArticles(env),
+          loadPages(env),
+        ]);
+
+        const { settings, collections } = applyHomepageMedia(
+          rawSettings,
+          rawCollections,
+          homepageMedia
+        );
 
         const payload = JSON.stringify({
           settings,
           collections,
+          homepage_media: homepageMedia,
           featured_banners: collections
             .filter((c) => c.is_featured_banner === 1)
             .sort((a, b) => a.sort_order - b.sort_order),
@@ -1745,11 +1891,12 @@ export default {
 
           return jsonResponse({
             project_dir: './thucduongphuctho_haravan_main',
+            worker_name: 'thucduongphuctho-haravan-main',
             d1: {
               binding: 'DB',
               database_name: 'thucduongphuctho-haravanbackup-db',
               database_id: '41721ef3-7398-4204-9ada-43ee8e3bc049',
-              tables_count: 13,
+              tables_count: 14,
             },
             kv: {
               binding: 'KV',
@@ -1779,7 +1926,7 @@ export default {
         return env.ASSETS.fetch(request);
       }
 
-      return jsonResponse({ status: 'ok', service: 'thucduongphuctho-haravanbackup' });
+      return jsonResponse({ status: 'ok', service: 'thucduongphuctho-haravan-main' });
     } catch (err) {
       console.error('[Cloudflare Worker Error]', err);
       return jsonResponse({ error: 'Lỗi hệ thống máy chủ Cloudflare Worker.' }, 500);

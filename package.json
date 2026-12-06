@@ -13,6 +13,7 @@
     "cf:migrate:local": "npx wrangler d1 migrations apply thucduongphuctho-haravanbackup-db --local",
     "cf:migrate:remote": "npx wrangler d1 migrations apply thucduongphuctho-haravanbackup-db --remote",
     "cf:d1:catalog": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0001_haravan_catalog_schema.sql && npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0002_seed_products_and_images.sql",
+    "cf:d1:homepage": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0003_homepage_media_schema_and_seed.sql",
     "cf:dev": "npm run build && npx wrangler dev",
     "cf:deploy": "npm run build && npx wrangler deploy"
   },

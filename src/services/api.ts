@@ -19,6 +19,13 @@ import {
 } from '../data/mockDb';
 import { CATALOG_COLLECTIONS, CATALOG_PRODUCTS } from '../data/catalog';
 import {
+  HOMEPAGE_MEDIA_LIST,
+  HOMEPAGE_MEDIA_BY_SLOT,
+  toHomepageMediaBySlot,
+  applyHomepageMedia,
+  type HomepageMediaItem,
+} from '../data/homepageMedia';
+import {
   filterAndSortProducts,
   type PromoValidationResult,
   type OrderCalculationResult,
@@ -40,6 +47,12 @@ export interface ProductsApiResponse {
   products: Product[];
   collections?: Collection[];
   total: number;
+}
+
+export interface HomepageMediaApiResponse {
+  worker?: string;
+  items: HomepageMediaItem[];
+  media_by_slot: Record<string, HomepageMediaItem>;
 }
 
 const CART_STORAGE_KEY = 'phuctho_haravan_cart_v1';
@@ -92,12 +105,34 @@ export const HaravanApi = {
     };
   },
 
+  // Homepage Media API (D1 site_media via GET /api/homepage-media, fallback to homepage-media.json)
+  async getHomepageMedia(): Promise<HomepageMediaApiResponse> {
+    try {
+      const data = await fetchJson<HomepageMediaApiResponse>('/api/homepage-media');
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        return {
+          worker: data.worker,
+          items: data.items,
+          media_by_slot: data.media_by_slot || toHomepageMediaBySlot(data.items),
+        };
+      }
+    } catch {
+      // Fallback to local static src/data/homepage-media.json
+    }
+    return {
+      worker: 'thucduongphuctho-haravan-main',
+      items: HOMEPAGE_MEDIA_LIST,
+      media_by_slot: HOMEPAGE_MEDIA_BY_SLOT,
+    };
+  },
+
   // Storefront API
   async getHomeData(): Promise<HomeBootstrapResponse> {
     try {
-      const [homeRes, productsRes] = await Promise.all([
+      const [homeRes, productsRes, homepageMediaRes] = await Promise.all([
         fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null),
         this.getProducts(),
+        this.getHomepageMedia(),
       ]);
 
       const allProducts =
@@ -107,18 +142,25 @@ export const HaravanApi = {
           ? homeRes.all_products
           : CATALOG_PRODUCTS;
 
-      const collections =
+      const rawCollections =
         productsRes.collections && productsRes.collections.length > 0
           ? productsRes.collections
           : homeRes?.collections && homeRes.collections.length > 0
           ? homeRes.collections
           : CATALOG_COLLECTIONS;
 
+      const rawSettings = homeRes?.settings || INITIAL_STORE_SETTINGS;
+      const { settings, collections } = applyHomepageMedia(
+        rawSettings,
+        rawCollections,
+        homepageMediaRes.items
+      );
+
       const newProducts = allProducts.filter((p) => p.is_new === 1).slice(0, 10);
       const bestSellingProducts = allProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
 
       return {
-        settings: homeRes?.settings || INITIAL_STORE_SETTINGS,
+        settings,
         collections,
         featured_banners: collections.filter((c) => c.is_featured_banner === 1),
         new_products: newProducts.length > 0 ? newProducts : allProducts.slice(0, 10),
@@ -130,10 +172,15 @@ export const HaravanApi = {
         pages: homeRes?.pages || INITIAL_PAGES,
       };
     } catch {
+      const { settings, collections } = applyHomepageMedia(
+        INITIAL_STORE_SETTINGS,
+        CATALOG_COLLECTIONS,
+        HOMEPAGE_MEDIA_LIST
+      );
       return {
-        settings: INITIAL_STORE_SETTINGS,
-        collections: CATALOG_COLLECTIONS,
-        featured_banners: CATALOG_COLLECTIONS.filter((c) => c.is_featured_banner === 1),
+        settings,
+        collections,
+        featured_banners: collections.filter((c) => c.is_featured_banner === 1),
         new_products: CATALOG_PRODUCTS.filter((p) => p.is_new === 1).slice(0, 10),
         best_selling_products: CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10),
         all_products: CATALOG_PRODUCTS,

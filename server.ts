@@ -20,6 +20,12 @@ import {
   resolveProductImageSrc,
 } from './src/data/catalog';
 import {
+  HOMEPAGE_MEDIA_LIST,
+  HOMEPAGE_MEDIA_BY_SLOT,
+  HOMEPAGE_MEDIA_BY_R2_KEY,
+  applyHomepageMedia,
+} from './src/data/homepageMedia';
+import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
@@ -49,8 +55,13 @@ const __dirname = path.dirname(__filename);
 // ============================================================================
 // In-Memory Deterministic Haravan Relational Store
 // ============================================================================
-let storeSettings: StoreSettings = structuredClone(INITIAL_STORE_SETTINGS);
-let collections: Collection[] = structuredClone(CATALOG_COLLECTIONS);
+const initialHydrated = applyHomepageMedia(
+  structuredClone(INITIAL_STORE_SETTINGS),
+  structuredClone(CATALOG_COLLECTIONS),
+  HOMEPAGE_MEDIA_LIST
+);
+let storeSettings: StoreSettings = initialHydrated.settings;
+let collections: Collection[] = initialHydrated.collections;
 let products: Product[] = structuredClone(CATALOG_PRODUCTS);
 let promotions: Promotion[] = structuredClone(INITIAL_PROMOTIONS);
 let articles: Article[] = structuredClone(INITIAL_ARTICLES);
@@ -166,6 +177,14 @@ async function startServer() {
       res.redirect(302, entry.haravan_src);
       return;
     }
+    const homepageEntry = HOMEPAGE_MEDIA_BY_R2_KEY.get(key);
+    if (
+      homepageEntry?.fallback_src?.startsWith('https://theme.hstatic.net/') ||
+      homepageEntry?.fallback_src?.startsWith('https://cdn.hstatic.net/')
+    ) {
+      res.redirect(302, homepageEntry.fallback_src);
+      return;
+    }
     res.status(404).json({ error: 'Media asset not found' });
   };
 
@@ -178,6 +197,15 @@ async function startServer() {
   // ==========================================================================
   // 1. STOREFRONT API ENDPOINTS
   // ==========================================================================
+
+  // GET /api/homepage-media (Matches Cloudflare Worker D1 site_media route)
+  app.get('/api/homepage-media', (_req: Request, res: Response) => {
+    res.json({
+      worker: 'thucduongphuctho-haravan-main',
+      items: HOMEPAGE_MEDIA_LIST,
+      media_by_slot: HOMEPAGE_MEDIA_BY_SLOT,
+    });
+  });
 
   // GET /api/products (Primary Haravan Catalog Endpoint matching Worker D1 route)
   app.get('/api/products', (req: Request, res: Response) => {
@@ -1031,11 +1059,12 @@ async function startServer() {
 
     res.json({
       project_dir: './thucduongphuctho_haravan_main',
+      worker_name: 'thucduongphuctho-haravan-main',
       d1: {
         binding: 'DB',
         database_name: 'thucduongphuctho-haravanbackup-db',
         database_id: '41721ef3-7398-4204-9ada-43ee8e3bc049',
-        tables_count: 13,
+        tables_count: 14,
       },
       kv: {
         binding: 'KV',

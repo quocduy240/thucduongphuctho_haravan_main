@@ -1,0 +1,73 @@
+{
+  "source": "https://phuctho.myharavan.com/",
+  "worker": "thucduongphuctho-haravan-main",
+  "r2_bucket": "thucduongphuctho-haravanbackup-r2",
+  "d1_database": "thucduongphuctho-haravanbackup-db",
+  "items": [
+    {
+      "slot": "hero_slide_1",
+      "title": "Thực dưỡng PHÚC THỌ - Ăn Lành, Hưởng Phúc, Sống Thọ",
+      "section": "hero",
+      "target_handle": null,
+      "target_link": "/collections/gao-sach-huu-co",
+      "r2_key": "homepage/hero-slide-01.webp",
+      "public_url": "/media/homepage/hero-slide-01.webp",
+      "fallback_src": "https://theme.hstatic.net/200000945025/1001313985/14/slideshow_1.jpg?v=254",
+      "alt_text": "Thực dưỡng PHÚC THỌ - Ăn Lành, Hưởng Phúc, Sống Thọ",
+      "sort_order": 1,
+      "is_active": 1
+    },
+    {
+      "slot": "home_banner_1",
+      "title": "Gia Vị Tự Nhiên",
+      "section": "category_banner",
+      "target_handle": "gia-vi-tu-nhien",
+      "target_link": "/collections/gia-vi-tu-nhien",
+      "r2_key": "homepage/banner-01-gia-vi-tu-nhien.webp",
+      "public_url": "/media/homepage/banner-01-gia-vi-tu-nhien.webp",
+      "fallback_src": "https://theme.hstatic.net/200000945025/1001313985/14/home_category_1_banner.jpg?v=254",
+      "alt_text": "Gia Vị Tự Nhiên - Thực Dưỡng Phúc Thọ",
+      "sort_order": 2,
+      "is_active": 1
+    },
+    {
+      "slot": "home_banner_2",
+      "title": "Gạo Sạch Hữu Cơ",
+      "section": "category_banner",
+      "target_handle": "gao-sach-huu-co",
+      "target_link": "/collections/gao-sach-huu-co",
+      "r2_key": "homepage/banner-02-gao-sach-huu-co.webp",
+      "public_url": "/media/homepage/banner-02-gao-sach-huu-co.webp",
+      "fallback_src": "https://theme.hstatic.net/200000945025/1001313985/14/home_category_2_banner.jpg?v=254",
+      "alt_text": "Gạo Sạch Hữu Cơ - Thực Dưỡng Phúc Thọ",
+      "sort_order": 3,
+      "is_active": 1
+    },
+    {
+      "slot": "home_banner_3",
+      "title": "Thức Uống Dưỡng Sinh",
+      "section": "category_banner",
+      "target_handle": "thuc-uong-duong-sinh",
+      "target_link": "/collections/thuc-uong-duong-sinh",
+      "r2_key": "homepage/banner-03-thuc-uong-duong-sinh.webp",
+      "public_url": "/media/homepage/banner-03-thuc-uong-duong-sinh.webp",
+      "fallback_src": "https://theme.hstatic.net/200000945025/1001313985/14/home_category_3_banner.jpg?v=254",
+      "alt_text": "Thức Uống Dưỡng Sinh - Thực Dưỡng Phúc Thọ",
+      "sort_order": 4,
+      "is_active": 1
+    },
+    {
+      "slot": "home_about_image",
+      "title": "Về chúng tôi",
+      "section": "about",
+      "target_handle": "ve-chung-toi",
+      "target_link": "/pages/ve-chung-toi",
+      "r2_key": "homepage/about-ve-chung-toi.webp",
+      "public_url": "/media/homepage/about-ve-chung-toi.webp",
+      "fallback_src": "https://theme.hstatic.net/200000945025/1001313985/14/home_about_image.jpg?v=254",
+      "alt_text": "Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ",
+      "sort_order": 5,
+      "is_active": 1
+    }
+  ]
+}
