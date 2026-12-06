@@ -54,6 +54,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
 import { PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
 import { HealthGuideListPage, HealthArticleDetailPage } from './pages/HealthGuidePages';
+import { VideoLibraryPage } from './pages/VideoLibraryPage';
 import { buildContextualZaloUrl } from './components/HealthConversionWidgets';
 import { AdminPage } from './pages/AdminPage';
 
@@ -311,6 +312,10 @@ export default function App() {
     pathname.startsWith('/cam-nang-suc-khoe/') ||
     pathname === '/blogs/cam-nang-suc-khoe' ||
     pathname.startsWith('/blogs/cam-nang-suc-khoe/');
+  const isVideoLibraryRoute =
+    pathname === '/thu-vien-video-thuc-duong' ||
+    pathname === '/pages/thu-vien-video-thuc-duong' ||
+    pathname === '/video-thuc-duong';
   const healthArticleSlug = useMemo(() => {
     if (pathname.startsWith('/cam-nang-suc-khoe/')) {
       return decodeURIComponent(pathname.slice('/cam-nang-suc-khoe/'.length).split('/')[0] || '');
@@ -463,6 +468,18 @@ export default function App() {
       return;
     }
 
+    if (isVideoLibraryRoute) {
+      updatePageSeo({
+        title: 'Thư Viện Video Thực Dưỡng Hiện Đại — Duy Võ | Thực Dưỡng Phúc Thọ',
+        description:
+          '12 chuyên đề video thực dưỡng hiện đại từ kênh Duy Võ (@quocduy2401) kèm chuyên luận 4 lớp Đông – Tây Y, mốc thời gian tua nhanh và combo sản phẩm thực hành.',
+        canonicalPath: '/thu-vien-video-thuc-duong',
+        ogType: 'website',
+        ogImage: BRAND_IMAGES.blogMeal,
+      });
+      return;
+    }
+
     if (pathname === '/tra-cuu-don-hang') {
       updatePageSeo({
         title: 'Kiểm Tra Đơn Hàng | Thực Dưỡng Phúc Thọ',
@@ -489,7 +506,15 @@ export default function App() {
       canonicalPath: '/',
       ogImage: BRAND_IMAGES.blogMeal,
     });
-  }, [pathname, isAdminRoute, isHealthGuideRoute, healthArticleSlug, allProducts, collections]);
+  }, [
+    pathname,
+    isAdminRoute,
+    isHealthGuideRoute,
+    isVideoLibraryRoute,
+    healthArticleSlug,
+    allProducts,
+    collections,
+  ]);
 
   const renderMainContent = () => {
     if (isAdminRoute) {
@@ -606,6 +631,21 @@ export default function App() {
           initialClusterId={initialClusterId}
           initialQuery={searchParams.get('q') || ''}
           onNavigate={navigate}
+        />
+      );
+    }
+
+    if (isVideoLibraryRoute) {
+      const vParam = searchParams.get('v') || undefined;
+      const tParam = parseInt(searchParams.get('t') || '0', 10) || 0;
+      return (
+        <VideoLibraryPage
+          initialVideoId={vParam}
+          initialStartSeconds={tParam}
+          allProducts={allProducts}
+          onNavigate={navigate}
+          onRequestAddToCart={handleRequestAddToCart}
+          onBatchAddToCart={handleBatchAddToCart}
         />
       );
     }

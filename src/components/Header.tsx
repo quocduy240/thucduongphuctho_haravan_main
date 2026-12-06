@@ -606,6 +606,22 @@ export const Header: React.FC<HeaderProps> = ({
             Cẩm Nang Sức Khỏe
           </a>
 
+          {/* 4b. Thư Viện Video Thực Dưỡng */}
+          <a
+            href="/thu-vien-video-thuc-duong"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('/thu-vien-video-thuc-duong');
+            }}
+            className={`whitespace-nowrap shrink-0 transition-colors ${
+              isNavActive('/thu-vien-video-thuc-duong') || isNavActive('/pages/thu-vien-video-thuc-duong')
+                ? 'text-[var(--color-primary)] font-semibold'
+                : 'hover:text-[var(--color-primary)]'
+            }`}
+          >
+            Thư Viện Video
+          </a>
+
           {/* 5. Liên Hệ */}
           <a
             href="/lien-he"
@@ -764,6 +780,13 @@ export const Header: React.FC<HeaderProps> = ({
                 className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
               >
                 Cẩm Nang Sức Khỏe
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavClick('/thu-vien-video-thuc-duong')}
+                className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
+              >
+                Thư Viện Video Thực Dưỡng
               </button>
               <button
                 type="button"

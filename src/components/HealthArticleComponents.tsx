@@ -36,6 +36,8 @@ import {
   ConversionBadgePill,
   buildContextualZaloUrl,
 } from './HealthConversionWidgets';
+import { computeContextualVideoInjections } from '../utils/contextualVideoEmbed';
+import { ContextualVideoMicroEmbed } from './ContextualVideoMicroEmbed';
 
 // ============================================================================
 // 1. <ProductEmbedCard /> & <ProductEmbedGrid />
@@ -1135,6 +1137,20 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
     return allProducts[0] ? { product: allProducts[0], badge: 'Gợi ý thực hành' } : null;
   }, [allProducts, article.product_links, article.combo_cta.product_handles]);
 
+  // Compute up to 2 chapter-linked contextual video micro-embeds via PhucThoContextualEmbedEngine
+  const videoInjectionByBlock = useMemo(() => {
+    const plainBlocks = blocks.map((b) => {
+      if (b.type === 'p') return b.text;
+      if (b.type === 'ul' || b.type === 'ol') return b.items.join(' ');
+      return '';
+    });
+    const injections = computeContextualVideoInjections(
+      plainBlocks,
+      `${article.title} ${article.primary_keyword} ${article.cluster_name}`
+    );
+    return new Map(injections.map((inj) => [inj.blockIndex, inj]));
+  }, [blocks, article.title, article.primary_keyword, article.cluster_name]);
+
   // Insert mid-article "Góc Thực Hành Phúc Thọ" before section-2 (or midpoint)
   // and contextual 4:3 detail photography right before section-3 for editorial pacing
   const hasSection2 = blocks.some((b) => b.type === 'h2' && b.id === 'section-2');
@@ -1145,6 +1161,7 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
   return (
     <div className="space-y-5 text-[16px] sm:text-[17px] text-[#1F2937] leading-[1.78]">
       {blocks.map((block, idx) => {
+        const videoInjection = videoInjectionByBlock.get(idx);
         const shouldRenderPracticeBefore =
           !practiceInserted &&
           Boolean(practicePick) &&
@@ -1291,6 +1308,15 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
                 />
                 <ContextualSocialProof clusterId={article.cluster_id} />
               </>
+            )}
+
+            {videoInjection && (
+              <ContextualVideoMicroEmbed
+                injection={videoInjection}
+                allProducts={allProducts}
+                onNavigate={onNavigate}
+                onRequestAddToCart={onAddToCart}
+              />
             )}
           </React.Fragment>
         );

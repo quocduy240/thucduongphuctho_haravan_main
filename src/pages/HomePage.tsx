@@ -17,10 +17,13 @@ import {
   Utensils,
   Phone,
   ShoppingCart,
+  Play,
+  Clock,
 } from 'lucide-react';
 import type { StoreSettings, Collection, Product, Article, CartItem } from '../types/haravan';
 import { resolveProductImageSrc } from '../data/catalog';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
+import { VIDEO_LIBRARY_12, getVideoThumbnailUrl } from '../data/videoLibrary12';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
   UPGRADED_HERO_SLIDES,
@@ -754,6 +757,109 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span>+ Thêm bộ ({linkedProducts.length} món)</span>
                     </button>
                   )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Khối 10: Thư Viện Video Thực Dưỡng — 3 Flagship Lectures (Duy Võ @quocduy2401) */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-14 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9C6644]">
+              Học liệu Video · Duy Võ (@quocduy2401)
+            </p>
+            <h2 className="font-serif-display text-2xl md:text-[28px] font-bold text-[#1B4332]">
+              Thư Viện Video Thực Dưỡng &amp; Chuyên Luận Đông – Tây Y
+            </h2>
+          </div>
+          <a
+            href="/thu-vien-video-thuc-duong"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/thu-vien-video-thuc-duong');
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4332] hover:text-[#D97706] transition-colors shrink-0"
+          >
+            <span>Mở toàn bộ 12 video &amp; chuyên luận</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[VIDEO_LIBRARY_12[0], VIDEO_LIBRARY_12[3], VIDEO_LIBRARY_12[5]].map((video) => {
+            const videoHref = `/thu-vien-video-thuc-duong?v=${encodeURIComponent(video.videoId)}`;
+            return (
+              <article
+                key={video.videoId}
+                className="group bg-[#FAF7F2] border border-[#E5DEC9] hover:border-[#1B4332]/50 transition-colors flex flex-col justify-between overflow-hidden"
+              >
+                <div>
+                  <a
+                    href={videoHref}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(videoHref);
+                    }}
+                    className="block relative aspect-video bg-[#1B4332] overflow-hidden"
+                  >
+                    <img
+                      src={getVideoThumbnailUrl(video.videoId)}
+                      alt={video.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                      <span className="w-11 h-11 rounded-full bg-[#1B4332]/90 group-hover:bg-[#D97706] text-white flex items-center justify-center shadow-lg transition-colors">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      </span>
+                    </div>
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#1B4332]/90 text-[#F6DCA8] text-[10px] font-semibold">
+                      {video.highlightBadge}
+                    </span>
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-black/75 text-white text-[10px] font-semibold tabular-nums">
+                      <Clock className="w-2.5 h-2.5 text-[#F6C453]" />
+                      <span>{video.duration}</span>
+                    </span>
+                  </a>
+
+                  <div className="p-4 space-y-1.5">
+                    <p className="text-[11px] font-semibold text-[#9C6644]">{video.topic}</p>
+                    <h3 className="font-serif-display text-[15px] font-bold text-[#1B4332] leading-snug line-clamp-2">
+                      <a
+                        href={videoHref}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(videoHref);
+                        }}
+                        className="hover:text-[#D97706] transition-colors"
+                      >
+                        {video.title}
+                      </a>
+                    </h3>
+                    <p className="text-xs text-[#5B564D] leading-relaxed line-clamp-2">
+                      {video.summary}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-4 pb-4 pt-2 border-t border-[#EAE3D2] flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[11px] text-[#5B564D]">
+                    {video.chapters.length} mốc tua · {video.linkedProducts.length} SP thực hành
+                  </span>
+                  <a
+                    href={videoHref}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(videoHref);
+                    }}
+                    className="font-bold text-[#1B4332] hover:text-[#D97706] inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>Xem ngay</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </article>
             );
