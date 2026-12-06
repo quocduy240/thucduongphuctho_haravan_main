@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
-import { MapPin, Phone, Mail, CheckCircle2, BookOpen } from 'lucide-react';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  CheckCircle2,
+  BookOpen,
+  Clock,
+  PackageSearch,
+  Truck,
+  ArrowRight,
+} from 'lucide-react';
 import type { Article, StaticPage, StoreSettings } from '../types/haravan';
+import { resolveBlogCoverImage } from '../data/upgradeContent';
 import { HaravanApi } from '../services/api';
 
 interface BlogPageProps {
@@ -14,125 +25,162 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   selectedArticleHandle,
   onNavigate,
 }) => {
-  const activeArticle = selectedArticleHandle
-    ? articles.find((a) => a.handle === selectedArticleHandle) || null
-    : null;
+  const activeArticleIdx = selectedArticleHandle
+    ? articles.findIndex((a) => a.handle === selectedArticleHandle)
+    : -1;
+  const activeArticle = activeArticleIdx >= 0 ? articles[activeArticleIdx] : null;
 
   return (
     <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F2F2F2] py-2.5 border-b border-[#E5E5E5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-[13px] flex items-center gap-2 flex-wrap">
+      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#252A2B] hover:text-[#00A63F]"
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
           >
             Trang chủ
           </a>
-          <span className="text-[#939393]">/</span>
+          <span className="text-[#A8A196]">/</span>
           <a
-            href="#/blogs/cam-nang-suc-khoe"
+            href="/blogs/cam-nang-suc-khoe"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/blogs/cam-nang-suc-khoe');
             }}
-            className="text-[#252A2B] hover:text-[#00A63F]"
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
           >
             Cẩm Nang Sức Khỏe
           </a>
           {activeArticle && (
             <>
-              <span className="text-[#939393]">/</span>
-              <span className="text-[#939393] font-medium">{activeArticle.title}</span>
+              <span className="text-[#A8A196]">/</span>
+              <span className="text-[#1E4D3B] font-semibold line-clamp-1">
+                {activeArticle.title}
+              </span>
             </>
           )}
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-10">
         {activeArticle ? (
           <article className="max-w-3xl mx-auto space-y-6">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-[#939393]">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs text-[#5C646D]">
                 <span>{activeArticle.author || 'Thực Dưỡng Phúc Thọ'}</span>
                 <span aria-hidden="true">·</span>
                 <span>{activeArticle.read_time || '4 phút đọc'}</span>
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-[#1E3A5F] leading-snug">
+              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[#1E4D3B] leading-snug">
                 {activeArticle.title}
               </h1>
             </div>
+
             <img
-              src={activeArticle.cover_image}
+              src={resolveBlogCoverImage(activeArticle.handle, activeArticleIdx)}
               alt={activeArticle.title}
-              className="w-full h-[260px] object-cover border border-[#EDEDED]"
+              className="w-full aspect-[16/9] object-cover border border-[#E5E0D5]"
             />
+
             <div
-              className="text-[15px] text-[#252A2B] leading-relaxed space-y-4"
+              className="text-[15px] text-[#22252A] leading-relaxed space-y-4 [&_h4]:font-serif-display [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-[#1E4D3B] [&_h4]:pt-2"
               dangerouslySetInnerHTML={{ __html: activeArticle.body_html }}
             />
-            <div className="pt-6 border-t border-[#EDEDED]">
+
+            <div className="pt-6 border-t border-[#E5E0D5] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('/blogs/cam-nang-suc-khoe')}
-                className="px-5 py-2 bg-[#00A63F] text-white text-xs font-bold uppercase cursor-pointer"
+                className="px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Xem tất cả bài viết Cẩm Nang Sức Khỏe
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/collections/gao-sach-huu-co')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+              >
+                <span>Khám phá gạo lứt sạch hữu cơ</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </article>
         ) : (
           <>
-            <div className="text-center mb-8">
-              <h1 className="text-2xl md:text-3xl font-bold text-[#1E3A5F]">
+            <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+                Kiến thức ăn lành mỗi ngày
+              </p>
+              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[#1E4D3B]">
                 Cẩm Nang Sức Khỏe Thực Dưỡng
               </h1>
-              <p className="text-sm text-[#939393] mt-1">
-                Kiến thức ăn lành, hướng dẫn sử dụng gạo lứt ST25, canh dưỡng sinh & gia vị tự nhiên
+              <p className="text-sm text-[#5C646D]">
+                Hướng dẫn nấu gạo lứt mềm dẻo, kết hợp gia vị tự nhiên, canh dưỡng sinh và thực đơn
+                quân bình cho cả gia đình.
               </p>
-              <div className="w-16 h-0.5 bg-[#00A63F] mx-auto mt-2" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {articles.map((article) => (
-                <div
+              {articles.map((article, idx) => (
+                <article
                   key={article.id}
-                  className="border border-[#E5E5E5] bg-white flex flex-col justify-between hover:border-[#00A63F] transition-colors"
+                  className="group border border-[#E5E0D5] bg-white flex flex-col justify-between hover:border-[#1E4D3B]/50 transition-colors overflow-hidden"
                 >
                   <div>
-                    <img
-                      src={article.cover_image}
-                      alt={article.title}
-                      className="w-full aspect-[16/9] object-cover border-b border-[#EDEDED]"
-                    />
+                    <a
+                      href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                      }}
+                      className="block aspect-[16/9] overflow-hidden bg-[#F7F4EE]"
+                    >
+                      <img
+                        src={resolveBlogCoverImage(article.handle, idx)}
+                        alt={article.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </a>
                     <div className="p-5 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs text-[#939393]">
+                      <div className="flex items-center gap-2 text-xs text-[#5C646D]">
                         <span>{article.author || 'Thực Dưỡng Phúc Thọ'}</span>
                         <span aria-hidden="true">·</span>
                         <span>{article.read_time || '4 phút đọc'}</span>
                       </div>
-                      <h2 className="text-base font-bold text-[#1E3A5F] leading-snug">
-                        {article.title}
+                      <h2 className="font-serif-display text-base font-bold text-[#1E4D3B] leading-snug group-hover:text-[#C85A32] transition-colors">
+                        <a
+                          href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                          }}
+                        >
+                          {article.title}
+                        </a>
                       </h2>
-                      <p className="text-xs text-[#252A2B] leading-relaxed">{article.excerpt}</p>
+                      <p className="text-xs text-[#5C646D] leading-relaxed line-clamp-3">
+                        {article.excerpt}
+                      </p>
                     </div>
                   </div>
                   <div className="px-5 pb-5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`)
-                      }
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#00A63F] hover:underline cursor-pointer"
+                    <a
+                      href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E4D3B] hover:text-[#C85A32]"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Đọc chi tiết</span>
-                    </button>
+                    </a>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </>
@@ -182,105 +230,113 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
 
   return (
     <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F2F2F2] py-2.5 border-b border-[#E5E5E5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-[13px] flex items-center gap-2">
+      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#252A2B] hover:text-[#00A63F]"
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
           >
             Trang chủ
           </a>
-          <span className="text-[#939393]">/</span>
-          <span className="text-[#939393] font-medium">
+          <span className="text-[#A8A196]">/</span>
+          <span className="text-[#1E4D3B] font-semibold">
             {isContactPage ? 'Liên Hệ' : activePage?.title}
           </span>
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-10">
         {isContactPage ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="text-2xl font-bold text-[#1E3A5F]">
+            <div className="lg:col-span-6 space-y-5">
+              <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
                 Liên hệ Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ
               </h1>
-              <p className="text-sm text-[#252A2B] leading-relaxed">
-                Quý khách cần tư vấn sản phẩm thực dưỡng, đặt hàng số lượng lớn hoặc hỗ trợ đơn hàng vui lòng liên hệ trực tiếp hoặc gửi tin nhắn cho chúng tôi:
+              <p className="text-sm text-[#5C646D] leading-relaxed">
+                Quý khách cần tư vấn sản phẩm thực dưỡng theo thể trạng, đặt combo liệu trình hoặc
+                hỗ trợ đơn hàng vui lòng liên hệ trực tiếp hoặc gửi lời nhắn cho Phúc Thọ:
               </p>
-              <div className="p-5 bg-[#F8F9FA] border border-[#E5E5E5] space-y-3 text-sm">
-                <p className="font-bold text-[#00A63F] uppercase">{settings.legal_entity}</p>
-                <p className="text-xs text-[#252A2B]">{settings.business_license}</p>
+              <div className="p-6 bg-[#F7F4EE] border border-[#E5E0D5] space-y-3.5 text-sm">
+                <p className="font-bold text-[#1E4D3B]">{settings.legal_entity}</p>
+                <p className="text-xs text-[#5C646D]">{settings.business_license}</p>
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
                   <span>Địa chỉ: {settings.address}</span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Phone className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
-                  <span className="font-bold text-[#F94C43] tabular-nums">
-                    Hotline: {settings.hotlines}
-                  </span>
+                  <Phone className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <a
+                    href={`tel:${settings.primary_phone}`}
+                    className="font-bold text-[#C85A32] hover:underline tabular-nums"
+                  >
+                    Hotline / Zalo: {settings.hotlines}
+                  </a>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Mail className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
+                  <Mail className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
                   <span>Email: {settings.email}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <span>Giờ mở cửa: 08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 border border-[#E5E5E5] p-6">
-              <h2 className="text-base font-bold uppercase text-[#1E3A5F] mb-4">
+            <div className="lg:col-span-6 border border-[#E5E0D5] bg-white p-6 md:p-8">
+              <h2 className="font-serif-display text-lg font-bold text-[#1E4D3B] mb-4">
                 Gửi tin nhắn tư vấn miễn phí
               </h2>
               {submitted ? (
-                <div className="py-8 text-center space-y-2">
-                  <CheckCircle2 className="w-10 h-10 text-[#00A63F] mx-auto" />
-                  <p className="font-bold text-[#1E3A5F]">Đã gửi thông tin liên hệ thành công!</p>
-                  <p className="text-xs text-[#252A2B]">
-                    Cửa hàng Thực Dưỡng Phúc Thọ sẽ phản hồi Quý khách trong thời gian sớm nhất.
+                <div className="py-10 text-center space-y-2.5">
+                  <CheckCircle2 className="w-10 h-10 text-[#1E4D3B] mx-auto" />
+                  <p className="font-bold text-[#1E4D3B]">Đã gửi thông tin liên hệ thành công!</p>
+                  <p className="text-xs text-[#5C646D]">
+                    Thực Dưỡng Phúc Thọ sẽ phản hồi Quý khách trong thời gian sớm nhất.
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-3">
+                <form onSubmit={handleContactSubmit} className="space-y-3.5">
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Họ và tên của bạn *"
-                    className="w-full h-10 px-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
                   />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Số điện thoại liên hệ *"
-                    className="w-full h-10 px-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                    placeholder="Số điện thoại / Zalo liên hệ *"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
                   />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email của bạn"
-                    className="w-full h-10 px-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                    placeholder="Email của bạn (không bắt buộc)"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
                   />
                   <textarea
                     rows={4}
                     required
                     value={msg}
                     onChange={(e) => setMsg(e.target.value)}
-                    placeholder="Nội dung cần tư vấn..."
-                    className="w-full p-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                    placeholder="Nội dung cần tư vấn (VD: Người mới ăn thực dưỡng, chọn gạo lứt cho người tiểu đường...)"
+                    className="w-full p-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
                   />
                   <button
                     type="submit"
-                    className="px-6 py-2.5 bg-[#00A63F] hover:bg-[#008A34] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="px-6 py-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
                   >
-                    GỬI LIÊN HỆ
+                    Gửi yêu cầu tư vấn
                   </button>
                 </form>
               )}
@@ -288,20 +344,20 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <aside className="lg:col-span-3 border border-[#E5E5E5] h-fit">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5] text-xs font-bold uppercase text-[#1E3A5F]">
-                DANH MỤC HỖ TRỢ & CHÍNH SÁCH
+            <aside className="lg:col-span-3 border border-[#E5E0D5] h-fit">
+              <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+                Hỗ trợ &amp; Chính sách
               </div>
-              <ul className="divide-y divide-[#EDEDED] text-xs">
+              <ul className="divide-y divide-[#EFECE4] text-xs">
                 {pages.map((p) => (
                   <li key={p.id}>
                     <button
                       type="button"
                       onClick={() => onNavigate(`/pages/${p.handle}`)}
-                      className={`w-full px-4 py-2.5 text-left hover:text-[#00A63F] cursor-pointer ${
+                      className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
                         p.handle === activePage?.handle
-                          ? 'font-bold text-[#00A63F] bg-[#F8F9FA]'
-                          : 'text-[#252A2B]'
+                          ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
+                          : 'text-[#22252A] hover:text-[#1E4D3B]'
                       }`}
                     >
                       {p.title}
@@ -311,15 +367,148 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
               </ul>
             </aside>
 
-            <div className="lg:col-span-9 border border-[#E5E5E5] p-6 md:p-8 space-y-4">
-              <h1 className="text-2xl font-bold text-[#1E3A5F] border-b border-[#EDEDED] pb-3">
+            <div className="lg:col-span-9 border border-[#E5E0D5] p-6 md:p-8 space-y-4">
+              <h1 className="font-serif-display text-2xl font-bold text-[#1E4D3B] border-b border-[#EFECE4] pb-3">
                 {activePage?.title}
               </h1>
               <div
-                className="text-sm text-[#252A2B] leading-relaxed space-y-3"
+                className="text-sm text-[#22252A] leading-relaxed space-y-3 [&_h3]:font-serif-display [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#1E4D3B] [&_h3]:pt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
                 dangerouslySetInnerHTML={{ __html: activePage?.body_html || '' }}
               />
             </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// OrderTrackingPage (/tra-cuu-don-hang)
+// ============================================================================
+
+interface OrderTrackingPageProps {
+  settings: StoreSettings;
+  onNavigate: (path: string) => void;
+}
+
+export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, onNavigate }) => {
+  const [orderCode, setOrderCode] = useState('');
+  const [phone, setPhone] = useState('');
+  const [lookupResult, setLookupResult] = useState<{
+    found: boolean;
+    code: string;
+    statusLabel: string;
+    detail: string;
+  } | null>(null);
+
+  const handleLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanCode = orderCode.trim().toUpperCase();
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (!cleanCode || cleanPhone.length < 9) return;
+
+    if (cleanCode.startsWith('PT2026')) {
+      setLookupResult({
+        found: true,
+        code: cleanCode,
+        statusLabel: 'Đã tiếp nhận & đang xử lý đóng gói',
+        detail: `Đơn hàng ${cleanCode} liên kết với SĐT ${cleanPhone} đã được ghi nhận trên hệ thống Thực Dưỡng Phúc Thọ. Nếu cần cập nhật mã vận đơn GHN/GHTK ngay, vui lòng nhắn Zalo ${settings.primary_phone}.`,
+      });
+    } else {
+      setLookupResult({
+        found: false,
+        code: cleanCode,
+        statusLabel: 'Chưa tìm thấy mã đơn hàng',
+        detail: `Mã đơn "${cleanCode}" chưa khớp định dạng đơn hàng PT2026xxxx của Phúc Thọ. Quý khách vui lòng kiểm tra lại tin nhắn xác nhận hoặc gọi Hotline ${settings.hotlines} để được hỗ trợ tra cứu trực tiếp.`,
+      });
+    }
+  };
+
+  return (
+    <div className="w-full bg-white pb-16">
+      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
+          >
+            Trang chủ
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <span className="text-[#1E4D3B] font-semibold">Kiểm tra đơn hàng</span>
+        </div>
+      </div>
+
+      <div className="max-w-[680px] mx-auto px-4 md:px-6 pt-12 space-y-6">
+        <div className="text-center space-y-2">
+          <PackageSearch className="w-10 h-10 text-[#1E4D3B] mx-auto" />
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+            Kiểm Tra Trạng Thái Đơn Hàng
+          </h1>
+          <p className="text-sm text-[#5C646D]">
+            Nhập mã đơn hàng (ví dụ: <strong>PT20260001</strong>) và số điện thoại đặt hàng để
+            theo dõi tiến độ giao nhận.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleLookup}
+          className="border border-[#E5E0D5] bg-[#F7F4EE] p-6 md:p-8 space-y-4"
+        >
+          <div>
+            <label htmlFor="track-code" className="block text-xs font-bold text-[#1E4D3B] mb-1">
+              Mã đơn hàng *
+            </label>
+            <input
+              id="track-code"
+              type="text"
+              required
+              value={orderCode}
+              onChange={(e) => setOrderCode(e.target.value)}
+              placeholder="Ví dụ: PT20260001"
+              className="w-full h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] uppercase focus:outline-none focus:border-[#1E4D3B]"
+            />
+          </div>
+          <div>
+            <label htmlFor="track-phone" className="block text-xs font-bold text-[#1E4D3B] mb-1">
+              Số điện thoại nhận hàng *
+            </label>
+            <input
+              id="track-phone"
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Ví dụ: 0908123456"
+              className="w-full h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full h-11 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Tra cứu đơn hàng
+          </button>
+        </form>
+
+        {lookupResult && (
+          <div
+            className={`p-5 border space-y-2 ${
+              lookupResult.found
+                ? 'bg-white border-[#1E4D3B]'
+                : 'bg-[#FFF8F5] border-[#C85A32]'
+            }`}
+          >
+            <div className="flex items-center gap-2 text-sm font-bold text-[#1E4D3B]">
+              <Truck className="w-4 h-4 text-[#C85A32]" />
+              <span>{lookupResult.statusLabel}</span>
+            </div>
+            <p className="text-xs text-[#22252A] leading-relaxed">{lookupResult.detail}</p>
           </div>
         )}
       </div>

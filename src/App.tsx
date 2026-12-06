@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_PROMOTIONS,
@@ -30,7 +30,12 @@ import type {
   Customer,
   AdminUser,
 } from './types/haravan';
-import { validateProductPromoRequirement } from './utils/commerceRules';
+import {
+  validateProductPromoRequirement,
+  formatProductTitle,
+} from './utils/commerceRules';
+import { updatePageSeo } from './utils/seo';
+import { BRAND_IMAGES } from './data/upgradeContent';
 import { HaravanApi } from './services/api';
 import { Header } from './components/Header';
 import { Footer, FloatingWidgets, PromoWarningModal } from './components/Footer';
@@ -38,7 +43,7 @@ import { HomePage } from './pages/HomePage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
-import { BlogPage, PolicyAndContactPage } from './pages/ContentPages';
+import { BlogPage, PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
 import { AdminPage } from './pages/AdminPage';
 
 const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
@@ -47,11 +52,23 @@ const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
   HOMEPAGE_MEDIA_LIST
 );
 
+function getInitialRoute(): string {
+  // Gracefully migrate any legacy "#/..." hash URL to a clean History API path
+  if (window.location.hash && window.location.hash.startsWith('#/')) {
+    const migrated = window.location.hash.slice(1) || '/';
+    try {
+      window.history.replaceState({}, '', migrated);
+    } catch {
+      // Ignore History API restrictions in sandboxed environments
+    }
+    return migrated;
+  }
+  const path = `${window.location.pathname || '/'}${window.location.search || ''}`;
+  return path || '/';
+}
+
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState<string>(() => {
-    const hash = window.location.hash.replace(/^#/, '');
-    return hash || '/';
-  });
+  const [currentRoute, setCurrentRoute] = useState<string>(getInitialRoute);
 
   const [settings, setSettings] = useState<StoreSettings>(INITIAL_HOMEPAGE_HYDRATED.settings);
   const [collections, setCollections] = useState<Collection[]>(
@@ -73,15 +90,13 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>(() => HaravanApi.loadCart());
   const [customer, setCustomer] = useState<Customer | null>(null);
-  // Session tokens & active admin profile held exclusively in React memory (never localStorage)
   const [_customerToken, setCustomerToken] = useState<string | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
 
-  // Toast notification for adding to cart
+  // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
 
-  // Haravan Promotion Engine Warning Modal state
   const [pendingPromoAdd, setPendingPromoAdd] = useState<{
     product: Product;
     quantity: number;
@@ -107,85 +122,129 @@ export default function App() {
     refreshStorefrontData();
   }, [refreshStorefrontData]);
 
+  // History API popstate listener for browser Back/Forward buttons
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash.replace(/^#/, '');
-      setCurrentRoute(hash || '/');
+    const onPopState = () => {
+      const next = `${window.location.pathname || '/'}${window.location.search || ''}`;
+      setCurrentRoute(next || '/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = (path: string) => {
+  const navigate = useCallback((path: string) => {
     const normalized = path.startsWith('/') ? path : `/${path}`;
-    window.location.hash = normalized;
+    try {
+      if (`${window.location.pathname}${window.location.search}` !== normalized) {
+        window.history.pushState({}, '', normalized);
+      }
+    } catch {
+      // Fallback safely if History API is restricted
+    }
     setCurrentRoute(normalized);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const commitAddToCart = (product: Product, quantity: number, variantId?: number) => {
-    const variant =
-      product.variants.find((v) => v.id === variantId) || product.variants[0];
-    if (!variant) return;
+  const showToast = useCallback((msg: string) => {
+    setCartToast(msg);
+  }, []);
 
-    setCart((prev) => {
-      const existingIdx = prev.findIndex((i) => i.variant_id === variant.id);
-      let updated: CartItem[];
-      if (existingIdx > -1) {
-        updated = prev.map((item, idx) =>
-          idx === existingIdx ? { ...item, quantity: item.quantity + quantity } : item
-        );
-      } else {
-        updated = [
-          ...prev,
-          {
-            product_id: product.id,
-            variant_id: variant.id,
-            handle: product.handle,
-            title: product.title,
-            variant_title: variant.title,
-            sku: variant.sku,
-            price: variant.price,
-            compare_at_price: variant.compare_at_price,
-            quantity,
-            image_src: resolveProductImageSrc(product.images[0]),
-            weight_grams: variant.weight_grams,
-            has_gift_promo: product.has_gift_promo,
-            gift_min_quantity: product.gift_min_quantity,
-            gift_description: product.gift_description,
-          },
-        ];
-      }
-      HaravanApi.saveCart(updated);
-      return updated;
-    });
+  useEffect(() => {
+    if (!cartToast) return;
+    const timer = window.setTimeout(() => setCartToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [cartToast]);
 
-    setCartToast(`Đã thêm "${product.title}" vào giỏ hàng!`);
-    setTimeout(() => setCartToast(null), 3000);
-  };
+  const commitAddToCart = useCallback(
+    (product: Product, quantity: number, variantId?: number, silentToast = false) => {
+      const variant =
+        product.variants.find((v) => v.id === variantId) || product.variants[0];
+      if (!variant) return;
 
-  const handleRequestAddToCart = (product: Product, quantity: number, variantId?: number) => {
-    const variant =
-      product.variants.find((v) => v.id === variantId) || product.variants[0];
-    const existingQtyInCart =
-      cart.find((c) => c.variant_id === variant?.id)?.quantity || 0;
-    const totalAfterAdd = existingQtyInCart + quantity;
-
-    const promoCheck = validateProductPromoRequirement(product, totalAfterAdd);
-    if (promoCheck.requiresWarningModal) {
-      setPendingPromoAdd({
-        product,
-        quantity,
-        variantId,
-        message: promoCheck.message,
-        giftDescription: promoCheck.giftDescription,
+      setCart((prev) => {
+        const existingIdx = prev.findIndex((i) => i.variant_id === variant.id);
+        let updated: CartItem[];
+        if (existingIdx > -1) {
+          updated = prev.map((item, idx) =>
+            idx === existingIdx ? { ...item, quantity: item.quantity + quantity } : item
+          );
+        } else {
+          updated = [
+            ...prev,
+            {
+              product_id: product.id,
+              variant_id: variant.id,
+              handle: product.handle,
+              title: product.title,
+              variant_title: variant.title,
+              sku: variant.sku,
+              price: variant.price,
+              compare_at_price: variant.compare_at_price,
+              quantity,
+              image_src: resolveProductImageSrc(product.images[0]),
+              weight_grams: variant.weight_grams,
+              has_gift_promo: product.has_gift_promo,
+              gift_min_quantity: product.gift_min_quantity,
+              gift_description: product.gift_description,
+            },
+          ];
+        }
+        HaravanApi.saveCart(updated);
+        return updated;
       });
-      return;
-    }
 
-    commitAddToCart(product, quantity, variantId);
-  };
+      if (!silentToast) {
+        showToast(`Đã thêm "${formatProductTitle(product.title)}" vào giỏ hàng`);
+      }
+    },
+    [showToast]
+  );
+
+  const handleRequestAddToCart = useCallback(
+    (product: Product, quantity: number, variantId?: number) => {
+      const variant =
+        product.variants.find((v) => v.id === variantId) || product.variants[0];
+      const existingQtyInCart =
+        cart.find((c) => c.variant_id === variant?.id)?.quantity || 0;
+      const totalAfterAdd = existingQtyInCart + quantity;
+
+      const promoCheck = validateProductPromoRequirement(product, totalAfterAdd);
+      if (promoCheck.requiresWarningModal) {
+        setPendingPromoAdd({
+          product,
+          quantity,
+          variantId,
+          message: promoCheck.message,
+          giftDescription: promoCheck.giftDescription,
+        });
+        return;
+      }
+
+      commitAddToCart(product, quantity, variantId);
+    },
+    [cart, commitAddToCart]
+  );
+
+  const handleBuyNow = useCallback(
+    (product: Product, quantity: number, variantId?: number) => {
+      commitAddToCart(product, quantity, variantId, true);
+      navigate('/checkout');
+    },
+    [commitAddToCart, navigate]
+  );
+
+  const handleBatchAddToCart = useCallback(
+    (items: { product: Product; quantity: number }[]) => {
+      items.forEach(({ product, quantity }) => {
+        commitAddToCart(product, quantity, product.variants[0]?.id, true);
+      });
+      if (items.length > 0) {
+        showToast(`Đã thêm ${items.length} sản phẩm kết hợp vào giỏ hàng`);
+      }
+    },
+    [commitAddToCart, showToast]
+  );
 
   const handleUpdateCartQty = (variantId: number, newQty: number) => {
     setCart((prev) => {
@@ -208,11 +267,107 @@ export default function App() {
     });
   };
 
-  // Parse current route path & query
+  // Parse current clean URL path & query string
   const [pathname, queryString] = currentRoute.split('?');
-  const searchParams = new URLSearchParams(queryString || '');
-
+  const searchParams = useMemo(() => new URLSearchParams(queryString || ''), [queryString]);
   const isAdminRoute = pathname.startsWith('/admin');
+  const cartSubtotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cart]
+  );
+
+  // Dynamic SEO & Schema.org JSON-LD updater on route changes
+  useEffect(() => {
+    if (isAdminRoute) {
+      updatePageSeo({
+        title: 'Quản trị nội bộ — Thực Dưỡng Phúc Thọ',
+        description: 'Cổng quản trị cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ.',
+        canonicalPath: '/admin',
+      });
+      return;
+    }
+
+    if (pathname.startsWith('/products/')) {
+      const handle = pathname.replace('/products/', '');
+      const prod = allProducts.find((p) => p.handle === handle) || null;
+      if (prod) {
+        const cleanName = formatProductTitle(prod.title);
+        updatePageSeo({
+          title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
+          description: `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫, tư vấn thực dưỡng 1-1.`,
+          canonicalPath: `/products/${prod.handle}`,
+          ogType: 'product',
+          ogImage: resolveProductImageSrc(prod.images[0]),
+          productSchema: prod,
+        });
+        return;
+      }
+    }
+
+    if (pathname.startsWith('/collections/')) {
+      const handle = pathname.replace('/collections/', '') || 'all';
+      const col = collections.find((c) => c.handle === handle);
+      const colTitle =
+        handle === 'combo-lieu-trinh'
+          ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
+          : handle === 'chon-theo-nhu-cau'
+            ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
+            : col?.title || 'Tất Cả Sản Phẩm Thực Dưỡng';
+      updatePageSeo({
+        title: `${colTitle} | Thực Dưỡng Phúc Thọ`,
+        description:
+          col?.description?.replace(/&nbsp;/g, '').trim() ||
+          `${colTitle} — Tuyển chọn sản phẩm hữu cơ thuần tự nhiên tại Thực Dưỡng Phúc Thọ.`,
+        canonicalPath: `/collections/${handle}`,
+        ogImage: BRAND_IMAGES.heroBrownRice,
+      });
+      return;
+    }
+
+    if (pathname.startsWith('/blogs/cam-nang-suc-khoe')) {
+      const parts = pathname.split('/').filter(Boolean);
+      const art = parts.length >= 3 ? articles.find((a) => a.handle === parts[2]) : null;
+      updatePageSeo({
+        title: art
+          ? `${art.title} | Cẩm Nang Sức Khỏe Phúc Thọ`
+          : 'Cẩm Nang Sức Khỏe Thực Dưỡng | Thực Dưỡng Phúc Thọ',
+        description:
+          art?.excerpt ||
+          'Kiến thức ăn lành, hướng dẫn nấu gạo lứt mềm dẻo, kết hợp gia vị tự nhiên và thức uống dưỡng sinh.',
+        canonicalPath: pathname,
+        ogType: art ? 'article' : 'website',
+        ogImage: BRAND_IMAGES.blogMeal,
+      });
+      return;
+    }
+
+    if (pathname === '/tra-cuu-don-hang') {
+      updatePageSeo({
+        title: 'Kiểm Tra Đơn Hàng | Thực Dưỡng Phúc Thọ',
+        description: 'Tra cứu tình trạng xử lý và vận chuyển đơn hàng tại Thực Dưỡng Phúc Thọ.',
+        canonicalPath: '/tra-cuu-don-hang',
+      });
+      return;
+    }
+
+    if (pathname === '/lien-he') {
+      updatePageSeo({
+        title: 'Liên Hệ Tư Vấn Thực Dưỡng | Thực Dưỡng Phúc Thọ',
+        description:
+          'Liên hệ Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ tại Ấp 1, Xã Bình Hưng, TP.HCM. Hotline 0767.518.592 – 0858.816.070.',
+        canonicalPath: '/lien-he',
+      });
+      return;
+    }
+
+    updatePageSeo({
+      title: 'Thực Dưỡng Phúc Thọ — Gạo Lứt Sạch Hữu Cơ & Thực Phẩm Thực Dưỡng Hiện Đại',
+      description:
+        'Ăn Lành Từ Tự Nhiên – Nuôi Dưỡng Thân Tâm An Thọ. Gạo lứt sạch hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh và combo liệu trình thực dưỡng 7 ngày.',
+      canonicalPath: '/',
+      ogImage: BRAND_IMAGES.blogMeal,
+    });
+  }, [pathname, isAdminRoute, allProducts, collections, articles]);
 
   const renderMainContent = () => {
     if (isAdminRoute) {
@@ -237,6 +392,7 @@ export default function App() {
         <CollectionPage
           collectionHandle={handle}
           searchQueryParam={searchParams.get('q') || ''}
+          needParam={searchParams.get('need') || ''}
           collections={collections}
           allProducts={allProducts}
           onNavigate={navigate}
@@ -251,8 +407,11 @@ export default function App() {
         <ProductDetailPage
           productHandle={handle}
           allProducts={allProducts}
+          cartSubtotal={cartSubtotal}
           onNavigate={navigate}
           onRequestAddToCart={handleRequestAddToCart}
+          onBuyNow={handleBuyNow}
+          onBatchAddToCart={handleBatchAddToCart}
         />
       );
     }
@@ -284,6 +443,10 @@ export default function App() {
       );
     }
 
+    if (pathname === '/tra-cuu-don-hang') {
+      return <OrderTrackingPage settings={settings} onNavigate={navigate} />;
+    }
+
     if (pathname.startsWith('/blogs/cam-nang-suc-khoe')) {
       const parts = pathname.split('/').filter(Boolean);
       const articleHandle = parts.length >= 3 ? parts[2] : undefined;
@@ -313,8 +476,10 @@ export default function App() {
       <HomePage
         settings={settings}
         featuredBanners={featuredBanners}
+        allProducts={allProducts}
         newProducts={newProducts}
         bestSellingProducts={bestSellingProducts}
+        articles={articles}
         onNavigate={navigate}
         onRequestAddToCart={handleRequestAddToCart}
       />
@@ -322,13 +487,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#252A2B]">
+    <div className="min-h-screen flex flex-col bg-white text-[#22252A]">
       {!isAdminRoute && (
         <Header
           settings={settings}
           collections={collections}
+          allProducts={allProducts}
           cart={cart}
           customer={customer}
+          currentPath={pathname}
           onNavigate={navigate}
           onRemoveCartItem={handleRemoveCartItem}
           onUpdateCartQty={handleUpdateCartQty}
@@ -343,13 +510,24 @@ export default function App() {
         />
       )}
 
-      {/* Cart Feedback Toast */}
+      {/* Cart Feedback Toast — Relocated to bottom-left so it NEVER covers Header Account/Cart */}
       {cartToast && (
         <div
           role="status"
-          className="fixed top-20 right-4 z-50 bg-[#00A63F] text-white text-xs font-bold px-4 py-3 shadow-lg border border-white/20"
+          aria-live="polite"
+          className="fixed bottom-6 left-4 z-50 max-w-[340px] bg-[#1E4D3B] text-white text-xs font-medium px-4 py-3 shadow-xl border border-white/15 flex items-center gap-3"
         >
-          {cartToast}
+          <span className="flex-1 leading-snug">{cartToast}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setCartToast(null);
+              navigate('/cart');
+            }}
+            className="text-[#F4D9B8] font-bold hover:underline shrink-0 cursor-pointer"
+          >
+            Xem giỏ
+          </button>
         </div>
       )}
 
@@ -367,7 +545,6 @@ export default function App() {
         </>
       )}
 
-      {/* Haravan Promotion Engine Warning Modal */}
       <PromoWarningModal
         isOpen={Boolean(pendingPromoAdd)}
         message={pendingPromoAdd?.message || ''}

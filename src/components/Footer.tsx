@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-  Mail,
   Phone,
+  Mail,
   MapPin,
-  ShieldCheck,
+  Clock,
   MessageCircle,
-  ArrowUp,
   X,
   CheckCircle2,
-  AlertTriangle,
+  ShieldCheck,
+  ArrowUp,
+  Headphones,
+  Leaf,
 } from 'lucide-react';
 import type { StoreSettings, StaticPage, Collection } from '../types/haravan';
+import { cleanNavCollections } from '../utils/commerceRules';
 import { HaravanApi } from '../services/api';
 
 interface FooterProps {
@@ -27,181 +30,268 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState<string | null>(null);
-  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'done'>('idle');
+
+  const navCollections = useMemo(() => cleanNavCollections(collections), [collections]);
+  const policyPages = useMemo(
+    () => pages.filter((p) => p.is_published === 1 && p.handle !== 've-chung-toi'),
+    [pages]
+  );
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setNewsletterStatus(null);
-    setNewsletterError(null);
+    if (!newsletterEmail.trim()) return;
+    setNewsletterStatus('submitting');
     try {
       await HaravanApi.submitLead({
         lead_type: 'NEWSLETTER',
-        email: newsletterEmail,
-        interests: ['Giảm giá sản phẩm', 'Sản phẩm mới', 'Sản phẩm bán chạy'],
+        email: newsletterEmail.trim(),
+        interests: ['Thực đơn thực dưỡng 7 ngày', 'Cẩm nang sức khỏe', 'Ưu đãi thành viên'],
       });
-      setNewsletterStatus('Đăng ký nhận bản tin khuyến mãi thành công!');
+      setNewsletterStatus('done');
       setNewsletterEmail('');
-    } catch (err) {
-      setNewsletterError(err instanceof Error ? err.message : 'Lỗi đăng ký nhận tin.');
+    } catch {
+      setNewsletterStatus('idle');
     }
   };
 
-  const policyPages = pages.filter((p) => p.handle.startsWith('chinh-sach-'));
-
   return (
-    <footer className="w-full bg-white border-t border-[#E5E5E5]">
-      {/* 7. Thanh "Đăng ký nhận tin" & Hotline */}
-      <div className="w-full bg-[#F2F2F2] py-4 border-b border-[#E5E5E5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 flex flex-col lg:flex-row items-center justify-between gap-4">
-          {/* Left: Envelope icon + label */}
-          <div className="flex items-center gap-2.5 text-[#1E3A5F] font-bold text-[15px] shrink-0">
-            <Mail className="w-5 h-5 text-[#00A63F]" />
-            <span>Đăng ký nhận tin</span>
+    <footer className="w-full mt-14">
+      {/* Khối 10A: Newsletter Bar on warm brown-rice cream (#F7F4EE) */}
+      <div className="w-full bg-[#F7F4EE] border-t border-b border-[#E5E0D5]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-5 space-y-1">
+            <h3 className="font-serif-display text-lg md:text-xl font-bold text-[#1E4D3B]">
+              Nhận thực đơn thực dưỡng 7 ngày miễn phí qua Email
+            </h3>
+            <p className="text-xs text-[#5C646D]">
+              Kèm hướng dẫn nấu gạo lứt mềm dẻo và cẩm nang kết hợp gia vị tự nhiên từ Phúc Thọ.
+            </p>
           </div>
 
-          {/* Center: Email input + ĐĂNG KÝ button */}
-          <div className="w-full lg:max-w-[520px]">
-            <form onSubmit={handleNewsletterSubmit} className="flex items-stretch w-full">
-              <input
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="Nhập email của bạn"
-                aria-label="Nhập email của bạn để đăng ký nhận tin"
-                className="flex-1 h-[40px] px-4 bg-white text-[14px] text-[#252A2B] placeholder-[#939393] border border-r-0 border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-              />
-              <button
-                type="submit"
-                className="h-[40px] px-6 bg-[#00A63F] hover:bg-[#008A34] text-white text-[13px] font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                ĐĂNG KÝ
-              </button>
-            </form>
-            {newsletterStatus && (
-              <p className="text-xs font-semibold text-[#00A63F] mt-1">{newsletterStatus}</p>
-            )}
-            {newsletterError && (
-              <p className="text-xs font-semibold text-[#F94C43] mt-1">{newsletterError}</p>
+          <div className="lg:col-span-4">
+            {newsletterStatus === 'done' ? (
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#1E4D3B] bg-white border border-[#1E4D3B]/30 px-4 py-3">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Đã đăng ký thành công! Phúc Thọ sẽ gửi thực đơn qua email của bạn.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleNewsletterSubmit} className="flex w-full">
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Nhập email của bạn..."
+                  aria-label="Email nhận thực đơn thực dưỡng"
+                  className="flex-1 h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] text-[#22252A] focus:outline-none focus:border-[#1E4D3B]"
+                />
+                <button
+                  type="submit"
+                  disabled={newsletterStatus === 'submitting'}
+                  className="h-11 px-5 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  ĐĂNG KÝ
+                </button>
+              </form>
             )}
           </div>
 
-          {/* Right: Phone icon in black circle + Hỗ trợ / Mua hàng + Red Hotline */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span className="w-8 h-8 rounded-full bg-[#252A2B] text-white flex items-center justify-center shrink-0">
+          <div className="lg:col-span-3 flex items-center lg:justify-end gap-3">
+            <span className="w-10 h-10 bg-[#1E4D3B] text-white flex items-center justify-center shrink-0">
               <Phone className="w-4 h-4" />
             </span>
-            <span className="text-[14px] text-[#252A2B]">Hỗ trợ / Mua hàng:</span>
-            <a
-              href={`tel:${settings.primary_phone}`}
-              className="text-[15px] font-extrabold text-[#F94C43] hover:underline tabular-nums"
-            >
-              {settings.hotlines}
-            </a>
+            <div className="leading-tight">
+              <span className="block text-[11px] text-[#5C646D]">Tư vấn trực tiếp (08:00 – 20:00)</span>
+              <a
+                href={`tel:${settings.primary_phone}`}
+                className="text-sm font-bold text-[#1E4D3B] hover:text-[#C85A32] tabular-nums"
+              >
+                {settings.hotlines}
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 8. Footer (4 Columns) */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Column 1: Giới thiệu */}
-          <div className="space-y-3">
-            <h3 className="text-[16px] font-bold text-[#1E3A5F] uppercase">Giới thiệu</h3>
-            <p className="text-[14px] font-bold text-[#252A2B]">{settings.legal_entity}</p>
-            <p className="text-[13px] text-[#252A2B] leading-relaxed">
-              {settings.business_license}
-            </p>
-            <p className="text-[13px] text-[#252A2B] leading-relaxed">
-              Cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ chuyên cung cấp các sản phẩm thực dưỡng, thảo dược, thức ăn, thức uống, gia vị sạch hữu cơ chất lượng uy tín.
-            </p>
-
-            {/* Badge ĐÃ THÔNG BÁO BỘ CÔNG THƯƠNG */}
-            <div className="pt-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0284C7] text-white rounded">
-                <ShieldCheck className="w-5 h-5 shrink-0" />
-                <div className="leading-none">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider">
-                    ĐÃ THÔNG BÁO
-                  </p>
-                  <p className="text-[11px] font-bold uppercase">BỘ CÔNG THƯƠNG</p>
-                </div>
-              </div>
+      {/* Khối 10B: 4-Column Main Footer (#1E4D3B) — ZERO /admin, ZERO Google+ */}
+      <div className="w-full bg-[#1E4D3B] text-[#E6ECE8]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
+          {/* Column 1: Giới thiệu + GPKD + Bộ Công Thương + Modern Socials */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 bg-[#F7F4EE] text-[#1E4D3B] flex items-center justify-center shrink-0">
+                <Leaf className="w-4 h-4" />
+              </span>
+              <span className="font-serif-display text-xl font-bold text-white tracking-wide">
+                PHÚC THỌ
+              </span>
             </div>
 
-            {/* 5 Square Social Icons */}
-            <div className="pt-2 flex items-center gap-2">
-              {['Facebook', 'Twitter', 'Instagram', 'Google+', 'YouTube'].map((net, idx) => (
+            <div className="space-y-1.5 text-[13px] leading-relaxed text-white/85">
+              <p className="font-semibold text-white">{settings.legal_entity}</p>
+              <p>{settings.business_license}</p>
+              <p className="text-[#E8C9A6] font-medium pt-0.5">
+                Phương châm: Ăn Lành – Hưởng Phúc – Sống Thọ
+              </p>
+            </div>
+
+            {/* Official-style Bộ Công Thương badge linking to online.gov.vn */}
+            <div className="pt-1">
+              <a
+                href="http://online.gov.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-3.5 py-2 bg-white text-[#1E4D3B] border border-white/20 hover:bg-[#F7F4EE] transition-colors"
+                aria-label="Đã thông báo Bộ Công Thương - Kiểm tra trên online.gov.vn"
+              >
+                <ShieldCheck className="w-6 h-6 text-[#1E4D3B] shrink-0" />
+                <div className="leading-tight">
+                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C646D]">
+                    Đã thông báo
+                  </span>
+                  <span className="block text-[11px] font-extrabold uppercase text-[#1E4D3B]">
+                    Bộ Công Thương
+                  </span>
+                </div>
+              </a>
+            </div>
+
+            {/* Modern Social Channels (Facebook, Zalo, TikTok, YouTube — ZERO G+) */}
+            <div className="flex items-center gap-2 pt-1 flex-wrap">
+              <a
+                href="https://www.facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook Thực Dưỡng Phúc Thọ"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+              >
+                Facebook
+              </a>
+              <a
+                href={settings.zalo_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zalo Thực Dưỡng Phúc Thọ"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+              >
+                Zalo
+              </a>
+              <a
+                href="https://www.tiktok.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok Thực Dưỡng Phúc Thọ"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+              >
+                TikTok
+              </a>
+              <a
+                href="https://www.youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube Thực Dưỡng Phúc Thọ"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+              >
+                YouTube
+              </a>
+            </div>
+          </div>
+
+          {/* Column 2: Thông Tin Liên Hệ */}
+          <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="font-serif-display text-[15px] font-bold text-white">
+              Thông Tin Liên Hệ
+            </h4>
+            <ul className="space-y-2.5 text-[13px] text-white/85">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                <span>{settings.address}</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
                 <a
-                  key={net}
-                  href="#/"
+                  href={`tel:${settings.primary_phone}`}
+                  className="hover:text-white font-semibold tabular-nums"
+                >
+                  {settings.hotlines}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Mail className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
+                  {settings.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                <span>Giờ mở cửa: 08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Hỗ Trợ Khách Hàng */}
+          <div className="lg:col-span-2 space-y-3.5">
+            <h4 className="font-serif-display text-[15px] font-bold text-white">
+              Hỗ Trợ Khách Hàng
+            </h4>
+            <ul className="space-y-2 text-[13px] text-white/85">
+              <li>
+                <a
+                  href="/tra-cuu-don-hang"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/tra-cuu-don-hang');
+                  }}
+                  className="hover:text-[#F4D9B8] transition-colors"
+                >
+                  Kiểm tra đơn hàng
+                </a>
+              </li>
+              {policyPages.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={`/pages/${p.handle}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/pages/${p.handle}`);
+                    }}
+                    className="hover:text-[#F4D9B8] transition-colors"
+                  >
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="/lien-he"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/lien-he');
                   }}
-                  aria-label={net}
-                  className="w-8 h-8 border border-[#E5E5E5] hover:border-[#00A63F] hover:text-[#00A63F] text-[#1E3A5F] text-xs font-bold flex items-center justify-center transition-colors"
+                  className="hover:text-[#F4D9B8] transition-colors"
                 >
-                  {['f', 'X', 'In', 'G+', 'YT'][idx]}
+                  Liên hệ tư vấn
                 </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Column 2: Thông tin liên hệ */}
-          <div className="space-y-3">
-            <h3 className="text-[16px] font-bold text-[#1E3A5F] uppercase">Thông tin liên hệ</h3>
-            <ul className="space-y-2.5 text-[14px] text-[#252A2B]">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
-                <span>{settings.address}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
-                <span className="tabular-nums">{settings.hotlines}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-[#00A63F] mt-1 shrink-0" />
-                <span className="break-all">{settings.email}</span>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Hỗ trợ (5 Policy Links) */}
-          <div className="space-y-3">
-            <h3 className="text-[16px] font-bold text-[#1E3A5F] uppercase">Hỗ trợ</h3>
-            <ul className="space-y-2 text-[14px] text-[#252A2B]">
-              {policyPages.map((page) => (
-                <li key={page.id}>
-                  <a
-                    href={`#/pages/${page.handle}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/pages/${page.handle}`);
-                    }}
-                    className="hover:text-[#00A63F] transition-colors"
-                  >
-                    {page.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Liên kết */}
-          <div className="space-y-3">
-            <h3 className="text-[16px] font-bold text-[#1E3A5F] uppercase">Liên kết</h3>
-            <ul className="space-y-2 text-[14px] text-[#252A2B]">
-              {collections.slice(0, 4).map((col) => (
+          {/* Column 4: Danh Mục Sản Phẩm (ZERO /admin links) */}
+          <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="font-serif-display text-[15px] font-bold text-white">
+              Danh Mục Sản Phẩm
+            </h4>
+            <ul className="space-y-2 text-[13px] text-white/85">
+              {navCollections.map((col) => (
                 <li key={col.id}>
                   <a
-                    href={`#/collections/${col.handle}`}
+                    href={`/collections/${col.handle}`}
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate(`/collections/${col.handle}`);
                     }}
-                    className="hover:text-[#00A63F] transition-colors"
+                    className="hover:text-[#F4D9B8] transition-colors"
                   >
                     {col.title}
                   </a>
@@ -209,243 +299,205 @@ export const Footer: React.FC<FooterProps> = ({
               ))}
               <li>
                 <a
-                  href="#/pages/ve-chung-toi"
+                  href="/collections/combo-lieu-trinh"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate('/pages/ve-chung-toi');
+                    onNavigate('/collections/combo-lieu-trinh');
                   }}
-                  className="hover:text-[#00A63F] transition-colors"
+                  className="hover:text-[#F4D9B8] transition-colors"
                 >
-                  Về chúng tôi
+                  Combo Liệu Trình Tiết Kiệm
                 </a>
               </li>
               <li>
                 <a
-                  href="#/admin"
+                  href="/blogs/cam-nang-suc-khoe"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate('/admin');
+                    onNavigate('/blogs/cam-nang-suc-khoe');
                   }}
-                  className="text-[#00A63F] font-semibold hover:underline"
+                  className="hover:text-[#F4D9B8] transition-colors"
                 >
-                  Quản trị Haravan (/admin)
+                  Cẩm Nang Sức Khỏe
                 </a>
               </li>
             </ul>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Copyright Line */}
-      <div className="border-t border-[#EDEDED] py-4 text-center text-[13px] text-[#939393]">
-        {settings.copyright_text}
+        {/* Bottom Copyright Strip */}
+        <div className="w-full bg-[#15382B] border-t border-white/10 py-4 px-4 text-center text-xs text-white/75">
+          © 2026 Thực Dưỡng Hiện Đại Phúc Thọ · Hộ Kinh Doanh Cửa Hàng Phúc Thọ · Ăn Lành – Hưởng Phúc – Sống Thọ.
+        </div>
       </div>
     </footer>
   );
 };
 
 // ============================================================================
-// 9. Tiện ích nổi (Floating Widgets), Newsletter Popup & Promo Warning Modal
+// Single Collapsed Floating Action Button (prevents obscuring page content!)
 // ============================================================================
 
-export const FloatingWidgets: React.FC<{ settings: StoreSettings }> = ({ settings }) => {
-  const [showMessageModal, setShowMessageModal] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-  const [fullName, setFullName] = useState('');
+interface FloatingWidgetsProps {
+  settings: StoreSettings;
+}
+
+export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [sentSuccess, setSentSuccess] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
-  React.useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 300);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
-    try {
-      await HaravanApi.submitLead({
-        lead_type: 'CONTACT_MESSAGE',
-        full_name: fullName,
-        phone,
-        email,
-        message,
-      });
-      setSentSuccess(true);
-      setFullName('');
+    if (!phone.trim() && !name.trim()) return;
+    await HaravanApi.submitLead({
+      lead_type: 'CONTACT_MESSAGE',
+      full_name: name,
+      phone,
+      message,
+    });
+    setSubmitted(true);
+    setTimeout(() => {
+      setSubmitted(false);
+      setContactOpen(false);
+      setName('');
       setPhone('');
-      setEmail('');
       setMessage('');
-      setTimeout(() => {
-        setSentSuccess(false);
-        setShowMessageModal(false);
-      }, 5000);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Không thể gửi lời nhắn.');
-    }
+    }, 1800);
   };
 
   return (
     <>
-      <div className="fixed right-4 bottom-5 z-40 flex flex-col items-center gap-2.5">
-        {showBackToTop && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Lên đầu trang"
-            className="w-10 h-10 rounded-full bg-white border border-[#E5E5E5] text-[#1E3A5F] hover:border-[#00A63F] hover:text-[#00A63F] shadow-md flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </button>
+      <div className="fixed right-6 bottom-6 z-40 flex flex-col items-end gap-2.5">
+        {expanded && (
+          <div className="bg-white border border-[#E5E0D5] shadow-2xl p-2.5 w-[210px] space-y-1.5 mb-1">
+            <a
+              href={`tel:${settings.primary_phone}`}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors"
+            >
+              <Phone className="w-4 h-4 text-[#C85A32] shrink-0" />
+              <span className="tabular-nums">Gọi {settings.primary_phone}</span>
+            </a>
+
+            <a
+              href={settings.zalo_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors"
+            >
+              <span className="w-4 h-4 rounded bg-[#0068FF] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                Z
+              </span>
+              <span>Chat Zalo tư vấn 1-1</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                setExpanded(false);
+                setContactOpen(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors cursor-pointer text-left"
+            >
+              <MessageCircle className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+              <span>Để lại lời nhắn tư vấn</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setExpanded(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#5C646D] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors cursor-pointer text-left border-t border-[#EFECE4] pt-2"
+            >
+              <ArrowUp className="w-4 h-4 shrink-0" />
+              <span>Lên đầu trang</span>
+            </button>
+          </div>
         )}
 
-        {/* 1. Nút Gọi điện (tròn đỏ #E53935) */}
-        <a
-          href={`tel:${settings.primary_phone}`}
-          title={`Gọi ngay: ${settings.hotlines}`}
-          aria-label="Gọi điện tư vấn"
-          className="w-11 h-11 rounded-full bg-[#E53935] text-white shadow-lg hover:scale-105 transition-transform flex items-center justify-center"
-        >
-          <Phone className="w-5 h-5" />
-        </a>
-
-        {/* 2. Nút Zalo (tròn xanh dương #0068FF) */}
-        <a
-          href={settings.zalo_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Chat Zalo cùng Thực Dưỡng Phúc Thọ"
-          aria-label="Chat Zalo"
-          className="w-11 h-11 rounded-full bg-[#0068FF] text-white text-[11px] font-extrabold shadow-lg hover:scale-105 transition-transform flex items-center justify-center"
-        >
-          Zalo
-        </a>
-
-        {/* 3. Nút Để lại lời nhắn (tròn xanh ngọc #00BFA5) */}
         <button
           type="button"
-          onClick={() => setShowMessageModal(true)}
-          title="Để lại lời nhắn cho cửa hàng"
-          aria-label="Để lại lời nhắn"
-          className="w-11 h-11 rounded-full bg-[#00BFA5] text-white shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
+          className="h-12 px-4 rounded-full bg-[#1E4D3B] hover:bg-[#C85A32] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <Mail className="w-5 h-5" />
+          {expanded ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <>
+              <Headphones className="w-4 h-4" />
+              <span className="text-xs font-semibold hidden sm:inline">Tư vấn</span>
+            </>
+          )}
         </button>
-
-        {/* 4. Nút Messenger (tròn xanh dương lớn hơn ở vị trí thấp nhất) */}
-        <a
-          href={settings.messenger_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Chat Messenger"
-          aria-label="Chat Messenger"
-          className="w-12 h-12 rounded-full bg-[#0084FF] text-white shadow-lg hover:scale-105 transition-transform flex items-center justify-center"
-        >
-          <MessageCircle className="w-6 h-6" />
-        </a>
       </div>
 
-      {/* Modal Để lại lời nhắn */}
-      {showMessageModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="leave-message-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        >
-          <div className="bg-white w-full max-w-[420px] shadow-2xl border border-[#E5E5E5] overflow-hidden">
-            <div className="bg-[#00A63F] text-white px-5 py-3.5 flex items-center justify-between">
-              <h3 id="leave-message-title" className="text-sm font-bold uppercase tracking-wider">
-                Để lại lời nhắn cho Phúc Thọ
-              </h3>
+      {/* Contact / Consultation Modal */}
+      {contactOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white w-full max-w-md border border-[#E5E0D5] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#1E4D3B] text-white flex items-center justify-between">
+              <span className="font-serif-display font-bold text-base">
+                Để lại lời nhắn tư vấn thực dưỡng
+              </span>
               <button
                 type="button"
-                onClick={() => setShowMessageModal(false)}
-                aria-label="Đóng hộp thoại lời nhắn"
-                className="text-white hover:opacity-80 cursor-pointer"
+                onClick={() => setContactOpen(false)}
+                className="cursor-pointer"
+                aria-label="Đóng"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="p-5">
-              {sentSuccess ? (
+            <div className="p-6">
+              {submitted ? (
                 <div className="py-6 text-center space-y-2">
-                  <CheckCircle2 className="w-12 h-12 text-[#00A63F] mx-auto" />
-                  <p className="text-base font-bold text-[#1E3A5F]">
-                    Cảm ơn Quý khách đã gửi lời nhắn!
-                  </p>
-                  <p className="text-xs text-[#252A2B]">
-                    Tư vấn viên Thực Dưỡng Phúc Thọ sẽ liên hệ lại sớm nhất. Cửa sổ sẽ tự đóng sau 5 giây.
+                  <CheckCircle2 className="w-10 h-10 text-[#1E4D3B] mx-auto" />
+                  <p className="font-bold text-[#1E4D3B]">Đã gửi lời nhắn thành công!</p>
+                  <p className="text-xs text-[#5C646D]">
+                    Thực Dưỡng Phúc Thọ sẽ liên hệ tư vấn cho bạn trong thời gian sớm nhất.
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSendMessage} className="space-y-3">
-                  {errorMsg && (
-                    <div className="p-2.5 bg-[#F94C43]/10 text-[#F94C43] text-xs font-medium">
-                      {errorMsg}
-                    </div>
-                  )}
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1E3A5F] mb-1">
-                      Họ và tên *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Nhập họ tên của bạn"
-                      className="w-full h-9 px-3 text-xs border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1E3A5F] mb-1">
-                      Số điện thoại *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Nhập số điện thoại"
-                      className="w-full h-9 px-3 text-xs border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1E3A5F] mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Nhập email (không bắt buộc)"
-                      className="w-full h-9 px-3 text-xs border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1E3A5F] mb-1">
-                      Lời nhắn cần tư vấn *
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Ví dụ: Tư vấn Gạo lứt ST25 hoặc Canh dưỡng sinh..."
-                      className="w-full p-3 text-xs border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-                    />
-                  </div>
+                <form onSubmit={handleSubmit} className="space-y-3.5">
+                  <p className="text-xs text-[#5C646D] leading-relaxed">
+                    Chia sẻ nhu cầu sức khỏe hoặc món bạn đang tìm, Phúc Thọ sẽ gợi ý gạo lứt và
+                    gia vị phù hợp nhất.
+                  </p>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Họ và tên của bạn *"
+                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Số điện thoại / Zalo *"
+                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                  />
+                  <textarea
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Nội dung cần tư vấn (VD: Người mới ăn thực dưỡng, kiểm soát đường huyết...)"
+                    className="w-full p-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                  />
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-[#00A63F] hover:bg-[#008A34] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="w-full py-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
-                    GỬI LỜI NHẮN
+                    Gửi yêu cầu tư vấn
                   </button>
                 </form>
               )}
@@ -456,6 +508,10 @@ export const FloatingWidgets: React.FC<{ settings: StoreSettings }> = ({ setting
     </>
   );
 };
+
+// ============================================================================
+// Promotion Minimum-Quantity Warning Modal
+// ============================================================================
 
 interface PromoWarningModalProps {
   isOpen: boolean;
@@ -479,36 +535,45 @@ export const PromoWarningModal: React.FC<PromoWarningModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="promo-warning-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
     >
-      <div className="bg-white w-full max-w-[440px] border border-[#E5E5E5] shadow-2xl p-6 text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#F94C43]/10 text-[#F94C43] flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-6 h-6" />
-        </div>
-        <h3 id="promo-warning-title" className="text-base font-bold text-[#1E3A5F]">
-          Thông báo khuyến mãi
-        </h3>
-        <p className="text-sm font-medium text-[#252A2B]">{message}</p>
-        {giftDescription && (
-          <p className="text-xs text-[#00A63F] bg-[#00A63F]/10 p-2.5 font-medium">
-            {giftDescription}
-          </p>
-        )}
-        <div className="grid grid-cols-2 gap-3 pt-2">
+      <div className="bg-white w-full max-w-md border border-[#E5E0D5] shadow-2xl overflow-hidden">
+        <div className="px-5 py-3.5 bg-[#1E4D3B] text-white flex items-center justify-between">
+          <h3 id="promo-warning-title" className="font-serif-display font-bold text-sm">
+            Thông báo ưu đãi tặng kèm
+          </h3>
           <button
             type="button"
             onClick={onStayOnPage}
-            className="py-2.5 px-4 border border-[#1E3A5F] text-[#1E3A5F] hover:bg-[#F8F9FA] text-xs font-bold uppercase cursor-pointer"
+            aria-label="Đóng thông báo"
+            className="cursor-pointer"
           >
-            Ở lại trang
+            <X className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={onProceedAddToCart}
-            className="py-2.5 px-4 bg-[#00A63F] hover:bg-[#008A34] text-white text-xs font-bold uppercase cursor-pointer"
-          >
-            Vẫn thêm vào giỏ hàng
-          </button>
+        </div>
+        <div className="p-6 space-y-4">
+          <p className="text-sm font-semibold text-[#22252A] leading-relaxed">{message}</p>
+          {giftDescription && (
+            <div className="p-3.5 bg-[#F7F4EE] border border-[#E5E0D5] text-xs text-[#1E4D3B] font-medium">
+              Ưu đãi áp dụng: {giftDescription}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={onStayOnPage}
+              className="py-2.5 px-3 border border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#F7F4EE] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Xem thêm sản phẩm
+            </button>
+            <button
+              type="button"
+              onClick={onProceedAddToCart}
+              className="py-2.5 px-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Vẫn thêm vào giỏ
+            </button>
+          </div>
         </div>
       </div>
     </div>

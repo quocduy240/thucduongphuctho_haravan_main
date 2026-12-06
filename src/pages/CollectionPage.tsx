@@ -1,415 +1,444 @@
-import React, { useState, useMemo } from 'react';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import type { Collection, Product } from '../types/haravan';
 import {
   filterAndSortProducts,
+  getDynamicFiltersForCollection,
+  cleanNavCollections,
   type PriceRangeKey,
   type SortOptionKey,
+  type HealthNeedKey,
 } from '../utils/commerceRules';
+import { HEALTH_NEED_SOLUTIONS } from '../data/upgradeContent';
 import { ProductCard } from '../components/ProductCard';
 
 interface CollectionPageProps {
   collectionHandle: string;
   searchQueryParam?: string;
+  needParam?: string;
   collections: Collection[];
   allProducts: Product[];
   onNavigate: (path: string) => void;
-  onRequestAddToCart: (product: Product, quantity: number) => void;
+  onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
 }
 
-const PRICE_BRACKETS: Array<{ key: PriceRangeKey; label: string }> = [
+const PRICE_RANGES: { key: PriceRangeKey; label: string }[] = [
   { key: 'UNDER_100K', label: 'Dưới 100.000₫' },
-  { key: '100K_300K', label: '100.000₫ - 300.000₫' },
-  { key: '300K_500K', label: '300.000₫ - 500.000₫' },
+  { key: '100K_300K', label: '100.000₫ – 300.000₫' },
+  { key: '300K_500K', label: '300.000₫ – 500.000₫' },
   { key: 'OVER_500K', label: 'Trên 500.000₫' },
 ];
 
-const WEIGHT_TAGS = ['100gr', '200gr', '450gr', '500gr', '900gr', '1kg', '2kg'];
-const VOLUME_TAGS = ['250ml', '500ml', '1000ml'];
-
-const SORT_OPTIONS: Array<{ key: SortOptionKey; label: string }> = [
+const SORT_OPTIONS: { key: SortOptionKey; label: string }[] = [
   { key: 'featured', label: 'Sản phẩm nổi bật' },
+  { key: 'best-selling', label: 'Bán chạy nhất' },
   { key: 'price-asc', label: 'Giá: Tăng dần' },
   { key: 'price-desc', label: 'Giá: Giảm dần' },
-  { key: 'title-asc', label: 'Tên: A-Z' },
-  { key: 'title-desc', label: 'Tên: Z-A' },
-  { key: 'created-asc', label: 'Cũ nhất' },
+  { key: 'title-asc', label: 'Tên: A – Z' },
+  { key: 'title-desc', label: 'Tên: Z – A' },
   { key: 'created-desc', label: 'Mới nhất' },
-  { key: 'best-selling', label: 'Bán chạy nhất' },
 ];
+
+const VALID_NEEDS = new Set<HealthNeedKey>([
+  'nguoi-moi',
+  'duong-huyet-tim-mach',
+  'thanh-loc-duong-sinh',
+  'gia-vi-tu-nhien',
+]);
 
 export const CollectionPage: React.FC<CollectionPageProps> = ({
   collectionHandle,
   searchQueryParam = '',
+  needParam = '',
   collections,
   allProducts,
   onNavigate,
   onRequestAddToCart,
 }) => {
-  const [categoryTreeOpen, setCategoryTreeOpen] = useState(true);
   const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
-  const [selectedPriceRanges, setSelectedPriceRanges] = useState<PriceRangeKey[]>([]);
-  const [selectedVolumes, setSelectedVolumes] = useState<string[]>([]);
+  const [selectedPrices, setSelectedPrices] = useState<PriceRangeKey[]>([]);
   const [selectedWeights, setSelectedWeights] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState<SortOptionKey>('featured');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedVolumes, setSelectedVolumes] = useState<string[]>([]);
+  const [selectedNeeds, setSelectedNeeds] = useState<HealthNeedKey[]>(() =>
+    VALID_NEEDS.has(needParam as HealthNeedKey) ? [needParam as HealthNeedKey] : []
+  );
+  const [sortOption, setSortOption] = useState<SortOptionKey>('featured');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const pageSize = 8;
-
-  const activeCollection = useMemo(() => {
-    const found = collections.find((c) => c.handle === collectionHandle);
-    if (found) return found;
-    if (collectionHandle === 'khuyen-mai' || collectionHandle === 'khuyen-mai-30-04-2026') {
-      return {
-        id: 99,
-        title:
-          collectionHandle === 'khuyen-mai-30-04-2026'
-            ? 'Khuyến Mãi 30/04/2026'
-            : 'Chương Trình Khuyến Mãi',
-        handle: collectionHandle,
-        description:
-          'Ưu đãi giảm giá và quà tặng thực dưỡng đặc biệt dành cho khách hàng Phúc Thọ.',
-        banner_url: collections[0]?.banner_url || '',
-        parent_id: null,
-        sort_order: 0,
-        is_featured_banner: 0,
-      };
+  // Reset irrelevant filters cleanly whenever collectionHandle or needParam changes
+  useEffect(() => {
+    setSelectedVendors([]);
+    setSelectedPrices([]);
+    setSelectedWeights([]);
+    setSelectedVolumes([]);
+    if (needParam && VALID_NEEDS.has(needParam as HealthNeedKey)) {
+      setSelectedNeeds([needParam as HealthNeedKey]);
+    } else {
+      setSelectedNeeds([]);
     }
-    return {
-      id: 0,
-      title: searchQueryParam
-        ? `Kết quả tìm kiếm: "${searchQueryParam}"`
-        : 'Tất Cả Sản Phẩm Thực Dưỡng',
-      handle: 'all',
-      description: 'Toàn bộ sản phẩm thực dưỡng sạch hữu cơ tại Cửa Hàng Phúc Thọ.',
-      banner_url: collections[0]?.banner_url || '',
-      parent_id: null,
-      sort_order: 0,
-      is_featured_banner: 0,
-    };
-  }, [collectionHandle, collections, searchQueryParam]);
+  }, [collectionHandle, needParam]);
 
-  const availableVendors = useMemo(() => {
-    const set = new Set<string>();
-    allProducts.forEach((p) => {
-      if (p.vendor) set.add(p.vendor);
+  const activeCollection = collections.find((c) => c.handle === collectionHandle) || null;
+  const sidebarCollections = useMemo(() => cleanNavCollections(collections), [collections]);
+
+  // Base scope of products inside the active collection (before sidebar attribute filters)
+  const collectionScopedProducts = useMemo(() => {
+    return filterAndSortProducts(allProducts, {
+      collectionHandle,
+      searchQuery: searchQueryParam,
     });
-    return Array.from(set);
-  }, [allProducts]);
+  }, [allProducts, collectionHandle, searchQueryParam]);
+
+  // Dynamic attribute filters computed strictly from the current collection's actual products
+  const dynamicFilters = useMemo(
+    () => getDynamicFiltersForCollection(collectionScopedProducts, collectionHandle),
+    [collectionScopedProducts, collectionHandle]
+  );
 
   const filteredProducts = useMemo(() => {
     return filterAndSortProducts(allProducts, {
-      collectionHandle:
-        collectionHandle === 'khuyen-mai-30-04-2026' ? 'khuyen-mai' : collectionHandle,
+      collectionHandle,
       vendors: selectedVendors,
-      priceRanges: selectedPriceRanges,
+      priceRanges: selectedPrices,
       weights: selectedWeights,
-      volumes: selectedVolumes,
+      volumes: dynamicFilters.showVolumeFilter ? selectedVolumes : [],
+      healthNeeds: selectedNeeds,
       searchQuery: searchQueryParam,
-      sort: sortBy,
+      sort: sortOption,
     });
   }, [
     allProducts,
     collectionHandle,
     selectedVendors,
-    selectedPriceRanges,
+    selectedPrices,
     selectedWeights,
     selectedVolumes,
+    selectedNeeds,
+    dynamicFilters.showVolumeFilter,
     searchQueryParam,
-    sortBy,
+    sortOption,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
-  const safePage = Math.min(currentPage, totalPages);
-  const paginatedProducts = filteredProducts.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize
-  );
-
-  const toggleItem = <T extends string>(list: T[], item: T, setter: (val: T[]) => void) => {
-    setCurrentPage(1);
-    if (list.includes(item)) {
-      setter(list.filter((i) => i !== item));
-    } else {
-      setter([...list, item]);
-    }
+  const toggleItem = <T,>(list: T[], item: T, setter: React.Dispatch<React.SetStateAction<T[]>>) => {
+    setter(list.includes(item) ? list.filter((i) => i !== item) : [...list, item]);
   };
 
   const resetAllFilters = () => {
     setSelectedVendors([]);
-    setSelectedPriceRanges([]);
-    setSelectedVolumes([]);
+    setSelectedPrices([]);
     setSelectedWeights([]);
-    setSortBy('featured');
-    setCurrentPage(1);
+    setSelectedVolumes([]);
+    setSelectedNeeds([]);
+    setSortOption('featured');
   };
 
   const hasActiveFilters =
     selectedVendors.length > 0 ||
-    selectedPriceRanges.length > 0 ||
+    selectedPrices.length > 0 ||
+    selectedWeights.length > 0 ||
     selectedVolumes.length > 0 ||
-    selectedWeights.length > 0;
+    selectedNeeds.length > 0;
 
-  return (
-    <div className="w-full bg-white pb-12">
-      {/* Breadcrumb (#F2F2F2) */}
-      <div className="w-full bg-[#F2F2F2] py-2.5 border-b border-[#E5E5E5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-[13px] flex items-center gap-2 flex-wrap">
-          <a
-            href="#/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-            className="text-[#252A2B] hover:text-[#00A63F]"
-          >
-            Trang chủ
-          </a>
-          <span className="text-[#939393]">/</span>
-          <a
-            href="#/collections/all"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/collections/all');
-            }}
-            className="text-[#252A2B] hover:text-[#00A63F]"
-          >
-            Danh mục
-          </a>
-          <span className="text-[#939393]">/</span>
-          <span className="text-[#939393] font-medium">{activeCollection.title}</span>
+  const pageTitle = searchQueryParam
+    ? `Kết quả tìm kiếm: “${searchQueryParam}”`
+    : collectionHandle === 'combo-lieu-trinh'
+      ? 'Combo Liệu Trình & Ưu Đãi Tiết Kiệm'
+      : collectionHandle === 'chon-theo-nhu-cau'
+        ? 'Chọn Sản Phẩm Theo Nhu Cầu Sức Khỏe'
+        : activeCollection
+          ? activeCollection.title.replace(/\s+/g, ' ').replace(/\s+\(/g, ' (').trim()
+          : 'Tất Cả Sản Phẩm Thực Dưỡng';
+
+  const cleanDescription = activeCollection?.description
+    ?.replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const renderFilterSidebar = () => (
+    <div className="space-y-6">
+      {/* Danh mục */}
+      <div className="border border-[#E5E0D5] bg-white">
+        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+          Danh mục sản phẩm
+        </div>
+        <ul className="divide-y divide-[#F0ECE3] text-[13px]">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileFilterOpen(false);
+                onNavigate('/collections/all');
+              }}
+              className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                collectionHandle === 'all'
+                  ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
+                  : 'text-[#22252A] hover:text-[#1E4D3B]'
+              }`}
+            >
+              Tất cả sản phẩm
+            </button>
+          </li>
+          {sidebarCollections.map((col) => (
+            <li key={col.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileFilterOpen(false);
+                  onNavigate(`/collections/${col.handle}`);
+                }}
+                className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                  collectionHandle === col.handle
+                    ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
+                    : 'text-[#22252A] hover:text-[#1E4D3B]'
+                }`}
+              >
+                {col.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Filter: Theo nhu cầu sức khỏe */}
+      <div className="border border-[#E5E0D5] bg-white">
+        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+          Nhu cầu sức khỏe
+        </div>
+        <div className="p-4 space-y-2.5">
+          {HEALTH_NEED_SOLUTIONS.map((sol) => (
+            <label
+              key={sol.key}
+              className="flex items-start gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+            >
+              <input
+                type="checkbox"
+                checked={selectedNeeds.includes(sol.key)}
+                onChange={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
+                className="w-4 h-4 mt-0.5 accent-[#1E4D3B] cursor-pointer shrink-0"
+              />
+              <span className="leading-snug">{sol.title}</span>
+            </label>
+          ))}
         </div>
       </div>
 
-      {/* Category Banner */}
-      {activeCollection.banner_url && (
-        <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 pt-5">
-          <div className="relative h-[160px] sm:h-[210px] w-full overflow-hidden border border-[#EDEDED]">
-            <img
-              src={activeCollection.banner_url}
-              alt={activeCollection.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent flex flex-col justify-center px-6 md:px-10 text-white">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#A7F3D0] mb-1">
-                THỰC DƯỠNG HIỆN ĐẠI PHÚC THỌ
-              </p>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold">
-                {activeCollection.title}
-              </h2>
-              {activeCollection.description && (
-                <p className="text-xs sm:text-sm text-white/90 max-w-xl mt-1.5 line-clamp-2">
-                  {activeCollection.description}
-                </p>
-              )}
-            </div>
+      {/* Filter: Mức giá */}
+      <div className="border border-[#E5E0D5] bg-white">
+        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+          Mức giá
+        </div>
+        <div className="p-4 space-y-2.5">
+          {PRICE_RANGES.map((pr) => (
+            <label
+              key={pr.key}
+              className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+            >
+              <input
+                type="checkbox"
+                checked={selectedPrices.includes(pr.key)}
+                onChange={() => toggleItem(selectedPrices, pr.key, setSelectedPrices)}
+                className="w-4 h-4 accent-[#1E4D3B] cursor-pointer"
+              />
+              <span>{pr.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Filter: Trọng lượng (Dynamic — only weights present in collection) */}
+      {dynamicFilters.showWeightFilter && (
+        <div className="border border-[#E5E0D5] bg-white">
+          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+            Trọng lượng
+          </div>
+          <div className="p-4 flex flex-wrap gap-2">
+            {dynamicFilters.availableWeights.map((w) => {
+              const active = selectedWeights.includes(w);
+              return (
+                <button
+                  key={w}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleItem(selectedWeights, w, setSelectedWeights)}
+                  className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
+                      : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B] hover:text-[#1E4D3B]'
+                  }`}
+                >
+                  {w}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* 2-Column Layout (25% Sidebar / 75% Product Grid) */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-6">
+      {/* Filter: Dung tích (Dynamic — hidden automatically on Gạo Sạch Hữu Cơ & dry foods!) */}
+      {dynamicFilters.showVolumeFilter && (
+        <div className="border border-[#E5E0D5] bg-white">
+          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+            Dung tích
+          </div>
+          <div className="p-4 flex flex-wrap gap-2">
+            {dynamicFilters.availableVolumes.map((vol) => {
+              const active = selectedVolumes.includes(vol);
+              return (
+                <button
+                  key={vol}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleItem(selectedVolumes, vol, setSelectedVolumes)}
+                  className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
+                      : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B] hover:text-[#1E4D3B]'
+                  }`}
+                >
+                  {vol}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Filter: Thương hiệu */}
+      {dynamicFilters.availableVendors.length > 1 && (
+        <div className="border border-[#E5E0D5] bg-white">
+          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+            Thương hiệu
+          </div>
+          <div className="p-4 space-y-2.5 max-h-[240px] overflow-y-auto">
+            {dynamicFilters.availableVendors.map((vendor) => (
+              <label
+                key={vendor}
+                className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedVendors.includes(vendor)}
+                  onChange={() => toggleItem(selectedVendors, vendor, setSelectedVendors)}
+                  className="w-4 h-4 accent-[#1E4D3B] cursor-pointer"
+                />
+                <span>{vendor}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={resetAllFilters}
+          className="w-full py-2.5 border border-[#C85A32] text-[#C85A32] hover:bg-[#C85A32] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Xóa tất cả bộ lọc</span>
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="w-full bg-white pb-12">
+      {/* Breadcrumb Bar */}
+      <div className="w-full bg-[#F7F4EE] border-b border-[#E5E0D5] py-3">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
+          >
+            Trang chủ
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <a
+            href="/collections/all"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/collections/all');
+            }}
+            className="text-[#5C646D] hover:text-[#1E4D3B]"
+          >
+            Sản phẩm
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <span className="text-[#1E4D3B] font-semibold">{pageTitle}</span>
+        </div>
+      </div>
+
+      {/* Clean Collection Header */}
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-6 border-b border-[#EFECE4]">
+        <div className="max-w-3xl space-y-2">
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+            {pageTitle}
+          </h1>
+          {cleanDescription && (
+            <p className="text-sm text-[#5C646D] leading-relaxed">{cleanDescription}</p>
+          )}
+        </div>
+
+        {/* Quick Health-Need Selector Strip when viewing all / chon-theo-nhu-cau */}
+        {(collectionHandle === 'chon-theo-nhu-cau' || collectionHandle === 'all') && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {HEALTH_NEED_SOLUTIONS.map((sol) => {
+              const active = selectedNeeds.includes(sol.key);
+              return (
+                <button
+                  key={sol.key}
+                  type="button"
+                  onClick={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
+                  className={`px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
+                      : 'bg-[#F7F4EE] border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B]'
+                  }`}
+                >
+                  {sol.title}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-7">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Sidebar (3 cols = 25%) */}
-          <aside className="lg:col-span-3 space-y-6">
-            {/* 1. Cây danh mục sản phẩm có nút đóng/mở (- / +) */}
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5] flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
-                  DANH MỤC SẢN PHẨM
-                </h2>
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:block lg:col-span-3">{renderFilterSidebar()}</aside>
+
+          {/* Main Product Listing */}
+          <div className="lg:col-span-9">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-[#EFECE4]">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setCategoryTreeOpen((prev) => !prev)}
-                  aria-label={categoryTreeOpen ? 'Thu gọn danh mục' : 'Mở rộng danh mục'}
-                  className="w-6 h-6 flex items-center justify-center text-[#1E3A5F] hover:text-[#00A63F] cursor-pointer"
+                  onClick={() => setMobileFilterOpen(true)}
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#1E4D3B] text-xs font-semibold text-[#1E4D3B] cursor-pointer"
                 >
-                  {categoryTreeOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Bộ lọc</span>
                 </button>
-              </div>
-              {categoryTreeOpen && (
-                <ul className="divide-y divide-[#EDEDED] text-[13px]">
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCurrentPage(1);
-                        onNavigate('/collections/all');
-                      }}
-                      className={`w-full px-4 py-2.5 text-left hover:text-[#00A63F] cursor-pointer ${
-                        collectionHandle === 'all'
-                          ? 'font-bold text-[#00A63F] bg-[#F8F9FA]'
-                          : 'text-[#252A2B]'
-                      }`}
-                    >
-                      Tất cả sản phẩm
-                    </button>
-                  </li>
-                  {collections.map((col) => (
-                    <li key={col.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCurrentPage(1);
-                          onNavigate(`/collections/${col.handle}`);
-                        }}
-                        className={`w-full px-4 py-2.5 text-left hover:text-[#00A63F] cursor-pointer ${
-                          collectionHandle === col.handle
-                            ? 'font-bold text-[#00A63F] bg-[#F8F9FA]'
-                            : 'text-[#252A2B]'
-                        }`}
-                      >
-                        {col.title}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {/* 2. Bộ lọc THƯƠNG HIỆU (checkbox) */}
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
-                  THƯƠNG HIỆU
-                </h3>
-              </div>
-              <div className="p-4 space-y-2.5">
-                {availableVendors.map((vendor) => (
-                  <label
-                    key={vendor}
-                    className="flex items-center gap-2.5 text-[13px] text-[#252A2B] cursor-pointer hover:text-[#00A63F]"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedVendors.includes(vendor)}
-                      onChange={() => toggleItem(selectedVendors, vendor, setSelectedVendors)}
-                      className="w-4 h-4 accent-[#00A63F]"
-                    />
-                    <span>{vendor}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* 3. Bộ lọc GIÁ SẢN PHẨM (checkbox) */}
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
-                  GIÁ SẢN PHẨM
-                </h3>
-              </div>
-              <div className="p-4 space-y-2.5">
-                {PRICE_BRACKETS.map((bracket) => (
-                  <label
-                    key={bracket.key}
-                    className="flex items-center gap-2.5 text-[13px] text-[#252A2B] cursor-pointer hover:text-[#00A63F]"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedPriceRanges.includes(bracket.key)}
-                      onChange={() =>
-                        toggleItem(selectedPriceRanges, bracket.key, setSelectedPriceRanges)
-                      }
-                      className="w-4 h-4 accent-[#00A63F]"
-                    />
-                    <span>{bracket.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. Bộ lọc DUNG TÍCH (checkbox) */}
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
-                  DUNG TÍCH
-                </h3>
-              </div>
-              <div className="p-4 space-y-2.5">
-                {VOLUME_TAGS.map((vol) => (
-                  <label
-                    key={vol}
-                    className="flex items-center gap-2.5 text-[13px] text-[#252A2B] cursor-pointer hover:text-[#00A63F]"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedVolumes.includes(vol)}
-                      onChange={() => toggleItem(selectedVolumes, vol, setSelectedVolumes)}
-                      className="w-4 h-4 accent-[#00A63F]"
-                    />
-                    <span>{vol}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* 5. Bộ lọc KHỐI LƯỢNG (nút tag viền mảnh: 100gr, 200gr, 450gr, 500gr, 900gr, 1kg, 2kg) */}
-            <div className="border border-[#E5E5E5] bg-white">
-              <div className="px-4 py-3 bg-[#F8F9FA] border-b border-[#E5E5E5]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
-                  KHỐI LƯỢNG
-                </h3>
-              </div>
-              <div className="p-4 flex flex-wrap gap-2">
-                {WEIGHT_TAGS.map((wTag) => {
-                  const active = selectedWeights.includes(wTag);
-                  return (
-                    <button
-                      key={wTag}
-                      type="button"
-                      onClick={() => toggleItem(selectedWeights, wTag, setSelectedWeights)}
-                      className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-[#00A63F] text-white border-[#00A63F]'
-                          : 'bg-white text-[#252A2B] border-[#E5E5E5] hover:border-[#00A63F]'
-                      }`}
-                    >
-                      {wTag}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="w-full py-2.5 px-4 border border-[#1E3A5F] text-[#1E3A5F] hover:bg-[#F8F9FA] text-xs font-bold uppercase flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Xóa tất cả bộ lọc</span>
-              </button>
-            )}
-          </aside>
-
-          {/* Right Product Area (9 cols = 75%) */}
-          <div className="lg:col-span-9">
-            {/* Header Bar: Category Title (Left) + Sort Dropdown (Right) */}
-            <div className="pb-4 mb-6 border-b border-[#EDEDED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-[#1E3A5F]">
-                  {activeCollection.title}
-                </h1>
-                <p className="text-xs text-[#939393] mt-0.5 tabular-nums">
-                  Hiển thị {filteredProducts.length} sản phẩm
+                <p className="text-xs sm:text-sm text-[#5C646D] tabular-nums">
+                  Hiển thị <strong className="text-[#1E4D3B]">{filteredProducts.length}</strong>{' '}
+                  sản phẩm
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <label htmlFor="collection-sort" className="text-xs font-semibold text-[#1E3A5F]">
+              <div className="flex items-center gap-2.5">
+                <label htmlFor="collection-sort" className="text-xs font-medium text-[#5C646D]">
                   Sắp xếp:
                 </label>
                 <select
                   id="collection-sort"
-                  value={sortBy}
-                  onChange={(e) => {
-                    setSortBy(e.target.value as SortOptionKey);
-                    setCurrentPage(1);
-                  }}
-                  className="h-9 px-3 text-xs font-medium text-[#252A2B] bg-white border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value as SortOptionKey)}
+                  className="h-9 px-3 text-xs font-medium border border-[#DFD8CA] bg-white text-[#22252A] focus:outline-none focus:border-[#1E4D3B] cursor-pointer"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.key} value={opt.key}>
@@ -420,60 +449,60 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               </div>
             </div>
 
-            {/* Product Grid (4 columns on desktop, 2 columns on mobile) */}
-            {paginatedProducts.length === 0 ? (
-              <div className="py-16 px-4 text-center border border-[#EDEDED] bg-[#F8F9FA] space-y-3">
-                <p className="text-base font-bold text-[#1E3A5F]">
-                  Không tìm thấy sản phẩm phù hợp với bộ lọc đã chọn.
+            {filteredProducts.length === 0 ? (
+              <div className="py-16 text-center border border-[#E5E0D5] bg-[#F7F4EE] space-y-3 px-4">
+                <p className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+                  Chưa tìm thấy sản phẩm phù hợp với bộ lọc hiện tại
+                </p>
+                <p className="text-xs text-[#5C646D]">
+                  Bạn có thể xóa bớt tiêu chí lọc hoặc liên hệ Phúc Thọ để được tư vấn món phù hợp.
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-5 py-2 bg-[#00A63F] text-white text-xs font-bold uppercase cursor-pointer"
+                  className="px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
-                  Xem toàn bộ sản phẩm trong danh mục
+                  Xóa bộ lọc &amp; Xem lại
                 </button>
               </div>
             ) : (
-              <>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {paginatedProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      onNavigateProduct={(handle) => onNavigate(`/products/${handle}`)}
-                      onRequestAddToCart={onRequestAddToCart}
-                    />
-                  ))}
-                </div>
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="mt-8 flex items-center justify-center gap-2">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                      <button
-                        key={pageNum}
-                        type="button"
-                        onClick={() => {
-                          setCurrentPage(pageNum);
-                          window.scrollTo({ top: 180, behavior: 'smooth' });
-                        }}
-                        className={`w-9 h-9 text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
-                          pageNum === safePage
-                            ? 'bg-[#00A63F] text-white border-[#00A63F]'
-                            : 'bg-white text-[#1E3A5F] border-[#E5E5E5] hover:border-[#00A63F]'
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onNavigate={onNavigate}
+                    onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
+                  />
+                ))}
+              </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFilterOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFilterOpen(false)} />
+          <div className="relative w-[300px] max-w-[85vw] bg-white h-full overflow-y-auto p-4 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E0D5]">
+              <span className="font-serif-display text-sm font-bold text-[#1E4D3B]">
+                Bộ lọc sản phẩm
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="p-1 cursor-pointer"
+                aria-label="Đóng bộ lọc"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {renderFilterSidebar()}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
