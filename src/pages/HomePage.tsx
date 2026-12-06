@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   Truck,
   ArrowRight,
-  Star,
   BookOpen,
   X,
   Award,
@@ -26,7 +25,6 @@ import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
   UPGRADED_HERO_SLIDES,
   CORE_CATEGORY_CARDS,
-  CUSTOMER_TESTIMONIALS,
   STORE_CERTIFICATES,
   BRAND_IMAGES,
   resolveBlogCoverImage,
@@ -34,6 +32,7 @@ import {
 } from '../data/upgradeContent';
 import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog';
 import { ProductCard } from '../components/ProductCard';
+import { CustomerReviewsSection } from '../components/CustomerReviewsSection';
 
 interface HomePageProps {
   settings: StoreSettings;
@@ -603,56 +602,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 8: Social Proof — 3 Customer Review Cards */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16">
-        <div className="text-center max-w-xl mx-auto mb-8 sm:mb-9 space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-            Cảm nhận khách hàng
-          </p>
-          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
-            Niềm Tin Từ Hàng Nghìn Bữa Cơm Lành
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {CUSTOMER_TESTIMONIALS.map((review) => (
-            <article
-              key={review.id}
-              className="bg-white border border-[var(--border-subtle)] p-5 sm:p-6 flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3.5">
-                <div className="flex items-center gap-0.5 text-[#D9822B]" aria-label="5 trên 5 sao">
-                  {Array.from({ length: review.rating }).map((_, idx) => (
-                    <Star key={idx} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <p className="text-[14px] text-[var(--text-main)] leading-relaxed">
-                  “{review.quote}”
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[var(--border-subtle)]/70 space-y-1">
-                <p className="text-sm font-bold text-[var(--color-primary)]">
-                  {review.name}{' '}
-                  <span className="font-normal text-xs text-[var(--text-muted)]">
-                    · {review.location}
-                  </span>
-                </p>
-                <a
-                  href={`/products/${review.productHandle}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/products/${review.productHandle}`);
-                  }}
-                  className="inline-block text-xs text-[var(--color-accent)] hover:underline"
-                >
-                  Đã mua: {review.purchasedProduct}
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {/* Khối 8: Social Proof — 200 Verified Customer Reviews Module */}
+      <CustomerReviewsSection allProducts={allProducts} onNavigate={onNavigate} />
 
       {/* Khối 9: Cẩm Nang Thực Dưỡng — 3 Shoppable Articles */}
       <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
