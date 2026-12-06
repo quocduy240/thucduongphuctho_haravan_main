@@ -136,30 +136,69 @@ function verifyPasswordPbkdf2(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
-async function verifyGoogleAccessToken(
-  accessToken: string
+const ALLOWED_GOOGLE_OAUTH_AUDIENCES = new Set<string>([
+  '565352047306-0k28seq38q39qenbnqp5ra0g6tll3kcb.apps.googleusercontent.com',
+  'gen-lang-client-0802097517',
+]);
+
+async function verifyGoogleCredential(
+  accessToken?: string,
+  idToken?: string
 ): Promise<{ email: string; name: string; picture: string | null } | null> {
-  if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) return null;
-  try {
-    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      email?: string;
-      email_verified?: boolean;
-      name?: string;
-      picture?: string;
-    };
-    if (!data.email || data.email_verified !== true) return null;
-    return {
-      email: data.email.trim().toLowerCase(),
-      name: (data.name || 'SuperAdmin').trim(),
-      picture: typeof data.picture === 'string' ? data.picture : null,
-    };
-  } catch {
-    return null;
+  if (accessToken && accessToken.length >= 20 && accessToken.length <= 4096) {
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          email?: string;
+          email_verified?: boolean;
+          name?: string;
+          picture?: string;
+        };
+        if (data.email && data.email_verified === true) {
+          return {
+            email: data.email.trim().toLowerCase(),
+            name: (data.name || 'Quản trị viên').trim(),
+            picture: typeof data.picture === 'string' ? data.picture : null,
+          };
+        }
+      }
+    } catch {
+      // Fall back to id_token verification below
+    }
   }
+
+  if (idToken && idToken.length >= 40 && idToken.length <= 8192) {
+    try {
+      const res = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as {
+          email?: string;
+          email_verified?: string | boolean;
+          aud?: string;
+          name?: string;
+          picture?: string;
+        };
+        const isVerified = data.email_verified === true || data.email_verified === 'true';
+        const validAud = typeof data.aud === 'string' && ALLOWED_GOOGLE_OAUTH_AUDIENCES.has(data.aud);
+        if (data.email && isVerified && validAud) {
+          return {
+            email: data.email.trim().toLowerCase(),
+            name: (data.name || 'Quản trị viên').trim(),
+            picture: typeof data.picture === 'string' ? data.picture : null,
+          };
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }
 
 function generateVietQrSvg(orderCode: string, amount: number): string {
@@ -813,22 +852,24 @@ async function startServer() {
   });
 
   app.post('/api/admin/auth/google', async (req: Request, res: Response) => {
-    const { access_token } = req.body || {};
-    if (!access_token || typeof access_token !== 'string') {
+    const { access_token, id_token } = req.body || {};
+    const accessToken = typeof access_token === 'string' ? access_token.trim() : '';
+    const idToken = typeof id_token === 'string' ? id_token.trim() : '';
+    if (!accessToken && !idToken) {
       res.status(400).json({ error: 'Thiếu mã xác thực Google.' });
       return;
     }
 
-    const googleProfile = await verifyGoogleAccessToken(access_token.trim());
+    const googleProfile = await verifyGoogleCredential(accessToken, idToken);
     if (!googleProfile) {
       res.status(401).json({ error: 'Không thể xác thực tài khoản Google. Vui lòng đăng nhập lại.' });
       return;
     }
 
-    const matched = adminUsers.find((u) => u.email.toLowerCase() === googleProfile.email);
-    if (!matched || (matched.auth_method !== 'google' && matched.role !== 'superadmin')) {
+    const matched = adminUsers.find((u) => (u.email || '').toLowerCase() === googleProfile.email);
+    if (!matched) {
       res.status(403).json({
-        error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập SuperAdmin.`,
+        error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập quản trị.`,
       });
       return;
     }
@@ -863,7 +904,7 @@ async function startServer() {
     const normalizedPhone = normalizeVnPhone(rawIdentifier);
 
     const matched = adminUsers.find((u) => {
-      if (u.email.toLowerCase() === normalizedEmail) return true;
+      if ((u.email || '').toLowerCase() === normalizedEmail) return true;
       if (u.phone && normalizedPhone && normalizeVnPhone(u.phone) === normalizedPhone) {
         return true;
       }
@@ -883,7 +924,7 @@ async function startServer() {
     if (matched.auth_method === 'google') {
       res.status(403).json({
         error:
-          'Tài khoản SuperAdmin chỉ đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
+          'Tài khoản này đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
       });
       return;
     }

@@ -320,11 +320,12 @@ export const HaravanApi = {
   },
 
   async loginAdminWithGoogle(
-    accessToken: string
+    accessToken: string,
+    idToken?: string
   ): Promise<{ token: string; admin: AdminUser }> {
     return fetchJson('/api/admin/auth/google', {
       method: 'POST',
-      body: JSON.stringify({ access_token: accessToken }),
+      body: JSON.stringify({ access_token: accessToken, id_token: idToken }),
     });
   },
 

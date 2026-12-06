@@ -161,8 +161,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
       const homeData = await HaravanApi.getHomeData();
       setSettings(homeData.settings);
-    } catch {
-      onSetAdminSession(null, null);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('không hợp lệ') || msg.includes('hết hạn') || msg.includes('401')) {
+        onSetAdminSession(null, null);
+      } else {
+        setStatusMessage(msg || 'Không thể tải đầy đủ dữ liệu quản trị. Vui lòng thử lại.');
+      }
     }
   };
 
@@ -193,8 +198,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setAuthError(null);
     setGoogleLoading(true);
     try {
-      const { accessToken } = await signInSuperAdminWithGoogle();
-      const res = await HaravanApi.loginAdminWithGoogle(accessToken);
+      const { accessToken, idToken } = await signInSuperAdminWithGoogle();
+      const res = await HaravanApi.loginAdminWithGoogle(accessToken, idToken);
       setActiveTab(initialTab || 'products');
       onSetAdminSession(res.token, res.admin);
     } catch (err) {
@@ -202,7 +207,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setAuthError(
         err instanceof Error
           ? err.message
-          : 'Không thể đăng nhập bằng Google. Vui lòng kiểm tra tài khoản SuperAdmin.'
+          : 'Không thể đăng nhập bằng Google. Vui lòng kiểm tra tài khoản quản trị.'
       );
     } finally {
       setGoogleLoading(false);
@@ -395,8 +400,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </div>
 
           <p className="text-xs text-[#252A2B] leading-relaxed">
-            Quản lý cửa hàng đăng nhập bằng <strong>Email hoặc Số điện thoại</strong> cùng mật khẩu.
-            Tài khoản <strong>SuperAdmin</strong> đăng nhập trực tiếp qua Google Mail.
+            Quản lý cửa hàng đăng nhập bằng <strong>Email hoặc Số điện thoại</strong> cùng mật khẩu,
+            hoặc nhấn <strong>Đăng nhập bằng Google</strong> đối với tài khoản quản trị được cấp quyền Google Mail.
           </p>
 
           {authError && (
@@ -468,12 +473,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="relative flex items-center py-1">
             <div className="flex-grow border-t border-[#E5E5E5]" />
             <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-[#939393]">
-              Hoặc SuperAdmin
+              Hoặc Google Mail
             </span>
             <div className="flex-grow border-t border-[#E5E5E5]" />
           </div>
 
-          {/* Official Google Sign-In Button for SuperAdmin */}
+          {/* Official Google Sign-In Button for Google-Authorized Admins & SuperAdmin */}
           <div className="space-y-2">
             <button
               type="button"
@@ -507,11 +512,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <path fill="none" d="M0 0h48v48H0z" />
               </svg>
               <span>
-                {googleLoading ? 'Đang kết nối Google Mail...' : 'Đăng nhập bằng Google (SuperAdmin)'}
+                {googleLoading ? 'Đang kết nối Google Mail...' : 'Đăng nhập bằng Google (Admin / SuperAdmin)'}
               </span>
             </button>
             <p className="text-[11px] text-center text-[#777777]">
-              Dành riêng cho tài khoản SuperAdmin được cấp quyền qua Google Mail.
+              Dành cho các tài khoản SuperAdmin &amp; Admin được cấp quyền qua Google Mail.
             </p>
           </div>
 

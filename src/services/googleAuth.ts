@@ -22,24 +22,28 @@ let cachedGoogleAccessToken: string | null = null;
 export async function signInSuperAdminWithGoogle(): Promise<{
   user: User;
   accessToken: string;
+  idToken?: string;
 }> {
   const provider = new GoogleAuthProvider();
   for (const scope of GOOGLE_AUTH_SCOPES) {
     provider.addScope(scope);
   }
-  // Always let the user choose the exact Google account (duyweb5@gmail.com)
+  // Always let the user choose the exact Google account (Admin / SuperAdmin)
   provider.setCustomParameters({ prompt: 'select_account' });
 
   const result = await signInWithPopup(auth, provider);
   const credential = GoogleAuthProvider.credentialFromResult(result);
-  if (!credential?.accessToken) {
+  const accessToken = credential?.accessToken || '';
+  const idToken = credential?.idToken || undefined;
+  if (!accessToken && !idToken) {
     throw new Error('Không lấy được mã xác thực Google. Vui lòng thử lại.');
   }
 
-  cachedGoogleAccessToken = credential.accessToken;
+  cachedGoogleAccessToken = accessToken || null;
   return {
     user: result.user,
-    accessToken: credential.accessToken,
+    accessToken,
+    idToken,
   };
 }
 

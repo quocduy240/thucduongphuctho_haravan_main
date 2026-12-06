@@ -93,4 +93,18 @@ export const INITIAL_ADMIN_USERS: AdminUserRecord[] = [
     created_at: '2026-01-01T00:00:00Z',
     last_login_at: null,
   },
+  {
+    id: 4,
+    full_name: 'Admin Dung',
+    role: 'admin',
+    role_label: 'Admin (Quản lý cửa hàng)',
+    email: 'dunglnt68@gmail.com',
+    phone: null,
+    auth_method: 'google' as AdminAuthMethod,
+    password_hash: null,
+    is_active: 1,
+    avatar_url: null,
+    created_at: '2026-01-01T00:00:00Z',
+    last_login_at: null,
+  },
 ];

@@ -197,25 +197,31 @@ async function hashPasswordPbkdf2(password: string): Promise<string> {
 }
 
 async function verifyPasswordPbkdf2(password: string, stored: string): Promise<boolean> {
-  const parts = stored.split(':');
-  if (parts.length !== 3 || parts[0] !== 'pbkdf2') return false;
-  const saltBytes = fromHex(parts[1]);
-  const storedKey = fromHex(parts[2]);
-  if (!saltBytes || !storedKey) return false;
+  try {
+    if (typeof password !== 'string' || typeof stored !== 'string') return false;
+    const parts = stored.split(':');
+    if (parts.length !== 3 || parts[0] !== 'pbkdf2') return false;
+    const saltBytes = fromHex(parts[1]);
+    const storedKey = fromHex(parts[2]);
+    if (!saltBytes || !storedKey) return false;
 
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    textEncoder.encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits']
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
-    keyMaterial,
-    256
-  );
-  return constantTimeEqualBytes(storedKey, new Uint8Array(bits));
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      textEncoder.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return constantTimeEqualBytes(storedKey, new Uint8Array(bits));
+  } catch (err) {
+    console.error('[Worker PBKDF2 Verify Error]', err);
+    return false;
+  }
 }
 
 function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
@@ -272,66 +278,281 @@ function extractBearerToken(request: Request): string | null {
   return token;
 }
 
+const memoryAdminSessions = new Map<string, { user: AdminUser; expiresAt: number }>();
+const memoryCustomerSessions = new Map<string, { customerId: number; expiresAt: number }>();
+
+const ALLOWED_GOOGLE_OAUTH_AUDIENCES = new Set<string>([
+  '565352047306-0k28seq38q39qenbnqp5ra0g6tll3kcb.apps.googleusercontent.com',
+  'gen-lang-client-0802097517',
+]);
+
+async function ensureAdminSessionsTable(env: Env): Promise<void> {
+  if (!env?.DB) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS admin_sessions (
+      token TEXT PRIMARY KEY,
+      user_json TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`
+  ).run();
+}
+
+async function saveAdminSession(env: Env, token: string, sessionUser: AdminUser): Promise<void> {
+  const serialized = JSON.stringify(sessionUser);
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
+  memoryAdminSessions.set(token, { user: sessionUser, expiresAt });
+
+  let persistedToKv = false;
+  if (env?.KV) {
+    try {
+      await env.KV.put(`admin_session:${token}`, serialized, {
+        expirationTtl: ADMIN_SESSION_TTL_SECONDS,
+      });
+      persistedToKv = true;
+    } catch (err) {
+      console.error('[Worker KV saveAdminSession fallback]', err);
+    }
+  }
+
+  if (!persistedToKv && env?.DB) {
+    try {
+      await ensureAdminSessionsTable(env);
+      await env.DB.prepare(
+        'INSERT OR REPLACE INTO admin_sessions (token, user_json, expires_at) VALUES (?, ?, ?)'
+      )
+        .bind(token, serialized, expiresAt)
+        .run();
+    } catch (err) {
+      console.error('[Worker D1 saveAdminSession fallback]', err);
+    }
+  }
+}
+
+async function deleteAdminSession(env: Env, token: string): Promise<void> {
+  memoryAdminSessions.delete(token);
+  if (env?.KV) {
+    try {
+      await env.KV.delete(`admin_session:${token}`);
+    } catch {
+      // Ignore KV delete error
+    }
+  }
+  if (env?.DB) {
+    try {
+      await env.DB.prepare('DELETE FROM admin_sessions WHERE token = ?').bind(token).run();
+    } catch {
+      // Ignore if admin_sessions table not yet created
+    }
+  }
+}
+
+async function saveCustomerSession(env: Env, token: string, customerId: number): Promise<void> {
+  memoryCustomerSessions.set(token, {
+    customerId,
+    expiresAt: Date.now() + CUSTOMER_SESSION_TTL_SECONDS * 1000,
+  });
+  if (env?.KV) {
+    try {
+      await env.KV.put(`customer_session:${token}`, String(customerId), {
+        expirationTtl: CUSTOMER_SESSION_TTL_SECONDS,
+      });
+    } catch (err) {
+      console.error('[Worker KV saveCustomerSession fallback]', err);
+    }
+  }
+}
+
+async function ensureCustomersTable(env: Env): Promise<void> {
+  if (!env?.DB) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS customers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE,
+      phone TEXT,
+      full_name TEXT NOT NULL,
+      password_hash TEXT,
+      accepts_marketing INTEGER DEFAULT 0,
+      orders_count INTEGER DEFAULT 0,
+      total_spent INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`
+  ).run();
+}
+
 async function getAdminSession(request: Request, env: Env): Promise<AdminUser | null> {
   const token = extractBearerToken(request);
   if (!token) return null;
-  const sessionVal = await env.KV.get(`admin_session:${token}`);
-  if (!sessionVal) return null;
-  try {
-    const parsed = JSON.parse(sessionVal) as AdminUser;
-    if (parsed && typeof parsed.id === 'number' && (parsed.role === 'superadmin' || parsed.role === 'admin')) {
-      return parsed;
+
+  const parseAdmin = (raw: string | null): AdminUser | null => {
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as AdminUser;
+      if (parsed && typeof parsed.id === 'number' && (parsed.role === 'superadmin' || parsed.role === 'admin')) {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
     }
-    return null;
-  } catch {
-    return null;
+  };
+
+  if (env?.KV) {
+    try {
+      const kvVal = await env.KV.get(`admin_session:${token}`);
+      const parsed = parseAdmin(kvVal);
+      if (parsed) return parsed;
+    } catch (err) {
+      console.error('[Worker KV getAdminSession fallback]', err);
+    }
   }
+
+  if (env?.DB) {
+    try {
+      const row = await env.DB.prepare(
+        'SELECT user_json, expires_at FROM admin_sessions WHERE token = ?'
+      )
+        .bind(token)
+        .first<{ user_json: string; expires_at: number }>();
+      if (row) {
+        if (Number(row.expires_at) > Date.now()) {
+          const parsed = parseAdmin(row.user_json);
+          if (parsed) return parsed;
+        } else {
+          await env.DB.prepare('DELETE FROM admin_sessions WHERE token = ?').bind(token).run().catch(() => {});
+        }
+      }
+    } catch {
+      // Table may not exist yet — continue to memory fallback
+    }
+  }
+
+  const mem = memoryAdminSessions.get(token);
+  if (mem && mem.expiresAt > Date.now()) {
+    return mem.user;
+  }
+  if (mem) memoryAdminSessions.delete(token);
+  return null;
 }
 
-async function verifyGoogleAccessToken(
-  accessToken: string
+async function verifyGoogleCredential(
+  accessToken?: string,
+  idToken?: string
 ): Promise<{ email: string; name: string; picture: string | null } | null> {
-  if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) return null;
-  try {
-    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      email?: string;
-      email_verified?: boolean;
-      name?: string;
-      picture?: string;
-    };
-    if (!data.email || data.email_verified !== true) return null;
-    return {
-      email: data.email.trim().toLowerCase(),
-      name: (data.name || 'SuperAdmin').trim(),
-      picture: typeof data.picture === 'string' ? data.picture : null,
-    };
-  } catch {
-    return null;
+  if (accessToken && accessToken.length >= 20 && accessToken.length <= 4096) {
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          email?: string;
+          email_verified?: boolean;
+          name?: string;
+          picture?: string;
+        };
+        if (data.email && data.email_verified === true) {
+          return {
+            email: data.email.trim().toLowerCase(),
+            name: (data.name || 'Quản trị viên').trim(),
+            picture: typeof data.picture === 'string' ? data.picture : null,
+          };
+        }
+      }
+    } catch {
+      // Try id_token fallback below
+    }
   }
+
+  if (idToken && idToken.length >= 40 && idToken.length <= 8192) {
+    try {
+      const res = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as {
+          email?: string;
+          email_verified?: string | boolean;
+          aud?: string;
+          name?: string;
+          picture?: string;
+        };
+        const isVerified = data.email_verified === true || data.email_verified === 'true';
+        const validAud = typeof data.aud === 'string' && ALLOWED_GOOGLE_OAUTH_AUDIENCES.has(data.aud);
+        if (data.email && isVerified && validAud) {
+          return {
+            email: data.email.trim().toLowerCase(),
+            name: (data.name || 'Quản trị viên').trim(),
+            picture: typeof data.picture === 'string' ? data.picture : null,
+          };
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }
 
 async function loadAdminUsers(env: Env): Promise<AdminUserRecord[]> {
+  const seedUsers = structuredClone(INITIAL_ADMIN_USERS);
+  if (!env?.DB) {
+    return seedUsers;
+  }
   try {
     const { results } = await env.DB.prepare(
       'SELECT * FROM admin_users ORDER BY id ASC'
     ).all<AdminUserRecord>();
     if (results && results.length > 0) {
-      return results.map((u) => ({
-        ...u,
-        role_label: u.role_label || getRoleLabel(u.role),
-      }));
+      const normalizedDbUsers = results
+        .filter((u) => u && typeof u.email === 'string' && u.email.trim().length > 0)
+        .map((u) => ({
+          ...u,
+          email: u.email.trim().toLowerCase(),
+          role: (u.role === 'superadmin' ? 'superadmin' : 'admin') as AdminUserRecord['role'],
+          role_label: u.role_label || getRoleLabel(u.role === 'superadmin' ? 'superadmin' : 'admin'),
+          auth_method: (u.auth_method === 'google' ? 'google' : 'password') as AdminUserRecord['auth_method'],
+          is_active: u.is_active === undefined || u.is_active === null ? 1 : Number(u.is_active),
+        }));
+
+      // Ensure all built-in seed admins (including dunglnt68@gmail.com) are always available
+      // even before manual D1 migration is executed
+      const existingEmails = new Set(normalizedDbUsers.map((u) => u.email.toLowerCase()));
+      for (const seed of seedUsers) {
+        if (!existingEmails.has(seed.email.toLowerCase())) {
+          normalizedDbUsers.push(seed);
+          // Opportunistically persist missing seed admin into D1
+          env.DB.prepare(
+            `INSERT OR IGNORE INTO admin_users (
+              id, full_name, role, role_label, email, phone, auth_method, password_hash, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(
+              seed.id,
+              seed.full_name,
+              seed.role,
+              seed.role_label,
+              seed.email,
+              seed.phone,
+              seed.auth_method,
+              seed.password_hash,
+              seed.is_active
+            )
+            .run()
+            .catch(() => {});
+        }
+      }
+      return normalizedDbUsers;
     }
   } catch {
     // Table not migrated yet — fall back to deterministic PBKDF2 seed
   }
-  return structuredClone(INITIAL_ADMIN_USERS);
+  return seedUsers;
 }
 
 async function ensureAdminUsersTable(env: Env): Promise<void> {
+  if (!env?.DB) return;
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS admin_users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -348,27 +569,24 @@ async function ensureAdminUsersTable(env: Env): Promise<void> {
       last_login_at TEXT
     )`
   ).run();
-  const existing = await env.DB.prepare('SELECT COUNT(*) as cnt FROM admin_users').first<{ cnt: number }>();
-  if (!existing || Number(existing.cnt) === 0) {
-    for (const u of INITIAL_ADMIN_USERS) {
-      await env.DB.prepare(
-        `INSERT OR IGNORE INTO admin_users (
-          id, full_name, role, role_label, email, phone, auth_method, password_hash, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  for (const u of INITIAL_ADMIN_USERS) {
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO admin_users (
+        id, full_name, role, role_label, email, phone, auth_method, password_hash, is_active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        u.id,
+        u.full_name,
+        u.role,
+        u.role_label,
+        u.email,
+        u.phone,
+        u.auth_method,
+        u.password_hash,
+        u.is_active
       )
-        .bind(
-          u.id,
-          u.full_name,
-          u.role,
-          u.role_label,
-          u.email,
-          u.phone,
-          u.auth_method,
-          u.password_hash,
-          u.is_active
-        )
-        .run();
-    }
+      .run();
   }
 }
 
@@ -688,57 +906,63 @@ async function loadPages(env: Env): Promise<StaticPage[]> {
 }
 
 async function loadHydratedOrders(env: Env): Promise<Order[]> {
-  const [ordersRes, itemsRes] = await Promise.all([
-    env.DB.prepare('SELECT * FROM orders ORDER BY id DESC').all<Record<string, unknown>>(),
-    env.DB.prepare('SELECT * FROM order_items ORDER BY id ASC').all<OrderItem>(),
-  ]);
+  if (!env?.DB) return [];
+  try {
+    const [ordersRes, itemsRes] = await Promise.all([
+      env.DB.prepare('SELECT * FROM orders ORDER BY id DESC').all<Record<string, unknown>>(),
+      env.DB.prepare('SELECT * FROM order_items ORDER BY id ASC').all<OrderItem>(),
+    ]);
 
-  const itemsByOrder = new Map<number, OrderItem[]>();
-  for (const item of itemsRes.results) {
-    const list = itemsByOrder.get(item.order_id) || [];
-    list.push(item);
-    itemsByOrder.set(item.order_id, list);
-  }
-
-  return ordersRes.results.map((o) => {
-    const id = Number(o.id);
-    const shippingJson = String(o.shipping_address_json || '{}');
-    let parsedAddr: Order['shipping_address'];
-    try {
-      parsedAddr = JSON.parse(shippingJson);
-    } catch {
-      parsedAddr = undefined;
+    const itemsByOrder = new Map<number, OrderItem[]>();
+    for (const item of itemsRes.results) {
+      const list = itemsByOrder.get(item.order_id) || [];
+      list.push(item);
+      itemsByOrder.set(item.order_id, list);
     }
 
-    return {
-      id,
-      order_code: String(o.order_code),
-      customer_id: o.customer_id !== null ? Number(o.customer_id) : null,
-      customer_name: String(o.customer_name),
-      customer_phone: String(o.customer_phone),
-      customer_email: String(o.customer_email || ''),
-      shipping_address_json: shippingJson,
-      shipping_address: parsedAddr,
-      subtotal_price: Number(o.subtotal_price || 0),
-      discount_amount: Number(o.discount_amount || 0),
-      shipping_fee: Number(o.shipping_fee || 0),
-      total_price: Number(o.total_price || 0),
-      payment_method: (o.payment_method as PaymentMethod) || 'COD',
-      financial_status: (o.financial_status as FinancialStatus) || 'pending',
-      fulfillment_status: (o.fulfillment_status as FulfillmentStatus) || 'unfulfilled',
-      shipping_carrier: (o.shipping_carrier as ShippingCarrier | null) || null,
-      tracking_code: (o.tracking_code as string | null) || null,
-      promo_code: (o.promo_code as string | null) || null,
-      customer_note: (o.customer_note as string | null) || null,
-      admin_note: (o.admin_note as string | null) || null,
-      created_at: String(o.created_at || new Date().toISOString()),
-      items: itemsByOrder.get(id) || [],
-    };
-  });
+    return ordersRes.results.map((o) => {
+      const id = Number(o.id);
+      const shippingJson = String(o.shipping_address_json || '{}');
+      let parsedAddr: Order['shipping_address'];
+      try {
+        parsedAddr = JSON.parse(shippingJson);
+      } catch {
+        parsedAddr = undefined;
+      }
+
+      return {
+        id,
+        order_code: String(o.order_code),
+        customer_id: o.customer_id !== null ? Number(o.customer_id) : null,
+        customer_name: String(o.customer_name),
+        customer_phone: String(o.customer_phone),
+        customer_email: String(o.customer_email || ''),
+        shipping_address_json: shippingJson,
+        shipping_address: parsedAddr,
+        subtotal_price: Number(o.subtotal_price || 0),
+        discount_amount: Number(o.discount_amount || 0),
+        shipping_fee: Number(o.shipping_fee || 0),
+        total_price: Number(o.total_price || 0),
+        payment_method: (o.payment_method as PaymentMethod) || 'COD',
+        financial_status: (o.financial_status as FinancialStatus) || 'pending',
+        fulfillment_status: (o.fulfillment_status as FulfillmentStatus) || 'unfulfilled',
+        shipping_carrier: (o.shipping_carrier as ShippingCarrier | null) || null,
+        tracking_code: (o.tracking_code as string | null) || null,
+        promo_code: (o.promo_code as string | null) || null,
+        customer_note: (o.customer_note as string | null) || null,
+        admin_note: (o.admin_note as string | null) || null,
+        created_at: String(o.created_at || new Date().toISOString()),
+        items: itemsByOrder.get(id) || [],
+      };
+    });
+  } catch {
+    return [];
+  }
 }
 
 async function invalidateStorefrontCaches(env: Env): Promise<void> {
-  await Promise.all([
+  if (!env?.KV) return;
+  await Promise.allSettled([
     env.KV.delete(HOME_CACHE_KEY),
     env.KV.delete(PRODUCTS_CACHE_KEY),
     env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
@@ -1485,6 +1709,10 @@ export default {
         }
 
         const normalizedEmail = email.trim().toLowerCase();
+        if (!env?.DB) {
+          return jsonResponse({ error: 'Cơ sở dữ liệu khách hàng tạm thời chưa sẵn sàng.' }, 503);
+        }
+        await ensureCustomersTable(env);
         const existing = await env.DB.prepare('SELECT id FROM customers WHERE LOWER(email) = ?')
           .bind(normalizedEmail)
           .first<{ id: number }>();
@@ -1502,9 +1730,7 @@ export default {
 
         const customerId = Number(insertRes.meta.last_row_id || 0);
         const token = randomHex(24);
-        await env.KV.put(`customer_session:${token}`, String(customerId), {
-          expirationTtl: CUSTOMER_SESSION_TTL_SECONDS,
-        });
+        await saveCustomerSession(env, token, customerId);
 
         const customer: Customer = {
           id: customerId,
@@ -1526,20 +1752,28 @@ export default {
           return jsonResponse({ error: 'Vui lòng nhập email và mật khẩu.' }, 400);
         }
 
-        const row = await env.DB.prepare(
-          'SELECT id, email, phone, full_name, password_hash, accepts_marketing, orders_count, total_spent, created_at FROM customers WHERE LOWER(email) = ?'
-        )
-          .bind(body.email.trim().toLowerCase())
-          .first<Customer & { password_hash: string | null }>();
+        if (!env?.DB) {
+          return jsonResponse({ error: 'Email hoặc mật khẩu không chính xác.' }, 401);
+        }
+
+        let row: (Customer & { password_hash: string | null }) | null = null;
+        try {
+          await ensureCustomersTable(env);
+          row = await env.DB.prepare(
+            'SELECT id, email, phone, full_name, password_hash, accepts_marketing, orders_count, total_spent, created_at FROM customers WHERE LOWER(email) = ?'
+          )
+            .bind(body.email.trim().toLowerCase())
+            .first<Customer & { password_hash: string | null }>();
+        } catch {
+          row = null;
+        }
 
         if (!row || !row.password_hash || !(await verifyPasswordPbkdf2(body.password, row.password_hash))) {
           return jsonResponse({ error: 'Email hoặc mật khẩu không chính xác.' }, 401);
         }
 
         const token = randomHex(24);
-        await env.KV.put(`customer_session:${token}`, String(row.id), {
-          expirationTtl: CUSTOMER_SESSION_TTL_SECONDS,
-        });
+        await saveCustomerSession(env, token, row.id);
 
         const customer: Customer = {
           id: row.id,
@@ -1580,12 +1814,14 @@ export default {
       }
 
       if (pathname === '/api/admin/auth/google' && method === 'POST') {
-        const body = await parseJsonBody<{ access_token?: string }>(request);
-        if (!body?.access_token || typeof body.access_token !== 'string') {
+        const body = await parseJsonBody<{ access_token?: string; id_token?: string }>(request);
+        const accessToken = typeof body?.access_token === 'string' ? body.access_token.trim() : '';
+        const idToken = typeof body?.id_token === 'string' ? body.id_token.trim() : '';
+        if (!accessToken && !idToken) {
           return jsonResponse({ error: 'Thiếu mã xác thực Google.' }, 400);
         }
 
-        const googleProfile = await verifyGoogleAccessToken(body.access_token.trim());
+        const googleProfile = await verifyGoogleCredential(accessToken, idToken);
         if (!googleProfile) {
           return jsonResponse(
             { error: 'Không thể xác thực tài khoản Google. Vui lòng đăng nhập lại.' },
@@ -1595,13 +1831,13 @@ export default {
 
         const adminUsers = await loadAdminUsers(env);
         const matched = adminUsers.find(
-          (u) => u.email.toLowerCase() === googleProfile.email
+          (u) => (u.email || '').toLowerCase() === googleProfile.email
         );
 
-        if (!matched || (matched.auth_method !== 'google' && matched.role !== 'superadmin')) {
+        if (!matched) {
           return jsonResponse(
             {
-              error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập SuperAdmin.`,
+              error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập quản trị.`,
             },
             403
           );
@@ -1612,14 +1848,16 @@ export default {
         }
 
         const nowIso = new Date().toISOString();
-        try {
-          await env.DB.prepare(
-            'UPDATE admin_users SET last_login_at = ?, avatar_url = ? WHERE id = ?'
-          )
-            .bind(nowIso, googleProfile.picture, matched.id)
-            .run();
-        } catch {
-          // Ignore if table not yet created in D1
+        if (env?.DB) {
+          try {
+            await env.DB.prepare(
+              'UPDATE admin_users SET last_login_at = ?, avatar_url = ? WHERE id = ?'
+            )
+              .bind(nowIso, googleProfile.picture, matched.id)
+              .run();
+          } catch {
+            // Ignore if table not yet created in D1
+          }
         }
 
         const sessionUser: AdminUser = sanitizeAdminUser({
@@ -1630,9 +1868,7 @@ export default {
         });
 
         const token = randomHex(32);
-        await env.KV.put(`admin_session:${token}`, JSON.stringify(sessionUser), {
-          expirationTtl: ADMIN_SESSION_TTL_SECONDS,
-        });
+        await saveAdminSession(env, token, sessionUser);
 
         return jsonResponse({ token, admin: sessionUser });
       }
@@ -1654,7 +1890,7 @@ export default {
         const adminUsers = await loadAdminUsers(env);
 
         const matched = adminUsers.find((u) => {
-          if (u.email.toLowerCase() === normalizedEmail) return true;
+          if ((u.email || '').toLowerCase() === normalizedEmail) return true;
           if (u.phone && normalizedPhone && normalizeVnPhone(u.phone) === normalizedPhone) {
             return true;
           }
@@ -1673,7 +1909,7 @@ export default {
           return jsonResponse(
             {
               error:
-                'Tài khoản SuperAdmin chỉ đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
+                'Tài khoản này đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
             },
             403
           );
@@ -1684,12 +1920,14 @@ export default {
         }
 
         const nowIso = new Date().toISOString();
-        try {
-          await env.DB.prepare('UPDATE admin_users SET last_login_at = ? WHERE id = ?')
-            .bind(nowIso, matched.id)
-            .run();
-        } catch {
-          // Ignore if table not yet created in D1
+        if (env?.DB) {
+          try {
+            await env.DB.prepare('UPDATE admin_users SET last_login_at = ? WHERE id = ?')
+              .bind(nowIso, matched.id)
+              .run();
+          } catch {
+            // Ignore if table not yet created in D1
+          }
         }
 
         const sessionUser: AdminUser = sanitizeAdminUser({
@@ -1698,9 +1936,7 @@ export default {
         });
 
         const token = randomHex(32);
-        await env.KV.put(`admin_session:${token}`, JSON.stringify(sessionUser), {
-          expirationTtl: ADMIN_SESSION_TTL_SECONDS,
-        });
+        await saveAdminSession(env, token, sessionUser);
         return jsonResponse({ token, admin: sessionUser });
       }
 
@@ -1723,7 +1959,7 @@ export default {
         if (pathname === '/api/admin/auth/logout' && method === 'POST') {
           const token = extractBearerToken(request);
           if (token) {
-            await env.KV.delete(`admin_session:${token}`);
+            await deleteAdminSession(env, token);
           }
           return jsonResponse({ ok: true });
         }
@@ -2207,8 +2443,14 @@ export default {
 
         // GET /api/admin/leads
         if (pathname === '/api/admin/leads' && method === 'GET') {
-          const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY id DESC').all<Lead>();
-          return jsonResponse({ leads: results });
+          try {
+            const { results } = env?.DB
+              ? await env.DB.prepare('SELECT * FROM leads ORDER BY id DESC').all<Lead>()
+              : { results: [] as Lead[] };
+            return jsonResponse({ leads: results });
+          } catch {
+            return jsonResponse({ leads: [] });
+          }
         }
 
         // GET & PUT /api/admin/settings
@@ -2230,11 +2472,16 @@ export default {
             messenger_url: body.messenger_url?.trim() || current.messenger_url,
           };
 
-          await env.DB.prepare(
-            'INSERT OR REPLACE INTO store_settings (key, value_json) VALUES (?, ?)'
-          )
-            .bind('main', JSON.stringify(updated))
-            .run();
+          if (env?.DB) {
+            await env.DB.prepare(
+              'CREATE TABLE IF NOT EXISTS store_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)'
+            ).run();
+            await env.DB.prepare(
+              'INSERT OR REPLACE INTO store_settings (key, value_json) VALUES (?, ?)'
+            )
+              .bind('main', JSON.stringify(updated))
+              .run();
+          }
 
           await invalidateStorefrontCaches(env);
           return jsonResponse({ settings: updated });
@@ -2244,10 +2491,10 @@ export default {
         if (pathname === '/api/admin/theme-config' && method === 'GET') {
           let config: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
           try {
-            const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+            const kvVal = env?.KV ? await env.KV.get(THEME_CONFIG_KV_KEY) : null;
             if (kvVal) {
               config = JSON.parse(kvVal) as ThemeSchedulerConfig;
-            } else {
+            } else if (env?.DB) {
               const row = await env.DB.prepare(
                 'SELECT value_json FROM store_settings WHERE key = ?'
               )
@@ -2267,7 +2514,7 @@ export default {
         if (pathname === '/api/admin/theme-config' && method === 'PUT') {
           let current: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
           try {
-            const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+            const kvVal = env?.KV ? await env.KV.get(THEME_CONFIG_KV_KEY) : null;
             if (kvVal) current = JSON.parse(kvVal) as ThemeSchedulerConfig;
           } catch {
             current = INITIAL_THEME_SCHEDULER_CONFIG;
@@ -2278,11 +2525,23 @@ export default {
             return jsonResponse({ error: validation.error }, 400);
           }
           const serialized = JSON.stringify(validation.config);
-          await Promise.all([
-            env.DB.prepare('INSERT OR REPLACE INTO store_settings (key, value_json) VALUES (?, ?)')
-              .bind('theme_scheduler_config', serialized)
-              .run(),
-            env.KV.put(THEME_CONFIG_KV_KEY, serialized, { expirationTtl: 3600 }),
+          await Promise.allSettled([
+            env?.DB
+              ? env.DB.prepare(
+                  'CREATE TABLE IF NOT EXISTS store_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)'
+                )
+                  .run()
+                  .then(() =>
+                    env.DB.prepare(
+                      'INSERT OR REPLACE INTO store_settings (key, value_json) VALUES (?, ?)'
+                    )
+                      .bind('theme_scheduler_config', serialized)
+                      .run()
+                  )
+              : Promise.resolve(),
+            env?.KV
+              ? env.KV.put(THEME_CONFIG_KV_KEY, serialized, { expirationTtl: 3600 })
+              : Promise.resolve(),
           ]);
           return jsonResponse({
             config: validation.config,
