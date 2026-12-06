@@ -2099,6 +2099,57 @@ async function startServer() {
     res.json({ deleted_id: varId, product });
   });
 
+  // Direct variant update/delete aliases: PUT/DELETE /api/admin/variants/:variantId
+  app.put('/api/admin/variants/:variantId', requireAdminAuth, requireModuleAccess('products'), (req: AdminAuthedRequest, res: Response) => {
+    const varId = Number(req.params.variantId);
+    let product: Product | undefined;
+    let variant: ProductVariant | undefined;
+    for (const p of products) {
+      const found = p.variants.find((v) => v.id === varId);
+      if (found) {
+        product = p;
+        variant = found;
+        break;
+      }
+    }
+    if (!product || !variant) {
+      res.status(404).json({ error: 'Không tìm thấy biến thể sản phẩm.' });
+      return;
+    }
+    const b = req.body || {};
+    if (typeof b.title === 'string' && b.title.trim()) variant.title = b.title.trim();
+    if (typeof b.sku === 'string' && b.sku.trim()) variant.sku = b.sku.trim();
+    if (b.price !== undefined && Number(b.price) > 0) variant.price = Math.round(Number(b.price));
+    if (b.compare_at_price !== undefined) {
+      const cmp = Number(b.compare_at_price);
+      variant.compare_at_price = cmp > variant.price ? Math.round(cmp) : null;
+    }
+    if (b.cost_price !== undefined) variant.cost_price = Math.max(0, Math.round(Number(b.cost_price)));
+    if (b.weight_grams !== undefined) variant.weight_grams = Math.max(0, Math.round(Number(b.weight_grams)));
+    if (b.volume_ml !== undefined) variant.volume_ml = Math.max(0, Math.round(Number(b.volume_ml)));
+    if (b.inventory_quantity !== undefined) variant.inventory_quantity = Math.max(0, Math.round(Number(b.inventory_quantity)));
+    if (b.low_stock_threshold !== undefined) variant.low_stock_threshold = Math.max(1, Math.round(Number(b.low_stock_threshold)));
+    recordAudit(req.adminUser, 'VARIANT_UPDATE', 'product_variant', varId, `Cập nhật biến thể ${variant.sku}`);
+    res.json({ variant, product });
+  });
+
+  app.delete('/api/admin/variants/:variantId', requireAdminAuth, requireModuleAccess('products'), (req: AdminAuthedRequest, res: Response) => {
+    const varId = Number(req.params.variantId);
+    const product = products.find((p) => p.variants.some((v) => v.id === varId));
+    if (!product) {
+      res.status(404).json({ error: 'Không tìm thấy biến thể.' });
+      return;
+    }
+    if (product.variants.length <= 1) {
+      res.status(400).json({ error: 'Sản phẩm phải có ít nhất 1 biến thể đang hoạt động.' });
+      return;
+    }
+    const idx = product.variants.findIndex((v) => v.id === varId);
+    if (idx !== -1) product.variants.splice(idx, 1);
+    recordAudit(req.adminUser, 'VARIANT_DELETE', 'product_variant', varId, `Xóa biến thể #${varId}`);
+    res.json({ deleted_id: varId, product });
+  });
+
   // PUT /api/admin/products/:id/combos
   app.put('/api/admin/products/:id/combos', requireAdminAuth, requireModuleAccess('products'), (req: AdminAuthedRequest, res: Response) => {
     const prodId = Number(req.params.id);
@@ -2289,29 +2340,47 @@ async function startServer() {
   // ==========================================================================
   app.get('/api/admin/inventory', requireAdminAuth, requireModuleAccess('inventory'), (_req: Request, res: Response) => {
     const items = products.flatMap((p) =>
-      p.variants.map((v) => ({
-        variant_id: v.id,
-        product_id: p.id,
-        product_title: p.title,
-        product_status: p.status,
-        variant_title: v.title,
-        sku: v.sku,
-        price: v.price,
-        cost_price: v.cost_price ?? p.cost_price ?? Math.round(v.price * 0.65),
-        inventory_quantity: v.inventory_quantity,
-        low_stock_threshold: v.low_stock_threshold ?? 10,
-      }))
+      p.variants.map((v) => {
+        const costPrice = v.cost_price ?? p.cost_price ?? Math.round(v.price * 0.65);
+        const qty = Math.max(0, Number(v.inventory_quantity) || 0);
+        const threshold = Math.max(1, Number(v.low_stock_threshold) || 10);
+        return {
+          variant_id: v.id,
+          product_id: p.id,
+          product_title: p.title,
+          product_handle: p.handle,
+          product_status: p.status,
+          variant_title: v.title,
+          sku: v.sku,
+          price: v.price,
+          cost_price: costPrice,
+          inventory_quantity: qty,
+          low_stock_threshold: threshold,
+          is_low_stock: qty <= threshold,
+          retail_value: qty * v.price,
+          cost_value: qty * costPrice,
+        };
+      })
     );
+    const summary = {
+      total_skus: items.length,
+      total_units: items.reduce((s, i) => s + i.inventory_quantity, 0),
+      low_stock_count: items.filter((i) => i.is_low_stock).length,
+      total_retail_value: items.reduce((s, i) => s + i.retail_value, 0),
+      total_cost_value: items.reduce((s, i) => s + i.cost_value, 0),
+    };
     res.json({
       items,
       logs: inventoryLogs.slice(0, 120),
+      summary,
     });
   });
 
   app.post('/api/admin/inventory/adjust', requireAdminAuth, requireModuleAccess('inventory'), (req: AdminAuthedRequest, res: Response) => {
-    const { variant_id, delta_quantity, reason, note } = req.body || {};
-    const delta = Math.round(Number(delta_quantity) || 0);
-    if (delta === 0) {
+    const { variant_id, delta_quantity, change_amount, reason, note, cost_price, low_stock_threshold } = req.body || {};
+    const rawDelta = delta_quantity !== undefined ? delta_quantity : change_amount;
+    const delta = Math.round(Number(rawDelta) || 0);
+    if (delta === 0 && cost_price === undefined && low_stock_threshold === undefined) {
       res.status(400).json({ error: 'Số lượng điều chỉnh phải khác 0.' });
       return;
     }
@@ -2342,6 +2411,12 @@ async function startServer() {
     const before = targetVar.inventory_quantity;
     const after = Math.max(0, before + delta);
     targetVar.inventory_quantity = after;
+    if (cost_price !== undefined && Number(cost_price) >= 0) {
+      targetVar.cost_price = Math.round(Number(cost_price));
+    }
+    if (low_stock_threshold !== undefined && Number(low_stock_threshold) >= 1) {
+      targetVar.low_stock_threshold = Math.round(Number(low_stock_threshold));
+    }
 
     const log = appendInventoryLog({
       variant_id: targetVar.id,
@@ -2353,7 +2428,7 @@ async function startServer() {
       quantity_after: after,
       reason: cleanReason,
       reference_order_code: null,
-      note: typeof note === 'string' && note.trim() ? note.trim() : `Điều chỉnh kho (${cleanReason})`,
+      note: typeof note === 'string' && note.trim() ? note.trim() : typeof reason === 'string' && !validReasons.includes(reason as InventoryReason) ? reason.trim() : `Điều chỉnh kho (${cleanReason})`,
       admin_email: req.adminUser?.email || null,
     });
 
@@ -2478,7 +2553,7 @@ async function startServer() {
     res.json({ reviews });
   });
 
-  app.put('/api/admin/reviews/:id', requireAdminAuth, requireModuleAccess('crm'), (req: AdminAuthedRequest, res: Response) => {
+  const handleUpdateReview = (req: AdminAuthedRequest, res: Response) => {
     const id = Number(req.params.id);
     const review = reviews.find((r) => r.id === id);
     if (!review) {
@@ -2494,7 +2569,9 @@ async function startServer() {
     }
     recordAudit(req.adminUser, 'REVIEW_MODERATE', 'review', id, `Duyệt/phản hồi đánh giá #${id}`);
     res.json({ review });
-  });
+  };
+  app.put('/api/admin/reviews/:id', requireAdminAuth, requireModuleAccess('crm'), handleUpdateReview);
+  app.patch('/api/admin/reviews/:id', requireAdminAuth, requireModuleAccess('crm'), handleUpdateReview);
 
   app.delete('/api/admin/reviews/:id', requireAdminAuth, requireModuleAccess('crm'), (req: AdminAuthedRequest, res: Response) => {
     const id = Number(req.params.id);
@@ -2590,7 +2667,8 @@ async function startServer() {
       return;
     }
     if (typeof req.body?.title === 'string' && req.body.title.trim()) page.title = req.body.title.trim();
-    if (typeof req.body?.body_html === 'string') page.body_html = req.body.body_html;
+    const nextHtml = typeof req.body?.body_html === 'string' ? req.body.body_html : typeof req.body?.content_html === 'string' ? req.body.content_html : undefined;
+    if (nextHtml !== undefined) page.body_html = nextHtml;
     if (req.body?.is_published !== undefined) page.is_published = req.body.is_published ? 1 : 0;
     recordAudit(req.adminUser, 'PAGE_UPDATE', 'page', handle, `Cập nhật trang chính sách "${page.title}"`);
     res.json({ page });
@@ -2614,7 +2692,14 @@ async function startServer() {
     const key = `${folder}/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
     uploadedMediaStore.set(key, { contentType: rawContentType, data: buf });
     recordAudit(req.adminUser, 'R2_UPLOAD', 'media', key, `Upload ảnh ${key} (${buf.length} bytes)`);
-    res.status(201).json({ key, public_url: `/media/${key}` });
+    res.status(201).json({
+      key,
+      r2_key: key,
+      public_url: `/media/${key}`,
+      url: `/media/${key}`,
+      content_type: rawContentType,
+      size: buf.length,
+    });
   });
 
   app.get('/api/admin/media-slots', requireAdminAuth, requireModuleAccess('cms'), (_req: Request, res: Response) => {

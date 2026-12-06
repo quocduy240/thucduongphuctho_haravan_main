@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   ShieldCheck,
   LayoutDashboard,
@@ -81,6 +81,47 @@ function normalizeInitialTab(tab?: AdminTabKey): AdminModuleKey {
   return tab;
 }
 
+class AdminWorkspaceErrorBoundary extends React.Component<
+  { children: React.ReactNode; onReset: () => void },
+  { hasError: boolean; errorMessage: string }
+> {
+  constructor(props: { children: React.ReactNode; onReset: () => void }) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || 'Đã xảy ra lỗi hiển thị trong khu vực quản trị.',
+    };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="bg-white border border-[#FCA5A5] p-6 space-y-3">
+          <h3 className="text-sm font-bold text-[#991B1B]">
+            Không thể hiển thị phân hệ này do dữ liệu chưa đồng bộ
+          </h3>
+          <p className="text-xs text-[#57534E]">{this.state.errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false, errorMessage: '' });
+              this.props.onReset();
+            }}
+            className="px-4 py-2 bg-[#2D4A3E] text-white text-xs font-bold cursor-pointer"
+          >
+            Tải lại dữ liệu quản trị
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export const AdminPage: React.FC<AdminPageProps> = ({
   adminToken,
   adminUser,
@@ -157,6 +198,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setTimeout(() => setStatusMessage((prev) => (prev === msg ? null : prev)), 4500);
   };
 
+  const fallbackCollectionsRef = useRef<Collection[]>(fallbackCollections);
+  fallbackCollectionsRef.current = fallbackCollections;
+
   const loadAdminData = useCallback(
     async (token: string, role?: AdminUser['role']) => {
       setLoadingData(true);
@@ -178,7 +222,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         ] = await Promise.all([
           PhucThoApi.getAdminAnalytics(token).catch(() => null),
           PhucThoApi.getAdminProducts(token).catch(() => ({ products: [] as Product[] })),
-          PhucThoApi.getAdminCollections(token).catch(() => ({ collections: fallbackCollections })),
+          PhucThoApi.getAdminCollections(token).catch(() => ({ collections: fallbackCollectionsRef.current })),
           PhucThoApi.getAdminOrders(token).catch(() => ({ orders: [] as Order[] })),
           PhucThoApi.getAdminInventory(token).catch(() => ({
             items: [] as InventorySkuItem[],
@@ -198,24 +242,62 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           PhucThoApi.getAdminArticles(token).catch(() => ({ articles: [] as Article[] })),
           PhucThoApi.getAdminPages(token).catch(() => ({ pages: [] as StaticPage[] })),
           PhucThoApi.getAdminMediaSlots(token).catch(() => ({ items: [] as SiteMediaRecord[] })),
-          PhucThoApi.getHomeData(),
+          PhucThoApi.getHomeData().catch(() => null),
         ]);
 
-        setAnalytics(analyticsRes);
-        setProducts(prodRes.products);
-        setCollections(colRes.collections.length > 0 ? colRes.collections : homeData.collections);
-        setOrders(ordRes.orders);
-        setInventoryItems(invRes.items);
-        setInventoryLogs(invRes.logs);
-        setInventorySummary(invRes.summary);
-        setPromotions(promoRes.promotions);
-        setCustomers(custRes.customers);
-        setLeads(leadRes.leads);
-        setReviews(revRes.reviews);
-        setArticles(artRes.articles);
-        setPages(pageRes.pages);
-        setMediaSlots(mediaRes.items);
-        setSettings(homeData.settings);
+        const safeProducts = Array.isArray(prodRes?.products) ? prodRes.products : [];
+        const safeCols =
+          Array.isArray(colRes?.collections) && colRes.collections.length > 0
+            ? colRes.collections
+            : Array.isArray(homeData?.collections)
+              ? homeData.collections
+              : fallbackCollectionsRef.current;
+        const safeOrders = Array.isArray(ordRes?.orders) ? ordRes.orders : [];
+        const safeInvItems: InventorySkuItem[] = (Array.isArray(invRes?.items) ? invRes.items : []).map(
+          (item) => {
+            const qty = Math.max(0, Number(item.inventory_quantity) || 0);
+            const threshold = Math.max(1, Number(item.low_stock_threshold) || 10);
+            const price = Math.max(0, Number(item.price) || 0);
+            const costPrice = Math.max(0, Number(item.cost_price) || Math.round(price * 0.65));
+            return {
+              ...item,
+              product_handle: item.product_handle || '',
+              inventory_quantity: qty,
+              low_stock_threshold: threshold,
+              price,
+              cost_price: costPrice,
+              is_low_stock: item.is_low_stock ?? qty <= threshold,
+              retail_value: item.retail_value ?? qty * price,
+              cost_value: item.cost_value ?? qty * costPrice,
+            };
+          }
+        );
+        const safeInvLogs = Array.isArray(invRes?.logs) ? invRes.logs : [];
+        const safeInvSummary = invRes?.summary ?? {
+          total_skus: safeInvItems.length,
+          total_units: safeInvItems.reduce((s, i) => s + i.inventory_quantity, 0),
+          low_stock_count: safeInvItems.filter((i) => i.is_low_stock).length,
+          total_retail_value: safeInvItems.reduce((s, i) => s + i.retail_value, 0),
+          total_cost_value: safeInvItems.reduce((s, i) => s + i.cost_value, 0),
+        };
+
+        setAnalytics(analyticsRes || null);
+        setProducts(safeProducts);
+        setCollections(safeCols);
+        setOrders(safeOrders);
+        setInventoryItems(safeInvItems);
+        setInventoryLogs(safeInvLogs);
+        setInventorySummary(safeInvSummary);
+        setPromotions(Array.isArray(promoRes?.promotions) ? promoRes.promotions : []);
+        setCustomers(Array.isArray(custRes?.customers) ? custRes.customers : []);
+        setLeads(Array.isArray(leadRes?.leads) ? leadRes.leads : []);
+        setReviews(Array.isArray(revRes?.reviews) ? revRes.reviews : []);
+        setArticles(Array.isArray(artRes?.articles) ? artRes.articles : []);
+        setPages(Array.isArray(pageRes?.pages) ? pageRes.pages : []);
+        setMediaSlots(Array.isArray(mediaRes?.items) ? mediaRes.items : []);
+        if (homeData?.settings) {
+          setSettings(homeData.settings);
+        }
 
         if (role && isFullPrivilegedRole(role)) {
           const [usersRes, auditRes, cfRes] = await Promise.all([
@@ -223,9 +305,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             PhucThoApi.getAdminAuditLogs(token).catch(() => ({ logs: [] as AdminAuditLog[] })),
             PhucThoApi.getCloudflareBlueprint(token).catch(() => null),
           ]);
-          setAdminUsers(usersRes.users);
-          setAuditLogs(auditRes.logs);
-          setCfBlueprint(cfRes);
+          setAdminUsers(Array.isArray(usersRes?.users) ? usersRes.users : []);
+          setAuditLogs(Array.isArray(auditRes?.logs) ? auditRes.logs : []);
+          setCfBlueprint(cfRes || null);
         } else {
           setAdminUsers([]);
           setAuditLogs([]);
@@ -233,16 +315,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : '';
-        if (msg.includes('không hợp lệ') || msg.includes('hết hạn') || msg.includes('401')) {
-          onSetAdminSession(null, null);
-        } else {
-          notify(msg || 'Không thể tải đầy đủ dữ liệu quản trị.');
-        }
+        notify(msg || 'Không thể tải đầy đủ dữ liệu quản trị. Vui lòng thử làm mới.');
       } finally {
         setLoadingData(false);
       }
     },
-    [fallbackCollections, onSetAdminSession]
+    []
   );
 
   useEffect(() => {
@@ -490,7 +568,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     {
       key: 'inventory',
       label: '5. Kho hàng (WMS)',
-      badge: inventorySummary.low_stock_count || undefined,
+      badge: inventorySummary?.low_stock_count || undefined,
       icon: Boxes,
     },
     { key: 'promotions', label: '6. Khuyến mãi', badge: promotions.length, icon: Tag },
@@ -674,116 +752,118 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
         {/* Active Module Workspace */}
         <main className="p-4 md:p-6 flex-1 max-w-[1440px] w-full mx-auto">
-          {safeActiveTab === 'dashboard' && (
-            <AdminDashboardTab
-              analytics={analytics}
-              loading={loadingData}
-              onRefresh={reloadAll}
-              onGoToOrders={() => setActiveTab('orders')}
-              onGoToInventory={(variantId) => {
-                setHighlightVariantId(variantId || null);
-                setActiveTab('inventory');
-              }}
-              onGoToCrm={() => setActiveTab('crm')}
-            />
-          )}
+          <AdminWorkspaceErrorBoundary onReset={reloadAll}>
+            {safeActiveTab === 'dashboard' && (
+              <AdminDashboardTab
+                analytics={analytics}
+                loading={loadingData}
+                onRefresh={reloadAll}
+                onGoToOrders={() => setActiveTab('orders')}
+                onGoToInventory={(variantId) => {
+                  setHighlightVariantId(variantId || null);
+                  setActiveTab('inventory');
+                }}
+                onGoToCrm={() => setActiveTab('crm')}
+              />
+            )}
 
-          {safeActiveTab === 'products' && (
-            <AdminProductsTab
-              adminToken={adminToken}
-              products={products}
-              collections={collections}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'products' && (
+              <AdminProductsTab
+                adminToken={adminToken}
+                products={products}
+                collections={collections}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'collections' && (
-            <AdminCollectionsTab
-              adminToken={adminToken}
-              collections={collections}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'collections' && (
+              <AdminCollectionsTab
+                adminToken={adminToken}
+                collections={collections}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'orders' && (
-            <AdminOrdersTab
-              adminToken={adminToken}
-              orders={orders}
-              settings={settings}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'orders' && (
+              <AdminOrdersTab
+                adminToken={adminToken}
+                orders={orders}
+                settings={settings}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'inventory' && (
-            <AdminInventoryTab
-              adminToken={adminToken}
-              items={inventoryItems}
-              logs={inventoryLogs}
-              summary={inventorySummary}
-              highlightVariantId={highlightVariantId}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'inventory' && (
+              <AdminInventoryTab
+                adminToken={adminToken}
+                items={inventoryItems}
+                logs={inventoryLogs}
+                summary={inventorySummary}
+                highlightVariantId={highlightVariantId}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'promotions' && (
-            <AdminPromotionsTab
-              adminToken={adminToken}
-              promotions={promotions}
-              products={products}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'promotions' && (
+              <AdminPromotionsTab
+                adminToken={adminToken}
+                promotions={promotions}
+                products={products}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'crm' && (
-            <AdminCrmTab
-              adminToken={adminToken}
-              customers={customers}
-              leads={leads}
-              reviews={reviews}
-              products={products}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'crm' && (
+              <AdminCrmTab
+                adminToken={adminToken}
+                customers={customers}
+                leads={leads}
+                reviews={reviews}
+                products={products}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'cms' && (
-            <AdminCmsTab
-              adminToken={adminToken}
-              articles={articles}
-              pages={pages}
-              mediaSlots={mediaSlots}
-              settings={settings}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'cms' && (
+              <AdminCmsTab
+                adminToken={adminToken}
+                articles={articles}
+                pages={pages}
+                mediaSlots={mediaSlots}
+                settings={settings}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'theme-scheduler' && (
-            <AdminThemeScheduler
-              adminToken={adminToken}
-              activePreviewTheme={activePreviewTheme}
-              onPreviewTheme={onPreviewTheme}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'theme-scheduler' && (
+              <AdminThemeScheduler
+                adminToken={adminToken}
+                activePreviewTheme={activePreviewTheme}
+                onPreviewTheme={onPreviewTheme}
+                onNotify={notify}
+              />
+            )}
 
-          {safeActiveTab === 'settings' && (
-            <AdminSettingsTab
-              adminToken={adminToken}
-              currentAdmin={adminUser}
-              settings={settings}
-              adminUsers={adminUsers}
-              auditLogs={auditLogs}
-              cfBlueprint={cfBlueprint}
-              onReload={reloadAll}
-              onNotify={notify}
-            />
-          )}
+            {safeActiveTab === 'settings' && (
+              <AdminSettingsTab
+                adminToken={adminToken}
+                currentAdmin={adminUser}
+                settings={settings}
+                adminUsers={adminUsers}
+                auditLogs={auditLogs}
+                cfBlueprint={cfBlueprint}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
+          </AdminWorkspaceErrorBoundary>
         </main>
       </div>
     </div>

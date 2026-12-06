@@ -334,30 +334,34 @@ async function saveAdminSession(env: Env, token: string, sessionUser: AdminUser)
   const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
   memoryAdminSessions.set(token, { user: sessionUser, expiresAt });
 
-  let persistedToKv = false;
+  // Persist to BOTH KV and strongly-consistent D1 so parallel requests right after login never 401
+  const writes: Array<Promise<unknown>> = [];
   if (env?.KV) {
-    try {
-      await env.KV.put(`admin_session:${token}`, serialized, {
+    writes.push(
+      env.KV.put(`admin_session:${token}`, serialized, {
         expirationTtl: ADMIN_SESSION_TTL_SECONDS,
-      });
-      persistedToKv = true;
-    } catch (err) {
-      console.error('[Worker KV saveAdminSession fallback]', err);
-    }
+      }).catch((err) => {
+        console.error('[Worker KV saveAdminSession fallback]', err);
+      })
+    );
   }
-
-  if (!persistedToKv && env?.DB) {
-    try {
-      await ensureAdminSessionsTable(env);
-      await env.DB.prepare(
-        'INSERT OR REPLACE INTO admin_sessions (token, user_json, expires_at) VALUES (?, ?, ?)'
-      )
-        .bind(token, serialized, expiresAt)
-        .run();
-    } catch (err) {
-      console.error('[Worker D1 saveAdminSession fallback]', err);
-    }
+  if (env?.DB) {
+    writes.push(
+      (async () => {
+        try {
+          await ensureAdminSessionsTable(env);
+          await env.DB.prepare(
+            'INSERT OR REPLACE INTO admin_sessions (token, user_json, expires_at) VALUES (?, ?, ?)'
+          )
+            .bind(token, serialized, expiresAt)
+            .run();
+        } catch (err) {
+          console.error('[Worker D1 saveAdminSession fallback]', err);
+        }
+      })()
+    );
   }
+  await Promise.all(writes);
 }
 
 async function deleteAdminSession(env: Env, token: string): Promise<void> {
@@ -3562,6 +3566,47 @@ export default {
           }
         }
 
+        // Direct variant route alias: PUT / DELETE /api/admin/variants/:variantId
+        const directVariantMatch = pathname.match(/^\/api\/admin\/variants\/(\d+)$/);
+        if (directVariantMatch) {
+          if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+            return jsonResponse({ error: 'Không có quyền quản lý sản phẩm.' }, 403);
+          }
+          const varId = Number(directVariantMatch[1]);
+          if (method === 'DELETE') {
+            await env.DB.prepare('DELETE FROM product_variants WHERE id = ?').bind(varId).run();
+            await invalidateStorefrontCaches(env);
+            return jsonResponse({ deleted_id: varId });
+          }
+          if (method === 'PUT') {
+            const b = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+            const existing = await env.DB.prepare('SELECT * FROM product_variants WHERE id = ?')
+              .bind(varId)
+              .first<ProductVariant>();
+            if (!existing) return jsonResponse({ error: 'Không tìm thấy biến thể.' }, 404);
+            const nextPrice = b.price !== undefined && Number(b.price) > 0 ? Math.round(Number(b.price)) : existing.price;
+            await env.DB.prepare(
+              `UPDATE product_variants SET title = ?, sku = ?, price = ?, compare_at_price = ?, weight_grams = ?, volume_ml = ?, inventory_quantity = ? WHERE id = ?`
+            )
+              .bind(
+                typeof b.title === 'string' && b.title.trim() ? b.title.trim() : existing.title,
+                typeof b.sku === 'string' && b.sku.trim() ? b.sku.trim() : existing.sku,
+                nextPrice,
+                b.compare_at_price !== undefined ? (Number(b.compare_at_price) > nextPrice ? Math.round(Number(b.compare_at_price)) : null) : existing.compare_at_price,
+                b.weight_grams !== undefined ? Math.max(0, Math.round(Number(b.weight_grams))) : existing.weight_grams,
+                b.volume_ml !== undefined ? Math.max(0, Math.round(Number(b.volume_ml))) : existing.volume_ml,
+                b.inventory_quantity !== undefined ? Math.max(0, Math.round(Number(b.inventory_quantity))) : existing.inventory_quantity,
+                varId
+              )
+              .run();
+            await invalidateStorefrontCaches(env);
+            const updated = await env.DB.prepare('SELECT * FROM product_variants WHERE id = ?')
+              .bind(varId)
+              .first<ProductVariant>();
+            return jsonResponse({ variant: updated });
+          }
+        }
+
         // PUT /api/admin/products/:id/combos
         const prodCombosMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/combos$/);
         if (prodCombosMatch && method === 'PUT') {
@@ -3683,27 +3728,52 @@ export default {
             env.DB.prepare('SELECT * FROM inventory_logs ORDER BY id DESC LIMIT 120').all<InventoryLog>(),
           ]);
           const items = allProducts.flatMap((p) =>
-            p.variants.map((v) => ({
-              variant_id: v.id,
-              product_id: p.id,
-              product_title: p.title,
-              product_status: p.status,
-              variant_title: v.title,
-              sku: v.sku,
-              price: v.price,
-              cost_price: v.cost_price ?? Math.round(v.price * 0.65),
-              inventory_quantity: v.inventory_quantity,
-              low_stock_threshold: v.low_stock_threshold ?? 10,
-            }))
+            p.variants.map((v) => {
+              const costPrice = v.cost_price ?? Math.round(v.price * 0.65);
+              const qty = Math.max(0, Number(v.inventory_quantity) || 0);
+              const threshold = Math.max(1, Number(v.low_stock_threshold) || 10);
+              return {
+                variant_id: v.id,
+                product_id: p.id,
+                product_title: p.title,
+                product_handle: p.handle,
+                product_status: p.status,
+                variant_title: v.title,
+                sku: v.sku,
+                price: v.price,
+                cost_price: costPrice,
+                inventory_quantity: qty,
+                low_stock_threshold: threshold,
+                is_low_stock: qty <= threshold,
+                retail_value: qty * v.price,
+                cost_value: qty * costPrice,
+              };
+            })
           );
-          return jsonResponse({ items, logs: logsRes.results || [] });
+          const summary = {
+            total_skus: items.length,
+            total_units: items.reduce((s, i) => s + i.inventory_quantity, 0),
+            low_stock_count: items.filter((i) => i.is_low_stock).length,
+            total_retail_value: items.reduce((s, i) => s + i.retail_value, 0),
+            total_cost_value: items.reduce((s, i) => s + i.cost_value, 0),
+          };
+          return jsonResponse({ items, logs: logsRes.results || [], summary });
         }
 
         if (pathname === '/api/admin/inventory/adjust' && method === 'POST') {
-          const b = (await parseJsonBody<{ variant_id?: number; delta_quantity?: number; reason?: string; note?: string }>(request)) || {};
+          const b = (await parseJsonBody<{
+            variant_id?: number;
+            delta_quantity?: number;
+            change_amount?: number;
+            reason?: string;
+            note?: string;
+            cost_price?: number;
+            low_stock_threshold?: number;
+          }>(request)) || {};
           const varId = Number(b.variant_id);
-          const delta = Math.round(Number(b.delta_quantity) || 0);
-          if (!Number.isFinite(varId) || delta === 0) {
+          const rawDelta = b.delta_quantity !== undefined ? b.delta_quantity : b.change_amount;
+          const delta = Math.round(Number(rawDelta) || 0);
+          if (!Number.isFinite(varId) || (delta === 0 && b.cost_price === undefined && b.low_stock_threshold === undefined)) {
             return jsonResponse({ error: 'Vui lòng chọn SKU và số lượng điều chỉnh khác 0.' }, 400);
           }
           await ensureEnterpriseTables(env);
@@ -3716,12 +3786,29 @@ export default {
           await env.DB.prepare('UPDATE product_variants SET inventory_quantity = ? WHERE id = ?')
             .bind(after, varId)
             .run();
-          const reason = String(b.reason || 'MANUAL_ADJUST');
+          if (b.cost_price !== undefined || b.low_stock_threshold !== undefined) {
+            try {
+              await env.DB.prepare(
+                'UPDATE product_variants SET cost_price = COALESCE(?, cost_price), low_stock_threshold = COALESCE(?, low_stock_threshold) WHERE id = ?'
+              )
+                .bind(
+                  b.cost_price !== undefined ? Math.max(0, Math.round(Number(b.cost_price))) : null,
+                  b.low_stock_threshold !== undefined ? Math.max(1, Math.round(Number(b.low_stock_threshold))) : null,
+                  varId
+                )
+                .run();
+            } catch {
+              // optional columns
+            }
+          }
+          const validReasons = ['PURCHASE_IN', 'ORDER_DEDUCT', 'ORDER_CANCELLED_RESTOCK', 'MANUAL_ADJUST', 'DAMAGED'];
+          const reason = b.reason && validReasons.includes(b.reason) ? b.reason : 'MANUAL_ADJUST';
+          const noteText = b.note || (b.reason && !validReasons.includes(b.reason) ? b.reason : '');
           await env.DB.prepare(
             `INSERT INTO inventory_logs (variant_id, delta_quantity, quantity_before, quantity_after, reason, note, admin_email)
              VALUES (?, ?, ?, ?, ?, ?, ?)`
           )
-            .bind(varId, after - before, before, after, reason, String(b.note || ''), currentAdmin.email)
+            .bind(varId, after - before, before, after, reason, String(noteText), currentAdmin.email)
             .run();
           await invalidateStorefrontCaches(env);
           await recordAuditD1(env, currentAdmin, 'INVENTORY_ADJUST', 'product_variant', variant.sku, `${variant.sku}: ${before} -> ${after}`);
@@ -3776,13 +3863,13 @@ export default {
             await env.DB.prepare('DELETE FROM product_reviews WHERE id = ?').bind(revId).run();
             return jsonResponse({ deleted_id: revId });
           }
-          if (method === 'PUT') {
+          if (method === 'PUT' || method === 'PATCH') {
             const existing = await env.DB.prepare('SELECT * FROM product_reviews WHERE id = ?').bind(revId).first<ProductReview>();
             if (!existing) return jsonResponse({ error: 'Không tìm thấy đánh giá.' }, 404);
-            const b = (await parseJsonBody<{ is_approved?: boolean; is_pinned?: boolean; admin_reply?: string }>(request)) || {};
+            const b = (await parseJsonBody<{ is_approved?: boolean | number; is_pinned?: boolean | number; admin_reply?: string | null }>(request)) || {};
             const nextApp = b.is_approved !== undefined ? (b.is_approved ? 1 : 0) : existing.is_approved;
             const nextPin = b.is_pinned !== undefined ? (b.is_pinned ? 1 : 0) : existing.is_pinned;
-            const nextReply = b.admin_reply !== undefined ? b.admin_reply.trim() || null : existing.admin_reply || null;
+            const nextReply = b.admin_reply !== undefined ? (b.admin_reply ? b.admin_reply.trim() : null) : existing.admin_reply || null;
             await env.DB.prepare(
               'UPDATE product_reviews SET is_approved = ?, is_pinned = ?, admin_reply = ?, replied_at = CASE WHEN ? IS NOT NULL THEN CURRENT_TIMESTAMP ELSE replied_at END WHERE id = ?'
             )
@@ -3857,9 +3944,10 @@ export default {
         }
         if (pathname.startsWith('/api/admin/pages/') && method === 'PUT') {
           const handle = (safeDecode(pathname.slice('/api/admin/pages/'.length)) || '').trim();
-          const b = (await parseJsonBody<{ title?: string; body_html?: string; is_published?: boolean }>(request)) || {};
+          const b = (await parseJsonBody<{ title?: string; body_html?: string; content_html?: string; is_published?: boolean }>(request)) || {};
+          const nextHtml = b.body_html ?? b.content_html ?? null;
           await env.DB.prepare('UPDATE pages SET title = COALESCE(?, title), body_html = COALESCE(?, body_html), is_published = COALESCE(?, is_published) WHERE handle = ?')
-            .bind(b.title?.trim() || null, b.body_html ?? null, b.is_published !== undefined ? (b.is_published ? 1 : 0) : null, handle)
+            .bind(b.title?.trim() || null, nextHtml, b.is_published !== undefined ? (b.is_published ? 1 : 0) : null, handle)
             .run();
           await invalidateStorefrontCaches(env);
           const updated = await env.DB.prepare('SELECT * FROM pages WHERE handle = ?').bind(handle).first<StaticPage>();
@@ -3938,7 +4026,17 @@ export default {
             httpMetadata: { contentType: rawContentType },
           });
           await recordAuditD1(env, currentAdmin, 'R2_UPLOAD', 'media', key, `Upload ảnh ${key}`);
-          return jsonResponse({ key, public_url: `/media/${key}` }, 201);
+          return jsonResponse(
+            {
+              key,
+              r2_key: key,
+              public_url: `/media/${key}`,
+              url: `/media/${key}`,
+              content_type: rawContentType,
+              size: arrayBuf.byteLength,
+            },
+            201
+          );
         }
 
         // GET /api/admin/cloudflare/blueprint (SuperAdmin / Owner only)

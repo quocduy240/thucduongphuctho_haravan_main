@@ -38,8 +38,12 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
     );
   }
 
-  const series = range === '7d' ? analytics.revenue_series_7d : analytics.revenue_series_30d;
-  const maxRev = Math.max(1, ...series.map((d) => d.revenue));
+  const series7d = Array.isArray(analytics.revenue_series_7d) ? analytics.revenue_series_7d : [];
+  const series30d = Array.isArray(analytics.revenue_series_30d) ? analytics.revenue_series_30d : [];
+  const series = range === '7d' ? series7d : series30d;
+  const lowStockVariants = Array.isArray(analytics.low_stock_variants) ? analytics.low_stock_variants : [];
+  const topProducts = Array.isArray(analytics.top_products) ? analytics.top_products : [];
+  const maxRev = Math.max(1, ...series.map((d) => Number(d.revenue) || 0));
 
   return (
     <div className="space-y-6">
@@ -110,7 +114,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-extrabold text-[#C2410C] tabular-nums">
-              {analytics.low_stock_variants.length}
+              {lowStockVariants.length}
             </span>
             <span className="inline-flex items-center text-[11px] font-semibold text-[#2D4A3E]">
               Xem kho <ArrowUpRight className="w-3 h-3 ml-0.5" />
@@ -217,11 +221,11 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
           <h3 className="text-sm font-bold text-[#2C2A26] mb-1">Top sản phẩm bán chạy</h3>
           <p className="text-[11px] text-[#6B665F] mb-4">Xếp hạng theo số lượng bán thực tế</p>
 
-          {analytics.top_products.length === 0 ? (
+          {topProducts.length === 0 ? (
             <p className="text-xs text-[#78716C] py-8 text-center">Chưa có dữ liệu đơn hàng.</p>
           ) : (
             <div className="divide-y divide-[#F0ECE4]">
-              {analytics.top_products.map((item, idx) => (
+              {topProducts.map((item, idx) => (
                 <div key={item.product_id} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0 flex items-center gap-2">
                     <span className="w-5 h-5 shrink-0 flex items-center justify-center bg-[#FAF7F2] border border-[#E5E2DC] text-[11px] font-bold text-[#2D4A3E] tabular-nums">
@@ -264,7 +268,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
           </button>
         </div>
 
-        {analytics.low_stock_variants.length === 0 ? (
+        {lowStockVariants.length === 0 ? (
           <div className="p-6 text-center text-xs text-[#2D4A3E] font-medium">
             Tất cả biến thể sản phẩm đều đang có tồn kho an toàn.
           </div>
@@ -281,7 +285,7 @@ export const AdminDashboardTab: React.FC<AdminDashboardTabProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0ECE4] text-xs">
-                {analytics.low_stock_variants.map((v) => (
+                {lowStockVariants.map((v) => (
                   <tr key={v.variant_id} className="hover:bg-[#FAF7F2]/60">
                     <td className="py-2.5 px-4 font-mono text-[11px] text-[#57534E]">{v.sku}</td>
                     <td className="py-2.5 px-4">

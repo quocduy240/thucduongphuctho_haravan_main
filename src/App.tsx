@@ -109,6 +109,11 @@ export default function App() {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
 
+  const handleSetAdminSession = useCallback((token: string | null, user: AdminUser | null) => {
+    setAdminToken(token);
+    setAdminUser(user);
+  }, []);
+
   // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
@@ -525,10 +530,7 @@ export default function App() {
           initialTab={isThemeSchedulerRoute ? 'themes' : undefined}
           activePreviewTheme={dynamicTheme.adminPreviewTheme}
           onPreviewTheme={dynamicTheme.setAdminPreviewTheme}
-          onSetAdminSession={(token, user) => {
-            setAdminToken(token);
-            setAdminUser(user);
-          }}
+          onSetAdminSession={handleSetAdminSession}
           collections={collections}
           onStorefrontRefresh={refreshStorefrontData}
           onNavigate={navigate}
