@@ -1,5 +1,6 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
@@ -20,7 +21,9 @@ import {
 import {
   CATALOG_COLLECTIONS,
   CATALOG_PRODUCTS,
+  IMAGE_MANIFEST,
   resolveProductImageSrc,
+  getFallbackAssetPathForMediaKey,
 } from './src/data/catalog';
 import {
   HOMEPAGE_MEDIA_LIST,
@@ -443,9 +446,34 @@ async function startServer() {
 
   // ==========================================================================
   // 0. R2 MEDIA SERVING ROUTE (GET /media/*, /r2/*, /api/r2/assets/*)
-  //    Zero external legacy redirects — serves uploaded assets or macrobiotic SVG
+  //    Serves uploaded assets -> local public/src assets -> optional R2_PUBLIC_URL
+  //    -> deterministic macrobiotic category photography -> SVG placeholder
   // ==========================================================================
-  const handleMediaPreview = (req: Request, res: Response, prefix: string) => {
+  const inferMimeByExt = (filePath: string): string => {
+    const low = filePath.toLowerCase();
+    if (low.endsWith('.webp')) return 'image/webp';
+    if (low.endsWith('.png')) return 'image/png';
+    if (low.endsWith('.jpg') || low.endsWith('.jpeg')) return 'image/jpeg';
+    if (low.endsWith('.avif')) return 'image/avif';
+    if (low.endsWith('.svg')) return 'image/svg+xml; charset=utf-8';
+    return 'application/octet-stream';
+  };
+
+  const tryReadLocalSafe = (baseDir: string, relKey: string): { data: Buffer; contentType: string } | null => {
+    const resolvedBase = path.resolve(__dirname, baseDir);
+    const candidate = path.resolve(resolvedBase, relKey);
+    if (!candidate.startsWith(resolvedBase + path.sep)) return null;
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return { data: fs.readFileSync(candidate), contentType: inferMimeByExt(candidate) };
+      }
+    } catch {
+      // ignore fs error
+    }
+    return null;
+  };
+
+  const handleMediaPreview = async (req: Request, res: Response, prefix: string) => {
     let key = '';
     try {
       key = decodeURIComponent(req.path.slice(prefix.length));
@@ -457,23 +485,89 @@ async function startServer() {
       res.status(400).json({ error: 'Invalid media asset key' });
       return;
     }
+
+    if (key === 'defaults/product-placeholder.svg') {
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Media-Source', 'placeholder-svg');
+      res.send(MACROBIOTIC_PLACEHOLDER_SVG);
+      return;
+    }
+
+    // 1. In-memory uploaded R2 preview store
     const uploaded = uploadedMediaStore.get(key);
     if (uploaded) {
       res.setHeader('Content-Type', uploaded.contentType);
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('X-Media-Source', 'local-upload');
       res.send(uploaded.data);
       return;
     }
+
+    // 2. Local static files in public/ or src/assets/
+    const localPublic =
+      tryReadLocalSafe('public', key) ||
+      tryReadLocalSafe('public/media', key) ||
+      tryReadLocalSafe('src/assets', key);
+    if (localPublic) {
+      res.setHeader('Content-Type', localPublic.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Media-Source', 'local-file');
+      res.send(localPublic.data);
+      return;
+    }
+
+    // 3. Optional R2_PUBLIC_URL upstream fetch (when developer configures Cloudflare R2 public URL in .env)
+    const r2PublicBase = (process.env.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+    if (r2PublicBase) {
+      try {
+        const upstreamRes = await fetch(`${r2PublicBase}/${key}`);
+        const ct = (upstreamRes.headers.get('content-type') || '').toLowerCase();
+        if (upstreamRes.ok && ct.startsWith('image/') && !ct.includes('svg')) {
+          const arrBuf = await upstreamRes.arrayBuffer();
+          const buf = Buffer.from(arrBuf);
+          uploadedMediaStore.set(key, { contentType: ct, data: buf });
+          res.setHeader('Content-Type', ct);
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+          res.setHeader('X-Media-Source', 'r2-public-url');
+          res.send(buf);
+          return;
+        }
+      } catch {
+        // fallback cleanly
+      }
+    }
+
+    // 4. Deterministic thematic macrobiotic photography fallback from local assets
+    const fallbackAssetPath = getFallbackAssetPathForMediaKey(key);
+    if (fallbackAssetPath) {
+      const localFallback = fallbackAssetPath.startsWith('/src/assets/')
+        ? tryReadLocalSafe('src/assets', fallbackAssetPath.slice('/src/assets/'.length))
+        : tryReadLocalSafe('public', fallbackAssetPath.replace(/^\/+/, ''));
+      if (localFallback) {
+        res.setHeader('Content-Type', localFallback.contentType);
+        res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
+        res.setHeader('X-Media-Source', 'local-category-fallback');
+        res.send(localFallback.data);
+        return;
+      }
+    }
+
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
+    res.setHeader('X-Media-Source', 'placeholder-svg');
     res.send(MACROBIOTIC_PLACEHOLDER_SVG);
   };
 
-  app.get('/media/*', (req: Request, res: Response) => handleMediaPreview(req, res, '/media/'));
-  app.get('/r2/*', (req: Request, res: Response) => handleMediaPreview(req, res, '/r2/'));
-  app.get('/api/r2/assets/*', (req: Request, res: Response) =>
-    handleMediaPreview(req, res, '/api/r2/assets/')
-  );
+  app.get('/media/*', (req: Request, res: Response) => {
+    void handleMediaPreview(req, res, '/media/');
+  });
+  app.get('/r2/*', (req: Request, res: Response) => {
+    void handleMediaPreview(req, res, '/r2/');
+  });
+  app.get('/api/r2/assets/*', (req: Request, res: Response) => {
+    void handleMediaPreview(req, res, '/api/r2/assets/');
+  });
 
   // ==========================================================================
   // 1. STOREFRONT API ENDPOINTS
@@ -2674,6 +2768,52 @@ async function startServer() {
     res.json({ page });
   });
 
+  // GET /api/admin/r2-list — Browse media library objects
+  app.get('/api/admin/r2-list', requireAdminAuth, (req: Request, res: Response) => {
+    const prefix = typeof req.query.prefix === 'string' ? req.query.prefix.trim().toLowerCase() : '';
+    const map = new Map<string, { key: string; size: number; uploaded: string; public_url: string }>();
+
+    for (const [key, entry] of uploadedMediaStore.entries()) {
+      map.set(key, {
+        key,
+        size: entry.data.length,
+        uploaded: new Date().toISOString(),
+        public_url: `/media/${key}`,
+      });
+    }
+    for (const item of homepageMediaItems) {
+      if (item.r2_key && !map.has(item.r2_key)) {
+        map.set(item.r2_key, {
+          key: item.r2_key,
+          size: 0,
+          uploaded: new Date().toISOString(),
+          public_url: item.public_url || `/media/${item.r2_key}`,
+        });
+      }
+    }
+    for (const entry of IMAGE_MANIFEST) {
+      if (entry.r2_key && !map.has(entry.r2_key)) {
+        map.set(entry.r2_key, {
+          key: entry.r2_key,
+          size: 0,
+          uploaded: new Date().toISOString(),
+          public_url: entry.public_path || `/media/${entry.r2_key}`,
+        });
+      }
+    }
+
+    const allObjects = Array.from(map.values()).filter((o) =>
+      prefix ? o.key.toLowerCase().includes(prefix) : true
+    );
+    res.json({
+      bucket_bound: true,
+      bucket_name: 'thucduongphuctho-r2 (dev-preview)',
+      total_objects: allObjects.length,
+      truncated: false,
+      objects: allObjects.slice(0, 200),
+    });
+  });
+
   // POST /api/admin/r2-upload — Validates MIME allowlist & size <= 5MB
   app.post('/api/admin/r2-upload', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
     const rawContentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
@@ -2688,8 +2828,15 @@ async function startServer() {
       return;
     }
     const folderRaw = typeof req.query.folder === 'string' ? req.query.folder.replace(/[^a-z0-9_-]/gi, '') : 'products';
-    const folder = ['products', 'banners', 'articles', 'media'].includes(folderRaw) ? folderRaw : 'products';
-    const key = `${folder}/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
+    const folder = ['products', 'banners', 'articles', 'media', 'homepage'].includes(folderRaw) ? folderRaw : 'products';
+    const customKeyRaw = typeof req.query.custom_key === 'string' ? req.query.custom_key.trim().replace(/^\/+/, '') : '';
+    const key =
+      customKeyRaw &&
+      customKeyRaw.length <= 200 &&
+      !customKeyRaw.includes('..') &&
+      /^[a-zA-Z0-9._/-]+$/.test(customKeyRaw)
+        ? customKeyRaw
+        : `${folder}/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
     uploadedMediaStore.set(key, { contentType: rawContentType, data: buf });
     recordAudit(req.adminUser, 'R2_UPLOAD', 'media', key, `Upload ảnh ${key} (${buf.length} bytes)`);
     res.status(201).json({

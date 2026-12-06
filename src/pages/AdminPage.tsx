@@ -714,14 +714,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Mở trang bán hàng (Frontend) ở tab mới"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D8D3C8] hover:border-[#2D4A3E] text-xs font-semibold text-[#2C2A26] cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Xem Storefront</span>
-            </button>
+            </a>
             <button
               type="button"
               onClick={handleLogout}

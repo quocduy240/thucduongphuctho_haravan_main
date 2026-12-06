@@ -864,15 +864,35 @@ export const PhucThoApi = {
     });
   },
 
+  async listAdminR2Objects(
+    token: string,
+    prefix = ''
+  ): Promise<{
+    bucket_bound: boolean;
+    bucket_name: string;
+    total_objects: number;
+    truncated: boolean;
+    objects: Array<{ key: string; size: number; uploaded: string; public_url: string }>;
+  }> {
+    const qs = prefix.trim() ? `?prefix=${encodeURIComponent(prefix.trim())}` : '';
+    return fetchJson(`/api/admin/r2-list${qs}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
   async uploadAdminR2Image(
     token: string,
     file: File,
-    folder: 'products' | 'banners' | 'articles' | 'media' = 'products'
+    folder: 'products' | 'banners' | 'articles' | 'media' = 'products',
+    customKey?: string
   ): Promise<{ url: string; r2_key: string; content_type: string; size: number }> {
     const qs = new URLSearchParams({
       folder,
       filename: file.name || 'image.webp',
     });
+    if (customKey?.trim()) {
+      qs.set('custom_key', customKey.trim());
+    }
     const res = await fetch(`/api/admin/r2-upload?${qs.toString()}`, {
       method: 'POST',
       headers: {

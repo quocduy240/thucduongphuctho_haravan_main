@@ -12,6 +12,9 @@ import {
   ArrowDown,
   Save,
   Layers,
+  ExternalLink,
+  FolderOpen,
+  RefreshCw,
 } from 'lucide-react';
 import type { Product, Collection, ProductVariant } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
@@ -88,9 +91,16 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   const [tabBenefits, setTabBenefits] = useState('');
   const [tabPreservation, setTabPreservation] = useState('');
 
-  // Images
+  // Images & R2 Library Picker
   const [images, setImages] = useState<Array<{ src: string; alt_text: string }>>([]);
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [r2PickerOpen, setR2PickerOpen] = useState(false);
+  const [r2PickerLoading, setR2PickerLoading] = useState(false);
+  const [r2PickerSearch, setR2PickerSearch] = useState('');
+  const [r2Objects, setR2Objects] = useState<
+    Array<{ key: string; size: number; uploaded: string; public_url: string }>
+  >([]);
+  const [r2BucketInfo, setR2BucketInfo] = useState<{ bound: boolean; name: string } | null>(null);
 
   // Variants inline state (when editing existing product)
   const [variants, setVariants] = useState<ProductVariant[]>([]);
@@ -218,6 +228,29 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
     setHealthNeeds((prev) =>
       prev.includes(need) ? prev.filter((n) => n !== need) : [...prev, need]
     );
+  };
+
+  const loadR2Library = async () => {
+    setR2PickerLoading(true);
+    try {
+      const res = await PhucThoApi.listAdminR2Objects(adminToken);
+      setR2Objects(Array.isArray(res.objects) ? res.objects : []);
+      setR2BucketInfo({ bound: !!res.bucket_bound, name: res.bucket_name || 'thucduongphuctho-r2' });
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể tải danh sách ảnh từ Cloudflare R2.');
+    } finally {
+      setR2PickerLoading(false);
+    }
+  };
+
+  const handleOpenR2Picker = () => {
+    setR2PickerOpen((prev) => {
+      const next = !prev;
+      if (next && r2Objects.length === 0) {
+        loadR2Library();
+      }
+      return next;
+    });
   };
 
   const handleUploadImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -521,7 +554,18 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
                         className="w-10 h-10 object-cover border border-[#E5E2DC] shrink-0 bg-[#FAF7F2]"
                       />
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#2C2A26] line-clamp-1">{p.title}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-semibold text-[#2C2A26] line-clamp-1">{p.title}</p>
+                          <a
+                            href={`/products/${p.handle}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Xem trang sản phẩm ngoài Storefront (tab mới)"
+                            className="text-[#78716C] hover:text-[#2D4A3E] shrink-0"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
                         <p className="text-[11px] text-[#78716C]">
                           {p.vendor} · {p.collection_handles.slice(0, 2).join(', ') || 'Chưa phân nhóm'}
                         </p>
@@ -1141,22 +1185,114 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
 
               {/* Section 5: Thư viện ảnh R2 */}
               <div className="bg-white border border-[#E5E2DC] p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[#F0ECE4] pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0ECE4] pb-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#2D4A3E]">
                     5. Hình ảnh sản phẩm (Cloudflare R2)
                   </h4>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-xs font-semibold cursor-pointer">
-                    <ImagePlus className="w-3.5 h-3.5" />
-                    <span>{uploadingImage ? 'Đang tải lên R2...' : 'Tải ảnh lên R2'}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/avif"
-                      onChange={handleUploadImageFile}
-                      disabled={uploadingImage}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleOpenR2Picker}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF7F2] border border-[#D8D3C8] hover:border-[#2D4A3E] text-[#2C2A26] text-xs font-semibold cursor-pointer"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5 text-[#2D4A3E]" />
+                      <span>{r2PickerOpen ? 'Ẩn thư viện R2' : 'Chọn từ thư viện R2'}</span>
+                    </button>
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-xs font-semibold cursor-pointer">
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      <span>{uploadingImage ? 'Đang tải lên R2...' : 'Tải ảnh lên R2'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        onChange={handleUploadImageFile}
+                        disabled={uploadingImage}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
                 </div>
+
+                {r2PickerOpen && (
+                  <div className="border border-[#D8D3C8] bg-[#FAF7F2] p-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                        <input
+                          type="text"
+                          value={r2PickerSearch}
+                          onChange={(e) => setR2PickerSearch(e.target.value)}
+                          placeholder="Lọc tệp ảnh trong R2 theo tên / handle sản phẩm..."
+                          className="flex-1 h-8 px-2.5 text-xs bg-white border border-[#D8D3C8] focus:outline-none focus:border-[#2D4A3E]"
+                        />
+                        <button
+                          type="button"
+                          onClick={loadR2Library}
+                          disabled={r2PickerLoading}
+                          className="inline-flex items-center gap-1 h-8 px-2.5 bg-white border border-[#D8D3C8] hover:border-[#2D4A3E] text-[11px] font-semibold cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${r2PickerLoading ? 'animate-spin' : ''}`} />
+                          <span>Làm mới</span>
+                        </button>
+                      </div>
+                      {r2BucketInfo && (
+                        <span className="text-[11px] text-[#57534E]">
+                          Bucket: <strong className="font-mono">{r2BucketInfo.name}</strong> ({r2Objects.length} tệp)
+                        </span>
+                      )}
+                    </div>
+
+                    {r2PickerLoading ? (
+                      <p className="text-xs text-[#78716C] py-4 text-center">Đang đọc thư viện Cloudflare R2...</p>
+                    ) : (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 max-h-56 overflow-y-auto pr-1">
+                        {r2Objects
+                          .filter((obj) => {
+                            const q = r2PickerSearch.trim().toLowerCase();
+                            return !q || obj.key.toLowerCase().includes(q);
+                          })
+                          .slice(0, 60)
+                          .map((obj) => {
+                            const alreadyAdded = images.some((i) => i.src === obj.public_url);
+                            return (
+                              <button
+                                key={obj.key}
+                                type="button"
+                                onClick={() => {
+                                  if (!alreadyAdded) {
+                                    setImages((prev) => [
+                                      ...prev,
+                                      { src: obj.public_url, alt_text: title || obj.key },
+                                    ]);
+                                    onNotify(`Đã gắn ảnh ${obj.key} vào sản phẩm.`);
+                                  }
+                                }}
+                                className={`text-left border p-1 bg-white transition-colors cursor-pointer ${
+                                  alreadyAdded
+                                    ? 'border-[#2D4A3E] ring-1 ring-[#2D4A3E]'
+                                    : 'border-[#E5E2DC] hover:border-[#2D4A3E]'
+                                }`}
+                                title={obj.key}
+                              >
+                                <img
+                                  src={obj.public_url}
+                                  alt={obj.key}
+                                  loading="lazy"
+                                  className="w-full h-16 object-cover bg-[#FAF7F2]"
+                                />
+                                <p className="text-[10px] font-mono text-[#57534E] truncate mt-1">
+                                  {obj.key.split('/').slice(-2).join('/')}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        {r2Objects.length === 0 && (
+                          <p className="col-span-full text-xs text-[#78716C] py-4 text-center">
+                            Chưa có tệp ảnh nào trong bucket R2. Hãy bấm &ldquo;Tải ảnh lên R2&rdquo;.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex gap-2">
                   <input

@@ -18,6 +18,7 @@ import {
   CATALOG_PRODUCT_BY_HANDLE,
   CATALOG_COLLECTION_BY_HANDLE,
   resolveProductImageSrc,
+  getFallbackAssetPathForMediaKey,
 } from './src/data/catalog';
 import {
   HOMEPAGE_MEDIA_LIST,
@@ -124,6 +125,12 @@ export interface R2ObjectBody {
   writeHttpMetadata(headers: Headers): void;
 }
 
+export interface R2ObjectMeta {
+  key: string;
+  size: number;
+  uploaded?: Date | string;
+}
+
 export interface R2Bucket {
   get(key: string): Promise<R2ObjectBody | null>;
   put(
@@ -131,14 +138,96 @@ export interface R2Bucket {
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string,
     options?: { httpMetadata?: { contentType?: string } }
   ): Promise<unknown>;
+  list?(options?: {
+    prefix?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ objects: R2ObjectMeta[]; truncated: boolean; cursor?: string }>;
 }
 
 export interface Env {
   DB: D1Database;
   KV: KVNamespace;
-  R2: R2Bucket;
+  R2?: R2Bucket;
+  R2_BUCKET?: R2Bucket;
+  MEDIA_BUCKET?: R2Bucket;
+  BUCKET?: R2Bucket;
+  R2_PUBLIC_URL?: string;
   ASSETS?: { fetch(request: Request): Promise<Response> };
   ADMIN_PASSCODE?: string;
+}
+
+function getR2Bucket(env: Env): R2Bucket | null {
+  return env?.R2 || env?.R2_BUCKET || env?.MEDIA_BUCKET || env?.BUCKET || null;
+}
+
+async function resolveR2Object(
+  r2: R2Bucket,
+  objectKey: string
+): Promise<{ obj: R2ObjectBody; matchedKey: string; source: 'r2-exact' | 'r2-resolved' } | null> {
+  // 1. Exact key match (fastest path)
+  const exact = await r2.get(objectKey);
+  if (exact) return { obj: exact, matchedKey: objectKey, source: 'r2-exact' };
+
+  // 2. Common prefix / stripped prefix variants
+  const candidates: string[] = [
+    `r2-assets/${objectKey}`,
+    `media/${objectKey}`,
+    `assets/${objectKey}`,
+    `public/${objectKey}`,
+  ];
+  if (objectKey.startsWith('products/')) {
+    candidates.push(objectKey.slice('products/'.length));
+  }
+  if (objectKey.startsWith('homepage/')) {
+    candidates.push(objectKey.slice('homepage/'.length));
+  }
+
+  // 3. Extension variants (.webp <-> .jpg / .jpeg / .png / .avif)
+  const extMatch = objectKey.match(/^(.+)\.(webp|jpe?g|png|avif)$/i);
+  if (extMatch) {
+    const base = extMatch[1];
+    const currentExt = extMatch[2].toLowerCase();
+    for (const altExt of ['webp', 'jpg', 'jpeg', 'png', 'avif']) {
+      if (altExt !== currentExt) {
+        candidates.push(`${base}.${altExt}`);
+        candidates.push(`r2-assets/${base}.${altExt}`);
+      }
+    }
+  }
+
+  for (const key of candidates) {
+    try {
+      const hit = await r2.get(key);
+      if (hit) return { obj: hit, matchedKey: key, source: 'r2-resolved' };
+    } catch {
+      // continue trying next candidate
+    }
+  }
+
+  // 4. Folder-level lookup for products/<handle>/<NN>.webp when filename differs in R2
+  const prodFolderMatch = objectKey.match(/^(?:r2-assets\/)?products\/([^/]+)\/(\d+)?/);
+  if (prodFolderMatch && typeof r2.list === 'function') {
+    const handle = prodFolderMatch[1];
+    const desiredIdx = Math.max(0, (Number(prodFolderMatch[2]) || 1) - 1);
+    for (const folderPrefix of [`products/${handle}/`, `r2-assets/products/${handle}/`, `${handle}/`]) {
+      try {
+        const listed = await r2.list({ prefix: folderPrefix, limit: 15 });
+        const imageObjs = (listed?.objects || []).filter((o) =>
+          /\.(webp|jpe?g|png|avif)$/i.test(o.key)
+        );
+        if (imageObjs.length > 0) {
+          const picked = imageObjs[desiredIdx] || imageObjs[0];
+          const hit = await r2.get(picked.key);
+          if (hit) return { obj: hit, matchedKey: picked.key, source: 'r2-resolved' };
+        }
+      } catch {
+        // ignore list failure
+      }
+    }
+  }
+
+  return null;
 }
 
 const HOME_CACHE_KEY = 'cache:storefront:home:v3';
@@ -898,20 +987,47 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
       ? "SELECT * FROM products WHERE status = 'active' ORDER BY id ASC"
       : 'SELECT * FROM products ORDER BY id DESC';
 
-    const [productsRes, variantsRes, imagesRes, prodColsRes, colsRes] = await Promise.all([
-      env.DB.prepare(productQuery).all<Record<string, unknown>>(),
-      env.DB.prepare('SELECT * FROM product_variants ORDER BY position ASC, id ASC').all<ProductVariant>(),
-      env.DB.prepare('SELECT * FROM product_images ORDER BY position ASC, id ASC').all<ProductImage>(),
-      env.DB.prepare('SELECT product_id, collection_id FROM product_collections ORDER BY position ASC').all<{
-        product_id: number;
-        collection_id: number;
-      }>(),
-      env.DB.prepare('SELECT id, handle FROM collections').all<{ id: number; handle: string }>(),
+    const safeAll = async <T,>(primarySql: string, fallbackSql?: string): Promise<T[]> => {
+      try {
+        const r = await env.DB.prepare(primarySql).all<T>();
+        return r.results || [];
+      } catch {
+        if (!fallbackSql) return [];
+        try {
+          const r2 = await env.DB.prepare(fallbackSql).all<T>();
+          return r2.results || [];
+        } catch {
+          return [];
+        }
+      }
+    };
+
+    const [productsRows, variantsRows, imagesRows, prodColsRows, colsRows] = await Promise.all([
+      safeAll<Record<string, unknown>>(productQuery, 'SELECT * FROM products ORDER BY id ASC'),
+      safeAll<ProductVariant>(
+        'SELECT * FROM product_variants ORDER BY position ASC, id ASC',
+        'SELECT * FROM product_variants ORDER BY id ASC'
+      ),
+      safeAll<ProductImage>(
+        'SELECT * FROM product_images ORDER BY position ASC, id ASC',
+        'SELECT * FROM product_images ORDER BY id ASC'
+      ),
+      safeAll<{ product_id: number; collection_id: number }>(
+        'SELECT product_id, collection_id FROM product_collections ORDER BY position ASC',
+        'SELECT product_id, collection_id FROM product_collections'
+      ),
+      safeAll<{ id: number; handle: string }>('SELECT id, handle FROM collections'),
     ]);
 
-    if (productsRes.results.length === 0) {
+    if (productsRows.length === 0) {
       return structuredClone(CATALOG_PRODUCTS);
     }
+
+    const productsRes = { results: productsRows };
+    const variantsRes = { results: variantsRows };
+    const imagesRes = { results: imagesRows };
+    const prodColsRes = { results: prodColsRows };
+    const colsRes = { results: colsRows };
 
     const colHandleById = new Map(colsRes.results.map((c) => [c.id, c.handle]));
     const variantsByProduct = new Map<number, ProductVariant[]>();
@@ -1132,24 +1248,94 @@ export default {
           return jsonResponse({ error: 'Invalid media asset key' }, 400);
         }
 
-        const obj = await env.R2.get(objectKey);
-        if (obj) {
-          const headers = new Headers();
-          obj.writeHttpMetadata(headers);
-          if (!headers.get('Content-Type')) {
-            headers.set('Content-Type', inferImageContentType(objectKey));
-          }
-          headers.set('ETag', obj.httpEtag);
-          headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-          return new Response(method === 'HEAD' ? null : obj.body, { headers });
+        if (objectKey === 'defaults/product-placeholder.svg') {
+          return new Response(method === 'HEAD' ? null : MACROBIOTIC_PLACEHOLDER_SVG, {
+            status: 200,
+            headers: {
+              'Content-Type': 'image/svg+xml; charset=utf-8',
+              'Cache-Control': 'public, max-age=3600',
+              'X-Media-Source': 'placeholder-svg',
+            },
+          });
         }
 
-        // Serve clean macrobiotic SVG placeholder if asset is not yet in R2 (zero legacy CDN redirects)
+        // 1. Resolve directly from bound Cloudflare R2 bucket (exact + prefix/ext/folder resolution)
+        const r2 = getR2Bucket(env);
+        if (r2) {
+          const hit = await resolveR2Object(r2, objectKey);
+          if (hit) {
+            const headers = new Headers();
+            hit.obj.writeHttpMetadata(headers);
+            if (!headers.get('Content-Type')) {
+              headers.set('Content-Type', inferImageContentType(hit.matchedKey));
+            }
+            headers.set('ETag', hit.obj.httpEtag);
+            headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+            headers.set('X-Media-Source', hit.source);
+            return new Response(method === 'HEAD' ? null : hit.obj.body, { headers });
+          }
+        }
+
+        // 2. Optional R2_PUBLIC_URL upstream proxy (when configured via Worker env var)
+        const r2PublicBase = (env?.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+        if (r2PublicBase) {
+          try {
+            const upstream = await fetch(`${r2PublicBase}/${objectKey}`);
+            const ct = (upstream.headers.get('Content-Type') || '').toLowerCase();
+            if (upstream.ok && ct.startsWith('image/') && !ct.includes('svg')) {
+              const headers = new Headers();
+              headers.set('Content-Type', ct);
+              headers.set('Cache-Control', 'public, max-age=86400');
+              headers.set('X-Media-Source', 'r2-public-url');
+              return new Response(method === 'HEAD' ? null : upstream.body, { headers });
+            }
+          } catch {
+            // continue to bundled asset fallback
+          }
+        }
+
+        // 3. Static bundled assets in dist/ (e.g. /blog-assets/*, /src/assets/images/*)
+        if (env?.ASSETS) {
+          try {
+            const assetReq = new Request(new URL(`/${objectKey}`, request.url), { method });
+            const assetRes = await env.ASSETS.fetch(assetReq);
+            const ct = (assetRes.headers.get('Content-Type') || '').toLowerCase();
+            if (assetRes.ok && ct.startsWith('image/')) {
+              const headers = new Headers(assetRes.headers);
+              headers.set('Cache-Control', 'public, max-age=86400');
+              headers.set('X-Media-Source', 'assets-direct');
+              return new Response(method === 'HEAD' ? null : assetRes.body, { status: 200, headers });
+            }
+          } catch {
+            // ignore
+          }
+
+          // 4. Thematic bundled macrobiotic photo fallback (short TTL so newly uploaded R2 photos take effect immediately)
+          const fallbackAssetPath = getFallbackAssetPathForMediaKey(objectKey);
+          if (fallbackAssetPath) {
+            try {
+              const fbReq = new Request(new URL(fallbackAssetPath, request.url), { method });
+              const fbRes = await env.ASSETS.fetch(fbReq);
+              const ct = (fbRes.headers.get('Content-Type') || '').toLowerCase();
+              if (fbRes.ok && ct.startsWith('image/')) {
+                const headers = new Headers(fbRes.headers);
+                headers.set('Cache-Control', 'public, max-age=60, must-revalidate');
+                headers.set('X-Media-Source', 'category-fallback');
+                return new Response(method === 'HEAD' ? null : fbRes.body, { status: 200, headers });
+              }
+            } catch {
+              // ignore
+            }
+          }
+        }
+
+        // 5. Final macrobiotic SVG placeholder (zero legacy third-party CDN redirects)
         return new Response(method === 'HEAD' ? null : MACROBIOTIC_PLACEHOLDER_SVG, {
           status: 200,
           headers: {
             'Content-Type': 'image/svg+xml; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
+            'Cache-Control': 'public, max-age=60, must-revalidate',
+            'X-Media-Source': 'placeholder-svg',
           },
         });
       }
@@ -4004,8 +4190,41 @@ export default {
           return jsonResponse({ logs: results || [] });
         }
 
+        // GET /api/admin/r2-list — List objects stored in Cloudflare R2 bucket
+        if (pathname === '/api/admin/r2-list' && method === 'GET') {
+          const r2 = getR2Bucket(env);
+          if (!r2 || typeof r2.list !== 'function') {
+            return jsonResponse({
+              bucket_bound: false,
+              bucket_name: 'thucduongphuctho-r2',
+              total_objects: 0,
+              truncated: false,
+              objects: [],
+            });
+          }
+          const prefix = (url.searchParams.get('prefix') || '').trim().replace(/^\/+/, '');
+          const listed = await r2.list({ prefix: prefix || undefined, limit: 200 });
+          const objects = (listed?.objects || []).map((o) => ({
+            key: o.key,
+            size: Number(o.size || 0),
+            uploaded: o.uploaded ? new Date(o.uploaded).toISOString() : new Date().toISOString(),
+            public_url: `/media/${o.key}`,
+          }));
+          return jsonResponse({
+            bucket_bound: true,
+            bucket_name: 'thucduongphuctho-r2',
+            total_objects: objects.length,
+            truncated: Boolean(listed?.truncated),
+            objects,
+          });
+        }
+
         // POST /api/admin/r2-upload
         if (pathname === '/api/admin/r2-upload' && method === 'POST') {
+          const r2 = getR2Bucket(env);
+          if (!r2) {
+            return jsonResponse({ error: 'Cloudflare R2 bucket chưa được gắn vào Worker.' }, 503);
+          }
           const rawContentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
           const ext = ALLOWED_R2_IMAGE_TYPES.get(rawContentType);
           if (!ext) {
@@ -4020,9 +4239,13 @@ export default {
           }
 
           const folderRaw = (url.searchParams.get('folder') || 'products').replace(/[^a-z0-9_-]/gi, '');
-          const folder = ['products', 'banners', 'articles', 'media'].includes(folderRaw) ? folderRaw : 'products';
-          const key = `${folder}/${Date.now()}-${randomHex(6)}.${ext}`;
-          await env.R2.put(key, arrayBuf, {
+          const folder = ['products', 'banners', 'articles', 'media', 'homepage'].includes(folderRaw) ? folderRaw : 'products';
+          const customKeyRaw = (url.searchParams.get('custom_key') || '').trim().replace(/^\/+/, '');
+          const key =
+            customKeyRaw && isSafeR2Key(customKeyRaw)
+              ? customKeyRaw
+              : `${folder}/${Date.now()}-${randomHex(6)}.${ext}`;
+          await r2.put(key, arrayBuf, {
             httpMetadata: { contentType: rawContentType },
           });
           await recordAuditD1(env, currentAdmin, 'R2_UPLOAD', 'media', key, `Upload ảnh ${key}`);

@@ -13,6 +13,10 @@ import {
   ShieldAlert,
   Cloud,
   Copy,
+  RefreshCw,
+  Search,
+  ExternalLink,
+  HardDrive,
 } from 'lucide-react';
 import type {
   Article,
@@ -70,6 +74,35 @@ export const AdminCmsTab: React.FC<AdminCmsTabProps> = ({
   // Hero slides state
   const [slides, setSlides] = useState(settings?.hero_slides || []);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  // Live Cloudflare R2 Bucket Explorer state
+  const [r2Loading, setR2Loading] = useState(false);
+  const [r2Search, setR2Search] = useState('');
+  const [r2BucketData, setR2BucketData] = useState<{
+    bucket_bound: boolean;
+    bucket_name: string;
+    total_objects: number;
+    truncated: boolean;
+    objects: Array<{ key: string; size: number; uploaded: string; public_url: string }>;
+  } | null>(null);
+
+  const loadR2Objects = React.useCallback(async () => {
+    setR2Loading(true);
+    try {
+      const data = await PhucThoApi.listAdminR2Objects(adminToken);
+      setR2BucketData(data);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể kết nối danh sách ảnh Cloudflare R2.');
+    } finally {
+      setR2Loading(false);
+    }
+  }, [adminToken, onNotify]);
+
+  React.useEffect(() => {
+    if (subTab === 'media' && !r2BucketData && !r2Loading) {
+      loadR2Objects();
+    }
+  }, [subTab, r2BucketData, r2Loading, loadR2Objects]);
 
   React.useEffect(() => {
     if (activePage) {
@@ -483,6 +516,144 @@ export const AdminCmsTab: React.FC<AdminCmsTabProps> = ({
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Live Cloudflare R2 Bucket Explorer */}
+          <div className="bg-white border border-[#E5E2DC] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0ECE4] pb-2.5">
+              <div className="flex items-center gap-2">
+                <HardDrive className="w-4 h-4 text-[#2D4A3E]" />
+                <h3 className="text-xs font-bold uppercase text-[#2D4A3E]">
+                  Thư viện Ảnh Cloudflare R2 (Live Bucket Explorer)
+                </h3>
+                {r2BucketData && (
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      r2BucketData.bucket_bound
+                        ? 'bg-[#EAF3EE] text-[#2D4A3E]'
+                        : 'bg-[#FEF3C7] text-[#92400E]'
+                    }`}
+                  >
+                    {r2BucketData.bucket_bound ? 'Đã kết nối R2' : 'Chế độ Local Preview'} ·{' '}
+                    {r2BucketData.total_objects} tệp
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={loadR2Objects}
+                  disabled={r2Loading}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#D8D3C8] hover:border-[#2D4A3E] text-xs font-semibold text-[#2C2A26] cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${r2Loading ? 'animate-spin' : ''}`} />
+                  <span>Đồng bộ R2</span>
+                </button>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-xs font-bold cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>{uploadingKey === 'r2-quick' ? 'Đang tải...' : 'Tải ảnh mới lên R2'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setUploadingKey('r2-quick');
+                      try {
+                        const up = await PhucThoApi.uploadAdminR2Image(adminToken, f, 'products');
+                        onNotify(`Đã tải lên R2: ${up.url}`);
+                        await loadR2Objects();
+                      } catch (err) {
+                        onNotify(err instanceof Error ? err.message : 'Lỗi tải ảnh lên R2.');
+                      } finally {
+                        setUploadingKey(null);
+                        e.target.value = '';
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="relative flex-1 min-w-[220px] max-w-md">
+                <Search className="w-3.5 h-3.5 text-[#78716C] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={r2Search}
+                  onChange={(e) => setR2Search(e.target.value)}
+                  placeholder="Tìm kiếm ảnh theo key (vd: products/gao-lut, homepage/hero)..."
+                  className="w-full h-8 pl-8 pr-3 border border-[#D8D3C8] focus:outline-none focus:border-[#2D4A3E]"
+                />
+              </div>
+              {r2BucketData && (
+                <p className="text-[11px] text-[#57534E]">
+                  Bucket: <span className="font-mono font-semibold">{r2BucketData.bucket_name}</span>
+                  {r2BucketData.bucket_bound && r2BucketData.total_objects === 0 && (
+                    <span className="ml-2 text-[#C2410C] font-semibold">
+                      (Bucket đang trống — kiểm tra Binding R2 hoặc tải ảnh lên)
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+
+            {r2Loading && !r2BucketData ? (
+              <p className="text-xs text-[#78716C] py-6 text-center">Đang tải danh sách ảnh trong Cloudflare R2...</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                {(r2BucketData?.objects || [])
+                  .filter((o) => {
+                    const q = r2Search.trim().toLowerCase();
+                    return !q || o.key.toLowerCase().includes(q);
+                  })
+                  .slice(0, 72)
+                  .map((obj) => (
+                    <div
+                      key={obj.key}
+                      className="border border-[#E5E2DC] bg-[#FAF7F2] p-2 flex flex-col justify-between gap-1.5"
+                    >
+                      <a
+                        href={obj.public_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block relative group"
+                        title={`Mở ảnh ${obj.key} ở tab mới`}
+                      >
+                        <img
+                          src={obj.public_url}
+                          alt={obj.key}
+                          loading="lazy"
+                          className="w-full h-24 object-cover bg-white border border-[#E5E2DC]"
+                        />
+                        <span className="absolute top-1 right-1 p-1 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                          <ExternalLink className="w-3 h-3" />
+                        </span>
+                      </a>
+                      <p className="font-mono text-[10px] text-[#57534E] truncate" title={obj.key}>
+                        {obj.key}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(obj.public_url).catch(() => null);
+                          onNotify(`Đã sao chép đường dẫn: ${obj.public_url}`);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1 py-1 bg-white border border-[#D8D3C8] hover:border-[#2D4A3E] text-[10px] font-semibold text-[#2C2A26] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>Copy URL</span>
+                      </button>
+                    </div>
+                  ))}
+                {r2BucketData && r2BucketData.objects.length === 0 && (
+                  <p className="col-span-full text-xs text-[#78716C] py-6 text-center">
+                    Chưa có tệp ảnh nào được liệt kê trong bucket R2.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
