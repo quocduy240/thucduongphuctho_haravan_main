@@ -33,6 +33,7 @@ import type {
   AdminUser,
 } from '../types/haravan';
 import { formatVND } from '../utils/commerceRules';
+import { resolveProductImageSrc } from '../data/catalog';
 import { HaravanApi } from '../services/api';
 import {
   signInSuperAdminWithGoogle,
@@ -769,7 +770,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       <tr key={p.id} className="hover:bg-[#F8F9FA]">
                         <td className="p-3 flex items-center gap-3 min-w-[260px]">
                           <img
-                            src={p.images[0]?.src}
+                            src={resolveProductImageSrc(p.images[0])}
                             alt={p.title}
                             className="w-11 h-11 object-contain border border-[#EDEDED] bg-white shrink-0"
                           />

@@ -22,6 +22,7 @@ import {
   calculateOrderTotals,
   formatProductTitle,
 } from '../utils/commerceRules';
+import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
 import { HaravanApi } from '../services/api';
 
 interface CartPageProps {
@@ -117,7 +118,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                   return (
                     <div key={item.variant_id} className="p-4 flex flex-col sm:flex-row gap-4">
                       <img
-                        src={item.image_src}
+                        src={item.image_src || FALLBACK_PRODUCT_IMAGE}
                         alt={formatProductTitle(item.title)}
                         className="w-20 h-20 object-contain border border-[#EFECE4] bg-white p-1 shrink-0"
                       />
@@ -803,7 +804,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   {cart.map((item) => (
                     <div key={item.variant_id} className="py-3 flex items-center gap-3">
                       <img
-                        src={item.image_src}
+                        src={item.image_src || FALLBACK_PRODUCT_IMAGE}
                         alt={formatProductTitle(item.title)}
                         className="w-12 h-12 object-contain bg-white border border-[#E5E0D5] p-0.5 shrink-0"
                       />

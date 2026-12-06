@@ -456,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {cart.map((item) => (
                           <div key={item.variant_id} className="p-3.5 flex gap-3 items-start">
                             <img
-                              src={item.image_src}
+                              src={item.image_src || resolveProductImageSrc(null)}
                               alt={formatProductTitle(item.title)}
                               className="w-14 h-14 object-contain border border-[#EFECE4] bg-white p-1 shrink-0"
                             />
