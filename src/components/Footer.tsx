@@ -7,7 +7,6 @@ import {
   MessageCircle,
   X,
   CheckCircle2,
-  ShieldCheck,
   ArrowUp,
   Headphones,
   Leaf,
@@ -140,24 +139,99 @@ export const Footer: React.FC<FooterProps> = ({
               </p>
             </div>
 
-            {/* Official-style Bộ Công Thương badge linking to online.gov.vn */}
+            {/* Official online.gov.vn "ĐÃ THÔNG BÁO THƯƠNG MẠI ĐIỆN TỬ" Badge */}
             <div className="pt-1">
               <a
-                href="http://online.gov.vn/"
+                href="https://online.gov.vn/nen-tang/5e13d92f-df58-4984-b86e-dc8265613c3b"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-3.5 py-2 bg-white text-[var(--color-primary)] border border-white/20 hover:bg-[var(--bg-surface)] transition-colors"
-                aria-label="Đã thông báo Bộ Công Thương - Kiểm tra trên online.gov.vn"
+                title="Đã thông báo Thương mại điện tử — Hộ Kinh Doanh Cửa Hàng Phúc Thọ (online.gov.vn)"
+                aria-label="Đã thông báo Thương mại điện tử — Kiểm tra thông tin Hộ Kinh Doanh Cửa Hàng Phúc Thọ trên online.gov.vn"
+                className="inline-block bg-white rounded-md px-2 py-1.5 shadow-sm hover:shadow-md hover:opacity-95 transition-all"
               >
-                <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0" />
-                <div className="leading-tight">
-                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Đã thông báo
-                  </span>
-                  <span className="block text-[11px] font-extrabold uppercase text-[var(--color-primary)]">
-                    Bộ Công Thương
-                  </span>
-                </div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 218 66"
+                  className="h-[52px] w-auto block"
+                  role="img"
+                  aria-label="Đã thông báo Thương mại điện tử - online.gov.vn"
+                >
+                  <defs>
+                    <linearGradient id="bctBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#1B5CB8" />
+                      <stop offset="100%" stopColor="#0E4494" />
+                    </linearGradient>
+                    <path id="bctArcTop" d="M 15.5,33 A 19.5,19.5 0 0,1 54.5,33" />
+                    <mask id="bctBannerMask">
+                      <rect x="0" y="0" width="218" height="66" fill="white" />
+                      <circle cx="35" cy="33" r="30.5" fill="black" />
+                    </mask>
+                  </defs>
+
+                  {/* Right deep-blue banner contoured around circular seal */}
+                  <rect
+                    x="53"
+                    y="10"
+                    width="161"
+                    height="46"
+                    rx="7"
+                    ry="7"
+                    fill="url(#bctBlueGrad)"
+                    mask="url(#bctBannerMask)"
+                  />
+
+                  {/* Left circular online.gov.vn seal */}
+                  <circle cx="35" cy="33" r="26" fill="url(#bctBlueGrad)" />
+
+                  {/* Curved ONLINE.GOV.VN text along upper inner arc */}
+                  <text
+                    fill="#FFFFFF"
+                    fontSize="5.4"
+                    fontWeight="700"
+                    letterSpacing="0.55"
+                    fontFamily="Arial, Helvetica, sans-serif"
+                  >
+                    <textPath href="#bctArcTop" startOffset="50%" textAnchor="middle">
+                      ONLINE.GOV.VN
+                    </textPath>
+                  </text>
+
+                  {/* Signature bold white checkmark cutting cleanly to the right edge */}
+                  <path
+                    d="M 19.5 34.5 L 30.8 45.8 L 57.5 18.8"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="6.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Official 2-line Vietnamese label */}
+                  <text
+                    x="138"
+                    y="30.5"
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="16.5"
+                    fontWeight="800"
+                    letterSpacing="0.2"
+                    fontFamily="'Be Vietnam Pro', Arial, Helvetica, sans-serif"
+                  >
+                    ĐÃ THÔNG BÁO
+                  </text>
+                  <text
+                    x="138"
+                    y="46.5"
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="10.2"
+                    fontWeight="700"
+                    letterSpacing="0.35"
+                    fontFamily="'Be Vietnam Pro', Arial, Helvetica, sans-serif"
+                  >
+                    THƯƠNG MẠI ĐIỆN TỬ
+                  </text>
+                </svg>
               </a>
             </div>
 
