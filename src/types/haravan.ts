@@ -20,6 +20,8 @@ export interface ProductImage {
   product_id: number;
   variant_id: number | null;
   src: string;
+  r2_key?: string | null;
+  fallback_src?: string | null;
   alt: string;
   position: number;
 }

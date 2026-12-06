@@ -18,6 +18,7 @@ import type {
   Customer,
 } from '../types/haravan';
 import { formatVND } from '../utils/commerceRules';
+import { resolveProductImageSrc } from '../data/catalog';
 import { HaravanApi } from '../services/api';
 
 interface HeaderProps {
@@ -256,11 +257,24 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="w-full px-3 py-2.5 flex items-center gap-3 hover:bg-[#F8F9FA] border-b border-[#EDEDED] last:border-b-0 text-left cursor-pointer"
                         >
-                          <img
-                            src={item.images[0]?.src}
-                            alt={item.title}
-                            className="w-11 h-11 object-contain border border-[#EDEDED] bg-white shrink-0"
-                          />
+                          {item.images[0] ? (
+                            <img
+                              src={resolveProductImageSrc(item.images[0])}
+                              alt={item.title}
+                              referrerPolicy="no-referrer"
+                              onError={(e) => {
+                                const fb = item.images[0]?.fallback_src;
+                                if (fb && e.currentTarget.src !== fb) {
+                                  e.currentTarget.src = fb;
+                                }
+                              }}
+                              className="w-11 h-11 object-contain border border-[#EDEDED] bg-white shrink-0"
+                            />
+                          ) : (
+                            <div className="w-11 h-11 border border-[#EDEDED] bg-[#F8F9FA] shrink-0 flex items-center justify-center text-[10px] text-[#939393] font-bold">
+                              N/A
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-[#252A2B] truncate">
                               {item.title}

@@ -5,8 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import {
   INITIAL_STORE_SETTINGS,
-  INITIAL_COLLECTIONS,
-  INITIAL_PRODUCTS,
   INITIAL_PROMOTIONS,
   INITIAL_ARTICLES,
   INITIAL_PAGES,
@@ -15,6 +13,12 @@ import {
   INITIAL_CUSTOMERS,
   makeProductSvgDataUri,
 } from './src/data/mockDb';
+import {
+  CATALOG_COLLECTIONS,
+  CATALOG_PRODUCTS,
+  IMAGE_MANIFEST_BY_R2_KEY,
+  resolveProductImageSrc,
+} from './src/data/catalog';
 import {
   filterAndSortProducts,
   validateProductPromoRequirement,
@@ -46,8 +50,8 @@ const __dirname = path.dirname(__filename);
 // In-Memory Deterministic Haravan Relational Store
 // ============================================================================
 let storeSettings: StoreSettings = structuredClone(INITIAL_STORE_SETTINGS);
-let collections: Collection[] = structuredClone(INITIAL_COLLECTIONS);
-let products: Product[] = structuredClone(INITIAL_PRODUCTS);
+let collections: Collection[] = structuredClone(CATALOG_COLLECTIONS);
+let products: Product[] = structuredClone(CATALOG_PRODUCTS);
 let promotions: Promotion[] = structuredClone(INITIAL_PROMOTIONS);
 let articles: Article[] = structuredClone(INITIAL_ARTICLES);
 let pages: StaticPage[] = structuredClone(INITIAL_PAGES);
@@ -143,8 +147,58 @@ async function startServer() {
   app.use(express.json({ limit: '2mb' }));
 
   // ==========================================================================
+  // 0. R2 MEDIA PREVIEW ROUTE (GET /media/*, /r2/*, /api/r2/assets/*)
+  // ==========================================================================
+  const handleMediaPreview = (req: Request, res: Response, prefix: string) => {
+    let key = '';
+    try {
+      key = decodeURIComponent(req.path.slice(prefix.length));
+    } catch {
+      res.status(400).json({ error: 'Invalid media asset key' });
+      return;
+    }
+    if (!key || key.length > 220 || key.startsWith('/') || key.includes('..') || !/^[a-zA-Z0-9._/-]+$/.test(key)) {
+      res.status(400).json({ error: 'Invalid media asset key' });
+      return;
+    }
+    const entry = IMAGE_MANIFEST_BY_R2_KEY.get(key);
+    if (entry?.haravan_src?.startsWith('https://cdn.hstatic.net/')) {
+      res.redirect(302, entry.haravan_src);
+      return;
+    }
+    res.status(404).json({ error: 'Media asset not found' });
+  };
+
+  app.get('/media/*', (req: Request, res: Response) => handleMediaPreview(req, res, '/media/'));
+  app.get('/r2/*', (req: Request, res: Response) => handleMediaPreview(req, res, '/r2/'));
+  app.get('/api/r2/assets/*', (req: Request, res: Response) =>
+    handleMediaPreview(req, res, '/api/r2/assets/')
+  );
+
+  // ==========================================================================
   // 1. STOREFRONT API ENDPOINTS
   // ==========================================================================
+
+  // GET /api/products (Primary Haravan Catalog Endpoint matching Worker D1 route)
+  app.get('/api/products', (req: Request, res: Response) => {
+    const collectionParam = typeof req.query.collection === 'string' ? req.query.collection.trim() : '';
+    const searchParam = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const activeProducts = products.filter((p) => p.status === 'active');
+    const filtered =
+      collectionParam || searchParam
+        ? filterAndSortProducts(activeProducts, {
+            collectionHandle: collectionParam || undefined,
+            searchQuery: searchParam || undefined,
+            sort: 'featured',
+          })
+        : activeProducts;
+
+    res.json({
+      products: filtered,
+      collections,
+      total: filtered.length,
+    });
+  });
 
   // GET /api/storefront/home
   app.get('/api/storefront/home', (_req: Request, res: Response) => {
@@ -394,7 +448,7 @@ async function startServer() {
         unit_price: variant.price,
         quantity: qty,
         is_gift: 0,
-        image_src: product.images[0]?.src,
+        image_src: resolveProductImageSrc(product.images[0]),
       });
 
       // If eligible for gift promotion, append gift line item automatically
@@ -976,7 +1030,7 @@ async function startServer() {
     const liveSqlDump = `-- Live D1 SQL Snapshot for thucduongphuctho-haravanbackup-db (41721ef3-7398-4204-9ada-43ee8e3bc049)\n-- Generated at ${new Date().toISOString()}\n\n${productInserts}\n\n${orderInserts}`;
 
     res.json({
-      project_dir: './thucduongphuctho-haravanbackup',
+      project_dir: './thucduongphuctho_haravan_main',
       d1: {
         binding: 'DB',
         database_name: 'thucduongphuctho-haravanbackup-db',

@@ -6,12 +6,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   INITIAL_STORE_SETTINGS,
-  INITIAL_COLLECTIONS,
-  INITIAL_PRODUCTS,
   INITIAL_PROMOTIONS,
   INITIAL_ARTICLES,
   INITIAL_PAGES,
 } from './data/mockDb';
+import {
+  CATALOG_COLLECTIONS,
+  CATALOG_PRODUCTS,
+  resolveProductImageSrc,
+} from './data/catalog';
 import type {
   StoreSettings,
   Collection,
@@ -40,16 +43,16 @@ export default function App() {
   });
 
   const [settings, setSettings] = useState<StoreSettings>(INITIAL_STORE_SETTINGS);
-  const [collections, setCollections] = useState<Collection[]>(INITIAL_COLLECTIONS);
+  const [collections, setCollections] = useState<Collection[]>(CATALOG_COLLECTIONS);
   const [featuredBanners, setFeaturedBanners] = useState<Collection[]>(
-    INITIAL_COLLECTIONS.filter((c) => c.is_featured_banner === 1)
+    CATALOG_COLLECTIONS.filter((c) => c.is_featured_banner === 1)
   );
-  const [allProducts, setAllProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [allProducts, setAllProducts] = useState<Product[]>(CATALOG_PRODUCTS);
   const [newProducts, setNewProducts] = useState<Product[]>(
-    INITIAL_PRODUCTS.filter((p) => p.is_new === 1)
+    CATALOG_PRODUCTS.filter((p) => p.is_new === 1).slice(0, 10)
   );
   const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>(
-    INITIAL_PRODUCTS.filter((p) => p.is_best_seller === 1)
+    CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10)
   );
   const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
   const [articles, setArticles] = useState<Article[]>(INITIAL_ARTICLES);
@@ -132,7 +135,7 @@ export default function App() {
             price: variant.price,
             compare_at_price: variant.compare_at_price,
             quantity,
-            image_src: product.images[0]?.src || '',
+            image_src: resolveProductImageSrc(product.images[0]),
             weight_grams: variant.weight_grams,
             has_gift_promo: product.has_gift_promo,
             gift_min_quantity: product.gift_min_quantity,

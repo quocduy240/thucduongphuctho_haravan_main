@@ -1,6 +1,7 @@
-import React from 'react';
-import { Gift, ShoppingBag } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Gift, ShoppingBag, ImageOff } from 'lucide-react';
 import type { Product } from '../types/haravan';
+import { resolveProductImageSrc } from '../data/catalog';
 import { formatVND, calculateDiscountPercent } from '../utils/commerceRules';
 
 interface ProductCardProps {
@@ -18,7 +19,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const price = primaryVariant?.price ?? 0;
   const compareAtPrice = primaryVariant?.compare_at_price ?? null;
   const discountPercent = calculateDiscountPercent(price, compareAtPrice);
-  const primaryImage = product.images[0]?.src || '';
+  const primaryImgObj = product.images[0];
+  const primarySrc = resolveProductImageSrc(primaryImgObj);
+  const [imgSrc, setImgSrc] = useState<string>(primarySrc);
+  const [imgFailed, setImgFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setImgSrc(resolveProductImageSrc(product.images[0]));
+    setImgFailed(false);
+  }, [product.id, product.images]);
 
   return (
     <div className="group bg-white flex flex-col transition-transform duration-150 hover:-translate-y-0.5">
@@ -30,16 +39,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="w-full h-full block text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A63F]"
           aria-label={`Xem chi tiết ${product.title}`}
         >
-          {primaryImage ? (
+          {imgSrc && !imgFailed ? (
             <img
-              src={primaryImage}
-              alt={product.title}
+              src={imgSrc}
+              alt={primaryImgObj?.alt || product.title}
+              loading="lazy"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
+              onError={() => {
+                if (primaryImgObj?.fallback_src && imgSrc !== primaryImgObj.fallback_src) {
+                  setImgSrc(primaryImgObj.fallback_src);
+                } else {
+                  setImgFailed(true);
+                }
+              }}
+              className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[#F8F9FA] text-[#1E3A5F] font-bold text-sm p-4 text-center">
-              {product.title}
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-[#F8F9FA] text-[#939393] text-xs font-semibold p-4 text-center">
+              <ImageOff className="w-7 h-7 text-[#C4C4C4]" />
+              <span className="text-[#1E3A5F] font-bold line-clamp-2">{product.title}</span>
+              <span className="text-[11px] text-[#939393]">Chưa có hình ảnh</span>
             </div>
           )}
         </button>

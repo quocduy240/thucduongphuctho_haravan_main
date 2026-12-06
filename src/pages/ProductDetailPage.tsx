@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ZoomIn, X, Gift, ShoppingBag, Phone } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import { ZoomIn, X, Gift, ShoppingBag, Phone, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
+import type { Product, ProductImage } from '../types/haravan';
+import { resolveProductImageSrc } from '../data/catalog';
 import { formatVND, calculateDiscountPercent } from '../utils/commerceRules';
 import { ProductCard } from '../components/ProductCard';
 
@@ -18,7 +19,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onRequestAddToCart,
 }) => {
   const product =
-    allProducts.find((p) => p.handle === productHandle) || allProducts[12] || allProducts[0];
+    allProducts.find((p) => p.handle === productHandle) || allProducts[0];
 
   const [selectedVariantId, setSelectedVariantId] = useState<number>(
     product?.variants[0]?.id || 0
@@ -26,12 +27,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [fallbackImageIds, setFallbackImageIds] = useState<Record<number, boolean>>({});
+  const [failedImageIds, setFailedImageIds] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     if (product && product.variants[0]) {
       setSelectedVariantId(product.variants[0].id);
       setSelectedImageIdx(0);
       setQuantity(1);
+      setFallbackImageIds({});
+      setFailedImageIds({});
     }
   }, [product?.id]);
 
@@ -52,6 +57,31 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const images = product.images.length > 0 ? product.images : [];
   const activeImage = images[selectedImageIdx] || images[0];
+
+  const getDisplaySrc = (img: ProductImage): string => {
+    if (fallbackImageIds[img.id] && img.fallback_src) {
+      return img.fallback_src;
+    }
+    return resolveProductImageSrc(img);
+  };
+
+  const handleImageError = (img: ProductImage) => {
+    if (!fallbackImageIds[img.id] && img.fallback_src && img.fallback_src !== resolveProductImageSrc(img)) {
+      setFallbackImageIds((prev) => ({ ...prev, [img.id]: true }));
+    } else {
+      setFailedImageIds((prev) => ({ ...prev, [img.id]: true }));
+    }
+  };
+
+  const handlePrevImage = () => {
+    if (images.length <= 1) return;
+    setSelectedImageIdx((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNextImage = () => {
+    if (images.length <= 1) return;
+    setSelectedImageIdx((prev) => (prev + 1) % images.length);
+  };
 
   const relatedProducts = allProducts
     .filter(
@@ -96,49 +126,94 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       {/* Main 2-Column Layout (45% Gallery / 55% Purchase Info) */}
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Gallery (5 cols ~ 42-45%) */}
+          {/* Left Column: Full Product Gallery (5 cols ~ 42-45%) */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col-reverse sm:flex-row gap-3">
-            {/* Vertical Thumbnail Strip */}
-            <div className="flex sm:flex-col gap-2.5 shrink-0">
-              {images.map((img, idx) => (
-                <button
-                  key={img.id}
-                  type="button"
-                  onClick={() => setSelectedImageIdx(idx)}
-                  aria-label={`Ảnh sản phẩm ${idx + 1}`}
-                  className={`w-16 h-16 border p-1 bg-[#FAFBF9] cursor-pointer transition-colors ${
-                    idx === selectedImageIdx
-                      ? 'border-[#00A63F] ring-1 ring-[#00A63F]'
-                      : 'border-[#E5E5E5] hover:border-[#00A63F]'
-                  }`}
-                >
-                  <img
-                    src={img.src}
-                    alt={img.alt || product.title}
-                    className="w-full h-full object-contain"
-                  />
-                </button>
-              ))}
-            </div>
+            {/* Scrollable Thumbnail Strip for All Product Images */}
+            {images.length > 0 && (
+              <div className="flex sm:flex-col gap-2.5 shrink-0 overflow-x-auto sm:overflow-y-auto sm:max-h-[460px] pb-1 sm:pb-0 sm:pr-1">
+                {images.map((img, idx) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setSelectedImageIdx(idx)}
+                    aria-label={`Ảnh sản phẩm ${idx + 1} / ${images.length}`}
+                    className={`w-16 h-16 shrink-0 border p-1 bg-[#FAFBF9] cursor-pointer transition-colors ${
+                      idx === selectedImageIdx
+                        ? 'border-[#00A63F] ring-1 ring-[#00A63F]'
+                        : 'border-[#E5E5E5] hover:border-[#00A63F]'
+                    }`}
+                  >
+                    {!failedImageIds[img.id] ? (
+                      <img
+                        src={getDisplaySrc(img)}
+                        alt={img.alt || `${product.title} - ảnh ${idx + 1}`}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => handleImageError(img)}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#939393]">
+                        <ImageOff className="w-4 h-4" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
 
-            {/* Large Main Image with Lightbox Zoom Button */}
-            <div className="relative flex-1 aspect-square bg-[#FAFBF9] border border-[#E5E5E5] flex items-center justify-center p-4">
-              {activeImage && (
+            {/* Large Main Image with Prev/Next Controls & Lightbox Zoom Button */}
+            <div className="relative flex-1 aspect-square bg-[#FAFBF9] border border-[#E5E5E5] flex items-center justify-center p-3">
+              {activeImage && !failedImageIds[activeImage.id] ? (
                 <img
-                  src={activeImage.src}
+                  src={getDisplaySrc(activeImage)}
                   alt={activeImage.alt || product.title}
                   referrerPolicy="no-referrer"
+                  onError={() => handleImageError(activeImage)}
                   className="w-full h-full object-contain"
                 />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#939393] p-6 text-center">
+                  <ImageOff className="w-10 h-10 text-[#C4C4C4]" />
+                  <p className="text-sm font-bold text-[#1E3A5F]">{product.title}</p>
+                  <p className="text-xs text-[#939393]">Sản phẩm hiện chưa có hình ảnh</p>
+                </div>
               )}
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                aria-label="Phóng to hình ảnh sản phẩm"
-                className="absolute bottom-3 right-3 w-9 h-9 bg-white border border-[#E5E5E5] text-[#1E3A5F] hover:text-[#00A63F] hover:border-[#00A63F] shadow-sm flex items-center justify-center cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
+
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Ảnh trước"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-[#00A63F] text-[#1E3A5F] hover:text-white border border-[#E5E5E5] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Ảnh tiếp theo"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-[#00A63F] text-[#1E3A5F] hover:text-white border border-[#E5E5E5] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <span className="absolute bottom-3 left-3 px-2 py-0.5 bg-white/90 border border-[#E5E5E5] text-[11px] font-bold text-[#1E3A5F] tabular-nums">
+                    {selectedImageIdx + 1} / {images.length}
+                  </span>
+                </>
+              )}
+
+              {activeImage && !failedImageIds[activeImage.id] && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label="Phóng to hình ảnh sản phẩm"
+                  className="absolute bottom-3 right-3 w-9 h-9 bg-white border border-[#E5E5E5] text-[#1E3A5F] hover:text-[#00A63F] hover:border-[#00A63F] shadow-sm flex items-center justify-center cursor-pointer"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -326,8 +401,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </section>
       </div>
 
-      {/* Lightbox Zoom Modal */}
-      {lightboxOpen && activeImage && (
+      {/* Lightbox Zoom Modal with Gallery Navigation */}
+      {lightboxOpen && activeImage && !failedImageIds[activeImage.id] && (
         <div
           role="dialog"
           aria-modal="true"
@@ -336,22 +411,72 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           onClick={() => setLightboxOpen(false)}
         >
           <div
-            className="relative max-w-2xl w-full bg-white p-4"
+            className="relative max-w-3xl w-full bg-white p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Đóng ảnh phóng to"
-              className="absolute top-3 right-3 w-8 h-8 bg-[#1E3A5F] text-white flex items-center justify-center cursor-pointer"
+              className="absolute top-3 right-3 z-10 w-8 h-8 bg-[#1E3A5F] text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-            <img
-              src={activeImage.src}
-              alt={product.title}
-              className="w-full max-h-[75vh] object-contain"
-            />
+
+            <div className="relative flex items-center justify-center">
+              <img
+                src={getDisplaySrc(activeImage)}
+                alt={activeImage.alt || product.title}
+                referrerPolicy="no-referrer"
+                onError={() => handleImageError(activeImage)}
+                className="w-full max-h-[72vh] object-contain"
+              />
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Ảnh trước"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/95 hover:bg-[#00A63F] text-[#1E3A5F] hover:text-white border border-[#E5E5E5] shadow flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Ảnh tiếp theo"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/95 hover:bg-[#00A63F] text-[#1E3A5F] hover:text-white border border-[#E5E5E5] shadow flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {images.length > 1 && (
+              <div className="mt-3 pt-3 border-t border-[#EDEDED] flex items-center justify-center gap-2 overflow-x-auto">
+                {images.map((img, idx) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setSelectedImageIdx(idx)}
+                    className={`w-12 h-12 shrink-0 border p-0.5 bg-[#FAFBF9] cursor-pointer ${
+                      idx === selectedImageIdx
+                        ? 'border-[#00A63F] ring-1 ring-[#00A63F]'
+                        : 'border-[#E5E5E5] hover:border-[#00A63F]'
+                    }`}
+                  >
+                    <img
+                      src={getDisplaySrc(img)}
+                      alt={`${product.title} - ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      onError={() => handleImageError(img)}
+                      className="w-full h-full object-contain"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

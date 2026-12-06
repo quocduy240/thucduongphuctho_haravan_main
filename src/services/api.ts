@@ -13,13 +13,16 @@ import type {
 } from '../types/haravan';
 import {
   INITIAL_STORE_SETTINGS,
-  INITIAL_COLLECTIONS,
-  INITIAL_PRODUCTS,
   INITIAL_PROMOTIONS,
   INITIAL_ARTICLES,
   INITIAL_PAGES,
 } from '../data/mockDb';
-import type { PromoValidationResult, OrderCalculationResult } from '../utils/commerceRules';
+import { CATALOG_COLLECTIONS, CATALOG_PRODUCTS } from '../data/catalog';
+import {
+  filterAndSortProducts,
+  type PromoValidationResult,
+  type OrderCalculationResult,
+} from '../utils/commerceRules';
 
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
@@ -31,6 +34,12 @@ export interface HomeBootstrapResponse {
   promotions: Promotion[];
   articles: Article[];
   pages: StaticPage[];
+}
+
+export interface ProductsApiResponse {
+  products: Product[];
+  collections?: Collection[];
+  total: number;
 }
 
 const CART_STORAGE_KEY = 'phuctho_haravan_cart_v1';
@@ -51,18 +60,83 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const HaravanApi = {
+  // Primary Products API (D1 via Cloudflare Worker GET /api/products, fallback to products-catalog.json)
+  async getProducts(params?: { collection?: string; q?: string }): Promise<ProductsApiResponse> {
+    const qs = new URLSearchParams();
+    if (params?.collection) qs.set('collection', params.collection);
+    if (params?.q) qs.set('q', params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    try {
+      const data = await fetchJson<ProductsApiResponse>(`/api/products${suffix}`);
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        return data;
+      }
+      if (Array.isArray(data.products) && (params?.collection || params?.q)) {
+        return data;
+      }
+    } catch {
+      // Fallback to local static products-catalog.json
+    }
+    const fallbackProducts =
+      params?.collection || params?.q
+        ? filterAndSortProducts(CATALOG_PRODUCTS, {
+            collectionHandle: params.collection,
+            searchQuery: params.q,
+            sort: 'featured',
+          })
+        : CATALOG_PRODUCTS;
+    return {
+      products: fallbackProducts,
+      collections: CATALOG_COLLECTIONS,
+      total: fallbackProducts.length,
+    };
+  },
+
   // Storefront API
   async getHomeData(): Promise<HomeBootstrapResponse> {
     try {
-      return await fetchJson<HomeBootstrapResponse>('/api/storefront/home');
+      const [homeRes, productsRes] = await Promise.all([
+        fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null),
+        this.getProducts(),
+      ]);
+
+      const allProducts =
+        productsRes.products.length > 0
+          ? productsRes.products
+          : homeRes?.all_products && homeRes.all_products.length > 0
+          ? homeRes.all_products
+          : CATALOG_PRODUCTS;
+
+      const collections =
+        productsRes.collections && productsRes.collections.length > 0
+          ? productsRes.collections
+          : homeRes?.collections && homeRes.collections.length > 0
+          ? homeRes.collections
+          : CATALOG_COLLECTIONS;
+
+      const newProducts = allProducts.filter((p) => p.is_new === 1).slice(0, 10);
+      const bestSellingProducts = allProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
+
+      return {
+        settings: homeRes?.settings || INITIAL_STORE_SETTINGS,
+        collections,
+        featured_banners: collections.filter((c) => c.is_featured_banner === 1),
+        new_products: newProducts.length > 0 ? newProducts : allProducts.slice(0, 10),
+        best_selling_products:
+          bestSellingProducts.length > 0 ? bestSellingProducts : allProducts.slice(0, 10),
+        all_products: allProducts,
+        promotions: homeRes?.promotions || INITIAL_PROMOTIONS,
+        articles: homeRes?.articles || INITIAL_ARTICLES,
+        pages: homeRes?.pages || INITIAL_PAGES,
+      };
     } catch {
       return {
         settings: INITIAL_STORE_SETTINGS,
-        collections: INITIAL_COLLECTIONS,
-        featured_banners: INITIAL_COLLECTIONS.filter((c) => c.is_featured_banner === 1),
-        new_products: INITIAL_PRODUCTS.filter((p) => p.is_new === 1),
-        best_selling_products: INITIAL_PRODUCTS.filter((p) => p.is_best_seller === 1),
-        all_products: INITIAL_PRODUCTS,
+        collections: CATALOG_COLLECTIONS,
+        featured_banners: CATALOG_COLLECTIONS.filter((c) => c.is_featured_banner === 1),
+        new_products: CATALOG_PRODUCTS.filter((p) => p.is_new === 1).slice(0, 10),
+        best_selling_products: CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10),
+        all_products: CATALOG_PRODUCTS,
         promotions: INITIAL_PROMOTIONS,
         articles: INITIAL_ARTICLES,
         pages: INITIAL_PAGES,
@@ -73,10 +147,15 @@ export const HaravanApi = {
   async searchProducts(query: string): Promise<Product[]> {
     const q = query.trim();
     if (!q) return [];
-    const res = await fetchJson<{ results: Product[] }>(
-      `/api/storefront/search?q=${encodeURIComponent(q)}`
-    );
-    return res.results;
+    try {
+      const res = await fetchJson<{ results: Product[] }>(
+        `/api/storefront/search?q=${encodeURIComponent(q)}`
+      );
+      return res.results;
+    } catch {
+      const fallback = await this.getProducts({ q });
+      return fallback.products.slice(0, 8);
+    }
   },
 
   async getProductByHandle(handle: string): Promise<{

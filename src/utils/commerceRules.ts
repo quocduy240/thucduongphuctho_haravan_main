@@ -144,7 +144,11 @@ export function filterAndSortProducts(products: Product[], params: CollectionFil
     const primaryVariant = product.variants[0];
     const price = primaryVariant ? primaryVariant.price : 0;
     const compareAt = primaryVariant ? primaryVariant.compare_at_price : null;
-    const isDiscounted = Boolean(compareAt && compareAt > price) || Boolean(product.has_gift_promo);
+    const isDiscounted =
+      Boolean(compareAt && compareAt > price) ||
+      Boolean(product.has_gift_promo) ||
+      product.collection_handles.includes('onsale') ||
+      product.collection_handles.includes('khuyen-mai-30-04-2026');
 
     if ((collectionHandle === 'khuyen-mai' || onlyDiscounted) && !isDiscounted) {
       return false;
