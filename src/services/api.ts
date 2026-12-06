@@ -871,12 +871,39 @@ export const PhucThoApi = {
     bucket_bound: boolean;
     bucket_name: string;
     total_objects: number;
+    r2_objects_count?: number;
     truncated: boolean;
-    objects: Array<{ key: string; size: number; uploaded: string; public_url: string }>;
+    objects: Array<{
+      key: string;
+      size: number;
+      uploaded: string;
+      public_url: string;
+      in_r2?: boolean;
+    }>;
   }> {
     const qs = prefix.trim() ? `?prefix=${encodeURIComponent(prefix.trim())}` : '';
     return fetchJson(`/api/admin/r2-list${qs}`, {
       headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async syncBundledMediaToR2(
+    token: string,
+    offset = 0,
+    limit = 20
+  ): Promise<{
+    total: number;
+    offset: number;
+    next_offset: number;
+    done: boolean;
+    uploaded: number;
+    skipped: number;
+    failed: number;
+  }> {
+    return fetchJson('/api/admin/r2-sync-bundled', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ offset, limit }),
     });
   },
 

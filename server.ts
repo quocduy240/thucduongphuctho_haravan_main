@@ -2809,8 +2809,23 @@ async function startServer() {
       bucket_bound: true,
       bucket_name: 'thucduongphuctho-r2 (dev-preview)',
       total_objects: allObjects.length,
+      r2_objects_count: allObjects.length,
       truncated: false,
-      objects: allObjects.slice(0, 200),
+      objects: allObjects.slice(0, 250),
+    });
+  });
+
+  // POST /api/admin/r2-sync-bundled — Local dev parity endpoint
+  app.post('/api/admin/r2-sync-bundled', requireAdminAuth, (req: Request, res: Response) => {
+    const total = homepageMediaItems.length + IMAGE_MANIFEST.length;
+    res.json({
+      total,
+      offset: 0,
+      next_offset: total,
+      done: true,
+      uploaded: 0,
+      skipped: total,
+      failed: 0,
     });
   });
 

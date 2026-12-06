@@ -77,13 +77,22 @@ export const AdminCmsTab: React.FC<AdminCmsTabProps> = ({
 
   // Live Cloudflare R2 Bucket Explorer state
   const [r2Loading, setR2Loading] = useState(false);
+  const [r2Syncing, setR2Syncing] = useState(false);
+  const [r2SyncProgress, setR2SyncProgress] = useState('');
   const [r2Search, setR2Search] = useState('');
   const [r2BucketData, setR2BucketData] = useState<{
     bucket_bound: boolean;
     bucket_name: string;
     total_objects: number;
+    r2_objects_count?: number;
     truncated: boolean;
-    objects: Array<{ key: string; size: number; uploaded: string; public_url: string }>;
+    objects: Array<{
+      key: string;
+      size: number;
+      uploaded: string;
+      public_url: string;
+      in_r2?: boolean;
+    }>;
   } | null>(null);
 
   const loadR2Objects = React.useCallback(async () => {
@@ -97,6 +106,31 @@ export const AdminCmsTab: React.FC<AdminCmsTabProps> = ({
       setR2Loading(false);
     }
   }, [adminToken, onNotify]);
+
+  const handleSyncBundledToR2 = async () => {
+    setR2Syncing(true);
+    setR2SyncProgress('Đang bắt đầu đồng bộ...');
+    let offset = 0;
+    let totalUploaded = 0;
+    let totalSkipped = 0;
+    try {
+      while (true) {
+        const step = await PhucThoApi.syncBundledMediaToR2(adminToken, offset, 20);
+        totalUploaded += step.uploaded;
+        totalSkipped += step.skipped;
+        setR2SyncProgress(`Đã xử lý ${Math.min(step.next_offset, step.total)}/${step.total} ảnh...`);
+        if (step.done || step.next_offset <= offset) break;
+        offset = step.next_offset;
+      }
+      onNotify(`Đồng bộ R2 hoàn tất: tải mới ${totalUploaded} ảnh, giữ nguyên ${totalSkipped} ảnh.`);
+      await loadR2Objects();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi đồng bộ ảnh lên Cloudflare R2.');
+    } finally {
+      setR2Syncing(false);
+      setR2SyncProgress('');
+    }
+  };
 
   React.useEffect(() => {
     if (subTab === 'media' && !r2BucketData && !r2Loading) {
@@ -542,12 +576,21 @@ export const AdminCmsTab: React.FC<AdminCmsTabProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={handleSyncBundledToR2}
+                  disabled={r2Syncing}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FAF7F2] border border-[#2D4A3E] hover:bg-[#EAF3EE] text-xs font-semibold text-[#2D4A3E] cursor-pointer disabled:opacity-60"
+                >
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>{r2Syncing ? r2SyncProgress || 'Đang đẩy lên R2...' : 'Đẩy 158 ảnh lên R2'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={loadR2Objects}
                   disabled={r2Loading}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#D8D3C8] hover:border-[#2D4A3E] text-xs font-semibold text-[#2C2A26] cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${r2Loading ? 'animate-spin' : ''}`} />
-                  <span>Đồng bộ R2</span>
+                  <span>Làm mới</span>
                 </button>
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-xs font-bold cursor-pointer">
                   <ImagePlus className="w-3.5 h-3.5" />

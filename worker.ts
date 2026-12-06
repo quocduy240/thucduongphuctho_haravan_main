@@ -17,6 +17,7 @@ import {
   CATALOG_COLLECTIONS,
   CATALOG_PRODUCT_BY_HANDLE,
   CATALOG_COLLECTION_BY_HANDLE,
+  IMAGE_MANIFEST,
   resolveProductImageSrc,
   getFallbackAssetPathForMediaKey,
 } from './src/data/catalog';
@@ -1294,20 +1295,25 @@ export default {
           }
         }
 
-        // 3. Static bundled assets in dist/ (e.g. /blog-assets/*, /src/assets/images/*)
+        // 3. Exact bundled product & homepage assets in dist/media/ (and direct dist/ paths like /blog-assets/*)
         if (env?.ASSETS) {
-          try {
-            const assetReq = new Request(new URL(`/${objectKey}`, request.url), { method });
-            const assetRes = await env.ASSETS.fetch(assetReq);
-            const ct = (assetRes.headers.get('Content-Type') || '').toLowerCase();
-            if (assetRes.ok && ct.startsWith('image/')) {
-              const headers = new Headers(assetRes.headers);
-              headers.set('Cache-Control', 'public, max-age=86400');
-              headers.set('X-Media-Source', 'assets-direct');
-              return new Response(method === 'HEAD' ? null : assetRes.body, { status: 200, headers });
+          for (const assetPathname of [`/media/${objectKey}`, `/${objectKey}`]) {
+            try {
+              const assetReq = new Request(new URL(assetPathname, request.url), { method });
+              const assetRes = await env.ASSETS.fetch(assetReq);
+              const ct = (assetRes.headers.get('Content-Type') || '').toLowerCase();
+              if (assetRes.ok && ct.startsWith('image/')) {
+                const headers = new Headers(assetRes.headers);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set(
+                  'X-Media-Source',
+                  assetPathname.startsWith('/media/') ? 'assets-exact' : 'assets-direct'
+                );
+                return new Response(method === 'HEAD' ? null : assetRes.body, { status: 200, headers });
+              }
+            } catch {
+              // continue trying next asset candidate
             }
-          } catch {
-            // ignore
           }
 
           // 4. Thematic bundled macrobiotic photo fallback (short TTL so newly uploaded R2 photos take effect immediately)
@@ -4190,32 +4196,148 @@ export default {
           return jsonResponse({ logs: results || [] });
         }
 
-        // GET /api/admin/r2-list — List objects stored in Cloudflare R2 bucket
+        // GET /api/admin/r2-list — List live R2 objects merged with bundled exact media catalog
         if (pathname === '/api/admin/r2-list' && method === 'GET') {
           const r2 = getR2Bucket(env);
-          if (!r2 || typeof r2.list !== 'function') {
-            return jsonResponse({
-              bucket_bound: false,
-              bucket_name: 'thucduongphuctho-r2',
-              total_objects: 0,
-              truncated: false,
-              objects: [],
-            });
-          }
           const prefix = (url.searchParams.get('prefix') || '').trim().replace(/^\/+/, '');
-          const listed = await r2.list({ prefix: prefix || undefined, limit: 200 });
-          const objects = (listed?.objects || []).map((o) => ({
-            key: o.key,
-            size: Number(o.size || 0),
-            uploaded: o.uploaded ? new Date(o.uploaded).toISOString() : new Date().toISOString(),
-            public_url: `/media/${o.key}`,
-          }));
+          const map = new Map<
+            string,
+            { key: string; size: number; uploaded: string; public_url: string; in_r2?: boolean }
+          >();
+          let r2Count = 0;
+          let truncated = false;
+
+          if (r2 && typeof r2.list === 'function') {
+            const listed = await r2.list({ prefix: prefix || undefined, limit: 250 });
+            truncated = Boolean(listed?.truncated);
+            for (const o of listed?.objects || []) {
+              r2Count++;
+              map.set(o.key, {
+                key: o.key,
+                size: Number(o.size || 0),
+                uploaded: o.uploaded ? new Date(o.uploaded).toISOString() : new Date().toISOString(),
+                public_url: `/media/${o.key}`,
+                in_r2: true,
+              });
+            }
+          }
+
+          const prefixLower = prefix.toLowerCase();
+          for (const item of HOMEPAGE_MEDIA_LIST) {
+            if (item.r2_key && !map.has(item.r2_key)) {
+              if (!prefixLower || item.r2_key.toLowerCase().includes(prefixLower)) {
+                map.set(item.r2_key, {
+                  key: item.r2_key,
+                  size: 0,
+                  uploaded: new Date().toISOString(),
+                  public_url: `/media/${item.r2_key}`,
+                  in_r2: false,
+                });
+              }
+            }
+          }
+          for (const entry of IMAGE_MANIFEST) {
+            if (entry.r2_key && !map.has(entry.r2_key)) {
+              if (!prefixLower || entry.r2_key.toLowerCase().includes(prefixLower)) {
+                map.set(entry.r2_key, {
+                  key: entry.r2_key,
+                  size: 0,
+                  uploaded: new Date().toISOString(),
+                  public_url: `/media/${entry.r2_key}`,
+                  in_r2: false,
+                });
+              }
+            }
+          }
+
+          const objects = Array.from(map.values());
           return jsonResponse({
-            bucket_bound: true,
+            bucket_bound: Boolean(r2),
             bucket_name: 'thucduongphuctho-r2',
             total_objects: objects.length,
-            truncated: Boolean(listed?.truncated),
-            objects,
+            r2_objects_count: r2Count,
+            truncated,
+            objects: objects.slice(0, 250),
+          });
+        }
+
+        // POST /api/admin/r2-sync-bundled — Copy bundled dist/media/* assets into Cloudflare R2 in batches
+        if (pathname === '/api/admin/r2-sync-bundled' && method === 'POST') {
+          const r2 = getR2Bucket(env);
+          if (!r2) {
+            return jsonResponse({ error: 'Cloudflare R2 bucket chưa được gắn vào Worker.' }, 503);
+          }
+          if (!env?.ASSETS) {
+            return jsonResponse({ error: 'Không tìm thấy nguồn ảnh tĩnh ASSETS.' }, 503);
+          }
+          const body = await parseJsonBody<{ offset?: number; limit?: number }>(request);
+          const offset = Math.max(0, Number(body?.offset || 0));
+          const limit = Math.min(30, Math.max(1, Number(body?.limit || 20)));
+
+          const allKeys: string[] = [];
+          const seen = new Set<string>();
+          for (const item of HOMEPAGE_MEDIA_LIST) {
+            if (item.r2_key && !seen.has(item.r2_key)) {
+              seen.add(item.r2_key);
+              allKeys.push(item.r2_key);
+            }
+          }
+          for (const entry of IMAGE_MANIFEST) {
+            if (entry.r2_key && !seen.has(entry.r2_key)) {
+              seen.add(entry.r2_key);
+              allKeys.push(entry.r2_key);
+            }
+          }
+
+          const slice = allKeys.slice(offset, offset + limit);
+          let uploaded = 0;
+          let skipped = 0;
+          let failed = 0;
+
+          for (const key of slice) {
+            try {
+              const existing = await r2.get(key);
+              if (existing) {
+                skipped++;
+                continue;
+              }
+              const assetRes = await env.ASSETS.fetch(new Request(new URL(`/media/${key}`, request.url)));
+              const ct = (assetRes.headers.get('Content-Type') || '').toLowerCase();
+              if (!assetRes.ok || !ct.startsWith('image/')) {
+                failed++;
+                continue;
+              }
+              const buf = await assetRes.arrayBuffer();
+              await r2.put(key, buf, {
+                httpMetadata: { contentType: ct || inferImageContentType(key) },
+              });
+              uploaded++;
+            } catch {
+              failed++;
+            }
+          }
+
+          const nextOffset = offset + slice.length;
+          const done = nextOffset >= allKeys.length;
+          if (uploaded > 0) {
+            await recordAuditD1(
+              env,
+              currentAdmin,
+              'R2_SYNC_BUNDLED',
+              'media',
+              `${offset}-${nextOffset}`,
+              `Đồng bộ ${uploaded} ảnh lên R2 (bỏ qua ${skipped}, lỗi ${failed})`
+            );
+          }
+
+          return jsonResponse({
+            total: allKeys.length,
+            offset,
+            next_offset: nextOffset,
+            done,
+            uploaded,
+            skipped,
+            failed,
           });
         }
 
