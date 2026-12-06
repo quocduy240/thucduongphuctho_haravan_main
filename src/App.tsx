@@ -28,6 +28,7 @@ import type {
   StaticPage,
   CartItem,
   Customer,
+  AdminUser,
 } from './types/haravan';
 import { validateProductPromoRequirement } from './utils/commerceRules';
 import { HaravanApi } from './services/api';
@@ -72,9 +73,10 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>(() => HaravanApi.loadCart());
   const [customer, setCustomer] = useState<Customer | null>(null);
-  // Session tokens held exclusively in React memory (never localStorage)
+  // Session tokens & active admin profile held exclusively in React memory (never localStorage)
   const [_customerToken, setCustomerToken] = useState<string | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
 
   // Toast notification for adding to cart
   const [cartToast, setCartToast] = useState<string | null>(null);
@@ -217,7 +219,11 @@ export default function App() {
       return (
         <AdminPage
           adminToken={adminToken}
-          onSetAdminToken={setAdminToken}
+          adminUser={adminUser}
+          onSetAdminSession={(token, user) => {
+            setAdminToken(token);
+            setAdminUser(user);
+          }}
           collections={collections}
           onStorefrontRefresh={refreshStorefrontData}
           onNavigate={navigate}

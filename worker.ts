@@ -29,6 +29,14 @@ import {
   type HomepageMediaItem,
 } from './src/data/homepageMedia';
 import {
+  INITIAL_ADMIN_USERS,
+  SUPERADMIN_EMAIL,
+  normalizeVnPhone,
+  getRoleLabel,
+  sanitizeAdminUser,
+  type AdminUserRecord,
+} from './src/data/adminUsers';
+import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
@@ -48,6 +56,7 @@ import type {
   OrderItem,
   Lead,
   Customer,
+  AdminUser,
   PaymentMethod,
   FinancialStatus,
   FulfillmentStatus,
@@ -248,13 +257,112 @@ function inferImageContentType(key: string): string {
   return 'application/octet-stream';
 }
 
-async function verifyAdminBearer(request: Request, env: Env): Promise<boolean> {
+function extractBearerToken(request: Request): string | null {
   const auth = request.headers.get('Authorization') || '';
-  if (!auth.startsWith('Bearer ')) return false;
+  if (!auth.startsWith('Bearer ')) return null;
   const token = auth.slice('Bearer '.length).trim();
-  if (!token || token.length < 32) return false;
+  if (!token || token.length < 32) return null;
+  return token;
+}
+
+async function getAdminSession(request: Request, env: Env): Promise<AdminUser | null> {
+  const token = extractBearerToken(request);
+  if (!token) return null;
   const sessionVal = await env.KV.get(`admin_session:${token}`);
-  return sessionVal === 'active';
+  if (!sessionVal) return null;
+  try {
+    const parsed = JSON.parse(sessionVal) as AdminUser;
+    if (parsed && typeof parsed.id === 'number' && (parsed.role === 'superadmin' || parsed.role === 'admin')) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyGoogleAccessToken(
+  accessToken: string
+): Promise<{ email: string; name: string; picture: string | null } | null> {
+  if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) return null;
+  try {
+    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+      picture?: string;
+    };
+    if (!data.email || data.email_verified !== true) return null;
+    return {
+      email: data.email.trim().toLowerCase(),
+      name: (data.name || 'SuperAdmin').trim(),
+      picture: typeof data.picture === 'string' ? data.picture : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function loadAdminUsers(env: Env): Promise<AdminUserRecord[]> {
+  try {
+    const { results } = await env.DB.prepare(
+      'SELECT * FROM admin_users ORDER BY id ASC'
+    ).all<AdminUserRecord>();
+    if (results && results.length > 0) {
+      return results.map((u) => ({
+        ...u,
+        role_label: u.role_label || getRoleLabel(u.role),
+      }));
+    }
+  } catch {
+    // Table not migrated yet — fall back to deterministic PBKDF2 seed
+  }
+  return structuredClone(INITIAL_ADMIN_USERS);
+}
+
+async function ensureAdminUsersTable(env: Env): Promise<void> {
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS admin_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('superadmin', 'admin')),
+      role_label TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT UNIQUE,
+      auth_method TEXT NOT NULL CHECK (auth_method IN ('google', 'password')),
+      password_hash TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      avatar_url TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      last_login_at TEXT
+    )`
+  ).run();
+  const existing = await env.DB.prepare('SELECT COUNT(*) as cnt FROM admin_users').first<{ cnt: number }>();
+  if (!existing || Number(existing.cnt) === 0) {
+    for (const u of INITIAL_ADMIN_USERS) {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO admin_users (
+          id, full_name, role, role_label, email, phone, auth_method, password_hash, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          u.id,
+          u.full_name,
+          u.role,
+          u.role_label,
+          u.email,
+          u.phone,
+          u.auth_method,
+          u.password_hash,
+          u.is_active
+        )
+        .run();
+    }
+  }
 }
 
 async function generateVietQrSvg(orderCode: string, amount: number): Promise<string> {
@@ -1403,72 +1511,142 @@ export default {
       }
 
       // ======================================================================
-      // 5. ADMIN AUTH ENDPOINTS (Cloudflare Secret + KV Claim Fallback)
+      // 5. ADMIN AUTH ENDPOINTS (SuperAdmin Google Mail + Store Admin Email/Phone)
       // ======================================================================
 
       if (pathname === '/api/admin/auth/status' && method === 'GET') {
-        const envPasscode = (env.ADMIN_PASSCODE || '').trim();
-        const claimedHash = envPasscode ? null : await env.KV.get(ADMIN_CLAIMED_HASH_KEY);
         return jsonResponse({
-          configured: Boolean(envPasscode) || Boolean(claimedHash),
-          uses_env_passcode: Boolean(envPasscode),
+          configured: true,
+          uses_env_passcode: false,
+          google_enabled: true,
+          superadmin_email: SUPERADMIN_EMAIL,
+          methods: ['password', 'google'],
         });
       }
 
-      if (pathname === '/api/admin/auth/claim' && method === 'POST') {
-        const envPasscode = (env.ADMIN_PASSCODE || '').trim();
-        const existingClaim = await env.KV.get(ADMIN_CLAIMED_HASH_KEY);
-        if (envPasscode || existingClaim) {
+      if (pathname === '/api/admin/auth/google' && method === 'POST') {
+        const body = await parseJsonBody<{ access_token?: string }>(request);
+        if (!body?.access_token || typeof body.access_token !== 'string') {
+          return jsonResponse({ error: 'Thiếu mã xác thực Google.' }, 400);
+        }
+
+        const googleProfile = await verifyGoogleAccessToken(body.access_token.trim());
+        if (!googleProfile) {
           return jsonResponse(
-            { error: 'Mật khẩu quản trị đã được thiết lập. Vui lòng đăng nhập bằng mật khẩu hiện có.' },
+            { error: 'Không thể xác thực tài khoản Google. Vui lòng đăng nhập lại.' },
+            401
+          );
+        }
+
+        const adminUsers = await loadAdminUsers(env);
+        const matched = adminUsers.find(
+          (u) => u.email.toLowerCase() === googleProfile.email
+        );
+
+        if (!matched || (matched.auth_method !== 'google' && matched.role !== 'superadmin')) {
+          return jsonResponse(
+            {
+              error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập SuperAdmin.`,
+            },
             403
           );
         }
-        const body = await parseJsonBody<{ password?: string }>(request);
-        if (!body?.password || body.password.trim().length < 6) {
-          return jsonResponse({ error: 'Mật khẩu khởi tạo quản trị phải có từ 6 ký tự trở lên.' }, 400);
+
+        if (matched.is_active !== 1) {
+          return jsonResponse({ error: 'Tài khoản quản trị này đang bị tạm khóa.' }, 403);
         }
 
-        const hash = await hashPasswordPbkdf2(body.password.trim());
-        await env.KV.put(ADMIN_CLAIMED_HASH_KEY, hash);
+        const nowIso = new Date().toISOString();
+        try {
+          await env.DB.prepare(
+            'UPDATE admin_users SET last_login_at = ?, avatar_url = ? WHERE id = ?'
+          )
+            .bind(nowIso, googleProfile.picture, matched.id)
+            .run();
+        } catch {
+          // Ignore if table not yet created in D1
+        }
+
+        const sessionUser: AdminUser = sanitizeAdminUser({
+          ...matched,
+          full_name: matched.full_name || googleProfile.name,
+          avatar_url: googleProfile.picture || matched.avatar_url,
+          last_login_at: nowIso,
+        });
 
         const token = randomHex(32);
-        await env.KV.put(`admin_session:${token}`, 'active', {
+        await env.KV.put(`admin_session:${token}`, JSON.stringify(sessionUser), {
           expirationTtl: ADMIN_SESSION_TTL_SECONDS,
         });
-        return jsonResponse({ token }, 201);
+
+        return jsonResponse({ token, admin: sessionUser });
       }
 
       if (pathname === '/api/admin/auth/login' && method === 'POST') {
-        const body = await parseJsonBody<{ password?: string }>(request);
-        if (!body?.password) {
-          return jsonResponse({ error: 'Vui lòng nhập mật khẩu quản trị.' }, 400);
+        const body = await parseJsonBody<{ identifier?: string; password?: string }>(request);
+        const rawIdentifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';
+        const rawPassword = typeof body?.password === 'string' ? body.password : '';
+
+        if (!rawIdentifier || !rawPassword) {
+          return jsonResponse(
+            { error: 'Vui lòng nhập Email hoặc Số điện thoại và Mật khẩu.' },
+            400
+          );
         }
 
-        const envPasscode = (env.ADMIN_PASSCODE || '').trim();
-        let valid = false;
-        if (envPasscode) {
-          valid = verifyConstantTime(body.password.trim(), envPasscode);
-        } else {
-          const claimedHash = await env.KV.get(ADMIN_CLAIMED_HASH_KEY);
-          if (!claimedHash) {
-            return jsonResponse(
-              { error: 'Chưa thiết lập mật khẩu quản trị. Vui lòng khởi tạo mật khẩu lần đầu.' },
-              400
-            );
+        const normalizedEmail = rawIdentifier.toLowerCase();
+        const normalizedPhone = normalizeVnPhone(rawIdentifier);
+        const adminUsers = await loadAdminUsers(env);
+
+        const matched = adminUsers.find((u) => {
+          if (u.email.toLowerCase() === normalizedEmail) return true;
+          if (u.phone && normalizedPhone && normalizeVnPhone(u.phone) === normalizedPhone) {
+            return true;
           }
-          valid = await verifyPasswordPbkdf2(body.password.trim(), claimedHash);
+          return false;
+        });
+
+        if (!matched) {
+          return jsonResponse({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' }, 401);
         }
 
-        if (!valid) {
-          return jsonResponse({ error: 'Mật khẩu quản trị không chính xác.' }, 401);
+        if (matched.is_active !== 1) {
+          return jsonResponse({ error: 'Tài khoản quản trị này đang bị tạm khóa.' }, 403);
         }
+
+        if (matched.auth_method === 'google') {
+          return jsonResponse(
+            {
+              error:
+                'Tài khoản SuperAdmin chỉ đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
+            },
+            403
+          );
+        }
+
+        if (!matched.password_hash || !(await verifyPasswordPbkdf2(rawPassword, matched.password_hash))) {
+          return jsonResponse({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' }, 401);
+        }
+
+        const nowIso = new Date().toISOString();
+        try {
+          await env.DB.prepare('UPDATE admin_users SET last_login_at = ? WHERE id = ?')
+            .bind(nowIso, matched.id)
+            .run();
+        } catch {
+          // Ignore if table not yet created in D1
+        }
+
+        const sessionUser: AdminUser = sanitizeAdminUser({
+          ...matched,
+          last_login_at: nowIso,
+        });
 
         const token = randomHex(32);
-        await env.KV.put(`admin_session:${token}`, 'active', {
+        await env.KV.put(`admin_session:${token}`, JSON.stringify(sessionUser), {
           expirationTtl: ADMIN_SESSION_TTL_SECONDS,
         });
-        return jsonResponse({ token });
+        return jsonResponse({ token, admin: sessionUser });
       }
 
       // ======================================================================
@@ -1476,9 +1654,174 @@ export default {
       // ======================================================================
 
       if (pathname.startsWith('/api/admin/')) {
-        const isAuthorized = await verifyAdminBearer(request, env);
-        if (!isAuthorized) {
+        const currentAdmin = await getAdminSession(request, env);
+        if (!currentAdmin) {
           return jsonResponse({ error: 'Phiên đăng nhập quản trị không hợp lệ hoặc đã hết hạn.' }, 401);
+        }
+
+        // GET /api/admin/auth/me
+        if (pathname === '/api/admin/auth/me' && method === 'GET') {
+          return jsonResponse({ admin: currentAdmin });
+        }
+
+        // POST /api/admin/auth/logout
+        if (pathname === '/api/admin/auth/logout' && method === 'POST') {
+          const token = extractBearerToken(request);
+          if (token) {
+            await env.KV.delete(`admin_session:${token}`);
+          }
+          return jsonResponse({ ok: true });
+        }
+
+        // SuperAdmin-only: Manage Admin Accounts (/api/admin/users)
+        if (pathname === '/api/admin/users' && method === 'GET') {
+          if (currentAdmin.role !== 'superadmin') {
+            return jsonResponse(
+              { error: 'Chỉ SuperAdmin mới có quyền xem danh sách tài khoản quản trị.' },
+              403
+            );
+          }
+          const users = await loadAdminUsers(env);
+          return jsonResponse({ users: users.map(sanitizeAdminUser) });
+        }
+
+        if (pathname === '/api/admin/users' && method === 'POST') {
+          if (currentAdmin.role !== 'superadmin') {
+            return jsonResponse(
+              { error: 'Chỉ SuperAdmin mới có quyền tạo tài khoản quản trị mới.' },
+              403
+            );
+          }
+          const body = await parseJsonBody<{
+            full_name?: string;
+            email?: string;
+            phone?: string;
+            password?: string;
+          }>(request);
+
+          const fullName = typeof body?.full_name === 'string' ? body.full_name.trim() : '';
+          const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+          const phone = normalizeVnPhone(body?.phone);
+          const password = typeof body?.password === 'string' ? body.password : '';
+
+          if (!fullName) {
+            return jsonResponse({ error: 'Vui lòng nhập họ tên quản trị viên.' }, 400);
+          }
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return jsonResponse({ error: 'Vui lòng nhập địa chỉ email hợp lệ.' }, 400);
+          }
+          if (password.length < 8) {
+            return jsonResponse({ error: 'Mật khẩu tài khoản quản trị phải có ít nhất 8 ký tự.' }, 400);
+          }
+
+          await ensureAdminUsersTable(env);
+          const existing = await env.DB.prepare(
+            'SELECT id FROM admin_users WHERE LOWER(email) = ? OR (phone IS NOT NULL AND phone = ?)'
+          )
+            .bind(email, phone || '__NO_PHONE__')
+            .first<{ id: number }>();
+
+          if (existing) {
+            return jsonResponse({ error: 'Email hoặc số điện thoại này đã được sử dụng.' }, 409);
+          }
+
+          const passwordHash = await hashPasswordPbkdf2(password);
+          const roleLabel = getRoleLabel('admin');
+          const insertRes = await env.DB.prepare(
+            `INSERT INTO admin_users (full_name, role, role_label, email, phone, auth_method, password_hash, is_active)
+             VALUES (?, 'admin', ?, ?, ?, 'password', ?, 1)`
+          )
+            .bind(fullName, roleLabel, email, phone || null, passwordHash)
+            .run();
+
+          const created = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+            .bind(Number(insertRes.meta.last_row_id || 0))
+            .first<AdminUserRecord>();
+
+          return jsonResponse({ user: created ? sanitizeAdminUser(created) : null }, 201);
+        }
+
+        const adminUserIdMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+        if (adminUserIdMatch && method === 'PATCH') {
+          if (currentAdmin.role !== 'superadmin') {
+            return jsonResponse(
+              { error: 'Chỉ SuperAdmin mới có quyền chỉnh sửa tài khoản quản trị.' },
+              403
+            );
+          }
+          const targetId = Number(adminUserIdMatch[1]);
+          await ensureAdminUsersTable(env);
+          const target = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+            .bind(targetId)
+            .first<AdminUserRecord>();
+          if (!target) {
+            return jsonResponse({ error: 'Không tìm thấy tài khoản quản trị.' }, 404);
+          }
+
+          const body = (await parseJsonBody<{
+            full_name?: string;
+            phone?: string;
+            password?: string;
+            is_active?: boolean;
+          }>(request)) || {};
+
+          if (target.role === 'superadmin' && body.is_active === false) {
+            return jsonResponse({ error: 'Không thể khóa tài khoản SuperAdmin.' }, 400);
+          }
+
+          const nextName = body.full_name?.trim() || target.full_name;
+          const nextPhone =
+            body.phone !== undefined ? normalizeVnPhone(body.phone) || null : target.phone;
+          const nextActive =
+            body.is_active !== undefined ? (body.is_active ? 1 : 0) : target.is_active;
+
+          let nextHash = target.password_hash;
+          if (typeof body.password === 'string' && body.password.length > 0) {
+            if (target.auth_method === 'google') {
+              return jsonResponse(
+                { error: 'Tài khoản đăng nhập Google không sử dụng mật khẩu nội bộ.' },
+                400
+              );
+            }
+            if (body.password.length < 8) {
+              return jsonResponse({ error: 'Mật khẩu mới phải có ít nhất 8 ký tự.' }, 400);
+            }
+            nextHash = await hashPasswordPbkdf2(body.password);
+          }
+
+          await env.DB.prepare(
+            'UPDATE admin_users SET full_name = ?, phone = ?, password_hash = ?, is_active = ? WHERE id = ?'
+          )
+            .bind(nextName, nextPhone, nextHash, nextActive, targetId)
+            .run();
+
+          const updated = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+            .bind(targetId)
+            .first<AdminUserRecord>();
+
+          return jsonResponse({ user: updated ? sanitizeAdminUser(updated) : null });
+        }
+
+        if (adminUserIdMatch && method === 'DELETE') {
+          if (currentAdmin.role !== 'superadmin') {
+            return jsonResponse(
+              { error: 'Chỉ SuperAdmin mới có quyền xóa tài khoản quản trị.' },
+              403
+            );
+          }
+          const targetId = Number(adminUserIdMatch[1]);
+          await ensureAdminUsersTable(env);
+          const target = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+            .bind(targetId)
+            .first<AdminUserRecord>();
+          if (!target) {
+            return jsonResponse({ error: 'Không tìm thấy tài khoản quản trị.' }, 404);
+          }
+          if (target.role === 'superadmin' || target.id === currentAdmin.id) {
+            return jsonResponse({ error: 'Không thể xóa tài khoản SuperAdmin.' }, 400);
+          }
+          await env.DB.prepare('DELETE FROM admin_users WHERE id = ?').bind(targetId).run();
+          return jsonResponse({ deleted_id: targetId });
         }
 
         // GET /api/admin/products
@@ -1864,8 +2207,14 @@ export default {
           return jsonResponse({ key, public_url: `/media/${key}` }, 201);
         }
 
-        // GET /api/admin/cloudflare/blueprint
+        // GET /api/admin/cloudflare/blueprint (SuperAdmin only)
         if (pathname === '/api/admin/cloudflare/blueprint' && method === 'GET') {
+          if (currentAdmin.role !== 'superadmin') {
+            return jsonResponse(
+              { error: 'Chỉ SuperAdmin mới có quyền xem thông tin hạ tầng Cloudflare.' },
+              403
+            );
+          }
           const [allProducts, allOrders] = await Promise.all([
             loadHydratedProducts(env, false),
             loadHydratedOrders(env),
@@ -1896,7 +2245,7 @@ export default {
               binding: 'DB',
               database_name: 'thucduongphuctho-haravanbackup-db',
               database_id: '41721ef3-7398-4204-9ada-43ee8e3bc049',
-              tables_count: 14,
+              tables_count: 15,
             },
             kv: {
               binding: 'KV',

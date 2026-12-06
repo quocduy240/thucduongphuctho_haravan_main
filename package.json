@@ -14,6 +14,7 @@
     "cf:migrate:remote": "npx wrangler d1 migrations apply thucduongphuctho-haravanbackup-db --remote",
     "cf:d1:catalog": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0001_haravan_catalog_schema.sql && npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0002_seed_products_and_images.sql",
     "cf:d1:homepage": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0003_homepage_media_schema_and_seed.sql",
+    "cf:d1:admins": "npx wrangler d1 execute thucduongphuctho-haravanbackup-db --remote --file=./d1/0004_admin_users_rbac.sql",
     "cf:dev": "npm run build && npx wrangler dev",
     "cf:deploy": "npm run build && npx wrangler deploy"
   },
@@ -21,13 +22,14 @@
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "firebase": "^13.4.0",
     "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0",
-    "express": "^4.21.2",
-    "dotenv": "^17.2.3",
-    "motion": "^12.23.24"
+    "vite": "^8.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

@@ -9,6 +9,7 @@ import type {
   Lead,
   Customer,
   CustomerAddress,
+  AdminUser,
   PaymentMethod,
 } from '../types/haravan';
 import {
@@ -291,22 +292,92 @@ export const HaravanApi = {
     });
   },
 
-  // Admin Portal API (uses in-memory Bearer token)
-  async getAdminAuthStatus(): Promise<{ configured: boolean; uses_env_passcode: boolean }> {
+  // Admin Portal API (uses in-memory Bearer token — SuperAdmin Google + Store Admin Email/Phone)
+  async getAdminAuthStatus(): Promise<{
+    configured: boolean;
+    uses_env_passcode?: boolean;
+    google_enabled?: boolean;
+    superadmin_email?: string;
+    methods?: string[];
+  }> {
     return fetchJson('/api/admin/auth/status');
   },
 
-  async claimAdminPassword(password: string): Promise<{ token: string }> {
-    return fetchJson('/api/admin/auth/claim', {
+  async loginAdmin(
+    identifier: string,
+    password: string
+  ): Promise<{ token: string; admin: AdminUser }> {
+    return fetchJson('/api/admin/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ identifier, password }),
     });
   },
 
-  async loginAdmin(password: string): Promise<{ token: string }> {
-    return fetchJson('/api/admin/auth/login', {
+  async loginAdminWithGoogle(
+    accessToken: string
+  ): Promise<{ token: string; admin: AdminUser }> {
+    return fetchJson('/api/admin/auth/google', {
       method: 'POST',
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ access_token: accessToken }),
+    });
+  },
+
+  async getAdminMe(token: string): Promise<{ admin: AdminUser }> {
+    return fetchJson('/api/admin/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async logoutAdmin(token: string): Promise<{ ok: boolean }> {
+    return fetchJson('/api/admin/auth/logout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminUsers(token: string): Promise<{ users: AdminUser[] }> {
+    return fetchJson('/api/admin/users', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createAdminUser(
+    token: string,
+    payload: {
+      full_name: string;
+      email: string;
+      phone?: string;
+      password: string;
+    }
+  ): Promise<{ user: AdminUser }> {
+    return fetchJson('/api/admin/users', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminUser(
+    token: string,
+    id: number,
+    payload: {
+      full_name?: string;
+      phone?: string;
+      password?: string;
+      is_active?: boolean;
+    }
+  ): Promise<{ user: AdminUser }> {
+    return fetchJson(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdminUser(token: string, id: number): Promise<{ deleted_id: number }> {
+    return fetchJson(`/api/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
     });
   },
 

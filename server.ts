@@ -26,6 +26,14 @@ import {
   applyHomepageMedia,
 } from './src/data/homepageMedia';
 import {
+  INITIAL_ADMIN_USERS,
+  SUPERADMIN_EMAIL,
+  normalizeVnPhone,
+  getRoleLabel,
+  sanitizeAdminUser,
+  type AdminUserRecord,
+} from './src/data/adminUsers';
+import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
@@ -43,6 +51,7 @@ import type {
   OrderItem,
   Lead,
   Customer,
+  AdminUser,
   PaymentMethod,
   FinancialStatus,
   FulfillmentStatus,
@@ -69,15 +78,13 @@ let pages: StaticPage[] = structuredClone(INITIAL_PAGES);
 let orders: Order[] = structuredClone(INITIAL_ORDERS);
 let leads: Lead[] = structuredClone(INITIAL_LEADS);
 let customers: Customer[] = structuredClone(INITIAL_CUSTOMERS);
+let adminUsers: AdminUserRecord[] = structuredClone(INITIAL_ADMIN_USERS);
 
 // Customer passwords map: customerId -> "salt:hash"
 const customerPasswordHashes = new Map<number, string>();
 // Active tokens in server memory (never hardcoded)
 const activeCustomerTokens = new Map<string, number>();
-const activeAdminTokens = new Set<string>();
-
-// Admin credential state: backed by process.env.ADMIN_PASSCODE or one-time claimed scrypt hash
-let claimedAdminPasswordHash: string | null = null;
+const activeAdminSessions = new Map<string, AdminUser>();
 
 function hashPasswordScrypt(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -94,11 +101,46 @@ function verifyPasswordScrypt(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
 }
 
-function verifyEnvPasscode(input: string, envSecret: string): boolean {
-  const a = Buffer.from(input, 'utf8');
-  const b = Buffer.from(envSecret, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+function hashPasswordPbkdf2(password: string): string {
+  const salt = crypto.randomBytes(16);
+  const derived = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256');
+  return `pbkdf2:${salt.toString('hex')}:${derived.toString('hex')}`;
+}
+
+function verifyPasswordPbkdf2(password: string, stored: string): boolean {
+  const parts = stored.split(':');
+  if (parts.length !== 3 || parts[0] !== 'pbkdf2') return false;
+  const saltBuf = Buffer.from(parts[1], 'hex');
+  const keyBuf = Buffer.from(parts[2], 'hex');
+  if (saltBuf.length !== 16 || keyBuf.length !== 32) return false;
+  const derivedBuf = crypto.pbkdf2Sync(password, saltBuf, 100000, 32, 'sha256');
+  return crypto.timingSafeEqual(keyBuf, derivedBuf);
+}
+
+async function verifyGoogleAccessToken(
+  accessToken: string
+): Promise<{ email: string; name: string; picture: string | null } | null> {
+  if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) return null;
+  try {
+    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+      picture?: string;
+    };
+    if (!data.email || data.email_verified !== true) return null;
+    return {
+      email: data.email.trim().toLowerCase(),
+      name: (data.name || 'SuperAdmin').trim(),
+      picture: typeof data.picture === 'string' ? data.picture : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 function generateVietQrSvg(orderCode: string, amount: number): string {
@@ -139,15 +181,31 @@ function generateVietQrSvg(orderCode: string, amount: number): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+interface AdminAuthedRequest extends Request {
+  adminUser?: AdminUser;
+  adminToken?: string;
+}
+
+function requireAdminAuth(req: AdminAuthedRequest, res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization || '';
   if (!authHeader.startsWith('Bearer ')) {
     res.status(401).json({ error: 'Yêu cầu xác thực quản trị viên (Missing Bearer token).' });
     return;
   }
   const token = authHeader.slice('Bearer '.length).trim();
-  if (!token || !activeAdminTokens.has(token)) {
+  const session = token ? activeAdminSessions.get(token) : undefined;
+  if (!token || !session) {
     res.status(401).json({ error: 'Phiên đăng nhập quản trị không hợp lệ hoặc đã hết hạn.' });
+    return;
+  }
+  req.adminUser = session;
+  req.adminToken = token;
+  next();
+}
+
+function requireSuperAdmin(req: AdminAuthedRequest, res: Response, next: NextFunction): void {
+  if (!req.adminUser || req.adminUser.role !== 'superadmin') {
+    res.status(403).json({ error: 'Chỉ SuperAdmin mới có quyền thực hiện thao tác này.' });
     return;
   }
   next();
@@ -689,65 +747,220 @@ async function startServer() {
   });
 
   // ==========================================================================
-  // 3. HARAVAN ADMIN PORTAL AUTH & MANAGEMENT ENDPOINTS
+  // 3. HARAVAN ADMIN PORTAL AUTH & RBAC MANAGEMENT ENDPOINTS
   // ==========================================================================
 
   app.get('/api/admin/auth/status', (_req: Request, res: Response) => {
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-    const isConfigured = Boolean(envPasscode) || Boolean(claimedAdminPasswordHash);
     res.json({
-      configured: isConfigured,
-      uses_env_passcode: Boolean(envPasscode),
+      configured: true,
+      uses_env_passcode: false,
+      google_enabled: true,
+      superadmin_email: SUPERADMIN_EMAIL,
+      methods: ['password', 'google'],
     });
   });
 
-  app.post('/api/admin/auth/claim', (req: Request, res: Response) => {
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-    if (envPasscode || claimedAdminPasswordHash) {
+  app.post('/api/admin/auth/google', async (req: Request, res: Response) => {
+    const { access_token } = req.body || {};
+    if (!access_token || typeof access_token !== 'string') {
+      res.status(400).json({ error: 'Thiếu mã xác thực Google.' });
+      return;
+    }
+
+    const googleProfile = await verifyGoogleAccessToken(access_token.trim());
+    if (!googleProfile) {
+      res.status(401).json({ error: 'Không thể xác thực tài khoản Google. Vui lòng đăng nhập lại.' });
+      return;
+    }
+
+    const matched = adminUsers.find((u) => u.email.toLowerCase() === googleProfile.email);
+    if (!matched || (matched.auth_method !== 'google' && matched.role !== 'superadmin')) {
       res.status(403).json({
-        error: 'Mật khẩu quản trị đã được thiết lập. Vui lòng đăng nhập bằng mật khẩu hiện có.',
+        error: `Tài khoản Google (${googleProfile.email}) không có quyền đăng nhập SuperAdmin.`,
       });
       return;
     }
-    const { password } = req.body || {};
-    if (!password || typeof password !== 'string' || password.trim().length < 6) {
-      res.status(400).json({ error: 'Mật khẩu khởi tạo quản trị phải có từ 6 ký tự trở lên.' });
+
+    if (matched.is_active !== 1) {
+      res.status(403).json({ error: 'Tài khoản quản trị này đang bị tạm khóa.' });
       return;
     }
-    claimedAdminPasswordHash = hashPasswordScrypt(password.trim());
+
+    matched.last_login_at = new Date().toISOString();
+    if (googleProfile.picture) {
+      matched.avatar_url = googleProfile.picture;
+    }
+
+    const sessionUser = sanitizeAdminUser(matched);
     const token = crypto.randomBytes(32).toString('hex');
-    activeAdminTokens.add(token);
-    res.status(201).json({ token });
+    activeAdminSessions.set(token, sessionUser);
+    res.json({ token, admin: sessionUser });
   });
 
   app.post('/api/admin/auth/login', (req: Request, res: Response) => {
-    const { password } = req.body || {};
-    if (!password || typeof password !== 'string') {
-      res.status(400).json({ error: 'Vui lòng nhập mật khẩu quản trị.' });
+    const { identifier, password } = req.body || {};
+    const rawIdentifier = typeof identifier === 'string' ? identifier.trim() : '';
+    const rawPassword = typeof password === 'string' ? password : '';
+
+    if (!rawIdentifier || !rawPassword) {
+      res.status(400).json({ error: 'Vui lòng nhập Email hoặc Số điện thoại và Mật khẩu.' });
       return;
     }
 
-    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
-    let valid = false;
-    if (envPasscode) {
-      valid = verifyEnvPasscode(password.trim(), envPasscode);
-    } else if (claimedAdminPasswordHash) {
-      valid = verifyPasswordScrypt(password.trim(), claimedAdminPasswordHash);
-    } else {
-      res.status(400).json({
-        error: 'Chưa thiết lập mật khẩu quản trị. Vui lòng khởi tạo mật khẩu lần đầu.',
+    const normalizedEmail = rawIdentifier.toLowerCase();
+    const normalizedPhone = normalizeVnPhone(rawIdentifier);
+
+    const matched = adminUsers.find((u) => {
+      if (u.email.toLowerCase() === normalizedEmail) return true;
+      if (u.phone && normalizedPhone && normalizeVnPhone(u.phone) === normalizedPhone) {
+        return true;
+      }
+      return false;
+    });
+
+    if (!matched) {
+      res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
+      return;
+    }
+
+    if (matched.is_active !== 1) {
+      res.status(403).json({ error: 'Tài khoản quản trị này đang bị tạm khóa.' });
+      return;
+    }
+
+    if (matched.auth_method === 'google') {
+      res.status(403).json({
+        error:
+          'Tài khoản SuperAdmin chỉ đăng nhập qua Google Mail. Vui lòng nhấn "Đăng nhập bằng Google".',
       });
       return;
     }
 
-    if (!valid) {
-      res.status(401).json({ error: 'Mật khẩu quản trị không chính xác.' });
+    if (!matched.password_hash || !verifyPasswordPbkdf2(rawPassword, matched.password_hash)) {
+      res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
       return;
     }
 
+    matched.last_login_at = new Date().toISOString();
+    const sessionUser = sanitizeAdminUser(matched);
     const token = crypto.randomBytes(32).toString('hex');
-    activeAdminTokens.add(token);
-    res.json({ token });
+    activeAdminSessions.set(token, sessionUser);
+    res.json({ token, admin: sessionUser });
+  });
+
+  app.get('/api/admin/auth/me', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
+    res.json({ admin: req.adminUser });
+  });
+
+  app.post('/api/admin/auth/logout', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
+    if (req.adminToken) {
+      activeAdminSessions.delete(req.adminToken);
+    }
+    res.json({ ok: true });
+  });
+
+  // SuperAdmin-only Admin Account Management
+  app.get('/api/admin/users', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {
+    res.json({ users: adminUsers.map(sanitizeAdminUser) });
+  });
+
+  app.post('/api/admin/users', requireAdminAuth, requireSuperAdmin, (req: Request, res: Response) => {
+    const { full_name, email, phone, password } = req.body || {};
+    const cleanName = typeof full_name === 'string' ? full_name.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanPhone = normalizeVnPhone(phone);
+    const rawPassword = typeof password === 'string' ? password : '';
+
+    if (!cleanName) {
+      res.status(400).json({ error: 'Vui lòng nhập họ tên quản trị viên.' });
+      return;
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Vui lòng nhập địa chỉ email hợp lệ.' });
+      return;
+    }
+    if (rawPassword.length < 8) {
+      res.status(400).json({ error: 'Mật khẩu tài khoản quản trị phải có ít nhất 8 ký tự.' });
+      return;
+    }
+    if (
+      adminUsers.some(
+        (u) =>
+          u.email.toLowerCase() === cleanEmail ||
+          (cleanPhone && u.phone && normalizeVnPhone(u.phone) === cleanPhone)
+      )
+    ) {
+      res.status(409).json({ error: 'Email hoặc số điện thoại này đã được sử dụng.' });
+      return;
+    }
+
+    const nextId = adminUsers.length > 0 ? Math.max(...adminUsers.map((u) => u.id)) + 1 : 1;
+    const newRecord: AdminUserRecord = {
+      id: nextId,
+      full_name: cleanName,
+      role: 'admin',
+      role_label: getRoleLabel('admin'),
+      email: cleanEmail,
+      phone: cleanPhone || null,
+      auth_method: 'password',
+      password_hash: hashPasswordPbkdf2(rawPassword),
+      is_active: 1,
+      avatar_url: null,
+      created_at: new Date().toISOString(),
+      last_login_at: null,
+    };
+    adminUsers.push(newRecord);
+    res.status(201).json({ user: sanitizeAdminUser(newRecord) });
+  });
+
+  app.patch('/api/admin/users/:id', requireAdminAuth, requireSuperAdmin, (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const target = adminUsers.find((u) => u.id === id);
+    if (!target) {
+      res.status(404).json({ error: 'Không tìm thấy tài khoản quản trị.' });
+      return;
+    }
+    const { full_name, phone, password, is_active } = req.body || {};
+    if (target.role === 'superadmin' && is_active === false) {
+      res.status(400).json({ error: 'Không thể khóa tài khoản SuperAdmin.' });
+      return;
+    }
+    if (typeof full_name === 'string' && full_name.trim()) {
+      target.full_name = full_name.trim();
+    }
+    if (phone !== undefined) {
+      target.phone = normalizeVnPhone(phone) || null;
+    }
+    if (is_active !== undefined) {
+      target.is_active = is_active ? 1 : 0;
+    }
+    if (typeof password === 'string' && password.length > 0) {
+      if (target.auth_method === 'google') {
+        res.status(400).json({ error: 'Tài khoản đăng nhập Google không sử dụng mật khẩu nội bộ.' });
+        return;
+      }
+      if (password.length < 8) {
+        res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 8 ký tự.' });
+        return;
+      }
+      target.password_hash = hashPasswordPbkdf2(password);
+    }
+    res.json({ user: sanitizeAdminUser(target) });
+  });
+
+  app.delete('/api/admin/users/:id', requireAdminAuth, requireSuperAdmin, (req: AdminAuthedRequest, res: Response) => {
+    const id = Number(req.params.id);
+    const idx = adminUsers.findIndex((u) => u.id === id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy tài khoản quản trị.' });
+      return;
+    }
+    if (adminUsers[idx].role === 'superadmin' || adminUsers[idx].id === req.adminUser?.id) {
+      res.status(400).json({ error: 'Không thể xóa tài khoản SuperAdmin.' });
+      return;
+    }
+    adminUsers.splice(idx, 1);
+    res.json({ deleted_id: id });
   });
 
   // Protected Admin Routes
@@ -1036,8 +1249,8 @@ async function startServer() {
     res.json({ settings: storeSettings });
   });
 
-  // Admin Cloudflare Infrastructure & Live D1 SQL Export
-  app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, (_req: Request, res: Response) => {
+  // Admin Cloudflare Infrastructure & Live D1 SQL Export (SuperAdmin only)
+  app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {
     const escSql = (val: string | null | undefined) =>
       val === null || val === undefined ? 'NULL' : `'${String(val).replace(/'/g, "''")}'`;
 
@@ -1064,7 +1277,7 @@ async function startServer() {
         binding: 'DB',
         database_name: 'thucduongphuctho-haravanbackup-db',
         database_id: '41721ef3-7398-4204-9ada-43ee8e3bc049',
-        tables_count: 14,
+        tables_count: 15,
       },
       kv: {
         binding: 'KV',

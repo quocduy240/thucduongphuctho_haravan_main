@@ -16,6 +16,12 @@ import {
   Database,
   HardDrive,
   Zap,
+  UserCog,
+  Mail,
+  Phone,
+  Eye,
+  EyeOff,
+  KeyRound,
 } from 'lucide-react';
 import type {
   Product,
@@ -24,13 +30,19 @@ import type {
   Lead,
   StoreSettings,
   Collection,
+  AdminUser,
 } from '../types/haravan';
 import { formatVND } from '../utils/commerceRules';
 import { HaravanApi } from '../services/api';
+import {
+  signInSuperAdminWithGoogle,
+  logoutGoogleAccount,
+} from '../services/googleAuth';
 
 interface AdminPageProps {
   adminToken: string | null;
-  onSetAdminToken: (token: string | null) => void;
+  adminUser: AdminUser | null;
+  onSetAdminSession: (token: string | null, user: AdminUser | null) => void;
   collections: Collection[];
   onStorefrontRefresh: () => Promise<void>;
   onNavigate: (path: string) => void;
@@ -38,22 +50,24 @@ interface AdminPageProps {
 
 export const AdminPage: React.FC<AdminPageProps> = ({
   adminToken,
-  onSetAdminToken,
+  adminUser,
+  onSetAdminSession,
   collections,
   onStorefrontRefresh,
   onNavigate,
 }) => {
-  const [authStatus, setAuthStatus] = useState<{
-    configured: boolean;
-    uses_env_passcode: boolean;
-  } | null>(null);
+  const [identifierInput, setIdentifierInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const [activeTab, setActiveTab] = useState<
-    'products' | 'orders' | 'promotions' | 'leads' | 'settings' | 'cloudflare'
+    'products' | 'orders' | 'promotions' | 'leads' | 'settings' | 'admins' | 'cloudflare'
   >('products');
+
+  const isSuperAdmin = adminUser?.role === 'superadmin';
 
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -87,59 +101,96 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [newPromoDiscount, setNewPromoDiscount] = useState('10');
   const [newPromoMinOrder, setNewPromoMinOrder] = useState('200000');
 
-  useEffect(() => {
-    HaravanApi.getAdminAuthStatus()
-      .then((st) => setAuthStatus(st))
-      .catch(() => setAuthStatus({ configured: false, uses_env_passcode: false }));
-  }, []);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [newAdminName, setNewAdminName] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminPhone, setNewAdminPhone] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [resetPwdUserId, setResetPwdUserId] = useState<number | null>(null);
+  const [resetPwdValue, setResetPwdValue] = useState('');
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<number | null>(null);
 
-  const loadAdminData = async (token: string) => {
+  const loadAdminData = async (token: string, role?: AdminUser['role']) => {
     try {
-      const [prodRes, ordRes, promoRes, leadRes, cfRes] = await Promise.all([
+      const [prodRes, ordRes, promoRes, leadRes] = await Promise.all([
         HaravanApi.getAdminProducts(token),
         HaravanApi.getAdminOrders(token),
         HaravanApi.getAdminPromotions(token),
         HaravanApi.getAdminLeads(token),
-        HaravanApi.getCloudflareBlueprint(token),
       ]);
       setProducts(prodRes.products);
       setOrders(ordRes.orders);
       setPromotions(promoRes.promotions);
       setLeads(leadRes.leads);
-      setCfBlueprint(cfRes);
+
+      if (role === 'superadmin') {
+        const [usersRes, cfRes] = await Promise.all([
+          HaravanApi.getAdminUsers(token),
+          HaravanApi.getCloudflareBlueprint(token),
+        ]);
+        setAdminUsers(usersRes.users);
+        setCfBlueprint(cfRes);
+      } else {
+        setAdminUsers([]);
+        setCfBlueprint(null);
+      }
 
       const homeData = await HaravanApi.getHomeData();
       setSettings(homeData.settings);
     } catch {
-      onSetAdminToken(null);
+      onSetAdminSession(null, null);
     }
   };
 
   useEffect(() => {
-    if (adminToken) {
-      loadAdminData(adminToken);
+    if (adminToken && adminUser) {
+      loadAdminData(adminToken, adminUser.role);
     }
-  }, [adminToken]);
+  }, [adminToken, adminUser?.id, adminUser?.role]);
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+  const handlePasswordLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
     setAuthLoading(true);
     try {
-      if (authStatus && !authStatus.configured) {
-        const res = await HaravanApi.claimAdminPassword(passwordInput);
-        setAuthStatus({ configured: true, uses_env_passcode: false });
-        onSetAdminToken(res.token);
-      } else {
-        const res = await HaravanApi.loginAdmin(passwordInput);
-        onSetAdminToken(res.token);
-      }
+      const res = await HaravanApi.loginAdmin(identifierInput.trim(), passwordInput);
+      setIdentifierInput('');
       setPasswordInput('');
+      setActiveTab('products');
+      onSetAdminSession(res.token, res.admin);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Xác thực thất bại.');
     } finally {
       setAuthLoading(false);
     }
+  };
+
+  const handleGoogleSuperAdminLogin = async () => {
+    setAuthError(null);
+    setGoogleLoading(true);
+    try {
+      const { accessToken } = await signInSuperAdminWithGoogle();
+      const res = await HaravanApi.loginAdminWithGoogle(accessToken);
+      setActiveTab('products');
+      onSetAdminSession(res.token, res.admin);
+    } catch (err) {
+      await logoutGoogleAccount();
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể đăng nhập bằng Google. Vui lòng kiểm tra tài khoản SuperAdmin.'
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (adminToken) {
+      await HaravanApi.logoutAdmin(adminToken).catch(() => null);
+    }
+    await logoutGoogleAccount();
+    onSetAdminSession(null, null);
   };
 
   const notify = (msg: string) => {
@@ -165,7 +216,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       });
       setNewProdTitle('');
       setShowNewProductForm(false);
-      await loadAdminData(adminToken);
+      await loadAdminData(adminToken, adminUser?.role);
       await onStorefrontRefresh();
       notify('Đã thêm sản phẩm mới vào hệ thống Haravan!');
     } catch (err) {
@@ -185,7 +236,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       inventory_quantity: newInventory,
       has_gift_promo: hasGiftPromo,
     });
-    await loadAdminData(adminToken);
+    await loadAdminData(adminToken, adminUser?.role);
     await onStorefrontRefresh();
     notify(`Đã cập nhật "${product.title}"`);
   };
@@ -193,7 +244,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleDeleteProduct = async (id: number, title: string) => {
     if (!adminToken) return;
     await HaravanApi.deleteAdminProduct(adminToken, id);
-    await loadAdminData(adminToken);
+    await loadAdminData(adminToken, adminUser?.role);
     await onStorefrontRefresh();
     notify(`Đã xóa sản phẩm "${title}"`);
   };
@@ -209,7 +260,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   ) => {
     if (!adminToken) return;
     await HaravanApi.updateAdminOrder(adminToken, orderId, updates);
-    await loadAdminData(adminToken);
+    await loadAdminData(adminToken, adminUser?.role);
     notify('Đã cập nhật trạng thái đơn hàng & vận đơn!');
   };
 
@@ -226,7 +277,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     });
     setNewPromoName('');
     setNewPromoCode('');
-    await loadAdminData(adminToken);
+    await loadAdminData(adminToken, adminUser?.role);
     await onStorefrontRefresh();
     notify('Đã tạo chương trình khuyến mãi mới!');
   };
@@ -239,11 +290,72 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     notify('Đã lưu cấu hình giao diện & thông tin cửa hàng!');
   };
 
-  if (!adminToken) {
-    const isFirstRunSetup = authStatus && !authStatus.configured;
+  const handleCreateAdminUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminToken || !isSuperAdmin) return;
+    try {
+      await HaravanApi.createAdminUser(adminToken, {
+        full_name: newAdminName.trim(),
+        email: newAdminEmail.trim(),
+        phone: newAdminPhone.trim() || undefined,
+        password: newAdminPassword,
+      });
+      setNewAdminName('');
+      setNewAdminEmail('');
+      setNewAdminPhone('');
+      setNewAdminPassword('');
+      await loadAdminData(adminToken, adminUser?.role);
+      notify('Đã tạo tài khoản Quản lý cửa hàng mới!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể tạo tài khoản quản trị.');
+    }
+  };
+
+  const handleToggleAdminUserActive = async (target: AdminUser) => {
+    if (!adminToken || !isSuperAdmin) return;
+    try {
+      await HaravanApi.updateAdminUser(adminToken, target.id, {
+        is_active: target.is_active !== 1,
+      });
+      await loadAdminData(adminToken, adminUser?.role);
+      notify(
+        target.is_active === 1
+          ? `Đã tạm khóa tài khoản ${target.full_name}.`
+          : `Đã kích hoạt lại tài khoản ${target.full_name}.`
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái tài khoản.');
+    }
+  };
+
+  const handleResetAdminPassword = async (targetId: number) => {
+    if (!adminToken || !isSuperAdmin) return;
+    try {
+      await HaravanApi.updateAdminUser(adminToken, targetId, { password: resetPwdValue });
+      setResetPwdUserId(null);
+      setResetPwdValue('');
+      notify('Đã đặt lại mật khẩu mới thành công!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể đặt lại mật khẩu.');
+    }
+  };
+
+  const handleDeleteAdminUser = async (target: AdminUser) => {
+    if (!adminToken || !isSuperAdmin) return;
+    try {
+      await HaravanApi.deleteAdminUser(adminToken, target.id);
+      setConfirmDeleteUserId(null);
+      await loadAdminData(adminToken, adminUser?.role);
+      notify(`Đã xóa tài khoản ${target.full_name}.`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể xóa tài khoản.');
+    }
+  };
+
+  if (!adminToken || !adminUser) {
     return (
-      <div className="min-h-[75vh] bg-[#F8F9FA] flex items-center justify-center px-4 py-12">
-        <div className="bg-white w-full max-w-[440px] border border-[#E5E5E5] shadow-lg p-7 space-y-5">
+      <div className="min-h-[80vh] bg-[#F8F9FA] flex items-center justify-center px-4 py-12">
+        <div className="bg-white w-full max-w-[460px] border border-[#E5E5E5] shadow-lg p-7 space-y-5">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 bg-[#00A63F] text-white flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" />
@@ -253,17 +365,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 HARAVAN COMMERCE CORE
               </p>
               <h1 className="text-lg font-extrabold text-[#1E3A5F]">
-                {isFirstRunSetup
-                  ? 'Khởi tạo mật khẩu Quản trị lần đầu'
-                  : 'Đăng nhập Quản trị Phúc Thọ'}
+                Đăng nhập Quản trị Phúc Thọ
               </h1>
             </div>
           </div>
 
           <p className="text-xs text-[#252A2B] leading-relaxed">
-            {isFirstRunSetup
-              ? 'Chưa có mật khẩu quản trị trên máy chủ. Vui lòng tạo mật khẩu quản trị viên (tối thiểu 6 ký tự) để bảo vệ trang quản lý sản phẩm, đơn hàng và khuyến mãi.'
-              : 'Nhập mật khẩu quản trị viên để truy cập hệ thống quản lý sản phẩm, đơn hàng, khuyến mãi và khách hàng.'}
+            Quản lý cửa hàng đăng nhập bằng <strong>Email hoặc Số điện thoại</strong> cùng mật khẩu.
+            Tài khoản <strong>SuperAdmin</strong> đăng nhập trực tiếp qua Google Mail.
           </p>
 
           {authError && (
@@ -272,38 +381,115 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </div>
           )}
 
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
+          {/* Store Admin Login (Email or Phone + Password) */}
+          <form onSubmit={handlePasswordLoginSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-identifier-input"
+                className="block text-xs font-bold uppercase text-[#1E3A5F] mb-1.5"
+              >
+                Email hoặc Số điện thoại *
+              </label>
+              <input
+                id="admin-identifier-input"
+                type="text"
+                required
+                autoComplete="username"
+                value={identifierInput}
+                onChange={(e) => setIdentifierInput(e.target.value)}
+                placeholder="VD: email@gmail.com hoặc 0767518592"
+                className="w-full h-10 px-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+              />
+            </div>
+
             <div>
               <label
                 htmlFor="admin-password-input"
                 className="block text-xs font-bold uppercase text-[#1E3A5F] mb-1.5"
               >
-                {isFirstRunSetup ? 'Tạo mật khẩu quản trị mới *' : 'Mật khẩu quản trị *'}
+                Mật khẩu *
               </label>
-              <input
-                id="admin-password-input"
-                type="password"
-                required
-                minLength={6}
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)..."
-                className="w-full h-10 px-3 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
-              />
+              <div className="relative">
+                <input
+                  id="admin-password-input"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Nhập mật khẩu quản lý cửa hàng..."
+                  className="w-full h-10 pl-3 pr-10 text-sm border border-[#E5E5E5] focus:outline-none focus:border-[#00A63F]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#666666] hover:text-[#1E3A5F] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={authLoading}
-              className="w-full py-3 bg-[#00A63F] hover:bg-[#008A34] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              disabled={authLoading || googleLoading}
+              className="w-full py-3 bg-[#00A63F] hover:bg-[#008A34] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
             >
-              {authLoading
-                ? 'ĐANG XÁC THỰC...'
-                : isFirstRunSetup
-                ? 'THIẾT LẬP & VÀO TRANG QUẢN TRỊ'
-                : 'ĐĂNG NHẬP QUẢN TRỊ'}
+              {authLoading ? 'ĐANG XÁC THỰC...' : 'ĐĂNG NHẬP QUẢN LÝ CỬA HÀNG'}
             </button>
           </form>
+
+          {/* Divider */}
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#E5E5E5]" />
+            <span className="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-[#939393]">
+              Hoặc SuperAdmin
+            </span>
+            <div className="flex-grow border-t border-[#E5E5E5]" />
+          </div>
+
+          {/* Official Google Sign-In Button for SuperAdmin */}
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={authLoading || googleLoading}
+              onClick={handleGoogleSuperAdminLogin}
+              className="w-full h-11 px-4 bg-white hover:bg-[#F8F9FA] disabled:opacity-60 border border-[#DADCE0] text-[#3C4043] text-sm font-semibold flex items-center justify-center gap-3 shadow-xs transition-colors cursor-pointer"
+            >
+              <svg
+                version="1.1"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 48 48"
+                className="w-5 h-5 shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                />
+                <path fill="none" d="M0 0h48v48H0z" />
+              </svg>
+              <span>
+                {googleLoading ? 'Đang kết nối Google Mail...' : 'Đăng nhập bằng Google (SuperAdmin)'}
+              </span>
+            </button>
+            <p className="text-[11px] text-center text-[#777777]">
+              Dành riêng cho tài khoản SuperAdmin được cấp quyền qua Google Mail.
+            </p>
+          </div>
 
           <div className="pt-3 border-t border-[#EDEDED] flex justify-between items-center">
             <button
@@ -314,7 +500,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Quay lại cửa hàng</span>
             </button>
-            <span className="text-[11px] text-[#939393]">Bảo mật Scrypt + Bearer Token</span>
+            <span className="text-[11px] text-[#939393]">PBKDF2-SHA256 &amp; Google Auth</span>
           </div>
         </div>
       </div>
@@ -327,13 +513,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       <div className="bg-[#1E3A5F] text-white py-4 px-4 md:px-6 border-b border-white/10">
         <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-6 h-6 text-[#00A63F]" />
+            <ShieldCheck className="w-6 h-6 text-[#00A63F] shrink-0" />
             <div>
-              <h1 className="text-base md:text-lg font-extrabold tracking-wide uppercase">
-                Haravan Admin Portal — Thực Dưỡng Phúc Thọ
-              </h1>
-              <p className="text-xs text-white/75">
-                Quản lý Sản phẩm · Đơn hàng · Khuyến mãi · Leads · Cấu hình Storefront
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base md:text-lg font-extrabold tracking-wide uppercase">
+                  Haravan Admin Portal — Thực Dưỡng Phúc Thọ
+                </h1>
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    isSuperAdmin
+                      ? 'bg-[#F59E0B] text-[#111827]'
+                      : 'bg-[#00A63F] text-white'
+                  }`}
+                >
+                  {isSuperAdmin ? 'SUPERADMIN' : 'ADMIN · QUẢN LÝ CỬA HÀNG'}
+                </span>
+              </div>
+              <p className="text-xs text-white/80 mt-0.5">
+                Đang đăng nhập: <strong>{adminUser.full_name}</strong> ({adminUser.email}
+                {adminUser.phone ? ` · ${adminUser.phone}` : ''})
               </p>
             </div>
           </div>
@@ -348,10 +546,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onSetAdminToken(null)}
-              className="px-3.5 py-1.5 bg-[#F94C43] text-white text-xs font-bold uppercase cursor-pointer whitespace-nowrap"
+              onClick={handleLogout}
+              className="px-3.5 py-1.5 bg-[#F94C43] hover:bg-[#DC2626] text-white text-xs font-bold uppercase cursor-pointer whitespace-nowrap"
             >
-              Đăng xuất Admin
+              Đăng xuất
             </button>
           </div>
         </div>
@@ -366,7 +564,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             { key: 'promotions', label: `Khuyến mãi (${promotions.length})`, icon: Tag },
             { key: 'leads', label: `Leads & Nhận tin (${leads.length})`, icon: Users },
             { key: 'settings', label: 'Cấu hình cửa hàng', icon: Settings },
-            { key: 'cloudflare', label: 'Hạ tầng Cloudflare (D1/KV/R2)', icon: Cloud },
+            ...(isSuperAdmin
+              ? [
+                  {
+                    key: 'admins',
+                    label: `Tài khoản quản trị (${adminUsers.length})`,
+                    icon: UserCog,
+                  },
+                  {
+                    key: 'cloudflare',
+                    label: 'Hạ tầng Cloudflare (D1/KV/R2)',
+                    icon: Cloud,
+                  },
+                ]
+              : []),
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -807,7 +1018,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         pr.id,
                         pr.is_active !== 1
                       );
-                      await loadAdminData(adminToken);
+                      await loadAdminData(adminToken, adminUser?.role);
                       await onStorefrontRefresh();
                     }}
                     className={`px-3 py-1 text-xs font-bold uppercase cursor-pointer ${
@@ -904,8 +1115,221 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </form>
         )}
 
-        {/* TAB 6: CLOUDFLARE INFRASTRUCTURE (D1 / KV / R2) */}
-        {activeTab === 'cloudflare' && cfBlueprint && (
+        {/* TAB 5B: SUPERADMIN — ADMIN ACCOUNTS MANAGEMENT */}
+        {activeTab === 'admins' && isSuperAdmin && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 bg-white border border-[#E5E5E5] p-5 space-y-3 h-fit">
+              <h2 className="text-sm font-bold uppercase text-[#1E3A5F] flex items-center gap-2">
+                <UserCog className="w-4 h-4 text-[#00A63F]" />
+                <span>Thêm Quản lý cửa hàng (Admin)</span>
+              </h2>
+              <form onSubmit={handleCreateAdminUser} className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-bold text-[#1E3A5F] mb-1">Họ tên *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newAdminName}
+                    onChange={(e) => setNewAdminName(e.target.value)}
+                    placeholder="VD: Mrs.Lan"
+                    className="w-full h-9 px-3 border border-[#E5E5E5]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#1E3A5F] mb-1">Email đăng nhập *</label>
+                  <input
+                    type="email"
+                    required
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="quanly@gmail.com"
+                    className="w-full h-9 px-3 border border-[#E5E5E5]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#1E3A5F] mb-1">
+                    Số điện thoại đăng nhập
+                  </label>
+                  <input
+                    type="tel"
+                    value={newAdminPhone}
+                    onChange={(e) => setNewAdminPhone(e.target.value)}
+                    placeholder="VD: 0901234567"
+                    className="w-full h-9 px-3 border border-[#E5E5E5]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#1E3A5F] mb-1">
+                    Mật khẩu (tối thiểu 8 ký tự) *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    placeholder="Nhập mật khẩu mạnh..."
+                    className="w-full h-9 px-3 border border-[#E5E5E5]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-[#00A63F] hover:bg-[#008A34] text-white font-bold uppercase cursor-pointer"
+                >
+                  Tạo tài khoản Admin
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-8 bg-white border border-[#E5E5E5] divide-y divide-[#EDEDED]">
+              <div className="p-4 bg-[#F8F9FA] flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase text-[#1E3A5F]">
+                  Danh sách tài khoản phân quyền ({adminUsers.length})
+                </h3>
+                <span className="text-[11px] text-[#666666]">
+                  Mật khẩu được mã hóa một chiều PBKDF2-SHA256
+                </span>
+              </div>
+
+              {adminUsers.map((acc) => (
+                <div key={acc.id} className="p-4 space-y-3 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[#939393]">#{acc.id}</span>
+                        <span className="text-sm font-extrabold text-[#1E3A5F]">
+                          {acc.full_name}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            acc.role === 'superadmin'
+                              ? 'bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]'
+                              : 'bg-[#E6F6EC] text-[#00A63F] border border-[#00A63F]'
+                          }`}
+                        >
+                          {acc.role_label}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            acc.is_active === 1
+                              ? 'bg-[#F0FDF4] text-[#15803D]'
+                              : 'bg-[#FEE2E2] text-[#B91C1C]'
+                          }`}
+                        >
+                          {acc.is_active === 1 ? 'Đang hoạt động' : 'Đã tạm khóa'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#555555]">
+                        <span className="inline-flex items-center gap-1">
+                          <Mail className="w-3.5 h-3.5 text-[#00A63F]" />
+                          <span>{acc.email}</span>
+                        </span>
+                        {acc.phone && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Phone className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                            <span>{acc.phone}</span>
+                          </span>
+                        )}
+                        <span className="text-[11px] text-[#777777]">
+                          Phương thức:{' '}
+                          <strong>
+                            {acc.auth_method === 'google'
+                              ? 'Google Mail'
+                              : 'Email / SĐT + Mật khẩu'}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+
+                    {acc.role !== 'superadmin' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetPwdUserId(resetPwdUserId === acc.id ? null : acc.id);
+                            setResetPwdValue('');
+                          }}
+                          className="px-2.5 py-1 border border-[#1E3A5F] text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                          <span>Đổi mật khẩu</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAdminUserActive(acc)}
+                          className="px-2.5 py-1 border border-[#E5E5E5] text-[#252A2B] hover:border-[#00A63F] font-bold cursor-pointer"
+                        >
+                          {acc.is_active === 1 ? 'Tạm khóa' : 'Mở khóa'}
+                        </button>
+                        {confirmDeleteUserId === acc.id ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAdminUser(acc)}
+                              className="px-2.5 py-1 bg-[#F94C43] text-white font-bold cursor-pointer"
+                            >
+                              Xác nhận xóa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteUserId(null)}
+                              className="px-2 py-1 border border-[#E5E5E5] text-[#555555] cursor-pointer"
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteUserId(acc.id)}
+                            aria-label={`Xóa tài khoản ${acc.full_name}`}
+                            className="p-1.5 text-[#939393] hover:text-[#F94C43] cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {resetPwdUserId === acc.id && (
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F0F0F0]">
+                      <input
+                        type="password"
+                        minLength={8}
+                        value={resetPwdValue}
+                        onChange={(e) => setResetPwdValue(e.target.value)}
+                        placeholder="Nhập mật khẩu mới (tối thiểu 8 ký tự)..."
+                        className="h-8 px-3 border border-[#E5E5E5] flex-1 min-w-[200px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleResetAdminPassword(acc.id)}
+                        className="px-3 py-1.5 bg-[#00A63F] text-white font-bold uppercase cursor-pointer"
+                      >
+                        Lưu mật khẩu
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetPwdUserId(null);
+                          setResetPwdValue('');
+                        }}
+                        className="px-3 py-1.5 border border-[#E5E5E5] text-[#555555] cursor-pointer"
+                      >
+                        Hủy
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: CLOUDFLARE INFRASTRUCTURE (D1 / KV / R2) — SUPERADMIN ONLY */}
+        {activeTab === 'cloudflare' && isSuperAdmin && cfBlueprint && (
           <div className="space-y-6">
             <div className="bg-white border border-[#E5E5E5] p-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#EDEDED] pb-4 mb-5">

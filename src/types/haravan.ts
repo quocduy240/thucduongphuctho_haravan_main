@@ -240,3 +240,21 @@ export interface CartItem {
   gift_min_quantity?: number;
   gift_description?: string;
 }
+
+export type AdminRole = 'superadmin' | 'admin';
+export type AdminAuthMethod = 'google' | 'password';
+
+export interface AdminUser {
+  id: number;
+  full_name: string;
+  role: AdminRole;
+  role_label: string;
+  email: string;
+  phone: string | null;
+  auth_method: AdminAuthMethod;
+  is_active: number;
+  avatar_url?: string | null;
+  created_at: string;
+  last_login_at?: string | null;
+}
+
