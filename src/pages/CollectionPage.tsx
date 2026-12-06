@@ -1,11 +1,24 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { SlidersHorizontal, X, RotateCcw, Clock } from 'lucide-react';
+import {
+  SlidersHorizontal,
+  X,
+  RotateCcw,
+  Clock,
+  BookOpen,
+  ShoppingCart,
+  ArrowRight,
+  Sparkles,
+} from 'lucide-react';
 import type { Collection, Product } from '../types/haravan';
 import {
   cleanNavCollections,
+  formatVND,
+  formatProductTitle,
   type PriceRangeKey,
   type SortOptionKey,
 } from '../utils/commerceRules';
+import { resolveProductImageSrc } from '../data/catalog';
+import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import {
   V2_HEALTH_GOALS,
   V2_HEALTH_GOAL_BY_SLUG,
@@ -28,6 +41,7 @@ interface CollectionPageProps {
   allProducts: Product[];
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
 }
 
 const PRICE_RANGES: { key: PriceRangeKey; label: string }[] = [
@@ -77,6 +91,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   allProducts,
   onNavigate,
   onRequestAddToCart,
+  onBatchAddToCart,
 }) => {
   const resolveInitialGoal = (): HealthGoalSlug | '' => {
     if (goalParam && V2_HEALTH_GOAL_BY_SLUG.has(goalParam as HealthGoalSlug)) {
@@ -115,6 +130,37 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   const activeGoalDef = selectedGoal ? V2_HEALTH_GOAL_BY_SLUG.get(selectedGoal) || null : null;
   const sidebarCollections = useMemo(() => cleanNavCollections(collections), [collections]);
   const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
+
+  // Step 1.2: Connect each Health Goal to a curated Landing Hub (flagship guide + 30-day combo)
+  const goalLandingHub = useMemo(() => {
+    if (!selectedGoal) return null;
+    const goalToArticleId: Record<HealthGoalSlug, number> = {
+      'kiem-soat-duong-huyet': 6,
+      'thanh-loc-duong-sinh': 7,
+      'ho-tro-tieu-hoa': 9,
+      'bua-sang-nhanh-3-phut': 19,
+      'thuan-chay-dam-thuc-vat': 16,
+      'bep-sach-khong-phu-gia': 4,
+    };
+    const article =
+      HEALTH_ARTICLES_20.find((a) => a.id === goalToArticleId[selectedGoal]) ||
+      HEALTH_ARTICLES_20[0];
+    const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
+    const comboProducts = article.combo_cta.product_handles
+      .map((h) => byHandle.get(h.toLowerCase()))
+      .filter((p): p is Product => Boolean(p))
+      .slice(0, 3);
+    const originalTotal = comboProducts.reduce((sum, p) => sum + (p.variants[0]?.price || 0), 0);
+    const discountedTotal =
+      comboProducts.length >= 2 ? Math.round(originalTotal * 0.92) : originalTotal;
+    return {
+      article,
+      comboProducts,
+      originalTotal,
+      discountedTotal,
+      savings: Math.max(0, originalTotal - discountedTotal),
+    };
+  }, [selectedGoal, allProducts]);
 
   // Core v2 filtering — prioritizes health_goal (is_primary DESC) + diet_tags + max_prep
   const filteredProducts = useMemo(() => {
@@ -421,6 +467,120 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
             {pageDescription}
           </p>
         </div>
+
+        {/* Step 1.2: Health Goal Landing Hub (Flagship Guide + 30-day Combo) */}
+        {goalLandingHub && activeGoalDef && (
+          <section
+            aria-label="Lộ trình và bài viết chuyên sâu theo mục tiêu"
+            className="bg-[#FAF7F2] border border-[#C89B3C]/60 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
+          >
+            {/* Left: Flagship Scientific Guide */}
+            <div className="lg:col-span-7 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <a
+                href={`/cam-nang-suc-khoe/${goalLandingHub.article.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/cam-nang-suc-khoe/${goalLandingHub.article.slug}`);
+                }}
+                className="w-full sm:w-44 aspect-[16/10] shrink-0 overflow-hidden border border-[#E5DEC9] bg-white block"
+              >
+                <img
+                  src={goalLandingHub.article.cover_image_url}
+                  alt={goalLandingHub.article.cover_image_alt}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+              <div className="space-y-1.5 min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8863B] inline-flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Lộ trình &amp; Bài viết chuyên sâu</span>
+                </p>
+                <h2 className="font-editorial text-base sm:text-lg font-bold text-[#2D4A3E] leading-snug">
+                  <a
+                    href={`/cam-nang-suc-khoe/${goalLandingHub.article.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/cam-nang-suc-khoe/${goalLandingHub.article.slug}`);
+                    }}
+                    className="hover:underline"
+                  >
+                    {goalLandingHub.article.title}
+                  </a>
+                </h2>
+                <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed line-clamp-2">
+                  {goalLandingHub.article.meta_description}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/cam-nang-suc-khoe/${goalLandingHub.article.slug}`)}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#2D4A3E] hover:text-[#B8863B] pt-0.5 cursor-pointer"
+                >
+                  <span>Xem thực đơn &amp; hướng dẫn chi tiết</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: 30-Day Combo Quick Action */}
+            {goalLandingHub.comboProducts.length > 0 && (
+              <div className="lg:col-span-5 bg-white border border-[#E5DEC9] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#2D4A3E] inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#B8863B]" />
+                    <span>{goalLandingHub.article.combo_cta.title}</span>
+                  </p>
+                  {goalLandingHub.savings > 0 && (
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 bg-[#FEF3C7] text-[#92400E]">
+                      COMBO8 -8%
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center -space-x-1 shrink-0">
+                    {goalLandingHub.comboProducts.map((p) => (
+                      <img
+                        key={p.id}
+                        src={resolveProductImageSrc(p.images[0])}
+                        alt={formatProductTitle(p.title)}
+                        className="w-9 h-9 object-contain bg-white border border-[#E5DEC9] p-0.5"
+                      />
+                    ))}
+                  </div>
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="font-bold text-[var(--color-accent)] tabular-nums">
+                      {formatVND(goalLandingHub.discountedTotal)}{' '}
+                      {goalLandingHub.savings > 0 && (
+                        <span className="text-[11px] font-normal text-[#6B7280] line-through">
+                          {formatVND(goalLandingHub.originalTotal)}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-[#52605A] truncate">
+                      {goalLandingHub.comboProducts.map((p) => formatProductTitle(p.title)).join(' + ')}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onBatchAddToCart(
+                      goalLandingHub.comboProducts.map((p) => ({ product: p, quantity: 1 })),
+                      goalLandingHub.comboProducts.length >= 2
+                    )
+                  }
+                  className="w-full min-h-[40px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                  <span>
+                    + Thêm Combo ({goalLandingHub.comboProducts.length} món · Giảm 8%)
+                  </span>
+                </button>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* 6 Health Goals Quick Bar (Mobile-first scrollable / desktop wrap) */}
         <div className="space-y-2.5">

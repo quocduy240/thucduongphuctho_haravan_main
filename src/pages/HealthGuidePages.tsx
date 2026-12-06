@@ -33,7 +33,15 @@ import {
   ArticleVerificationSeal,
   extractTocHeadings,
 } from '../components/HealthArticleComponents';
+import {
+  EditorialAuthorBox,
+  MealPlanLeadMagnet,
+  FiveNoLegalModal,
+  ConversionBadgePill,
+  buildContextualZaloUrl,
+} from '../components/HealthConversionWidgets';
 import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
+import { formatVND } from '../utils/commerceRules';
 
 const DISEASE_QUICK_CHIPS = [
   'Tiểu đường',
@@ -368,6 +376,7 @@ interface HealthArticleDetailPageProps {
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onBuyComboCheckout: (items: { product: Product; quantity: number }[]) => void;
 }
 
 export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = ({
@@ -376,6 +385,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
+  onBuyComboCheckout,
 }) => {
   const localArticle = useMemo(() => findHealthArticleBySlug(HEALTH_ARTICLES_20, slug), [slug]);
   const [article, setArticle] = useState<HealthArticleRecord | null>(localArticle);
@@ -383,7 +393,23 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
     localArticle ? getRelatedHealthArticles(HEALTH_ARTICLES_20, localArticle, 3) : []
   );
   const [refsOpen, setRefsOpen] = useState(false);
+  const [fiveNoOpen, setFiveNoOpen] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const [desktopStickyClosed, setDesktopStickyClosed] = useState(false);
   const articleContentRef = useRef<HTMLElement | null>(null);
+
+  // Show Sticky Conversion Bar once reader scrolls past 25% of article (below TOC)
+  useEffect(() => {
+    const onScroll = () => {
+      const docEl = document.documentElement;
+      const scrollable = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const ratio = window.scrollY / scrollable;
+      setShowStickyBar(ratio >= 0.22 || window.scrollY > 420);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [slug]);
 
   // Auto-append clean brand attribution when readers copy >= 40 chars from article content
   useEffect(() => {
@@ -438,6 +464,24 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
     () => (article ? extractTocHeadings(article.content_markdown) : []),
     [article]
   );
+
+  const stickyComboProducts = useMemo(() => {
+    if (!article) return [];
+    const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
+    return article.combo_cta.product_handles
+      .map((h) => byHandle.get(h.toLowerCase()))
+      .filter((p): p is Product => Boolean(p));
+  }, [article, allProducts]);
+
+  const stickyComboOriginal = stickyComboProducts.reduce(
+    (sum, p) => sum + (p.variants[0]?.price || 0),
+    0
+  );
+  const stickyComboDiscounted =
+    stickyComboProducts.length >= 2
+      ? Math.round(stickyComboOriginal * 0.92)
+      : stickyComboOriginal;
+  const contextualZaloUrl = article ? buildContextualZaloUrl(article.title) : 'https://zalo.me/0767518592';
 
   if (!article) {
     return (
@@ -532,6 +576,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
             >
               Cụm {article.cluster_id}: {article.cluster_name}
             </button>
+            <ConversionBadgePill onClick={() => setFiveNoOpen(true)} />
           </div>
 
           <h1 className="font-editorial text-2xl sm:text-[32px] font-bold text-[#1F2937] leading-[1.32]">
@@ -620,24 +665,35 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
           </nav>
         )}
 
-        {/* 4 & 5. Scientific Body + Inline Links + Touchpoint 1 (<ProductEmbedGrid />) */}
+        {/* 4 & 5. Scientific Body + 7-Day Plan + Checklist + Social Proof */}
         <MarkdownArticleRenderer
           article={article}
           allProducts={allProducts}
           onAddToCart={onRequestAddToCart}
+          onBatchAddToCart={onBatchAddToCart}
+          onOpenFiveNoModal={() => setFiveNoOpen(true)}
           onNavigate={onNavigate}
         />
 
-        {/* 6. Medical Disclaimer */}
+        {/* Lead Magnet PDF for articles without inline 7-day table */}
+        {article.id !== 6 && <MealPlanLeadMagnet article={article} />}
+
+        {/* 6. Medical Disclaimer (Always clearly visible) */}
         <MedicalDisclaimer text={article.medical_disclaimer} />
 
-        {/* 7. Touchpoint 2: End-of-Article <ConsultationCTA /> */}
+        {/* 7. Touchpoint 2: End-of-Article <ConsultationCTA /> with 350K/500K Progress & Add-ons */}
         <ConsultationCTA
           comboCta={article.combo_cta}
+          articleTitle={article.title}
           allProducts={allProducts}
+          onAddSingleProduct={onRequestAddToCart}
           onBatchAddToCart={onBatchAddToCart}
+          onBuyComboCheckout={onBuyComboCheckout}
           onNavigate={onNavigate}
         />
+
+        {/* E-E-A-T Reviewer Profile Box */}
+        <EditorialAuthorBox article={article} onNavigate={onNavigate} />
 
         {/* FAQ Section (Matches JSON-LD FAQPage) */}
         {article.faqs.length > 0 && (
@@ -699,10 +755,10 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         )}
 
         {/* 8b. End-of-Article Brand Verification Block */}
-        <ArticleVerificationSeal />
+        <ArticleVerificationSeal zaloHref={contextualZaloUrl} />
       </article>
 
-      {/* 8b. Related Articles in Cluster */}
+      {/* 8c. Related Articles in Cluster */}
       {relatedArticles.length > 0 && (
         <section className="max-w-[1160px] mx-auto px-4 md:px-6 pt-10 mt-10 border-t border-[#E5DEC9] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -777,28 +833,109 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         </section>
       )}
 
-      {/* Mobile Sticky Consultation Bar — Safe bottom padding so it never covers embedded Add-to-Cart */}
-      <div
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F9F6F0] border-t border-[#C89B3C] px-3 py-2 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
-        style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}
-      >
-        <a
-          href="tel:0767518592"
-          className="flex-1 min-h-[42px] bg-[#2D5A27] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+      {/* Desktop Right-Margin Floating Conversion Card (Appears after 25% scroll, zero overlap with 780px column or FloatingWidgets) */}
+      {showStickyBar && !desktopStickyClosed && stickyComboProducts.length > 0 && (
+        <aside
+          aria-label="Mua nhanh Combo theo bài viết"
+          className="hidden xl:block fixed right-6 bottom-24 z-30 w-[244px] bg-[#FAF7F2] border-2 border-[#C89B3C] shadow-xl p-4 space-y-2.5"
         >
-          <Phone className="w-3.5 h-3.5 text-[#F5D98E]" />
-          <span>Tư vấn 0767.518.592</span>
-        </a>
-        <a
-          href="https://zalo.me/0767518592"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 min-h-[42px] bg-white border border-[#2D5A27] text-[#2D5A27] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#B8863B]">
+              COMBO8 · Giảm 8%
+            </p>
+            <button
+              type="button"
+              onClick={() => setDesktopStickyClosed(true)}
+              aria-label="Ẩn hộp gợi ý nhanh"
+              className="text-[#6B7280] hover:text-[#2D4A3E] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="font-editorial text-xs font-bold text-[#2D4A3E] leading-snug line-clamp-2">
+            {article.combo_cta.title} ({stickyComboProducts.length} món)
+          </p>
+          <p className="text-sm font-bold text-[#C85A32] tabular-nums">
+            {formatVND(stickyComboDiscounted)}{' '}
+            {stickyComboProducts.length >= 2 && (
+              <span className="text-[11px] font-normal text-[#6B7280] line-through">
+                {formatVND(stickyComboOriginal)}
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              onBatchAddToCart(
+                stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
+                stickyComboProducts.length >= 2
+              )
+            }
+            className="w-full min-h-[38px] px-3 bg-[#2D4A3E] hover:bg-[#1E362C] text-white text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-[#F5D98E]" />
+            <span>+ Thêm bộ ({stickyComboProducts.length} món)</span>
+          </button>
+          <a
+            href={contextualZaloUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full min-h-[34px] px-3 bg-white border border-[#2D4A3E]/30 hover:border-[#2D4A3E] text-[#2D4A3E] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>Tư vấn Zalo 1-1</span>
+          </a>
+        </aside>
+      )}
+
+      {/* Mobile Sticky Conversion Bar — Appears after 25% scroll (never covers FloatingWidgets at bottom-20) */}
+      {showStickyBar && (
+        <div
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF7F2] border-t-2 border-[#C89B3C] px-3 py-2 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
+          style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}
         >
-          <MessageCircle className="w-3.5 h-3.5" />
-          <span>Nhắn Zalo 1-1</span>
-        </a>
-      </div>
+          <div className="min-w-0 flex-1 pr-1">
+            <p className="text-[11px] font-bold text-[#2D4A3E] truncate">
+              {article.id === 6
+                ? `Combo Đường Huyết (${stickyComboProducts.length} món)`
+                : `${article.combo_cta.title}`}
+            </p>
+            <p className="text-xs font-bold text-[#C85A32] tabular-nums">
+              {stickyComboDiscounted > 0 ? formatVND(stickyComboDiscounted) : 'Tư vấn 1-1'}
+              {stickyComboProducts.length >= 2 && (
+                <span className="ml-1 text-[10px] font-semibold text-[#2D4A3E]">(COMBO8)</span>
+              )}
+            </p>
+          </div>
+          {stickyComboProducts.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                onBatchAddToCart(
+                  stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
+                  stickyComboProducts.length >= 2
+                )
+              }
+              className="min-h-[40px] px-3 bg-[#2D4A3E] text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 text-[#F5D98E]" />
+              <span>Thêm giỏ</span>
+            </button>
+          )}
+          <a
+            href={contextualZaloUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[40px] px-3 bg-white border border-[#2D4A3E] text-[#2D4A3E] text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>Zalo</span>
+          </a>
+        </div>
+      )}
+
+      {/* Non-navigating 5-Không & Legal Transparency Modal */}
+      <FiveNoLegalModal isOpen={fiveNoOpen} onClose={() => setFiveNoOpen(false)} />
     </div>
   );
 };

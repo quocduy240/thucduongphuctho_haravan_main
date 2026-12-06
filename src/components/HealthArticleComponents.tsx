@@ -11,6 +11,9 @@ import {
   CheckCircle2,
   PackageCheck,
   MessageCircle,
+  Gift,
+  Truck,
+  Plus,
 } from 'lucide-react';
 import type { Product } from '../types/haravan';
 import type {
@@ -26,6 +29,13 @@ import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
 } from './PhucThoWatermarkSeal';
+import {
+  SevenDayMealPlan,
+  MealPlanLeadMagnet,
+  ContextualSocialProof,
+  ConversionBadgePill,
+  buildContextualZaloUrl,
+} from './HealthConversionWidgets';
 
 // ============================================================================
 // 1. <ProductEmbedCard /> & <ProductEmbedGrid />
@@ -35,6 +45,8 @@ import {
 interface ProductEmbedCardProps {
   product: Product;
   customBadge?: string;
+  checked?: boolean;
+  onToggleCheck?: () => void;
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onNavigate: (path: string) => void;
 }
@@ -42,6 +54,8 @@ interface ProductEmbedCardProps {
 export const ProductEmbedCard: React.FC<ProductEmbedCardProps> = ({
   product,
   customBadge,
+  checked,
+  onToggleCheck,
   onAddToCart,
   onNavigate,
 }) => {
@@ -71,8 +85,25 @@ export const ProductEmbedCard: React.FC<ProductEmbedCardProps> = ({
   };
 
   return (
-    <div className="bg-white border border-[#C89B3C]/65 hover:border-[#2D5A27] transition-colors flex flex-col justify-between p-4 shadow-[0_2px_10px_rgba(45,90,39,0.04)]">
+    <div
+      className={`bg-white border transition-colors flex flex-col justify-between p-4 shadow-[0_2px_10px_rgba(45,90,39,0.04)] ${
+        checked === false
+          ? 'border-[#D8D3C5] opacity-75'
+          : 'border-[#C89B3C]/65 hover:border-[#2D5A27]'
+      }`}
+    >
       <div className="space-y-3">
+        {typeof checked === 'boolean' && onToggleCheck && (
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#2D4A3E] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={onToggleCheck}
+              className="w-4 h-4 accent-[#2D4A3E] cursor-pointer"
+            />
+            <span>{checked ? 'Đã chọn mua món này' : 'Bỏ chọn (nhà đã có sẵn)'}</span>
+          </label>
+        )}
         <div className="relative aspect-square bg-[#FAF9F6] border border-[#EAE4D8] p-2.5 overflow-hidden">
           <a
             href={`/products/${product.handle}`}
@@ -192,6 +223,8 @@ interface ProductEmbedGridProps {
   allProducts: Product[];
   productLinks?: ArticleProductLink[];
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onOpenFiveNoModal?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -201,6 +234,8 @@ export const ProductEmbedGrid: React.FC<ProductEmbedGridProps> = ({
   allProducts,
   productLinks = [],
   onAddToCart,
+  onBatchAddToCart,
+  onOpenFiveNoModal,
   onNavigate,
 }) => {
   const badgeMap = useMemo(
@@ -215,7 +250,31 @@ export const ProductEmbedGrid: React.FC<ProductEmbedGridProps> = ({
       .filter((p): p is Product => Boolean(p));
   }, [handles, allProducts]);
 
+  const [selectedIds, setSelectedIds] = useState<number[]>(() =>
+    resolvedProducts.map((p) => p.id)
+  );
+
+  useEffect(() => {
+    setSelectedIds(resolvedProducts.map((p) => p.id));
+  }, [resolvedProducts]);
+
   if (resolvedProducts.length === 0) return null;
+
+  const toggleProduct = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const selectedProducts = resolvedProducts.filter((p) => selectedIds.includes(p.id));
+  const selectedSum = selectedProducts.reduce(
+    (sum, p) => sum + (p.variants[0]?.price || 0),
+    0
+  );
+  const qualifiesComboDiscount = selectedProducts.length >= 3;
+  const discountedSelectedSum = qualifiesComboDiscount
+    ? Math.round(selectedSum * 0.92)
+    : selectedSum;
 
   const gridColsClass =
     resolvedProducts.length === 1
@@ -233,15 +292,19 @@ export const ProductEmbedGrid: React.FC<ProductEmbedGridProps> = ({
         <div className="space-y-0.5">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A7221] inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#C89B3C]" />
-            <span>Sản phẩm Thực Dưỡng Phúc Thọ khuyên dùng</span>
+            <span>Kiểm tra tủ bếp trước khi đặt · Chọn món còn thiếu</span>
           </p>
           <h3 className="font-editorial text-lg sm:text-xl font-bold text-[#2D5A27]">
             {title}
           </h3>
         </div>
-        <span className="text-[11px] font-semibold text-[#2D5A27] bg-white px-2.5 py-1 border border-[#C89B3C]/50">
-          Chính hãng · 5 Không · Giao toàn quốc
-        </span>
+        {onOpenFiveNoModal ? (
+          <ConversionBadgePill onClick={onOpenFiveNoModal} />
+        ) : (
+          <span className="text-[11px] font-semibold text-[#2D5A27] bg-white px-2.5 py-1 border border-[#C89B3C]/50">
+            Chính hãng · 5 Không · Giao toàn quốc
+          </span>
+        )}
       </div>
 
       <div className={`grid ${gridColsClass} gap-4`}>
@@ -250,11 +313,55 @@ export const ProductEmbedGrid: React.FC<ProductEmbedGridProps> = ({
             key={prod.id}
             product={prod}
             customBadge={badgeMap.get(prod.handle.toLowerCase())}
+            checked={resolvedProducts.length > 1 ? selectedIds.includes(prod.id) : undefined}
+            onToggleCheck={
+              resolvedProducts.length > 1 ? () => toggleProduct(prod.id) : undefined
+            }
             onAddToCart={onAddToCart}
             onNavigate={onNavigate}
           />
         ))}
       </div>
+
+      {/* Interactive Checklist Real-Time Summary Bar */}
+      {resolvedProducts.length > 1 && onBatchAddToCart && (
+        <div className="pt-3 border-t border-[#C89B3C]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 border">
+          <div className="space-y-0.5 text-xs sm:text-sm">
+            <p className="font-bold text-[#2D4A3E]">
+              Đã chọn {selectedProducts.length}/{resolvedProducts.length} món:{' '}
+              <span className="text-[#C85A32] tabular-nums">
+                {formatVND(discountedSelectedSum)}
+              </span>
+              {qualifiesComboDiscount && (
+                <span className="ml-1.5 text-xs font-normal text-[#6B7280] line-through tabular-nums">
+                  {formatVND(selectedSum)}
+                </span>
+              )}
+            </p>
+            <p className="text-[11.5px] text-[#52605A]">
+              {selectedProducts.length === 0
+                ? 'Hãy tick chọn ít nhất 1 món bạn cần bổ sung.'
+                : qualifiesComboDiscount
+                  ? 'Đủ 3 món — Tự động áp dụng mã COMBO8 giảm thêm 8%!'
+                  : 'Đã có sẵn gạo lứt ở nhà? Chỉ cần tick chọn các món bạn còn thiếu.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={selectedProducts.length === 0}
+            onClick={() =>
+              onBatchAddToCart(
+                selectedProducts.map((p) => ({ product: p, quantity: 1 })),
+                qualifiesComboDiscount
+              )
+            }
+            className="min-h-[42px] px-4 bg-[#2D4A3E] hover:bg-[#1E362C] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            <ShoppingCart className="w-4 h-4 text-[#F5D98E]" />
+            <span>Thêm {selectedProducts.length} món đã chọn vào giỏ</span>
+          </button>
+        </div>
+      )}
     </aside>
   );
 };
@@ -285,114 +392,283 @@ export const MedicalDisclaimer: React.FC<{ text: string }> = ({ text }) => (
 
 interface ConsultationCTAProps {
   comboCta: ArticleComboCta;
+  articleTitle?: string;
   allProducts: Product[];
+  onAddSingleProduct?: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onBuyComboCheckout?: (items: { product: Product; quantity: number }[]) => void;
   onNavigate: (path: string) => void;
 }
 
+const GIFT_THRESHOLD = 350000;
+const FREESHIP_THRESHOLD = 500000;
+
 export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
   comboCta,
+  articleTitle,
   allProducts,
+  onAddSingleProduct,
   onBatchAddToCart,
+  onBuyComboCheckout,
   onNavigate,
 }) => {
-  const comboProducts = useMemo(() => {
-    const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
-    return comboCta.product_handles
-      .map((h) => byHandle.get(h.toLowerCase()))
-      .filter((p): p is Product => Boolean(p));
-  }, [comboCta.product_handles, allProducts]);
+  const [addedAddonIds, setAddedAddonIds] = useState<number[]>([]);
+
+  const byHandle = useMemo(
+    () => new Map(allProducts.map((p) => [p.handle.toLowerCase(), p])),
+    [allProducts]
+  );
+
+  const comboProducts = useMemo(
+    () =>
+      comboCta.product_handles
+        .map((h) => byHandle.get(h.toLowerCase()))
+        .filter((p): p is Product => Boolean(p)),
+    [comboCta.product_handles, byHandle]
+  );
+
+  // 2 High-Converting 1-Click Add-ons to bridge the 496K → 500K Freeship gap
+  const quickAddons = useMemo(() => {
+    const preferred = [
+      {
+        handle: 'chao-gao-lut-rong-bien-45gr',
+        pitch: 'Bữa xế 3 phút tiện lợi · Chạm mốc Freeship',
+      },
+      {
+        handle: 'dau-lang-do-huu-co-c-lavie-200g',
+        pitch: 'Bổ sung đủ đạm thực vật dùng trọn tháng',
+      },
+      {
+        handle: '1071825815',
+        pitch: 'Canh rong biển thanh nhẹ 3 phút',
+      },
+    ];
+    return preferred
+      .map((item) => {
+        const prod = byHandle.get(item.handle);
+        return prod ? { product: prod, pitch: item.pitch } : null;
+      })
+      .filter((x): x is { product: Product; pitch: string } => Boolean(x))
+      .slice(0, 2);
+  }, [byHandle]);
 
   const comboOriginalPrice = comboProducts.reduce(
     (sum, p) => sum + (p.variants[0]?.price || 0),
     0
   );
+  const qualifiesCombo8 = comboProducts.length >= 2 && comboOriginalPrice > 0;
+  const comboDiscountedPrice = qualifiesCombo8
+    ? Math.round(comboOriginalPrice * 0.92)
+    : comboOriginalPrice;
+  const comboSavings = Math.max(0, comboOriginalPrice - comboDiscountedPrice);
+
+  const addonAddedValue = quickAddons.reduce(
+    (sum, a) =>
+      addedAddonIds.includes(a.product.id) ? sum + (a.product.variants[0]?.price || 0) : sum,
+    0
+  );
+  const effectiveOriginal = comboOriginalPrice + addonAddedValue;
+  const effectiveAfterCombo8 = comboDiscountedPrice + addonAddedValue;
+
+  const giftUnlocked = effectiveOriginal >= GIFT_THRESHOLD;
+  const freeshipUnlockedOriginal = effectiveOriginal >= FREESHIP_THRESHOLD;
+  const remainingOriginalFreeship = Math.max(0, FREESHIP_THRESHOLD - effectiveOriginal);
+  const remainingAfterCombo8Freeship = Math.max(0, FREESHIP_THRESHOLD - effectiveAfterCombo8);
+  const progressPct = Math.min(100, Math.round((effectiveOriginal / FREESHIP_THRESHOLD) * 100));
+
+  const contextualZalo = buildContextualZaloUrl(articleTitle || comboCta.title);
+
+  const handleQuickAddon = (prod: Product) => {
+    if (onAddSingleProduct) {
+      onAddSingleProduct(prod, 1, prod.variants[0]?.id);
+    } else {
+      onBatchAddToCart([{ product: prod, quantity: 1 }], false);
+    }
+    setAddedAddonIds((prev) => (prev.includes(prod.id) ? prev : [...prev, prod.id]));
+  };
 
   return (
     <section
       aria-label="Tư vấn thực đơn và Combo gợi ý"
-      className="my-8 bg-[#2D5A27] text-white p-6 sm:p-7 border-t-4 border-[#C89B3C] space-y-5"
+      className="my-8 bg-[#2D4A3E] text-white p-5 sm:p-7 border-t-4 border-[#B8863B] space-y-5"
     >
       <div className="space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5D98E]">
-          Tư vấn cá nhân hóa 1-1 · Miễn phí 100%
+          Combo Liệu Trình &amp; Tối Ưu Freeship 500K
         </p>
         <h3 className="font-editorial text-xl sm:text-2xl font-bold leading-snug">
-          Cần tư vấn thực đơn theo tình trạng bệnh nền?
+          {comboCta.title}
         </h3>
-        <p className="text-[15px] text-white/90 leading-relaxed">
-          Gọi hoặc nhắn Zalo trực tiếp cho Ban Chuyên Môn Thực Dưỡng Phúc Thọ:{' '}
-          <a
-            href="tel:0767518592"
-            className="font-bold text-[#F5D98E] underline underline-offset-2 tabular-nums"
-          >
-            0767.518.592
-          </a>{' '}
-          –{' '}
-          <a
-            href="tel:0858816070"
-            className="font-bold text-[#F5D98E] underline underline-offset-2 tabular-nums"
-          >
-            0858.816.070
-          </a>{' '}
-          (08:00 – 20:00 hằng ngày).
-        </p>
+        <p className="text-[14.5px] text-white/90 leading-relaxed">{comboCta.subtitle}</p>
       </div>
 
-      <div className="bg-white/10 border border-white/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-sm font-bold text-[#F5D98E]">{comboCta.title}</p>
-          <p className="text-xs text-white/90 leading-relaxed">{comboCta.subtitle}</p>
-          {comboOriginalPrice > 0 && comboProducts.length > 1 && (
-            <p className="text-xs text-[#F5D98E] font-semibold tabular-nums pt-0.5">
-              Trọn bộ {comboProducts.length} món: {formatVND(comboOriginalPrice)} (Áp dụng mã COMBO8 giảm thêm 8%)
-            </p>
+      {/* Dual-Milestone Progress Bar (350K Trà Lá Sen & 500K Freeship) */}
+      {comboOriginalPrice > 0 && (
+        <div className="bg-white/10 border border-white/20 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
+            <div className="flex items-center gap-2 font-semibold">
+              <Gift className="w-4 h-4 text-[#F5D98E] shrink-0" />
+              <span>
+                {giftUnlocked
+                  ? '✓ Đã mở khóa Quà tặng Trà Lá Sen (từ 350.000₫)'
+                  : `Thêm ${formatVND(GIFT_THRESHOLD - effectiveOriginal)} để nhận Quà tặng Trà Lá Sen`}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 font-bold text-[#F5D98E] tabular-nums">
+              <Truck className="w-4 h-4 shrink-0" />
+              <span>
+                {freeshipUnlockedOriginal
+                  ? '✓ Đã đạt mốc Freeship 500K!'
+                  : `Chỉ còn thiếu ${formatVND(remainingOriginalFreeship)} để Freeship`}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="relative w-full h-2.5 bg-white/20 overflow-hidden">
+              <div
+                className="h-full bg-[#C89B3C] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+              <span
+                className="absolute top-0 bottom-0 w-0.5 bg-white/90"
+                style={{ left: '70%' }}
+                aria-hidden="true"
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-white/80 tabular-nums">
+              <span>Giá bộ: {formatVND(effectiveOriginal)}</span>
+              <span className={giftUnlocked ? 'text-[#F5D98E] font-bold' : ''}>
+                350K · Trà Lá Sen
+              </span>
+              <span className={freeshipUnlockedOriginal ? 'text-[#F5D98E] font-bold' : ''}>
+                500K · Freeship
+              </span>
+            </div>
+            {qualifiesCombo8 && remainingAfterCombo8Freeship > 0 && (
+              <p className="text-[11.5px] text-white/85">
+                Sau khi giảm thêm 8% mã <strong className="text-[#F5D98E]">COMBO8</strong> (còn{' '}
+                <strong className="tabular-nums">{formatVND(effectiveAfterCombo8)}</strong>): thêm{' '}
+                <strong className="text-[#F5D98E] tabular-nums">
+                  {formatVND(remainingAfterCombo8Freeship)}
+                </strong>{' '}
+                từ 1–2 món nhỏ bên dưới để vừa giảm giá vừa Freeship toàn quốc.
+              </p>
+            )}
+          </div>
+
+          {/* 1-Click Add-on Cards to reach Freeship effortlessly */}
+          {quickAddons.length > 0 && (
+            <div className="pt-2 border-t border-white/15 space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#F5D98E]">
+                Gợi ý thêm nhanh 1-click để đạt Freeship 500K:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {quickAddons.map(({ product: addon, pitch }) => {
+                  const addonPrice = addon.variants[0]?.price || 0;
+                  const alreadyAdded = addedAddonIds.includes(addon.id);
+                  return (
+                    <div
+                      key={addon.id}
+                      className="bg-white text-[#1F2937] p-2.5 flex items-center gap-2.5 border border-[#E5DEC9]"
+                    >
+                      <img
+                        src={resolveProductImageSrc(addon.images[0])}
+                        alt={formatProductTitle(addon.title)}
+                        loading="lazy"
+                        className="w-11 h-11 object-contain bg-[#FAF7F2] border border-[#E5DEC9] p-1 shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-[#2D4A3E] line-clamp-1">
+                          {formatProductTitle(addon.title)}
+                        </p>
+                        <p className="text-[10.5px] text-[#52605A] line-clamp-1">{pitch}</p>
+                        <p className="text-xs font-bold text-[#C85A32] tabular-nums">
+                          {formatVND(addonPrice)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickAddon(addon)}
+                        className={`min-h-[34px] px-2.5 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer ${
+                          alreadyAdded
+                            ? 'bg-[#EDF3F0] text-[#2D4A3E] border border-[#2D4A3E]/30'
+                            : 'bg-[#2D4A3E] hover:bg-[#1E362C] text-white'
+                        }`}
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>{alreadyAdded ? 'Đã thêm' : 'Thêm'}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {comboProducts.length > 0 && (
-            <button
-              type="button"
-              onClick={() =>
-                onBatchAddToCart(
-                  comboProducts.map((p) => ({ product: p, quantity: 1 })),
-                  comboProducts.length >= 2
-                )
-              }
-              className="min-h-[44px] px-4 py-2.5 bg-[#C89B3C] hover:bg-[#B2882E] text-[#1A2420] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              <span>Mua Combo ({comboProducts.length} món)</span>
-            </button>
-          )}
+      {/* Primary Action Buttons (Auto-apply COMBO8) */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        {comboProducts.length > 0 && (
           <button
             type="button"
-            onClick={() => onNavigate(comboCta.collection_href)}
-            className="min-h-[44px] px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/40 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            onClick={() =>
+              onBatchAddToCart(
+                comboProducts.map((p) => ({ product: p, quantity: 1 })),
+                qualifiesCombo8
+              )
+            }
+            className="min-h-[46px] px-5 py-2.5 bg-[#C89B3C] hover:bg-[#B2882E] text-[#1A2420] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <span>Xem Combo Gợi Ý</span>
+            <ShoppingCart className="w-4 h-4 shrink-0" />
+            <span>
+              {qualifiesCombo8
+                ? `MUA COMBO (${formatVND(comboDiscountedPrice)} · Tiết kiệm ${formatVND(comboSavings)})`
+                : `Thêm bộ (${comboProducts.length} món)`}
+            </span>
+          </button>
+        )}
+
+        {comboProducts.length > 0 && onBuyComboCheckout && (
+          <button
+            type="button"
+            onClick={() =>
+              onBuyComboCheckout(comboProducts.map((p) => ({ product: p, quantity: 1 })))
+            }
+            className="min-h-[46px] px-4 py-2.5 bg-white text-[#2D4A3E] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>Thanh toán ngay (Mã COMBO8)</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
-        </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onNavigate(comboCta.collection_href)}
+          className="min-h-[46px] px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/35 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <span>Xem thêm cùng mục tiêu</span>
+        </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-xs text-white/85 pt-1">
+      {/* Contextual 1-1 Consultation Strip */}
+      <div className="flex flex-wrap items-center gap-4 text-xs text-white/90 pt-2 border-t border-white/15">
         <a
           href="tel:0767518592"
           className="inline-flex items-center gap-1.5 hover:text-[#F5D98E] font-semibold"
         >
           <Phone className="w-3.5 h-3.5 text-[#F5D98E]" />
-          <span>Gọi Hotline 0767.518.592</span>
+          <span>Hotline 0767.518.592 – 0858.816.070</span>
         </a>
         <a
-          href="https://zalo.me/0767518592"
+          href={contextualZalo}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 hover:text-[#F5D98E] font-semibold"
         >
           <MessageCircle className="w-3.5 h-3.5 text-[#F5D98E]" />
-          <span>Nhắn Zalo tư vấn ngay</span>
+          <span>Nhắn Zalo tư vấn khẩu phần &amp; lịch nhắc 25–30 ngày</span>
         </a>
       </div>
     </section>
@@ -555,7 +831,9 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
 // 3c. <ArticleVerificationSeal /> — End-of-Article Brand Verification Stamp
 // ============================================================================
 
-export const ArticleVerificationSeal: React.FC = () => (
+export const ArticleVerificationSeal: React.FC<{ zaloHref?: string }> = ({
+  zaloHref = 'https://zalo.me/0767518592',
+}) => (
   <section
     aria-label="Xác thực nội dung Thực Dưỡng Hiện Đại Phúc Thọ"
     className="my-8 bg-[#FAF7F2] border border-[#2D4A3E]/20 border-t-2 border-t-[#B8863B] p-5 sm:p-6"
@@ -592,7 +870,7 @@ export const ArticleVerificationSeal: React.FC = () => (
       </div>
 
       <a
-        href="https://zalo.me/0767518592"
+        href={zaloHref}
         target="_blank"
         rel="noopener noreferrer"
         className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 bg-[#2D4A3E] hover:bg-[#1E362C] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
@@ -706,6 +984,8 @@ interface MarkdownArticleRendererProps {
   article: HealthArticleRecord;
   allProducts: Product[];
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onOpenFiveNoModal?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -713,6 +993,8 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
   article,
   allProducts,
   onAddToCart,
+  onBatchAddToCart,
+  onOpenFiveNoModal,
   onNavigate,
 }) => {
   const blocks = useMemo(() => {
@@ -957,47 +1239,58 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               </ol>
             )}
 
-            {block.type === 'table' && (
-              <div className="my-6 overflow-x-auto border border-[#DCE4DC] bg-white">
-                <table className="w-full text-left border-collapse text-sm sm:text-[15px]">
-                  <thead>
-                    <tr className="bg-[#2D5A27] text-white">
-                      {block.headers.map((h, hi) => (
-                        <th key={hi} className="px-4 py-3 font-bold whitespace-nowrap">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EAEFE9]">
-                    {block.rows.map((row, ri) => (
-                      <tr key={ri} className={ri % 2 === 1 ? 'bg-[#F9F6F0]/70' : 'bg-white'}>
-                        {row.map((cell, ci) => (
-                          <td
-                            key={ci}
-                            className={`px-4 py-3 align-top leading-relaxed ${
-                              ci === 0 ? 'font-semibold text-[#111827]' : 'text-[#374151]'
-                            }`}
-                          >
-                            {renderInlineMarkdown(cell, onNavigate)}
-                          </td>
+            {block.type === 'table' &&
+              (article.id === 6 ? (
+                <>
+                  <SevenDayMealPlan />
+                  <MealPlanLeadMagnet article={article} />
+                </>
+              ) : (
+                <div className="my-6 overflow-x-auto border border-[#DCE4DC] bg-white">
+                  <table className="w-full text-left border-collapse text-sm sm:text-[15px]">
+                    <thead>
+                      <tr className="bg-[#2D5A27] text-white">
+                        {block.headers.map((h, hi) => (
+                          <th key={hi} className="px-4 py-3 font-bold whitespace-nowrap">
+                            {h}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </thead>
+                    <tbody className="divide-y divide-[#EAEFE9]">
+                      {block.rows.map((row, ri) => (
+                        <tr key={ri} className={ri % 2 === 1 ? 'bg-[#F9F6F0]/70' : 'bg-white'}>
+                          {row.map((cell, ci) => (
+                            <td
+                              key={ci}
+                              className={`px-4 py-3 align-top leading-relaxed ${
+                                ci === 0 ? 'font-semibold text-[#111827]' : 'text-[#374151]'
+                              }`}
+                            >
+                              {renderInlineMarkdown(cell, onNavigate)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
 
             {block.type === 'embed' && (
-              <ProductEmbedGrid
-                title={block.title}
-                handles={block.handles}
-                allProducts={allProducts}
-                productLinks={article.product_links}
-                onAddToCart={onAddToCart}
-                onNavigate={onNavigate}
-              />
+              <>
+                <ProductEmbedGrid
+                  title={block.title}
+                  handles={block.handles}
+                  allProducts={allProducts}
+                  productLinks={article.product_links}
+                  onAddToCart={onAddToCart}
+                  onBatchAddToCart={onBatchAddToCart}
+                  onOpenFiveNoModal={onOpenFiveNoModal}
+                  onNavigate={onNavigate}
+                />
+                <ContextualSocialProof clusterId={article.cluster_id} />
+              </>
             )}
           </React.Fragment>
         );

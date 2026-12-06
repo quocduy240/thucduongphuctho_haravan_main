@@ -506,10 +506,10 @@ Một lưu ý nhỏ khi dùng bột nêm tự nhiên không chất chống đôn
     id: 6,
     slug: 'thuc-don-thuc-duong-cho-nguoi-tieu-duong-kiem-soat-duong-huyet',
     legacy_handles: ['thuc-don-7-ngay-kiem-soat-duong-huyet-an-lanh'],
-    title: 'Thực Đơn Thực Dưỡng Cho Người Tiểu Đường: Quy Tắc Đĩa Ăn Ổn Định Đường Huyết Sau Ăn',
-    meta_title: 'Thực Đơn Thực Dưỡng Cho Người Tiểu Đường Ổn Định Đường Huyết | Phúc Thọ',
+    title: 'Thực Đơn 7 Ngày Kiểm Soát Đường Huyết An Lành: Quy Tắc Đĩa Ăn Chuẩn Khoa Học',
+    meta_title: 'Thực Đơn 7 Ngày Kiểm Soát Đường Huyết An Lành | Thực Dưỡng Phúc Thọ',
     meta_description:
-      'Hướng dẫn nguyên tắc đĩa ăn ADA 1/2 rau xanh – 1/4 đạm đậu – 1/4 gạo lứt và cách dùng ngũ cốc TAMI không đường giúp tránh tăng vọt đường huyết.',
+      'Thực đơn thực dưỡng 7 ngày chuẩn khoa học theo quy tắc đĩa ăn ADA 1/2 rau – 1/4 đạm đậu – 1/4 gạo lứt và ngũ cốc TAMI không đường giúp ổn định đường huyết.',
     primary_keyword: 'thực đơn thực dưỡng cho người tiểu đường',
     cluster_id: 2,
     cluster_name: 'Hỗ Trợ Bệnh Lý Mạn Tính',

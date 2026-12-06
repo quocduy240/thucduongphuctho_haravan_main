@@ -424,9 +424,13 @@ export const Footer: React.FC<FooterProps> = ({
 
 interface FloatingWidgetsProps {
   settings: StoreSettings;
+  zaloUrlOverride?: string;
 }
 
-export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) => {
+export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({
+  settings,
+  zaloUrlOverride,
+}) => {
   const [expanded, setExpanded] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [name, setName] = useState('');
@@ -467,7 +471,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
             </a>
 
             <a
-              href={settings.zalo_url}
+              href={zaloUrlOverride || settings.zalo_url}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"

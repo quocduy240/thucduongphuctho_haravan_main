@@ -50,6 +50,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
 import { PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
 import { HealthGuideListPage, HealthArticleDetailPage } from './pages/HealthGuidePages';
+import { buildContextualZaloUrl } from './components/HealthConversionWidgets';
 import { AdminPage } from './pages/AdminPage';
 
 const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
@@ -106,7 +107,26 @@ export default function App() {
   // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
-  const [suggestedPromoCode, setSuggestedPromoCode] = useState<string | null>(null);
+  const [suggestedPromoCode, setSuggestedPromoCode] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('pt_suggested_promo') || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const persistSuggestedPromo = useCallback((code: string | null) => {
+    setSuggestedPromoCode(code);
+    try {
+      if (code) {
+        localStorage.setItem('pt_suggested_promo', code);
+      } else {
+        localStorage.removeItem('pt_suggested_promo');
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
 
   const refreshStorefrontData = useCallback(async () => {
     const data = await HaravanApi.getHomeData();
@@ -228,7 +248,7 @@ export default function App() {
       });
       if (items.length > 0) {
         if (isCombo) {
-          setSuggestedPromoCode('COMBO8');
+          persistSuggestedPromo('COMBO8');
           showToast(`Đã thêm Combo ${items.length} món (giảm 8% với mã COMBO8) vào giỏ hàng`);
         } else {
           showToast(`Đã thêm ${items.length} sản phẩm kết hợp vào giỏ hàng`);
@@ -236,7 +256,21 @@ export default function App() {
         setCartDrawerOpen(true);
       }
     },
-    [commitAddToCart, showToast]
+    [commitAddToCart, persistSuggestedPromo, showToast]
+  );
+
+  const handleBuyComboCheckout = useCallback(
+    (items: { product: Product; quantity: number }[]) => {
+      items.forEach(({ product, quantity }) => {
+        commitAddToCart(product, quantity, product.variants[0]?.id, true);
+      });
+      if (items.length > 0) {
+        persistSuggestedPromo('COMBO8');
+        setCartDrawerOpen(false);
+        navigate('/checkout?discount=COMBO8');
+      }
+    },
+    [commitAddToCart, persistSuggestedPromo, navigate]
   );
 
   const handleUpdateCartQty = (variantId: number, newQty: number) => {
@@ -479,6 +513,7 @@ export default function App() {
           allProducts={allProducts}
           onNavigate={navigate}
           onRequestAddToCart={handleRequestAddToCart}
+          onBatchAddToCart={handleBatchAddToCart}
         />
       );
     }
@@ -512,17 +547,19 @@ export default function App() {
     }
 
     if (pathname === '/checkout') {
+      const discountFromUrl = (searchParams.get('discount') || '').trim().toUpperCase();
+      const effectivePromo = discountFromUrl || suggestedPromoCode;
       return (
         <CheckoutPage
           cart={cart}
           allProducts={allProducts}
           customer={customer}
           promotions={promotions}
-          suggestedPromoCode={suggestedPromoCode}
+          suggestedPromoCode={effectivePromo}
           onNavigate={navigate}
           onOrderSuccess={() => {
             setCart([]);
-            setSuggestedPromoCode(null);
+            persistSuggestedPromo(null);
             HaravanApi.saveCart([]);
             refreshStorefrontData();
           }}
@@ -543,6 +580,7 @@ export default function App() {
             onNavigate={navigate}
             onRequestAddToCart={handleRequestAddToCart}
             onBatchAddToCart={handleBatchAddToCart}
+            onBuyComboCheckout={handleBuyComboCheckout}
           />
         );
       }
@@ -583,6 +621,7 @@ export default function App() {
         articles={articles}
         onNavigate={navigate}
         onRequestAddToCart={handleRequestAddToCart}
+        onBatchAddToCart={handleBatchAddToCart}
       />
     );
   };
@@ -691,7 +730,17 @@ export default function App() {
             }
             onNavigate={navigate}
           />
-          <FloatingWidgets settings={settings} />
+          <FloatingWidgets
+            settings={settings}
+            zaloUrlOverride={
+              healthArticleSlug
+                ? buildContextualZaloUrl(
+                    findHealthArticleBySlug(HEALTH_ARTICLES_20, healthArticleSlug)?.title ||
+                      'Thực đơn thực dưỡng Phúc Thọ'
+                  )
+                : undefined
+            }
+          />
           <MobileBottomBar
             currentPath={pathname}
             cartCount={totalCartCount}

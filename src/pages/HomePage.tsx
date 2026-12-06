@@ -17,8 +17,12 @@ import {
   Sprout,
   Utensils,
   Phone,
+  ShoppingCart,
 } from 'lucide-react';
 import type { StoreSettings, Collection, Product, Article } from '../types/haravan';
+import { resolveProductImageSrc } from '../data/catalog';
+import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
+import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
   UPGRADED_HERO_SLIDES,
   CORE_CATEGORY_CARDS,
@@ -40,6 +44,7 @@ interface HomePageProps {
   articles: Article[];
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -47,9 +52,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   allProducts,
   newProducts,
   bestSellingProducts,
-  articles,
   onNavigate,
   onRequestAddToCart,
+  onBatchAddToCart,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [productTab, setProductTab] = useState<'best-sellers' | 'combos'>('best-sellers');
@@ -106,7 +111,66 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [allProducts, newProducts]);
 
   const activeProducts = productTab === 'best-sellers' ? displayedBestSellers : displayedCombos;
-  const featuredArticles = articles.slice(0, 3);
+
+  // Curate 3 flagship Health Guide cards directly mapped to top Health Goals + real 3-item bundles
+  const featuredGuideCards = useMemo(() => {
+    const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
+    const picks: Array<{ articleId: number; goalBadge: string; goalSlug: string }> = [
+      {
+        articleId: 6,
+        goalBadge: 'Kiểm soát đường huyết',
+        goalSlug: 'kiem-soat-duong-huyet',
+      },
+      {
+        articleId: 1,
+        goalBadge: 'Người mới bắt đầu',
+        goalSlug: 'bua-sang-nhanh-3-phut',
+      },
+      {
+        articleId: 7,
+        goalBadge: 'Thanh lọc & Kiềm hóa',
+        goalSlug: 'thanh-loc-duong-sinh',
+      },
+    ];
+
+    return picks
+      .map((pick, idx) => {
+        const art =
+          HEALTH_ARTICLES_20.find((a) => a.id === pick.articleId) || HEALTH_ARTICLES_20[idx];
+        if (!art) return null;
+
+        const handles = Array.from(
+          new Set([
+            ...art.combo_cta.product_handles,
+            ...art.product_links.map((l) => l.product_handle),
+          ])
+        );
+        const linkedProducts = handles
+          .map((h) => byHandle.get(h.toLowerCase()))
+          .filter((p): p is Product => Boolean(p))
+          .slice(0, 3);
+
+        const bundleTotal = linkedProducts.reduce(
+          (sum, p) => sum + (p.variants[0]?.price || 0),
+          0
+        );
+        const variantIdsCsv = linkedProducts
+          .map((p) => p.variants[0]?.id)
+          .filter(Boolean)
+          .join(',');
+
+        return {
+          article: art,
+          goalBadge: pick.goalBadge,
+          goalSlug: pick.goalSlug,
+          linkedProducts,
+          bundleTotal,
+          variantIdsCsv,
+          coverUrl: art.cover_image_url || resolveBlogCoverImage(art.slug, idx),
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  }, [allProducts]);
 
   return (
     <div className="w-full bg-[var(--bg-page)] pt-themed">
@@ -615,64 +679,124 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {featuredArticles.map((article, idx) => {
-            const photoUrl = article.cover_image || resolveBlogCoverImage(article.handle, idx);
+          {featuredGuideCards.map((card) => {
+            const { article, goalBadge, linkedProducts, bundleTotal, variantIdsCsv, coverUrl } =
+              card;
+            const articleUrl = `/cam-nang-suc-khoe/${article.slug}`;
+
             return (
               <article
                 key={article.id}
-                className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/45 transition-all flex flex-col justify-between overflow-hidden"
+                className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/55 transition-all flex flex-col justify-between overflow-hidden"
               >
                 <div>
+                  {/* Real Editorial Photo + Top-Left Health Goal Badge */}
                   <a
-                    href={`/cam-nang-suc-khoe/${article.handle}`}
+                    href={articleUrl}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
+                      onNavigate(articleUrl);
                     }}
-                    className="block aspect-[16/9] overflow-hidden bg-[var(--bg-surface)]"
+                    className="relative block aspect-[16/9] overflow-hidden bg-[#FAF7F2]"
                   >
                     <img
-                      src={photoUrl}
-                      alt={article.title}
+                      src={coverUrl}
+                      alt={article.cover_image_alt || article.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-[var(--color-primary)]/95 text-white text-[10.5px] font-bold tracking-wide shadow-sm">
+                      {goalBadge}
+                    </span>
                   </a>
-                  <div className="p-5 space-y-2.5">
+
+                  <div className="p-5 space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span>{article.author || 'Ban Chuyên Môn Phúc Thọ'}</span>
+                      <span>Chuyên gia Thực Dưỡng Phúc Thọ</span>
                       <span aria-hidden="true">·</span>
-                      <span>{article.read_time || '6 phút đọc'}</span>
+                      <span>{article.reading_minutes} phút đọc</span>
                     </div>
-                    <h3 className="font-editorial text-[17px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
+
+                    {/* H3 matches H1 inside the article 100% */}
+                    <h3 className="font-editorial text-[16.5px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 min-h-[44px] group-hover:text-[var(--color-accent)] transition-colors">
                       <a
-                        href={`/cam-nang-suc-khoe/${article.handle}`}
+                        href={articleUrl}
                         onClick={(e) => {
                           e.preventDefault();
-                          onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
+                          onNavigate(articleUrl);
                         }}
                       >
                         {article.title}
                       </a>
                     </h3>
+
                     <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
-                      {article.excerpt}
+                      {article.meta_description}
                     </p>
+
+                    {/* Mini Product Strip: Nguyên liệu trong thực đơn */}
+                    {linkedProducts.length > 0 && (
+                      <div className="p-3 bg-[#FAF7F2] border border-[#E5DEC9] space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-bold text-[#2D4A3E]">
+                            Nguyên liệu trong thực đơn ({linkedProducts.length} món)
+                          </span>
+                          <span className="font-bold text-[var(--color-accent)] tabular-nums">
+                            {formatVND(bundleTotal)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center -space-x-1 shrink-0">
+                            {linkedProducts.map((prod) => (
+                              <img
+                                key={prod.id}
+                                src={resolveProductImageSrc(prod.images[0])}
+                                alt={formatProductTitle(prod.title)}
+                                title={formatProductTitle(prod.title)}
+                                loading="lazy"
+                                className="w-8 h-8 object-contain bg-white border border-[#E5DEC9] p-0.5"
+                              />
+                            ))}
+                          </div>
+                          <p className="text-[11px] text-[#52605A] leading-tight line-clamp-2 flex-1">
+                            {linkedProducts.map((p) => formatProductTitle(p.title)).join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="px-5 pb-5">
+                {/* Dual CTA Row: Đọc chi tiết + Thêm bộ vào giỏ */}
+                <div className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <a
-                    href={`/cam-nang-suc-khoe/${article.handle}`}
+                    href={articleUrl}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
+                      onNavigate(articleUrl);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
+                    className="min-h-[40px] px-3 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <BookOpen className="w-3.5 h-3.5" />
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
                     <span>Đọc chi tiết</span>
                   </a>
+
+                  {linkedProducts.length > 0 && (
+                    <button
+                      type="button"
+                      data-variant-ids={variantIdsCsv}
+                      onClick={() =>
+                        onBatchAddToCart(
+                          linkedProducts.map((p) => ({ product: p, quantity: 1 })),
+                          linkedProducts.length >= 2
+                        )
+                      }
+                      className="min-h-[40px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                      <span>+ Thêm bộ ({linkedProducts.length} món)</span>
+                    </button>
+                  )}
                 </div>
               </article>
             );
