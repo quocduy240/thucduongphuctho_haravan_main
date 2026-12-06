@@ -7,9 +7,13 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_PROMOTIONS,
-  INITIAL_ARTICLES,
   INITIAL_PAGES,
 } from './data/mockDb';
+import {
+  HEALTH_ARTICLES_20,
+  findHealthArticleBySlug,
+  toLegacyArticle,
+} from './data/healthArticles20';
 import {
   CATALOG_COLLECTIONS,
   CATALOG_PRODUCTS,
@@ -44,7 +48,8 @@ import { HomePage } from './pages/HomePage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
-import { BlogPage, PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
+import { PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
+import { HealthGuideListPage, HealthArticleDetailPage } from './pages/HealthGuidePages';
 import { AdminPage } from './pages/AdminPage';
 
 const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
@@ -87,7 +92,9 @@ export default function App() {
     CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10)
   );
   const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
-  const [articles, setArticles] = useState<Article[]>(INITIAL_ARTICLES);
+  const [articles, setArticles] = useState<Article[]>(() =>
+    HEALTH_ARTICLES_20.map(toLegacyArticle)
+  );
   const [pages, setPages] = useState<StaticPage[]>(INITIAL_PAGES);
 
   const [cart, setCart] = useState<CartItem[]>(() => HaravanApi.loadCart());
@@ -259,6 +266,23 @@ export default function App() {
   const isAdminRoute = pathname.startsWith('/admin');
   const isThemeSchedulerRoute = pathname === '/admin/theme-scheduler';
   const isPdpRoute = pathname.startsWith('/products/');
+  const isHealthGuideRoute =
+    pathname === '/cam-nang-suc-khoe' ||
+    pathname.startsWith('/cam-nang-suc-khoe/') ||
+    pathname === '/blogs/cam-nang-suc-khoe' ||
+    pathname.startsWith('/blogs/cam-nang-suc-khoe/');
+  const healthArticleSlug = useMemo(() => {
+    if (pathname.startsWith('/cam-nang-suc-khoe/')) {
+      return decodeURIComponent(pathname.slice('/cam-nang-suc-khoe/'.length).split('/')[0] || '');
+    }
+    if (pathname.startsWith('/blogs/cam-nang-suc-khoe/')) {
+      return decodeURIComponent(
+        pathname.slice('/blogs/cam-nang-suc-khoe/'.length).split('/')[0] || ''
+      );
+    }
+    return '';
+  }, [pathname]);
+  const isArticleDetailRoute = Boolean(healthArticleSlug);
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [cart]
@@ -367,20 +391,29 @@ export default function App() {
       return;
     }
 
-    if (pathname.startsWith('/blogs/cam-nang-suc-khoe')) {
-      const parts = pathname.split('/').filter(Boolean);
-      const art = parts.length >= 3 ? articles.find((a) => a.handle === parts[2]) : null;
-      updatePageSeo({
-        title: art
-          ? `${art.title} | Cẩm Nang Sức Khỏe Phúc Thọ`
-          : 'Cẩm Nang Sức Khỏe Thực Dưỡng | Thực Dưỡng Phúc Thọ',
-        description:
-          art?.excerpt ||
-          'Kiến thức ăn lành, hướng dẫn nấu gạo lứt mềm dẻo, kết hợp gia vị tự nhiên và thức uống dưỡng sinh.',
-        canonicalPath: pathname,
-        ogType: art ? 'article' : 'website',
-        ogImage: BRAND_IMAGES.blogMeal,
-      });
+    if (isHealthGuideRoute) {
+      const art = healthArticleSlug
+        ? findHealthArticleBySlug(HEALTH_ARTICLES_20, healthArticleSlug)
+        : null;
+      if (art) {
+        updatePageSeo({
+          title: art.meta_title,
+          description: art.meta_description,
+          canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
+          ogType: 'article',
+          ogImage: art.cover_image_url,
+          articleSchema: art,
+        });
+      } else {
+        updatePageSeo({
+          title: 'Cẩm Nang Sức Khỏe — 20 Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ',
+          description:
+            'Hệ thống 20 bài viết thực dưỡng hiện đại có trích dẫn PubMed/WHO/ADA/AHA về tiểu đường, tim mạch, bệnh Gút, tiêu hóa và thực đơn gạo lứt ăn lành.',
+          canonicalPath: '/cam-nang-suc-khoe',
+          ogType: 'website',
+          ogImage: HEALTH_ARTICLES_20[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
+        });
+      }
       return;
     }
 
@@ -410,7 +443,7 @@ export default function App() {
       canonicalPath: '/',
       ogImage: BRAND_IMAGES.blogMeal,
     });
-  }, [pathname, isAdminRoute, allProducts, collections, articles]);
+  }, [pathname, isAdminRoute, isHealthGuideRoute, healthArticleSlug, allProducts, collections]);
 
   const renderMainContent = () => {
     if (isAdminRoute) {
@@ -501,16 +534,28 @@ export default function App() {
       return <OrderTrackingPage settings={settings} onNavigate={navigate} />;
     }
 
-    if (pathname.startsWith('/blogs/cam-nang-suc-khoe')) {
-      const parts = pathname.split('/').filter(Boolean);
-      const articleHandle = parts.length >= 3 ? parts[2] : undefined;
+    if (isHealthGuideRoute) {
+      if (healthArticleSlug) {
+        return (
+          <HealthArticleDetailPage
+            slug={healthArticleSlug}
+            allProducts={allProducts}
+            onNavigate={navigate}
+            onRequestAddToCart={handleRequestAddToCart}
+            onBatchAddToCart={handleBatchAddToCart}
+          />
+        );
+      }
+      const clusterParam = Number(searchParams.get('cluster') || '');
+      const initialClusterId =
+        Number.isInteger(clusterParam) && clusterParam >= 1 && clusterParam <= 4
+          ? clusterParam
+          : null;
       return (
-        <BlogPage
-          articles={articles}
-          allProducts={allProducts}
-          selectedArticleHandle={articleHandle}
+        <HealthGuideListPage
+          initialClusterId={initialClusterId}
+          initialQuery={searchParams.get('q') || ''}
           onNavigate={navigate}
-          onRequestAddToCart={handleRequestAddToCart}
         />
       );
     }
@@ -648,7 +693,7 @@ export default function App() {
             cartCount={totalCartCount}
             collections={collections}
             settings={settings}
-            hidden={isPdpRoute}
+            hidden={isPdpRoute || isArticleDetailRoute}
             onNavigate={navigate}
             onOpenCartDrawer={() => setCartDrawerOpen(true)}
           />

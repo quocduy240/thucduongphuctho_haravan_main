@@ -50,6 +50,16 @@ import {
   type PrepStep,
   type YinYangNature,
 } from '../data/v2Catalog';
+import {
+  HEALTH_ARTICLES_20,
+  HEALTH_CLUSTERS,
+  filterHealthArticles,
+  findHealthArticleBySlug,
+  getRelatedArticlesForProductHandle,
+  getRelatedHealthArticles,
+  type HealthArticleRecord,
+  type HealthClusterDefinition,
+} from '../data/healthArticles20';
 import type { CartItem } from '../types/haravan';
 
 export interface HomeBootstrapResponse {
@@ -689,6 +699,128 @@ export const HaravanApi = {
     reminder_message: string;
   }> {
     return fetchJson(`/api/v2/orders/${encodeURIComponent(orderIdOrCode)}/reorder-link`);
+  },
+
+  // ============================================================================
+  // HEALTH GUIDE 20-ARTICLE BLUEPRINT CLIENT METHODS
+  // ============================================================================
+  async getHealthArticles(params?: {
+    cluster?: number | null;
+    q?: string;
+  }): Promise<{
+    articles: HealthArticleRecord[];
+    total: number;
+    clusters: Array<HealthClusterDefinition & { article_count: number }>;
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.cluster) qs.set('cluster', String(params.cluster));
+    if (params?.q) qs.set('q', params.q);
+    try {
+      return await fetchJson(`/api/articles${qs.toString() ? `?${qs.toString()}` : ''}`);
+    } catch {
+      const filtered = filterHealthArticles(HEALTH_ARTICLES_20, {
+        clusterId: params?.cluster || null,
+        q: params?.q || '',
+      });
+      return {
+        articles: filtered,
+        total: filtered.length,
+        clusters: HEALTH_CLUSTERS.map((c) => ({
+          ...c,
+          article_count: HEALTH_ARTICLES_20.filter((a) => a.cluster_id === c.id).length,
+        })),
+      };
+    }
+  },
+
+  async getHealthArticleBySlug(
+    slug: string,
+    fallbackProducts: Product[] = CATALOG_PRODUCTS
+  ): Promise<{
+    article: HealthArticleRecord;
+    embedded_products: Product[];
+    related_articles: HealthArticleRecord[];
+  } | null> {
+    try {
+      return await fetchJson(`/api/articles/${encodeURIComponent(slug)}`);
+    } catch {
+      const article = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
+      if (!article) return null;
+      const handles = new Set([
+        ...article.product_links.map((l) => l.product_handle),
+        ...article.combo_cta.product_handles,
+      ]);
+      return {
+        article,
+        embedded_products: fallbackProducts.filter((p) => handles.has(p.handle)),
+        related_articles: getRelatedHealthArticles(HEALTH_ARTICLES_20, article, 3),
+      };
+    }
+  },
+
+  async getRelatedArticlesByProduct(handle: string): Promise<
+    Array<{
+      id: number;
+      slug: string;
+      title: string;
+      meta_description: string;
+      cluster_id: 1 | 2 | 3 | 4;
+      cluster_name: string;
+      cover_image_url: string;
+      cover_image_alt: string;
+      reading_minutes: number;
+      custom_badge?: string | null;
+      embed_position: 'mid_article' | 'end_combo';
+    }>
+  > {
+    try {
+      const res = await fetchJson<{
+        articles: Array<{
+          id: number;
+          slug: string;
+          title: string;
+          meta_description: string;
+          cluster_id: 1 | 2 | 3 | 4;
+          cluster_name: string;
+          cover_image_url: string;
+          cover_image_alt: string;
+          reading_minutes: number;
+          custom_badge?: string | null;
+          embed_position: 'mid_article' | 'end_combo';
+        }>;
+      }>(`/api/articles/by-product/${encodeURIComponent(handle)}`);
+      return res.articles || [];
+    } catch {
+      return getRelatedArticlesForProductHandle(HEALTH_ARTICLES_20, handle, 3).map((m) => ({
+        id: m.article.id,
+        slug: m.article.slug,
+        title: m.article.title,
+        meta_description: m.article.meta_description,
+        cluster_id: m.article.cluster_id,
+        cluster_name: m.article.cluster_name,
+        cover_image_url: m.article.cover_image_url,
+        cover_image_alt: m.article.cover_image_alt,
+        reading_minutes: m.article.reading_minutes,
+        custom_badge: m.custom_badge || null,
+        embed_position: m.embed_position,
+      }));
+    }
+  },
+
+  async addToCartApi(payload: {
+    product_id: number;
+    variant_id?: number;
+    handle?: string;
+    quantity?: number;
+  }): Promise<{ ok: boolean; item?: CartItem }> {
+    try {
+      return await fetchJson('/api/cart/add', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      return { ok: false };
+    }
   },
 
   // Cart storage helper (non-credential shopping cart items only)

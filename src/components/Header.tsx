@@ -592,18 +592,18 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* 4. Cẩm Nang Thực Dưỡng */}
           <a
-            href="/blogs/cam-nang-suc-khoe"
+            href="/cam-nang-suc-khoe"
             onClick={(e) => {
               e.preventDefault();
-              handleNavClick('/blogs/cam-nang-suc-khoe');
+              handleNavClick('/cam-nang-suc-khoe');
             }}
             className={`whitespace-nowrap shrink-0 transition-colors ${
-              isNavActive('/blogs')
+              isNavActive('/cam-nang-suc-khoe') || isNavActive('/blogs')
                 ? 'text-[var(--color-primary)] font-semibold'
                 : 'hover:text-[var(--color-primary)]'
             }`}
           >
-            Cẩm Nang Thực Dưỡng
+            Cẩm Nang Sức Khỏe
           </a>
 
           {/* 5. Liên Hệ */}
@@ -760,10 +760,10 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => handleNavClick('/blogs/cam-nang-suc-khoe')}
+                onClick={() => handleNavClick('/cam-nang-suc-khoe')}
                 className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
               >
-                Cẩm Nang Thực Dưỡng
+                Cẩm Nang Sức Khỏe
               </button>
               <button
                 type="button"

@@ -602,21 +602,21 @@ export const HomePage: React.FC<HomePageProps> = ({
             </h2>
           </div>
           <a
-            href="/blogs/cam-nang-suc-khoe"
+            href="/cam-nang-suc-khoe"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/blogs/cam-nang-suc-khoe');
+              onNavigate('/cam-nang-suc-khoe');
             }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
-            <span>Xem tất cả bài viết</span>
+            <span>Xem tất cả 20 bài chuyên môn</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {featuredArticles.map((article, idx) => {
-            const photoUrl = resolveBlogCoverImage(article.handle, idx);
+            const photoUrl = article.cover_image || resolveBlogCoverImage(article.handle, idx);
             return (
               <article
                 key={article.id}
@@ -624,10 +624,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <div>
                   <a
-                    href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                    href={`/cam-nang-suc-khoe/${article.handle}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                      onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
                     }}
                     className="block aspect-[16/9] overflow-hidden bg-[var(--bg-surface)]"
                   >
@@ -640,16 +640,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </a>
                   <div className="p-5 space-y-2.5">
                     <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span>{article.author || 'Thực Dưỡng Phúc Thọ'}</span>
+                      <span>{article.author || 'Ban Chuyên Môn Phúc Thọ'}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{article.read_time || '4 phút đọc'}</span>
+                      <span>{article.read_time || '6 phút đọc'}</span>
                     </div>
-                    <h3 className="font-serif-display text-[17px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
+                    <h3 className="font-editorial text-[17px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
                       <a
-                        href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                        href={`/cam-nang-suc-khoe/${article.handle}`}
                         onClick={(e) => {
                           e.preventDefault();
-                          onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                          onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
                         }}
                       >
                         {article.title}
@@ -663,10 +663,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="px-5 pb-5">
                   <a
-                    href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
+                    href={`/cam-nang-suc-khoe/${article.handle}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
+                      onNavigate(`/cam-nang-suc-khoe/${article.handle}`);
                     }}
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
                   >

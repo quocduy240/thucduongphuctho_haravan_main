@@ -1,0 +1,752 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Search,
+  BookOpen,
+  Clock,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  ArrowRight,
+  Phone,
+  MessageCircle,
+  ShieldCheck,
+  List,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
+import type { Product } from '../types/haravan';
+import {
+  HEALTH_ARTICLES_20,
+  HEALTH_CLUSTERS,
+  filterHealthArticles,
+  findHealthArticleBySlug,
+  getRelatedHealthArticles,
+  type HealthArticleRecord,
+} from '../data/healthArticles20';
+import { HaravanApi } from '../services/api';
+import {
+  MarkdownArticleRenderer,
+  MedicalDisclaimer,
+  ConsultationCTA,
+  extractTocHeadings,
+} from '../components/HealthArticleComponents';
+
+const DISEASE_QUICK_CHIPS = [
+  'Tiểu đường',
+  'Tim mạch',
+  'Bệnh Gút',
+  'Dạ dày',
+  'Gan nhiễm mỡ',
+  'Gạo lứt ST25',
+  'Loãng xương',
+  'Mẹ bầu',
+  '3 phút',
+];
+
+function formatViDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Tháng 04/2026';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+// ============================================================================
+// 1. HealthGuideListPage (/cam-nang-suc-khoe)
+//    Filter by 4 Clusters + Disease/Keyword Search across all 20 Articles
+// ============================================================================
+
+interface HealthGuideListPageProps {
+  initialClusterId?: number | null;
+  initialQuery?: string;
+  onNavigate: (path: string) => void;
+}
+
+export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
+  initialClusterId = null,
+  initialQuery = '',
+  onNavigate,
+}) => {
+  const [selectedCluster, setSelectedCluster] = useState<number | null>(initialClusterId);
+  const [searchText, setSearchText] = useState(initialQuery);
+  const [articles, setArticles] = useState<HealthArticleRecord[]>(() =>
+    filterHealthArticles(HEALTH_ARTICLES_20, { clusterId: initialClusterId, q: initialQuery })
+  );
+
+  useEffect(() => {
+    setSelectedCluster(initialClusterId);
+  }, [initialClusterId]);
+
+  useEffect(() => {
+    let active = true;
+    const localFiltered = filterHealthArticles(HEALTH_ARTICLES_20, {
+      clusterId: selectedCluster,
+      q: searchText,
+    });
+    setArticles(localFiltered);
+
+    HaravanApi.getHealthArticles({ cluster: selectedCluster, q: searchText })
+      .then((res) => {
+        if (active && Array.isArray(res.articles)) {
+          setArticles(res.articles);
+        }
+      })
+      .catch(() => {
+        // Keep deterministic local filtered list
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedCluster, searchText]);
+
+  const activeClusterMeta = HEALTH_CLUSTERS.find((c) => c.id === selectedCluster) || null;
+
+  return (
+    <div className="w-full bg-[#FAFBF9] pb-16 pt-themed">
+      {/* Breadcrumb */}
+      <div className="w-full bg-[#F9F6F0] py-3 border-b border-[#E5DEC9]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="text-[#5C646D] hover:text-[#2D5A27]"
+          >
+            Trang chủ
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <span className="text-[#2D5A27] font-bold">Cẩm Nang Sức Khỏe (20 Bài Chuyên Môn)</span>
+        </div>
+      </div>
+
+      {/* Editorial Magazine Header */}
+      <section className="w-full bg-[#F9F6F0] border-b border-[#E5DEC9] py-10 md:py-12">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 space-y-6">
+          <div className="max-w-3xl space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#2D5A27] text-white text-[11px] font-bold uppercase tracking-[0.12em]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#F5D98E]" />
+              <span>Chuẩn Khoa Học · Dẫn Nguồn PubMed / WHO / ADA / AHA</span>
+            </div>
+            <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-[#2D5A27] leading-tight">
+              Cẩm Nang Sức Khỏe Thực Dưỡng Hiện Đại
+            </h1>
+            <p className="text-[15.5px] sm:text-[16.5px] text-[#374151] leading-relaxed">
+              Thư viện 20 chuyên đề dinh dưỡng bằng chứng y học kết hợp Đông – Tây y, kèm sản phẩm
+              chọn lọc và hướng dẫn thực hành an toàn cho gia đình Việt.
+            </p>
+          </div>
+
+          {/* Search Bar by Disease / Keyword */}
+          <div className="max-w-2xl space-y-3">
+            <div className="relative flex items-center">
+              <Search className="w-4 h-4 text-[#2D5A27] absolute left-4 pointer-events-none" />
+              <input
+                type="search"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, bệnh Gút, dạ dày, gạo lứt ST25)..."
+                aria-label="Tìm kiếm bài viết Cẩm Nang Sức Khỏe"
+                className="w-full h-12 pl-11 pr-10 bg-white border border-[#C89B3C]/70 focus:border-[#2D5A27] focus:outline-none text-sm sm:text-[15px] text-[#1F2937]"
+              />
+              {searchText && (
+                <button
+                  type="button"
+                  onClick={() => setSearchText('')}
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  className="absolute right-3 p-1 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Quick Disease Filter Chips */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[#5C646D] font-semibold mr-1">Tìm nhanh:</span>
+              {DISEASE_QUICK_CHIPS.map((chip) => {
+                const isSelected = searchText.toLowerCase() === chip.toLowerCase();
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setSearchText(isSelected ? '' : chip)}
+                    className={`px-2.5 py-1 border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#2D5A27] border-[#2D5A27] text-white font-bold'
+                        : 'bg-white border-[#DFD8C8] text-[#374151] hover:border-[#2D5A27] hover:text-[#2D5A27]'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4 Cluster Filter Tabs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCluster(null)}
+              className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                selectedCluster === null
+                  ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                  : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
+              }`}
+            >
+              <span className="block text-[11px] font-bold uppercase tracking-wider opacity-85">
+                Toàn bộ thư viện
+              </span>
+              <span className="block text-sm font-bold mt-0.5">Tất cả 20 bài viết</span>
+            </button>
+
+            {HEALTH_CLUSTERS.map((cluster) => {
+              const isActive = selectedCluster === cluster.id;
+              return (
+                <button
+                  key={cluster.id}
+                  type="button"
+                  onClick={() => setSelectedCluster(cluster.id)}
+                  className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                      : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
+                  }`}
+                >
+                  <span
+                    className={`block text-[11px] font-bold uppercase tracking-wider ${
+                      isActive ? 'text-[#F5D98E]' : 'text-[#9A7221]'
+                    }`}
+                  >
+                    Cụm {cluster.id} · {cluster.articleRange}
+                  </span>
+                  <span className="block text-sm font-bold mt-0.5 leading-snug">
+                    {cluster.shortName}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Results Header & 20-Article Grid */}
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] pb-3">
+          <div>
+            <h2 className="font-editorial text-lg sm:text-xl font-bold text-[#2D5A27]">
+              {activeClusterMeta
+                ? `Cụm ${activeClusterMeta.id}: ${activeClusterMeta.name}`
+                : 'Tất cả Chuyên đề Sức Khỏe'}
+            </h2>
+            {activeClusterMeta && (
+              <p className="text-xs sm:text-sm text-[#4B5563] mt-0.5">
+                {activeClusterMeta.description}
+              </p>
+            )}
+          </div>
+          <span className="text-xs font-bold text-[#2D5A27] bg-[#F9F6F0] px-3 py-1.5 border border-[#E5DEC9] tabular-nums">
+            Hiển thị {articles.length} / 20 bài viết
+          </span>
+        </div>
+
+        {articles.length === 0 ? (
+          <div className="py-16 text-center bg-white border border-[#E5DEC9] space-y-3">
+            <BookOpen className="w-10 h-10 text-[#C89B3C] mx-auto" />
+            <p className="font-editorial text-lg font-bold text-[#2D5A27]">
+              Không tìm thấy bài viết khớp từ khóa "{searchText}"
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCluster(null);
+                setSearchText('');
+              }}
+              className="px-5 py-2.5 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+            >
+              Xem lại toàn bộ 20 bài viết
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {articles.map((article) => (
+              <article
+                key={article.id}
+                className="group bg-white border border-[#E5DEC9] hover:border-[#2D5A27] transition-colors flex flex-col justify-between overflow-hidden"
+              >
+                <div>
+                  <a
+                    href={`/cam-nang-suc-khoe/${article.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
+                    }}
+                    className="block relative aspect-[16/9] overflow-hidden bg-[#F9F6F0]"
+                  >
+                    <img
+                      src={article.cover_image_url}
+                      alt={article.cover_image_alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
+                      Bài {String(article.id).padStart(2, '0')} · {article.cluster_name}
+                    </span>
+                  </a>
+
+                  <div className="p-5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#5C646D]">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
+                        {article.reading_minutes} phút đọc
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#9A7221]">
+                        <ShoppingBag className="w-3.5 h-3.5 text-[#C89B3C]" />
+                        {article.product_links.length} sản phẩm gợi ý
+                      </span>
+                    </div>
+
+                    <h3 className="font-editorial text-[16px] sm:text-[17px] font-bold text-[#1F2937] group-hover:text-[#2D5A27] leading-snug">
+                      <a
+                        href={`/cam-nang-suc-khoe/${article.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
+                        }}
+                      >
+                        {article.title}
+                      </a>
+                    </h3>
+
+                    <p className="text-[13.5px] text-[#4B5563] leading-relaxed line-clamp-3">
+                      {article.meta_description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-5 pb-5 pt-2 border-t border-[#F3EFE6] flex items-center justify-between">
+                  <a
+                    href={`/cam-nang-suc-khoe/${article.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2D5A27] hover:text-[#9A7221]"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Đọc bài &amp; xem sản phẩm</span>
+                  </a>
+                  <span className="text-[11px] text-[#6B7280] tabular-nums">
+                    {formatViDate(article.published_at)}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 2. HealthArticleDetailPage (/cam-nang-suc-khoe/:slug)
+//    8-Part Scientific Editorial Layout + Embedded Products + Collapsible Refs
+// ============================================================================
+
+interface HealthArticleDetailPageProps {
+  slug: string;
+  allProducts: Product[];
+  onNavigate: (path: string) => void;
+  onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+}
+
+export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = ({
+  slug,
+  allProducts,
+  onNavigate,
+  onRequestAddToCart,
+  onBatchAddToCart,
+}) => {
+  const localArticle = useMemo(() => findHealthArticleBySlug(HEALTH_ARTICLES_20, slug), [slug]);
+  const [article, setArticle] = useState<HealthArticleRecord | null>(localArticle);
+  const [relatedArticles, setRelatedArticles] = useState<HealthArticleRecord[]>(() =>
+    localArticle ? getRelatedHealthArticles(HEALTH_ARTICLES_20, localArticle, 3) : []
+  );
+  const [refsOpen, setRefsOpen] = useState(false);
+
+  useEffect(() => {
+    setArticle(localArticle);
+    setRelatedArticles(
+      localArticle ? getRelatedHealthArticles(HEALTH_ARTICLES_20, localArticle, 3) : []
+    );
+    setRefsOpen(false);
+
+    let active = true;
+    HaravanApi.getHealthArticleBySlug(slug, allProducts)
+      .then((res) => {
+        if (active && res?.article) {
+          setArticle(res.article);
+          setRelatedArticles(res.related_articles || []);
+        }
+      })
+      .catch(() => {
+        // Keep deterministic local article
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug, localArticle, allProducts]);
+
+  const tocHeadings = useMemo(
+    () => (article ? extractTocHeadings(article.content_markdown) : []),
+    [article]
+  );
+
+  if (!article) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
+        <BookOpen className="w-12 h-12 text-[#C89B3C] mx-auto" />
+        <h1 className="font-editorial text-2xl font-bold text-[#2D5A27]">
+          Không tìm thấy bài viết sức khỏe
+        </h1>
+        <p className="text-sm text-[#4B5563]">
+          Bài viết bạn tìm có thể đã đổi đường dẫn. Mời bạn xem toàn bộ 20 chuyên đề chuẩn khoa học
+          của Thực Dưỡng Phúc Thọ.
+        </p>
+        <button
+          type="button"
+          onClick={() => onNavigate('/cam-nang-suc-khoe')}
+          className="px-6 py-3 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          Về Cẩm Nang Sức Khỏe
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full bg-white pb-24 md:pb-16 pt-themed">
+      {/* 1. Header & Breadcrumb */}
+      <div className="w-full bg-[#F9F6F0] py-3 border-b border-[#E5DEC9]">
+        <div className="max-w-[1160px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="text-[#5C646D] hover:text-[#2D5A27]"
+          >
+            Trang chủ
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <a
+            href="/cam-nang-suc-khoe"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/cam-nang-suc-khoe');
+            }}
+            className="text-[#5C646D] hover:text-[#2D5A27]"
+          >
+            Cẩm Nang Sức Khỏe
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <a
+            href={`/cam-nang-suc-khoe?cluster=${article.cluster_id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`/cam-nang-suc-khoe?cluster=${article.cluster_id}`);
+            }}
+            className="text-[#5C646D] hover:text-[#2D5A27]"
+          >
+            {article.cluster_name}
+          </a>
+          <span className="text-[#A8A196]">/</span>
+          <span className="text-[#2D5A27] font-semibold line-clamp-1">{article.title}</span>
+        </div>
+      </div>
+
+      {/* Main Optimal Reading Column (~740px / 72ch) */}
+      <article className="max-w-[780px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
+        {/* 2. Hero Section */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#2D5A27] text-white text-[11px] font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#F5D98E]" />
+              <span>Chuẩn Khoa Học</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate(`/cam-nang-suc-khoe?cluster=${article.cluster_id}`)}
+              className="px-2.5 py-1 bg-[#F9F6F0] border border-[#C89B3C]/65 text-[#9A7221] text-[11px] font-bold uppercase tracking-wider hover:bg-[#2D5A27] hover:text-white transition-colors cursor-pointer"
+            >
+              Cụm {article.cluster_id}: {article.cluster_name}
+            </button>
+          </div>
+
+          <h1 className="font-editorial text-2xl sm:text-[32px] font-bold text-[#1F2937] leading-[1.32]">
+            {article.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-[13.5px] text-[#4B5563] border-y border-[#EFECE4] py-3">
+            <span className="font-semibold text-[#2D5A27]">{article.author}</span>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#C89B3C]" />
+              Cập nhật: {formatViDate(article.published_at)}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
+              {article.reading_minutes} phút đọc
+            </span>
+          </div>
+
+          {/* 16:9 Cover Image */}
+          <figure className="pt-1">
+            <div className="aspect-[16/9] overflow-hidden bg-[#F9F6F0] border border-[#E5DEC9]">
+              <img
+                src={article.cover_image_url}
+                alt={article.cover_image_alt}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <figcaption className="text-xs text-[#6B7280] mt-2 text-center">
+              {article.cover_image_alt}
+            </figcaption>
+          </figure>
+        </header>
+
+        {/* 3. Key Takeaways Box (3 bullets right below cover) */}
+        <section
+          aria-label="Tóm tắt nhanh"
+          className="my-7 bg-[#F9F6F0] border border-[#C89B3C]/65 p-5 sm:p-6 space-y-3"
+        >
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2D5A27]">
+            Tóm Tắt Nhanh — 3 Điểm Cốt Lõi Cần Nhớ
+          </p>
+          <ul className="space-y-2.5 text-[15px] sm:text-[15.5px] text-[#1F2937] leading-relaxed">
+            {article.summary_points.map((point, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#2D5A27] shrink-0 mt-1" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Compact Table of Contents */}
+        {tocHeadings.length > 0 && (
+          <nav
+            aria-label="Mục lục rút gọn"
+            className="mb-7 bg-[#FAFBF9] border border-[#E5ECE6] p-4 space-y-2"
+          >
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2D5A27] inline-flex items-center gap-1.5">
+              <List className="w-3.5 h-3.5" />
+              <span>Nội dung chính trong bài</span>
+            </p>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-[13.5px]">
+              {tocHeadings.map((h) => (
+                <li key={h.id}>
+                  <a
+                    href={`#${h.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="text-[#374151] hover:text-[#2D5A27] hover:underline leading-snug block"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
+        {/* 4 & 5. Scientific Body + Inline Links + Touchpoint 1 (<ProductEmbedGrid />) */}
+        <MarkdownArticleRenderer
+          article={article}
+          allProducts={allProducts}
+          onAddToCart={onRequestAddToCart}
+          onNavigate={onNavigate}
+        />
+
+        {/* 6. Medical Disclaimer */}
+        <MedicalDisclaimer text={article.medical_disclaimer} />
+
+        {/* 7. Touchpoint 2: End-of-Article <ConsultationCTA /> */}
+        <ConsultationCTA
+          comboCta={article.combo_cta}
+          allProducts={allProducts}
+          onBatchAddToCart={onBatchAddToCart}
+          onNavigate={onNavigate}
+        />
+
+        {/* FAQ Section (Matches JSON-LD FAQPage) */}
+        {article.faqs.length > 0 && (
+          <section className="my-8 border border-[#E5DEC9] bg-[#FAFBF9] p-5 sm:p-6 space-y-4">
+            <h2 className="font-editorial text-lg sm:text-xl font-bold text-[#2D5A27]">
+              Câu Hỏi Thường Gặp (FAQ)
+            </h2>
+            <div className="divide-y divide-[#E5DEC9]">
+              {article.faqs.map((faq, idx) => (
+                <div key={idx} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
+                  <h3 className="text-[15.5px] font-bold text-[#1F2937]">{faq.question}</h3>
+                  <p className="text-[14.5px] text-[#374151] leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 8a. Collapsible Scientific References (PubMed / WHO / ADA / AHA) */}
+        {article.references.length > 0 && (
+          <section className="my-7 border border-[#DCE4DC] bg-white">
+            <button
+              type="button"
+              onClick={() => setRefsOpen((v) => !v)}
+              aria-expanded={refsOpen}
+              className="w-full px-5 py-3.5 flex items-center justify-between text-left bg-[#F9F6F0] hover:bg-[#F3EDE1] transition-colors cursor-pointer"
+            >
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#2D5A27]">
+                Danh mục Tài liệu Tham khảo Khoa học ({article.references.length} nguồn kiểm chứng)
+              </span>
+              {refsOpen ? (
+                <ChevronUp className="w-4 h-4 text-[#2D5A27]" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#2D5A27]" />
+              )}
+            </button>
+            {refsOpen && (
+              <ol className="p-5 space-y-3 text-xs sm:text-sm text-[#374151] border-t border-[#E5DEC9]">
+                {article.references.map((ref, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                    <span className="font-bold text-[#2D5A27] tabular-nums">[{idx + 1}]</span>
+                    <div className="space-y-0.5">
+                      <a
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#1F2937] hover:text-[#2D5A27] underline underline-offset-2 inline-flex items-center gap-1"
+                      >
+                        <span>{ref.label}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0 text-[#2D5A27]" />
+                      </a>
+                      <span className="block text-[11px] text-[#6B7280]">Nguồn: {ref.source}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
+      </article>
+
+      {/* 8b. Related Articles in Cluster */}
+      {relatedArticles.length > 0 && (
+        <section className="max-w-[1160px] mx-auto px-4 md:px-6 pt-10 mt-10 border-t border-[#E5DEC9] space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#2D5A27]">
+              Bài Viết Chuyên Môn Liên Quan
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('/cam-nang-suc-khoe')}
+              className="text-xs font-bold uppercase tracking-wider text-[#2D5A27] hover:text-[#9A7221] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Xem toàn bộ 20 bài</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {relatedArticles.map((rel) => (
+              <article
+                key={rel.id}
+                className="bg-white border border-[#E5DEC9] hover:border-[#2D5A27] transition-colors flex flex-col justify-between overflow-hidden"
+              >
+                <div>
+                  <a
+                    href={`/cam-nang-suc-khoe/${rel.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/cam-nang-suc-khoe/${rel.slug}`);
+                    }}
+                    className="block aspect-[16/9] bg-[#F9F6F0] overflow-hidden"
+                  >
+                    <img
+                      src={rel.cover_image_url}
+                      alt={rel.cover_image_alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    />
+                  </a>
+                  <div className="p-4 space-y-2">
+                    <span className="text-[11px] font-bold text-[#9A7221]">
+                      Bài {String(rel.id).padStart(2, '0')} · {rel.cluster_name}
+                    </span>
+                    <h3 className="font-editorial text-[15px] font-bold text-[#1F2937] hover:text-[#2D5A27] leading-snug line-clamp-2">
+                      <a
+                        href={`/cam-nang-suc-khoe/${rel.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/cam-nang-suc-khoe/${rel.slug}`);
+                        }}
+                      >
+                        {rel.title}
+                      </a>
+                    </h3>
+                  </div>
+                </div>
+                <div className="px-4 pb-4">
+                  <a
+                    href={`/cam-nang-suc-khoe/${rel.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/cam-nang-suc-khoe/${rel.slug}`);
+                    }}
+                    className="text-xs font-bold text-[#2D5A27] hover:text-[#9A7221] inline-flex items-center gap-1"
+                  >
+                    <span>Đọc tiếp</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Mobile Sticky Consultation Bar — Safe bottom padding so it never covers embedded Add-to-Cart */}
+      <div
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F9F6F0] border-t border-[#C89B3C] px-3 py-2 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+        style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}
+      >
+        <a
+          href="tel:0767518592"
+          className="flex-1 min-h-[42px] bg-[#2D5A27] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+        >
+          <Phone className="w-3.5 h-3.5 text-[#F5D98E]" />
+          <span>Tư vấn 0767.518.592</span>
+        </a>
+        <a
+          href="https://zalo.me/0767518592"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 min-h-[42px] bg-white border border-[#2D5A27] text-[#2D5A27] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+        >
+          <MessageCircle className="w-3.5 h-3.5" />
+          <span>Nhắn Zalo 1-1</span>
+        </a>
+      </div>
+    </div>
+  );
+};

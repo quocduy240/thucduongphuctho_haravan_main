@@ -33,6 +33,7 @@ import {
 } from '../data/v2Catalog';
 import { HaravanApi } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { RelatedArticlesForProduct } from '../components/HealthArticleComponents';
 
 interface ProductDetailPageProps {
   productHandle: string;
@@ -775,6 +776,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           )}
         </section>
+
+        {/* Reverse-linked Scientific Health Guide Articles */}
+        <RelatedArticlesForProduct productHandle={product.handle} onNavigate={onNavigate} />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

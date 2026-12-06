@@ -51,7 +51,7 @@ export const UPGRADED_HERO_SLIDES: UpgradedHeroSlide[] = [
     primaryCtaText: 'XEM CÁC LOẠI GẠO SẠCH',
     primaryCtaLink: '/collections/gao-sach-huu-co',
     secondaryCtaText: 'CÁCH NẤU CƠM LỨT DẺO',
-    secondaryCtaLink: '/blogs/cam-nang-suc-khoe/cach-nau-gao-lut-st25-mem-deo-giu-tron-dinh-duong',
+    secondaryCtaLink: '/cam-nang-suc-khoe/cach-nau-gao-lut-st25-mem-deo-giu-tron-dinh-duong',
     imageUrl: BRAND_IMAGES.heroBrownRice,
     imageAlt: 'Hạt gạo lứt nâu nguyên cám hữu cơ trong mẹt tre và túi vải lanh mộc mạc',
   },

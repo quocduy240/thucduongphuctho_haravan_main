@@ -57,6 +57,16 @@ import {
   evaluateCartV2,
   computeReorderSchedule,
 } from './src/data/v2Catalog';
+import {
+  HEALTH_ARTICLES_20,
+  HEALTH_CLUSTERS,
+  filterHealthArticles,
+  findHealthArticleBySlug,
+  getRelatedArticlesForProductHandle,
+  getRelatedHealthArticles,
+  extractEmbeddedHandlesFromMarkdown,
+  type HealthArticleRecord,
+} from './src/data/healthArticles20';
 import type {
   Product,
   ProductVariant,
@@ -1329,6 +1339,150 @@ export default {
           recommended_goal_name: schedule.recommended_goal_name,
           items: restoreItems,
           reminder_message: `Chào Quý khách! Đã đến chu kỳ ${schedule.reorder_cycle_days} ngày bổ sung thực dưỡng (${schedule.recommended_goal_name}). Chạm vào link để đặt lại đơn ${order.order_code} chỉ trong 1 bước.`,
+        });
+      }
+
+      // ======================================================================
+      // 2.6 HEALTH GUIDE 20-ARTICLE BLUEPRINT APIs (D1 + KV + R2 Ready)
+      // ======================================================================
+
+      // GET /api/articles?cluster=&q=
+      if (pathname === '/api/articles' && method === 'GET') {
+        const rawCluster = Number(url.searchParams.get('cluster') || '');
+        const clusterId =
+          Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 4 ? rawCluster : null;
+        const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+
+        const filtered = filterHealthArticles(HEALTH_ARTICLES_20, { clusterId, q });
+        const clusterCounts = HEALTH_CLUSTERS.map((c) => ({
+          ...c,
+          article_count: HEALTH_ARTICLES_20.filter(
+            (a) => a.is_published === 1 && a.cluster_id === c.id
+          ).length,
+        }));
+
+        return new Response(
+          JSON.stringify({
+            articles: filtered,
+            total: filtered.length,
+            clusters: clusterCounts,
+          }),
+          {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=300',
+            },
+          }
+        );
+      }
+
+      // GET /api/articles/by-product/:handle
+      if (pathname.startsWith('/api/articles/by-product/') && method === 'GET') {
+        const handle = (safeDecode(pathname.slice('/api/articles/by-product/'.length)) || '')
+          .trim()
+          .slice(0, 160);
+        if (!handle || !/^[a-zA-Z0-9_-]+$/.test(handle)) {
+          return jsonResponse({ error: 'Đường dẫn sản phẩm không hợp lệ.' }, 400);
+        }
+
+        const matches = getRelatedArticlesForProductHandle(HEALTH_ARTICLES_20, handle, 3);
+        return jsonResponse({
+          product_handle: handle,
+          articles: matches.map((m) => ({
+            id: m.article.id,
+            slug: m.article.slug,
+            title: m.article.title,
+            meta_description: m.article.meta_description,
+            cluster_id: m.article.cluster_id,
+            cluster_name: m.article.cluster_name,
+            cover_image_url: m.article.cover_image_url,
+            cover_image_alt: m.article.cover_image_alt,
+            reading_minutes: m.article.reading_minutes,
+            custom_badge: m.custom_badge || null,
+            embed_position: m.embed_position,
+          })),
+        });
+      }
+
+      // GET /api/articles/:slug
+      if (pathname.startsWith('/api/articles/') && method === 'GET') {
+        const slug = (safeDecode(pathname.slice('/api/articles/'.length)) || '').trim().slice(0, 180);
+        if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+          return jsonResponse({ error: 'Đường dẫn bài viết không hợp lệ.' }, 400);
+        }
+
+        const article = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
+        if (!article) {
+          return jsonResponse({ error: 'Không tìm thấy bài viết sức khỏe.' }, 404);
+        }
+
+        const activeProducts = await loadHydratedProducts(env, true);
+        const allHandles = new Set<string>([
+          ...extractEmbeddedHandlesFromMarkdown(article.content_markdown),
+          ...article.product_links.map((l) => l.product_handle),
+          ...article.combo_cta.product_handles,
+        ]);
+        const embeddedProducts = activeProducts.filter((p) => allHandles.has(p.handle));
+        const relatedArticles = getRelatedHealthArticles(HEALTH_ARTICLES_20, article, 3);
+
+        return jsonResponse({
+          article,
+          embedded_products: embeddedProducts,
+          related_articles: relatedArticles,
+        });
+      }
+
+      // POST /api/cart/add — Authoritative 1-click Add-to-Cart validation
+      if (pathname === '/api/cart/add' && method === 'POST') {
+        const body = await parseJsonBody<{
+          product_id?: number;
+          variant_id?: number;
+          handle?: string;
+          quantity?: number;
+        }>(request);
+        if (!body) {
+          return jsonResponse({ error: 'Dữ liệu giỏ hàng không hợp lệ.' }, 400);
+        }
+
+        const activeProducts = await loadHydratedProducts(env, true);
+        const rawHandle = typeof body.handle === 'string' ? body.handle.trim() : '';
+        const productId = Number(body.product_id);
+        const variantId = Number(body.variant_id);
+        const quantity = Math.min(99, Math.max(1, Math.floor(Number(body.quantity) || 1)));
+
+        const product = activeProducts.find(
+          (p) =>
+            (Number.isFinite(productId) && p.id === productId) ||
+            (rawHandle && p.handle === rawHandle)
+        );
+        if (!product) {
+          return jsonResponse({ error: 'Không tìm thấy sản phẩm để thêm vào giỏ.' }, 404);
+        }
+        const variant =
+          product.variants.find((v) => Number.isFinite(variantId) && v.id === variantId) ||
+          product.variants[0];
+        if (!variant) {
+          return jsonResponse({ error: 'Sản phẩm chưa có quy cách hợp lệ.' }, 400);
+        }
+
+        return jsonResponse({
+          ok: true,
+          item: {
+            product_id: product.id,
+            variant_id: variant.id,
+            handle: product.handle,
+            title: product.title,
+            variant_title: variant.title,
+            sku: variant.sku,
+            price: variant.price,
+            compare_at_price: variant.compare_at_price,
+            quantity,
+            image_src: resolveProductImageSrc(product.images[0]),
+            weight_grams: variant.weight_grams,
+            has_gift_promo: product.has_gift_promo,
+            gift_min_quantity: product.gift_min_quantity,
+            gift_description: product.gift_description,
+          },
         });
       }
 
@@ -2770,6 +2924,79 @@ export default {
             config: validation.config,
             state: computeThemeState(validation.config),
           });
+        }
+
+        // POST /api/admin/articles/import — Admin bulk sync articles & article_products into D1
+        if (pathname === '/api/admin/articles/import' && method === 'POST') {
+          const body = await parseJsonBody<{ articles?: Array<Partial<HealthArticleRecord>> }>(
+            request
+          );
+          const incoming = Array.isArray(body?.articles) ? body.articles : [];
+          if (incoming.length === 0 || incoming.length > 50) {
+            return jsonResponse(
+              { error: 'Danh sách bài viết import phải có từ 1 đến 50 bài.' },
+              400
+            );
+          }
+
+          let importedCount = 0;
+          if (env?.DB) {
+            await env.DB.prepare(
+              `CREATE TABLE IF NOT EXISTS health_articles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                slug TEXT UNIQUE NOT NULL,
+                title TEXT NOT NULL,
+                meta_title TEXT NOT NULL,
+                meta_description TEXT NOT NULL,
+                primary_keyword TEXT NOT NULL,
+                cluster_id INTEGER NOT NULL,
+                cluster_name TEXT NOT NULL,
+                cover_image_r2_key TEXT NOT NULL,
+                cover_image_alt TEXT NOT NULL,
+                infographic_r2_key TEXT,
+                infographic_alt TEXT,
+                summary_points_json TEXT NOT NULL,
+                content_markdown TEXT NOT NULL,
+                medical_disclaimer TEXT NOT NULL,
+                reading_minutes INTEGER DEFAULT 5,
+                published_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                is_published INTEGER DEFAULT 1
+              )`
+            ).run();
+
+            for (const raw of incoming) {
+              if (!raw || typeof raw.slug !== 'string' || typeof raw.title !== 'string') continue;
+              const cleanSlug = raw.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+              if (!cleanSlug) continue;
+              await env.DB.prepare(
+                `INSERT OR REPLACE INTO health_articles
+                 (slug, title, meta_title, meta_description, primary_keyword, cluster_id, cluster_name, cover_image_r2_key, cover_image_alt, infographic_r2_key, infographic_alt, summary_points_json, content_markdown, medical_disclaimer, reading_minutes, is_published)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              )
+                .bind(
+                  cleanSlug,
+                  String(raw.title).trim().slice(0, 240),
+                  String(raw.meta_title || raw.title).trim().slice(0, 240),
+                  String(raw.meta_description || '').trim().slice(0, 320),
+                  String(raw.primary_keyword || cleanSlug).trim().slice(0, 120),
+                  [1, 2, 3, 4].includes(Number(raw.cluster_id)) ? Number(raw.cluster_id) : 1,
+                  String(raw.cluster_name || 'Nền Tảng Thực Dưỡng Khoa Học').trim(),
+                  String(raw.cover_image_r2_key || 'blog-assets/bai-01-cover.webp').trim(),
+                  String(raw.cover_image_alt || raw.title).trim(),
+                  raw.infographic_r2_key ? String(raw.infographic_r2_key).trim() : null,
+                  raw.infographic_alt ? String(raw.infographic_alt).trim() : null,
+                  JSON.stringify(Array.isArray(raw.summary_points) ? raw.summary_points : []),
+                  String(raw.content_markdown || ''),
+                  String(raw.medical_disclaimer || ''),
+                  Math.max(1, Math.min(30, Number(raw.reading_minutes) || 5)),
+                  raw.is_published === 0 ? 0 : 1
+                )
+                .run();
+              importedCount += 1;
+            }
+          }
+
+          return jsonResponse({ ok: true, imported_count: importedCount });
         }
 
         // POST /api/admin/r2-upload

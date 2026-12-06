@@ -389,10 +389,10 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="/blogs/cam-nang-suc-khoe"
+                  href="/cam-nang-suc-khoe"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate('/blogs/cam-nang-suc-khoe');
+                    onNavigate('/cam-nang-suc-khoe');
                   }}
                   className="hover:text-[#F4D9B8] transition-colors"
                 >

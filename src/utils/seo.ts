@@ -1,4 +1,5 @@
 import type { Product } from '../types/haravan';
+import type { HealthArticleRecord } from '../data/healthArticles20';
 import { resolveProductImageSrc } from '../data/catalog';
 
 export interface PageSeoPayload {
@@ -8,6 +9,7 @@ export interface PageSeoPayload {
   ogType?: 'website' | 'product' | 'article';
   ogImage?: string;
   productSchema?: Product | null;
+  articleSchema?: HealthArticleRecord | null;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
@@ -50,8 +52,8 @@ function upsertDynamicJsonLd(id: string, data: Record<string, unknown> | null): 
 }
 
 /**
- * Deterministically updates document title, OpenGraph/meta tags, canonical link,
- * and Schema.org Product JSON-LD on route changes.
+ * Deterministically updates document title, OpenGraph/Twitter meta tags, canonical link,
+ * and Schema.org Product / Article / FAQPage JSON-LD on route changes.
  */
 export function updatePageSeo(payload: PageSeoPayload): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -68,11 +70,15 @@ export function updatePageSeo(payload: PageSeoPayload): void {
   upsertMeta('property', 'og:description', payload.description);
   upsertMeta('property', 'og:type', payload.ogType || 'website');
   upsertMeta('property', 'og:url', fullUrl);
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('name', 'twitter:title', payload.title);
+  upsertMeta('name', 'twitter:description', payload.description);
   if (payload.ogImage) {
     const absImg = payload.ogImage.startsWith('http')
       ? payload.ogImage
       : `${origin}${payload.ogImage.startsWith('/') ? '' : '/'}${payload.ogImage}`;
     upsertMeta('property', 'og:image', absImg);
+    upsertMeta('name', 'twitter:image', absImg);
   }
   upsertCanonical(fullUrl);
 
@@ -117,5 +123,60 @@ export function updatePageSeo(payload: PageSeoPayload): void {
     });
   } else {
     upsertDynamicJsonLd('phuctho-jsonld-product', null);
+  }
+
+  if (payload.articleSchema) {
+    const art = payload.articleSchema;
+    const coverSrc = art.cover_image_url;
+    const absCover = coverSrc.startsWith('http')
+      ? coverSrc
+      : `${origin}${coverSrc.startsWith('/') ? '' : '/'}${coverSrc}`;
+
+    upsertDynamicJsonLd('phuctho-jsonld-article', {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: art.title,
+      description: art.meta_description,
+      image: [absCover],
+      datePublished: art.published_at,
+      dateModified: art.published_at,
+      keywords: art.primary_keyword,
+      articleSection: art.cluster_name,
+      inLanguage: 'vi-VN',
+      author: {
+        '@type': 'Organization',
+        name: 'Ban Chuyên Môn Thực Dưỡng Phúc Thọ',
+        url: origin,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ',
+        url: origin,
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': fullUrl,
+      },
+    });
+
+    if (Array.isArray(art.faqs) && art.faqs.length > 0) {
+      upsertDynamicJsonLd('phuctho-jsonld-faq', {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: art.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      });
+    } else {
+      upsertDynamicJsonLd('phuctho-jsonld-faq', null);
+    }
+  } else {
+    upsertDynamicJsonLd('phuctho-jsonld-article', null);
+    upsertDynamicJsonLd('phuctho-jsonld-faq', null);
   }
 }

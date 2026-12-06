@@ -291,6 +291,10 @@ section {
   font-family: 'Lora', Georgia, 'Times New Roman', serif;
 }
 
+.font-editorial {
+  font-family: 'Merriweather', 'Lora', Georgia, 'Times New Roman', serif;
+}
+
 /* Shimmer placeholder for product thumbnail loading */
 @keyframes ptShimmer {
   0% {

@@ -54,6 +54,17 @@ import {
   evaluateCartV2,
   computeReorderSchedule,
 } from './src/data/v2Catalog';
+import {
+  HEALTH_ARTICLES_20,
+  HEALTH_CLUSTERS,
+  filterHealthArticles,
+  findHealthArticleBySlug,
+  getRelatedArticlesForProductHandle,
+  getRelatedHealthArticles,
+  extractEmbeddedHandlesFromMarkdown,
+  toLegacyArticle,
+  type HealthArticleRecord,
+} from './src/data/healthArticles20';
 import type {
   Product,
   Collection,
@@ -87,7 +98,8 @@ let storeSettings: StoreSettings = initialHydrated.settings;
 let collections: Collection[] = initialHydrated.collections;
 let products: Product[] = structuredClone(CATALOG_PRODUCTS);
 let promotions: Promotion[] = structuredClone(INITIAL_PROMOTIONS);
-let articles: Article[] = structuredClone(INITIAL_ARTICLES);
+let articles: Article[] = HEALTH_ARTICLES_20.map(toLegacyArticle);
+let healthArticles: HealthArticleRecord[] = structuredClone(HEALTH_ARTICLES_20);
 let pages: StaticPage[] = structuredClone(INITIAL_PAGES);
 let orders: Order[] = structuredClone(INITIAL_ORDERS);
 let leads: Lead[] = structuredClone(INITIAL_LEADS);
@@ -689,6 +701,137 @@ async function startServer() {
       recommended_goal_name: schedule.recommended_goal_name,
       items: restoreItems,
       reminder_message: `Chào Quý khách! Đã đến chu kỳ ${schedule.reorder_cycle_days} ngày bổ sung thực dưỡng (${schedule.recommended_goal_name}). Chạm vào link để đặt lại đơn ${order.order_code} chỉ trong 1 bước.`,
+    });
+  });
+
+  // ============================================================================
+  // HEALTH GUIDE 20-ARTICLE BLUEPRINT APIs (Articles, Bidirectional Embeds, Cart Add)
+  // ============================================================================
+
+  // GET /api/articles?cluster=&q=
+  app.get('/api/articles', (req: Request, res: Response) => {
+    const rawCluster = typeof req.query.cluster === 'string' ? Number(req.query.cluster) : NaN;
+    const clusterId =
+      Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 4 ? rawCluster : null;
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
+
+    const filtered = filterHealthArticles(healthArticles, { clusterId, q });
+    const clusterCounts = HEALTH_CLUSTERS.map((c) => ({
+      ...c,
+      article_count: healthArticles.filter((a) => a.is_published === 1 && a.cluster_id === c.id)
+        .length,
+    }));
+
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({
+      articles: filtered,
+      total: filtered.length,
+      clusters: clusterCounts,
+    });
+  });
+
+  // GET /api/articles/by-product/:handle — Bidirectional reverse lookup for /products/:handle
+  app.get('/api/articles/by-product/:handle', (req: Request, res: Response) => {
+    const handle = String(req.params.handle || '').trim().slice(0, 160);
+    if (!handle || !/^[a-zA-Z0-9_-]+$/.test(handle)) {
+      res.status(400).json({ error: 'Đường dẫn sản phẩm không hợp lệ.' });
+      return;
+    }
+
+    const matches = getRelatedArticlesForProductHandle(healthArticles, handle, 3);
+    res.json({
+      product_handle: handle,
+      articles: matches.map((m) => ({
+        id: m.article.id,
+        slug: m.article.slug,
+        title: m.article.title,
+        meta_description: m.article.meta_description,
+        cluster_id: m.article.cluster_id,
+        cluster_name: m.article.cluster_name,
+        cover_image_url: m.article.cover_image_url,
+        cover_image_alt: m.article.cover_image_alt,
+        reading_minutes: m.article.reading_minutes,
+        custom_badge: m.custom_badge || null,
+        embed_position: m.embed_position,
+      })),
+    });
+  });
+
+  // GET /api/articles/:slug — Full scientific article + live embedded products + related articles
+  app.get('/api/articles/:slug', (req: Request, res: Response) => {
+    const slug = String(req.params.slug || '').trim().slice(0, 180);
+    if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+      res.status(400).json({ error: 'Đường dẫn bài viết không hợp lệ.' });
+      return;
+    }
+
+    const article = findHealthArticleBySlug(healthArticles, slug);
+    if (!article) {
+      res.status(404).json({ error: 'Không tìm thấy bài viết sức khỏe.' });
+      return;
+    }
+
+    const allHandles = new Set<string>([
+      ...extractEmbeddedHandlesFromMarkdown(article.content_markdown),
+      ...article.product_links.map((l) => l.product_handle),
+      ...article.combo_cta.product_handles,
+    ]);
+    const embeddedProducts = products.filter(
+      (p) => p.status === 'active' && allHandles.has(p.handle)
+    );
+    const relatedArticles = getRelatedHealthArticles(healthArticles, article, 3);
+
+    res.json({
+      article,
+      embedded_products: embeddedProducts,
+      related_articles: relatedArticles,
+    });
+  });
+
+  // POST /api/cart/add — Authoritative 1-click Add-to-Cart validation for embedded article cards
+  app.post('/api/cart/add', (req: Request, res: Response) => {
+    const rawHandle = typeof req.body?.handle === 'string' ? req.body.handle.trim() : '';
+    const productId = Number(req.body?.product_id);
+    const variantId = Number(req.body?.variant_id);
+    const quantity = Math.min(99, Math.max(1, Math.floor(Number(req.body?.quantity) || 1)));
+
+    const product = products.find(
+      (p) =>
+        p.status === 'active' &&
+        ((Number.isFinite(productId) && p.id === productId) ||
+          (rawHandle && p.handle === rawHandle))
+    );
+    if (!product) {
+      res.status(404).json({ error: 'Không tìm thấy sản phẩm để thêm vào giỏ.' });
+      return;
+    }
+
+    const variant =
+      product.variants.find((v) => Number.isFinite(variantId) && v.id === variantId) ||
+      product.variants[0];
+    if (!variant) {
+      res.status(400).json({ error: 'Sản phẩm chưa có quy cách hợp lệ.' });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      item: {
+        product_id: product.id,
+        variant_id: variant.id,
+        handle: product.handle,
+        title: product.title,
+        variant_title: variant.title,
+        sku: variant.sku,
+        price: variant.price,
+        compare_at_price: variant.compare_at_price,
+        quantity,
+        image_src: resolveProductImageSrc(product.images[0]),
+        weight_grams: variant.weight_grams,
+        has_gift_promo: product.has_gift_promo,
+        gift_min_quantity: product.gift_min_quantity,
+        gift_description: product.gift_description,
+      },
     });
   });
 
@@ -1545,6 +1688,52 @@ async function startServer() {
   });
 
   // Admin Cloudflare Infrastructure & Live D1 SQL Export (SuperAdmin only)
+  // POST /api/admin/articles/import — Bulk upsert Health Guide articles & article_products
+  app.post('/api/admin/articles/import', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
+    const incoming = Array.isArray(req.body?.articles) ? req.body.articles : [];
+    if (incoming.length === 0 || incoming.length > 50) {
+      res.status(400).json({ error: 'Danh sách bài viết import phải có từ 1 đến 50 bài.' });
+      return;
+    }
+
+    let importedCount = 0;
+    for (const raw of incoming) {
+      if (!raw || typeof raw !== 'object' || typeof raw.slug !== 'string' || typeof raw.title !== 'string') {
+        continue;
+      }
+      const cleanSlug = raw.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+      if (!cleanSlug) continue;
+      const idx = healthArticles.findIndex((a) => a.slug === cleanSlug);
+      const base = idx >= 0 ? healthArticles[idx] : HEALTH_ARTICLES_20[0];
+      const nextRecord: HealthArticleRecord = {
+        ...base,
+        id: idx >= 0 ? healthArticles[idx].id : healthArticles.length + 1,
+        slug: cleanSlug,
+        title: String(raw.title).trim().slice(0, 240),
+        meta_title: String(raw.meta_title || raw.title).trim().slice(0, 240),
+        meta_description: String(raw.meta_description || base.meta_description).trim().slice(0, 320),
+        primary_keyword: String(raw.primary_keyword || base.primary_keyword).trim().slice(0, 120),
+        cluster_id: ([1, 2, 3, 4].includes(Number(raw.cluster_id)) ? Number(raw.cluster_id) : 1) as 1 | 2 | 3 | 4,
+        cluster_name: String(raw.cluster_name || base.cluster_name).trim(),
+        cover_image_r2_key: String(raw.cover_image_r2_key || base.cover_image_r2_key).trim(),
+        cover_image_alt: String(raw.cover_image_alt || raw.title).trim(),
+        content_markdown: String(raw.content_markdown || base.content_markdown),
+        medical_disclaimer: String(raw.medical_disclaimer || base.medical_disclaimer),
+        reading_minutes: Math.max(1, Math.min(30, Number(raw.reading_minutes) || 5)),
+        is_published: raw.is_published === 0 ? 0 : 1,
+      };
+      if (idx >= 0) {
+        healthArticles[idx] = nextRecord;
+      } else {
+        healthArticles.push(nextRecord);
+      }
+      importedCount += 1;
+    }
+
+    articles = healthArticles.filter((a) => a.is_published === 1).map(toLegacyArticle);
+    res.json({ ok: true, imported_count: importedCount, total_articles: healthArticles.length });
+  });
+
   app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {
     const escSql = (val: string | null | undefined) =>
       val === null || val === undefined ? 'NULL' : `'${String(val).replace(/'/g, "''")}'`;
