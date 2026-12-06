@@ -178,19 +178,19 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
     },
     {
       id: 3,
-      title: 'Đại Lễ Khuyến Mãi 30/04/2026 — Ưu Đãi Lên Đến 67%',
+      title: 'Combo Liệu Trình Thực Dưỡng 7–21 Ngày — Tiết Kiệm 8%',
       subtitle:
-        'Tặng kèm quà thực dưỡng và miễn phí giao hàng toàn quốc cho đơn hàng từ 500,000₫.',
-      cta_text: 'SĂN KHUYẾN MÃI 30/04',
-      cta_link: '/collections/khuyen-mai-30-04-2026',
-      badge_text: 'CHƯƠNG TRÌNH ĐẶC BIỆT 30/04/2026',
+        'Tặng kèm Trà Lá Sen từ đơn 350.000₫ và miễn phí giao hàng toàn quốc từ 500.000₫.',
+      cta_text: 'XEM COMBO LIỆU TRÌNH',
+      cta_link: '/collections/combo-lieu-trinh',
+      badge_text: 'ĂN LÀNH · HƯỞNG PHÚC · SỐNG THỌ',
       image_url: makeBannerSvgDataUri({
-        bgLeft: '#7F1D1D',
-        bgRight: '#1E3A5F',
-        kicker: 'KHUYẾN MÃI ĐẶC BIỆT 30/04/2026',
-        title: 'Tri Ân Khách Hàng Phúc Thọ',
-        subtitle: 'Ưu đãi canh dưỡng sinh, canh rong biển & combo quà tặng sức khỏe',
-        accentColor: '#FCA5A5',
+        bgLeft: '#155136',
+        bgRight: '#1F6E4A',
+        kicker: 'COMBO LIỆU TRÌNH THỰC DƯỠNG',
+        title: 'Nuôi Dưỡng Thân Tâm Bền Vững',
+        subtitle: 'Phối hợp chuẩn thể trạng: Gạo lứt ST25, Bột ngũ cốc TAMI & Gia vị sạch 5 Không',
+        accentColor: '#A7F3D0',
       }),
     },
   ],
@@ -1212,15 +1212,15 @@ export const INITIAL_PRODUCTS: Product[] = [
 export const INITIAL_PROMOTIONS: Promotion[] = [
   {
     id: 1,
-    name: 'Khuyến Mãi 30/04/2026 — Giảm 10% Đơn Từ 300K',
-    code: 'PHUCTHO304',
+    name: 'Ưu Đãi Thực Dưỡng Phúc Thọ — Giảm 10% Đơn Từ 300K',
+    code: 'PHUCTHO10',
     promo_type: 'PERCENT',
     min_order_amount: 300000,
     min_quantity: 1,
     discount_value: 10,
     gift_variant_id: null,
     starts_at: '2026-01-01T00:00:00Z',
-    ends_at: '2026-12-31T23:59:59Z',
+    ends_at: '2027-12-31T23:59:59Z',
     usage_limit: 500,
     usage_count: 14,
     is_active: 1,
@@ -1235,23 +1235,22 @@ export const INITIAL_PROMOTIONS: Promotion[] = [
     discount_value: 30000,
     gift_variant_id: null,
     starts_at: '2026-01-01T00:00:00Z',
-    ends_at: '2026-12-31T23:59:59Z',
+    ends_at: '2027-12-31T23:59:59Z',
     usage_limit: 1000,
     usage_count: 42,
     is_active: 1,
   },
   {
     id: 3,
-    name: 'Mua Từ 2 Sản Phẩm Thực Dưỡng Tặng Quà Dưỡng Sinh',
-    code: null,
-    promo_type: 'BUY_X_GET_Y',
-    min_order_amount: 0,
+    name: 'Smart Bundle — Mua Kèm Combo Thực Đơn Giảm 8%',
+    code: 'COMBO8',
+    promo_type: 'PERCENT',
+    min_order_amount: 150000,
     min_quantity: 2,
-    discount_value: 0,
-    gift_variant_id: 110,
-    gift_title: 'Cháo Gạo Lứt Rong Biển - Ly 45gr',
+    discount_value: 8,
+    gift_variant_id: null,
     starts_at: '2026-01-01T00:00:00Z',
-    ends_at: '2026-12-31T23:59:59Z',
+    ends_at: '2027-12-31T23:59:59Z',
     usage_limit: null,
     usage_count: 19,
     is_active: 1,
@@ -1262,6 +1261,35 @@ export const INITIAL_ARTICLES: Article[] = [
   {
     id: 1,
     blog_handle: 'cam-nang-suc-khoe',
+    title: 'Thực đơn 7 ngày kiểm soát đường huyết & ăn kiêng đường an lành',
+    handle: 'thuc-don-7-ngay-kiem-soat-duong-huyet-an-lanh',
+    excerpt:
+      'Gợi ý bữa sáng – trưa – tối với gạo lứt nguyên cám chỉ số GI thấp và bột ngũ cốc TAMI Không Đường giúp đường huyết ổn định, no lâu mà không mệt mỏi.',
+    body_html: `
+      <p>Với người cần kiểm soát đường huyết hoặc người lớn tuổi ăn kiêng đường, nguyên tắc cốt lõi không phải là nhịn ăn mà là <strong>chọn đúng tinh bột chậm</strong> và loại bỏ hoàn toàn đường tinh luyện khỏi bữa ăn hằng ngày.</p>
+      <h4>1. Bữa sáng 3 phút không tăng đường huyết đột ngột</h4>
+      <p>Pha 1 gói <strong>Bột Ngũ Cốc TAMI Không Đường</strong> (9 loại đậu hạt nảy mầm, 100% không thêm đường) cùng 180ml nước ấm. Enzyme từ hạt nảy mầm giúp cơ thể hấp thu nhẹ nhàng và duy trì năng lượng suốt buổi sáng.</p>
+      <h4>2. Bữa trưa & tối với cơm Gạo Lứt ST25 hoặc Gạo Lứt Tím Than</h4>
+      <p>Thay thế cơm gạo trắng bằng cơm gạo lứt nấu theo tỷ lệ 1 : 1.4 nước, nhai kỹ từng miếng kết hợp rau xanh hấp và một chút mè đen rang muối hồng. Lớp cám nguyên vẹn giúp làm chậm quá trình hấp thu glucose sau ăn.</p>
+      <h4>3. Duy trì chu kỳ 21 ngày để cảm nhận thay đổi rõ rệt</h4>
+      <p>Khi kiên trì áp dụng liên tục 21 ngày, cơ thể giảm cảm giác thèm ngọt, giấc ngủ sâu hơn và chỉ số đường huyết sau ăn ổn định hơn rõ rệt.</p>
+    `,
+    cover_image: makeBannerSvgDataUri({
+      bgLeft: '#155136',
+      bgRight: '#1F6E4A',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
+      title: 'Thực Đơn 7 Ngày Ổn Định Đường Huyết',
+      subtitle: 'Gạo lứt GI thấp & Ngũ cốc nảy mầm 100% không thêm đường',
+      accentColor: '#A7F3D0',
+    }),
+    published_at: '2026-04-02T09:00:00Z',
+    is_published: 1,
+    author: 'Chuyên gia Thực Dưỡng Phúc Thọ',
+    read_time: '5 phút đọc',
+  },
+  {
+    id: 2,
+    blog_handle: 'cam-nang-suc-khoe',
     title: 'Cách nấu Gạo Lứt ST25 mềm dẻo, giữ trọn lớp cám dinh dưỡng cho người mới bắt đầu',
     handle: 'cach-nau-gao-lut-st25-mem-deo-giu-tron-dinh-duong',
     excerpt:
@@ -1270,13 +1298,13 @@ export const INITIAL_ARTICLES: Article[] = [
       <p>Gạo lứt ST25 Export là lựa chọn tuyệt vời cho những ai muốn chuyển sang chế độ ăn thực dưỡng hiện đại mà không sợ cơm khô cứng. Nhờ đặc tính hạt gạo dài, dẻo thơm hương lá dứa tự nhiên, chỉ cần áp dụng đúng tỉ lệ nước 1 : 1.4 là bạn đã có nồi cơm lứt tròn vị.</p>
       <h4>1. Không vo gạo quá kỹ</h4>
       <p>Chỉ nên xả nhẹ 1 lần nước để loại bỏ bụi cám bên ngoài, tuyệt đối không chà xát mạnh làm mất lớp màng cám chứa Vitamin nhóm B1, B3, B6 và khoáng chất.</p>
-      <h4>2. Tỉ lệ nước chuẩn</h4>
-      <p>Với Gạo Lứt ST25 Export Phúc Thọ, bạn không bắt buộc phải ngâm lâu. Đong 1 chén gạo với 1.4 chén nước sạch, bật chế độ Brown Rice (Gạo lứt) trên nồi cơm điện. Khi cơm chín, ủ thêm 15 phút trước khi xới đều.</p>
+      <h4>2. Tỉ lệ nước chuẩn & mẹo tăng tính Dương</h4>
+      <p>Đong 1 chén gạo với 1.4 chén nước sạch, thêm một nhúm nhỏ muối hồng Himalaya rồi bật chế độ Brown Rice trên nồi cơm điện. Khi cơm chín, ủ thêm 15 phút trước khi xới đều và ăn kèm mè đen rang.</p>
     `,
     cover_image: makeBannerSvgDataUri({
       bgLeft: '#065F46',
-      bgRight: '#00A63F',
-      kicker: 'CẨM NANG SỨC KHỎE',
+      bgRight: '#1F6E4A',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
       title: 'Bí Quyết Nấu Gạo Lứt ST25',
       subtitle: 'Mềm dẻo, thơm ngon và giữ trọn dưỡng chất lớp vỏ cám',
       accentColor: '#A7F3D0',
@@ -1287,7 +1315,7 @@ export const INITIAL_ARTICLES: Article[] = [
     read_time: '4 phút đọc',
   },
   {
-    id: 2,
+    id: 3,
     blog_handle: 'cam-nang-suc-khoe',
     title: 'Công dụng của Canh Dưỡng Sinh và củ Ngưu Báng trong chế độ ăn kiềm hóa cơ thể',
     handle: 'cong-dung-canh-duong-sinh-va-cu-nguu-bang',
@@ -1296,12 +1324,12 @@ export const INITIAL_ARTICLES: Article[] = [
     body_html: `
       <p>Canh dưỡng sinh được tạo nên từ 5 nguyên liệu thực vật có tính kiềm cao: Củ ngưu báng, cà rốt, củ cải trắng, lá củ cải trắng và nấm đông cô. Sự kết hợp ngũ hành này hỗ trợ thanh lọc máu, tăng cường sức đề kháng và nuôi dưỡng tế bào lành mạnh.</p>
       <h4>Lợi ích khi dùng Bột Nêm Ngưu Báng và Canh Dưỡng Sinh Hòa Tan</h4>
-      <p>Đối với người bận rộn, dòng Chiết xuất rau củ hỗn hợp (Canh dưỡng sinh hòa tan 60 gói/hộp) tại Phúc Thọ giúp tiết kiệm hàng giờ đun nấu mà vẫn giữ nguyên tinh chất tự nhiên.</p>
+      <p>Đối với người bận rộn, dòng Chiết xuất rau củ hỗn hợp (Canh dưỡng sinh hòa tan 60 gói/hộp) kết hợp Bột Nêm Ngưu Báng và Trà Lá Sen tại Phúc Thọ giúp tiết kiệm hàng giờ đun nấu mà vẫn giữ nguyên tinh chất tự nhiên.</p>
     `,
     cover_image: makeBannerSvgDataUri({
       bgLeft: '#1E3A5F',
       bgRight: '#0F766E',
-      kicker: 'CẨM NANG SỨC KHỎE',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
       title: 'Canh Dưỡng Sinh & Củ Ngưu Báng',
       subtitle: 'Cân bằng kiềm toan và thanh lọc cơ thể từ 5 loại rau củ quý',
       accentColor: '#99F6E4',
@@ -1312,20 +1340,21 @@ export const INITIAL_ARTICLES: Article[] = [
     read_time: '5 phút đọc',
   },
   {
-    id: 3,
+    id: 4,
     blog_handle: 'cam-nang-suc-khoe',
     title: 'Cách pha Bột Sắn Dây và Bột Ngũ Cốc TAMI đúng chuẩn dưỡng sinh mỗi sáng',
     handle: 'cach-pha-bot-san-day-va-bot-ngu-coc-tami',
     excerpt:
-      'Bữa sáng thực dưỡng nhẹ bụng, giàu năng lượng chỉ trong 3 phút với Bột Ngũ Cốc TAMI Không Đường và Bột Sắn Dây nguyên chất.',
+      'Bữa sáng thực dưỡng nhẹ bụng, giàu năng lượng chỉ trong 3 phút với Bột Ngũ Cốc TAMI Không Đường, Cháo Gạo Lứt Rong Biển và Bột Sắn Dây nguyên chất.',
     body_html: `
-      <p>Bữa sáng đóng vai trò quan trọng trong việc khởi động hệ tiêu hóa. Một ly Bột Ngũ Cốc TAMI Không Đường kết hợp từ các loại hạt nguyên cám cung cấp nguồn năng lượng bền bỉ suốt buổi sáng mà không gây tăng đường huyết đột ngột.</p>
-      <p>Vào buổi trưa hoặc tối khi cơ thể cần thanh nhiệt, khuấy chín 2 muỗng Bột Sắn Dây nguyên chất cùng một chút tương tamari giúp làm dịu đường ruột và phục hồi thể lực rất hiệu quả.</p>
+      <p>Bữa sáng đóng vai trò quan trọng trong việc khởi động hệ tiêu hóa. Một ly Bột Ngũ Cốc TAMI Không Đường hoặc 1 ly Cháo Gạo Lứt Rong Biển pha nóng trong 3 phút cung cấp nguồn năng lượng bền bỉ suốt buổi sáng mà không gây nặng bụng.</p>
+      <h4>Khuấy chín Bột Sắn Dây phục hồi đường ruột</h4>
+      <p>Vào buổi chiều khi cơ thể cần thanh nhiệt, khuấy chín 2 muỗng Bột Sắn Dây nguyên chất trên lửa nhỏ cho đến khi sánh trong rồi dùng ấm giúp làm dịu dạ dày và phục hồi thể lực rất hiệu quả.</p>
     `,
     cover_image: makeBannerSvgDataUri({
       bgLeft: '#3B2F2F',
-      bgRight: '#15803D',
-      kicker: 'CẨM NANG SỨC KHỎE',
+      bgRight: '#1F6E4A',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
       title: 'Bữa Sáng Thực Dưỡng 3 Phút',
       subtitle: 'Kết hợp Bột Ngũ Cốc TAMI & Bột Sắn Dây nguyên chất',
       accentColor: '#FDE68A',
@@ -1334,6 +1363,56 @@ export const INITIAL_ARTICLES: Article[] = [
     is_published: 1,
     author: 'Thực Dưỡng Phúc Thọ',
     read_time: '3 phút đọc',
+  },
+  {
+    id: 5,
+    blog_handle: 'cam-nang-suc-khoe',
+    title: 'Bếp sạch 5 Không: Thay thế gia vị công nghiệp bằng gia vị ủ tự nhiên',
+    handle: 'bep-sach-5-khong-thay-the-gia-vi-cong-nghiep',
+    excerpt:
+      'Bắt đầu sống lành từ gian bếp gia đình với nước tương đậu đen ủ tự nhiên, bột nêm rau củ ngưu báng và dầu dừa ép lạnh không hóa chất.',
+    body_html: `
+      <p>Nhiều gia đình ăn nhiều rau củ nhưng vẫn cảm thấy khát nước, mệt mỏi sau bữa ăn do lượng bột ngọt công nghiệp, hương liệu và dầu tinh luyện ẩn trong gia vị hằng ngày.</p>
+      <h4>3 món gia vị nên đổi đầu tiên trong gian bếp</h4>
+      <p>Thay hạt nêm công nghiệp bằng <strong>Bột Nêm Ngưu Báng</strong> từ rau củ sấy, thay nước tương hóa học bằng <strong>Nước Tương Đậu Đen Hữu Cơ JoySpring</strong> ủ chượp tự nhiên, và ưu tiên <strong>Dầu Dừa Ép Lạnh</strong> khi chế biến để bảo vệ tim mạch cả nhà.</p>
+    `,
+    cover_image: makeBannerSvgDataUri({
+      bgLeft: '#1B4332',
+      bgRight: '#2D6A4F',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
+      title: 'Gian Bếp Sạch Chuẩn 5 Không',
+      subtitle: 'Gia vị lên men tự nhiên, không bột ngọt, không chất bảo quản',
+      accentColor: '#D1FAE5',
+    }),
+    published_at: '2026-04-08T09:00:00Z',
+    is_published: 1,
+    author: 'Thực Dưỡng Phúc Thọ',
+    read_time: '4 phút đọc',
+  },
+  {
+    id: 6,
+    blog_handle: 'cam-nang-suc-khoe',
+    title: 'Đạm thực vật thuần chay từ đậu lăng đỏ, diêm mạch Quinoa & đậu Hà Lan hữu cơ',
+    handle: 'dam-thuc-vat-thuan-chay-tu-dau-hat-huu-co',
+    excerpt:
+      'Cách phối hợp ngũ cốc nguyên cám cùng các loại đậu hạt hữu cơ để cung cấp đủ 9 axit amin thiết yếu cho người ăn chay và người cao tuổi.',
+    body_html: `
+      <p>Ăn thuần chay đúng cách hoàn toàn không lo thiếu đạm nếu bạn biết phối hợp hài hòa giữa nhóm ngũ cốc (gạo lứt, hạt kê) và nhóm đậu hạt giàu protein như <strong>Đậu Lăng Đỏ Hữu Cơ</strong>, <strong>Đậu Hà Lan Markal</strong> và <strong>Hạt Diêm Mạch Quinoa</strong>.</p>
+      <h4>Bí quyết ngâm đậu giúp tiêu hóa nhẹ nhàng</h4>
+      <p>Ngâm đậu trước khi nấu 4–6 giờ cùng một nhúm muối hồng rồi rửa sạch giúp phân giải axit phytic, làm hạt đậu mềm bùi nhanh hơn và tránh đầy hơi cho người lớn tuổi.</p>
+    `,
+    cover_image: makeBannerSvgDataUri({
+      bgLeft: '#14532D',
+      bgRight: '#1F6E4A',
+      kicker: 'CẨM NANG THỰC DƯỠNG',
+      title: 'Nguồn Đạm Thực Vật Tinh Khiết',
+      subtitle: 'Đậu lăng đỏ, Quinoa & đậu Hà Lan hữu cơ cho bữa ăn thuần chay',
+      accentColor: '#BBF7D0',
+    }),
+    published_at: '2026-04-12T09:00:00Z',
+    is_published: 1,
+    author: 'Thực Dưỡng Phúc Thọ',
+    read_time: '4 phút đọc',
   },
 ];
 

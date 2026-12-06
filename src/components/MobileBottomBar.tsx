@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Home, LayoutGrid, MessageCircle, ShoppingBag, X, ArrowRight } from 'lucide-react';
 import type { Collection, StoreSettings } from '../types/haravan';
 import { cleanNavCollections } from '../utils/commerceRules';
-import { HEALTH_NEED_SOLUTIONS } from '../data/upgradeContent';
+import { V2_HEALTH_GOALS } from '../data/v2Catalog';
 
 interface MobileBottomBarProps {
   currentPath: string;
@@ -11,6 +11,7 @@ interface MobileBottomBarProps {
   settings: StoreSettings;
   hidden?: boolean;
   onNavigate: (path: string) => void;
+  onOpenCartDrawer: () => void;
 }
 
 /**
@@ -24,6 +25,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   settings,
   hidden = false,
   onNavigate,
+  onOpenCartDrawer,
 }) => {
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const navCollections = useMemo(() => cleanNavCollections(collections), [collections]);
@@ -103,22 +105,22 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
-                  Chọn nhanh theo nhu cầu sức khỏe
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] px-1">
+                  6 Mục tiêu sức khỏe (Ưu tiên)
                 </p>
                 <div className="grid grid-cols-1 gap-2">
-                  {HEALTH_NEED_SOLUTIONS.map((item) => (
+                  {V2_HEALTH_GOALS.map((goal) => (
                     <button
-                      key={item.key}
+                      key={goal.slug}
                       type="button"
-                      onClick={() => handleGo(item.href)}
+                      onClick={() => handleGo(`/collections/all?goal=${goal.slug}`)}
                       className="w-full min-h-[44px] px-3.5 py-2 bg-[var(--bg-page)] border border-[var(--border-subtle)] text-left cursor-pointer"
                     >
-                      <span className="block text-xs font-bold text-[var(--color-primary)]">
-                        {item.title}
+                      <span className="block text-[13px] font-bold text-[var(--color-primary)]">
+                        {goal.name}
                       </span>
                       <span className="block text-[11px] text-[var(--text-muted)] line-clamp-1">
-                        {item.highlights}
+                        {goal.highlight} · Chu kỳ {goal.reorder_cycle_days} ngày
                       </span>
                     </button>
                   ))}
@@ -172,7 +174,10 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
 
           <button
             type="button"
-            onClick={() => handleGo('/cart')}
+            onClick={() => {
+              setCategorySheetOpen(false);
+              onOpenCartDrawer();
+            }}
             className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
               isCart ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--text-muted)]'
             }`}

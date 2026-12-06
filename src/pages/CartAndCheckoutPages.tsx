@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Trash2,
   ShoppingBag,
@@ -8,12 +8,18 @@ import {
   QrCode,
   Tag,
   Gift,
+  Plus,
+  CalendarClock,
+  Copy,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 import type {
   CartItem,
   Customer,
   Order,
   PaymentMethod,
+  Product,
   Promotion,
 } from '../types/haravan';
 import { VN_PROVINCES } from '../data/vnLocations';
@@ -23,25 +29,29 @@ import {
   formatProductTitle,
 } from '../utils/commerceRules';
 import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
+import { computeReorderSchedule, evaluateCartV2 } from '../data/v2Catalog';
 import { HaravanApi } from '../services/api';
 
 interface CartPageProps {
   cart: CartItem[];
+  allProducts: Product[];
   onNavigate: (path: string) => void;
   onUpdateQty: (variantId: number, quantity: number) => void;
   onRemoveItem: (variantId: number) => void;
+  onQuickAddProduct: (product: Product, quantity: number, variantId?: number) => void;
 }
 
 export const CartPage: React.FC<CartPageProps> = ({
   cart,
+  allProducts,
   onNavigate,
   onUpdateQty,
   onRemoveItem,
+  onQuickAddProduct,
 }) => {
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const freeShipThreshold = 500000;
-  const remainingForFreeShip = Math.max(0, freeShipThreshold - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / freeShipThreshold) * 100));
+  const evaluation = useMemo(() => evaluateCartV2(cart, allProducts), [cart, allProducts]);
+  const subtotal = evaluation.subtotal;
+  const progressPct = evaluation.progress_percent;
 
   return (
     <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
@@ -84,30 +94,87 @@ export const CartPage: React.FC<CartPageProps> = ({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8 space-y-4">
-              {/* Dynamic Freeship Bar */}
-              <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2 text-xs">
+              {/* Dual Milestone Progress Bar (350K Trà Lá Sen / 500K Freeship) + 2 Small-Ticket Upsells */}
+              <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 text-xs">
                 <div className="flex items-center gap-2.5">
-                  <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                  {remainingForFreeShip === 0 ? (
-                    <span className="font-bold text-[var(--color-primary)]">
-                      Chúc mừng! Đơn hàng của bạn được MIỄN PHÍ VẬN CHUYỂN toàn quốc.
-                    </span>
+                  {evaluation.freeship_unlocked ? (
+                    <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
                   ) : (
-                    <span className="text-[#22252A]">
-                      Mua thêm{' '}
-                      <strong className="text-[var(--color-accent)] tabular-nums">
-                        {formatVND(remainingForFreeShip)}
-                      </strong>{' '}
-                      để được <strong>Miễn phí vận chuyển</strong> (đơn từ 500.000₫).
-                    </span>
+                    <Gift className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
                   )}
+                  <span className="font-semibold text-[#1A2420] leading-snug">
+                    {evaluation.freeship_unlocked ? (
+                      <strong className="text-[var(--color-primary)]">
+                        {evaluation.next_milestone_label}
+                      </strong>
+                    ) : (
+                      <>
+                        Còn thiếu{' '}
+                        <strong className="text-[var(--color-accent)] tabular-nums">
+                          {formatVND(evaluation.next_milestone_missing)}
+                        </strong>{' '}
+                        để được <strong>{evaluation.next_milestone_label}</strong>
+                      </>
+                    )}
+                  </span>
                 </div>
-                <div className="w-full h-1.5 bg-[#DFD8CA]">
+                <div className="w-full h-2 bg-[#DCE7E1] overflow-hidden">
                   <div
                     className="h-full bg-[var(--color-primary)] transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
+                <div className="flex items-center justify-between text-[11px] text-[#5C646D]">
+                  <span
+                    className={
+                      evaluation.gift_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                    }
+                  >
+                    350.000₫: Tặng {evaluation.gift_name}
+                  </span>
+                  <span
+                    className={
+                      evaluation.freeship_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                    }
+                  >
+                    500.000₫: Miễn phí vận chuyển
+                  </span>
+                </div>
+
+                {!evaluation.freeship_unlocked && evaluation.upsell_suggestions.length > 0 && (
+                  <div className="pt-2.5 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {evaluation.upsell_suggestions.map((sug) => {
+                      const prod = allProducts.find((p) => p.id === sug.product_id);
+                      if (!prod) return null;
+                      return (
+                        <div
+                          key={sug.product_id}
+                          className="flex items-center gap-2.5 p-2 bg-white border border-[var(--border-subtle)]"
+                        >
+                          <img
+                            src={sug.image_src || FALLBACK_PRODUCT_IMAGE}
+                            alt={sug.title}
+                            className="w-11 h-11 object-contain bg-[#FAFBF9] border border-[#EDF2EE] p-0.5 shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-[#1A2420] truncate">{sug.title}</p>
+                            <p className="text-[11px] font-bold text-[var(--color-accent)] tabular-nums">
+                              {formatVND(sug.price)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onQuickAddProduct(prod, 1, sug.variant_id)}
+                            className="h-8 px-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Thêm</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="border border-[var(--border-subtle)] divide-y divide-[#EFECE4]">
@@ -232,16 +299,20 @@ export const CartPage: React.FC<CartPageProps> = ({
 
 interface CheckoutPageProps {
   cart: CartItem[];
+  allProducts: Product[];
   customer: Customer | null;
   promotions: Promotion[];
+  suggestedPromoCode?: string | null;
   onNavigate: (path: string) => void;
   onOrderSuccess: (order: Order) => void;
 }
 
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   cart,
+  allProducts,
   customer,
   promotions,
+  suggestedPromoCode,
   onNavigate,
   onOrderSuccess,
 }) => {
@@ -265,6 +336,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+  const [copiedReorderLink, setCopiedReorderLink] = useState(false);
 
   const activeProvince = useMemo(
     () => VN_PROVINCES.find((p) => p.code === provinceCode) || VN_PROVINCES[0],
@@ -293,6 +365,27 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       promo: appliedPromo,
     });
   }, [subtotal, provinceCode, appliedPromo]);
+
+  // Auto-apply suggested promo (e.g. COMBO8 when Smart Bundle was added)
+  useEffect(() => {
+    if (!suggestedPromoCode || appliedPromo || subtotal <= 0) return;
+    const found = promotions.find(
+      (p) => p.is_active === 1 && p.code && p.code.toUpperCase() === suggestedPromoCode.toUpperCase()
+    );
+    if (!found) return;
+    const check = calculateOrderTotals({
+      subtotal,
+      provinceCode,
+      promo: found,
+    });
+    if (!check.promoError && check.discountAmount > 0) {
+      setAppliedPromo(found);
+      setPromoCodeInput(found.code || suggestedPromoCode);
+      setPromoFeedback(
+        `Đã tự động áp dụng mã ${found.code} (Smart Bundle): Giảm ${formatVND(check.discountAmount)}`
+      );
+    }
+  }, [suggestedPromoCode, promotions, subtotal, provinceCode, appliedPromo]);
 
   const handleProvinceChange = (newProvCode: string) => {
     setProvinceCode(newProvCode);
@@ -383,6 +476,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   };
 
   if (completedOrder) {
+    const reorderSchedule = computeReorderSchedule(
+      completedOrder.items,
+      allProducts,
+      completedOrder.created_at
+    );
+    const reorderPath = `/?reorder=${encodeURIComponent(completedOrder.order_code)}`;
+    const reorderFullUrl = `${window.location.origin}${reorderPath}`;
+
+    const handleCopyReorder = async () => {
+      try {
+        await navigator.clipboard.writeText(reorderFullUrl);
+        setCopiedReorderLink(true);
+        window.setTimeout(() => setCopiedReorderLink(false), 2500);
+      } catch {
+        setCopiedReorderLink(false);
+      }
+    };
+
     return (
       <div className="max-w-[900px] mx-auto px-4 md:px-6 py-12">
         <div className="border border-[var(--color-primary)] bg-white p-6 md:p-8 shadow-sm space-y-6">
@@ -447,6 +558,54 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
               </div>
             )}
+
+          {/* Retention v2: 21-30 Day Smart Reorder Schedule & 1-Tap Reorder Link */}
+          <div className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+            <div className="flex items-start gap-3">
+              <CalendarClock className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
+              <div className="space-y-1 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                  Lịch nhắc tái đặt thông minh (Chu kỳ {reorderSchedule.reorder_cycle_days} ngày)
+                </p>
+                <p className="text-[#22252A]">
+                  Với mục tiêu <strong>{reorderSchedule.recommended_goal_name}</strong>, ngày gợi ý
+                  tái đặt tiếp theo là{' '}
+                  <strong className="text-[var(--color-primary)]">
+                    {reorderSchedule.next_reorder_display}
+                  </strong>
+                  . Quý khách có thể lưu đường dẫn mua lại 1 chạm bên dưới để gửi qua Zalo OA hoặc
+                  Email.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleCopyReorder}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                {copiedReorderLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Đã sao chép link mua lại 1 chạm</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Sao chép link mua lại 1 chạm (Zalo / Email)</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate(reorderPath)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Thử khôi phục giỏ 1 chạm</span>
+              </button>
+            </div>
+          </div>
 
           <div className="border-t border-[#EFECE4] pt-4 space-y-2 text-sm">
             <h2 className="font-bold text-[var(--color-primary)] uppercase text-xs">

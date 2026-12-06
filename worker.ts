@@ -49,6 +49,14 @@ import {
   validateAndNormalizeThemeConfig,
   type ThemeSchedulerConfig,
 } from './src/data/themes';
+import {
+  enrichProductV2,
+  getHealthGoalStats,
+  filterProductsV2,
+  getSmartBundleForProduct,
+  evaluateCartV2,
+  computeReorderSchedule,
+} from './src/data/v2Catalog';
 import type {
   Product,
   ProductVariant,
@@ -966,6 +974,7 @@ async function invalidateStorefrontCaches(env: Env): Promise<void> {
     env.KV.delete(HOME_CACHE_KEY),
     env.KV.delete(PRODUCTS_CACHE_KEY),
     env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
+    env.KV.delete('v2:health_goals:v1'),
   ]);
 }
 
@@ -1106,6 +1115,220 @@ export default {
             'Content-Type': 'application/json; charset=utf-8',
             'X-Edge-Cache': hasFilters ? 'BYPASS' : 'MISS',
           },
+        });
+      }
+
+      // ======================================================================
+      // 2.5. UPGRADE PLAN V2 — 5 DETERMINISTIC API ROUTES (KV + D1)
+      // ======================================================================
+
+      // 2.5.1 GET /api/v2/health-goals (KV cached 3600s)
+      if (pathname === '/api/v2/health-goals' && method === 'GET') {
+        const kvKey = 'v2:health_goals:v1';
+        if (env?.KV) {
+          try {
+            const cached = await env.KV.get(kvKey);
+            if (cached) {
+              return new Response(cached, {
+                headers: {
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Cache-Control': 'public, max-age=3600',
+                  'X-Edge-Cache': 'HIT',
+                },
+              });
+            }
+          } catch {
+            // Continue without cache
+          }
+        }
+
+        const allProducts = await loadHydratedProducts(env, true);
+        const goals = getHealthGoalStats(allProducts);
+        const payload = JSON.stringify({
+          health_goals: goals,
+          total_groups: goals.length,
+        });
+
+        if (env?.KV) {
+          await env.KV.put(kvKey, payload, { expirationTtl: 3600 }).catch(() => undefined);
+        }
+
+        return new Response(payload, {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+            'X-Edge-Cache': 'MISS',
+          },
+        });
+      }
+
+      // 2.5.2 GET /api/v2/products?goal=&diet=&max_prep=&q=&collection=
+      if (pathname === '/api/v2/products' && method === 'GET') {
+        const goal = (url.searchParams.get('goal') || '').trim().slice(0, 64);
+        const diet = (url.searchParams.get('diet') || '').trim().slice(0, 64);
+        const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+        const collection = (url.searchParams.get('collection') || '').trim().slice(0, 64);
+        const rawMaxPrep = Number(url.searchParams.get('max_prep') || '');
+        const maxPrep =
+          Number.isFinite(rawMaxPrep) && rawMaxPrep > 0 && rawMaxPrep <= 180
+            ? Math.floor(rawMaxPrep)
+            : null;
+
+        const allProducts = await loadHydratedProducts(env, true);
+        const filtered = filterProductsV2(allProducts, {
+          goal,
+          diet,
+          maxPrep,
+          q,
+          collection,
+        });
+
+        return jsonResponse({
+          products: filtered,
+          total: filtered.length,
+          filters: { goal: goal || null, diet: diet || null, max_prep: maxPrep, q: q || null },
+        });
+      }
+
+      // 2.5.3 GET /api/v2/products/:slug
+      if (pathname.startsWith('/api/v2/products/') && method === 'GET') {
+        const rawSlug = pathname.slice('/api/v2/products/'.length);
+        const slug = (safeDecode(rawSlug) || '').trim().slice(0, 160);
+        if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+          return jsonResponse({ error: 'Đường dẫn sản phẩm không hợp lệ.' }, 400);
+        }
+
+        const allProducts = await loadHydratedProducts(env, true);
+        const found = allProducts.find((p) => p.handle === slug && p.status === 'active');
+        if (!found) {
+          return jsonResponse({ error: 'Không tìm thấy sản phẩm.' }, 404);
+        }
+
+        const enriched = enrichProductV2(found);
+        const smartBundle = getSmartBundleForProduct(found, allProducts);
+
+        return jsonResponse({
+          product: enriched,
+          five_no_flags: enriched.v2.five_no_flags,
+          prep_steps: enriched.v2.prep_steps,
+          yin_yang_nature: enriched.v2.yin_yang_nature,
+          yin_yang_note: enriched.v2.yin_yang_note,
+          prep_minutes: enriched.v2.prep_minutes,
+          diet_tags: enriched.v2.diet_tags,
+          clean_ingredients: enriched.v2.clean_ingredients,
+          smart_bundle: smartBundle,
+        });
+      }
+
+      // 2.5.4 POST /api/v2/cart/evaluate
+      if (pathname === '/api/v2/cart/evaluate' && method === 'POST') {
+        const body = await parseJsonBody<{
+          items?: Array<{ product_id?: number; variant_id?: number; quantity?: number }>;
+        }>(request);
+        const rawItems = Array.isArray(body?.items) ? body.items.slice(0, 50) : [];
+        const allProducts = await loadHydratedProducts(env, true);
+
+        const verifiedItems: Array<{
+          product_id: number;
+          variant_id: number;
+          price: number;
+          quantity: number;
+        }> = [];
+
+        for (const entry of rawItems) {
+          if (!entry || typeof entry !== 'object') continue;
+          const productId = Number(entry.product_id);
+          const variantId = Number(entry.variant_id);
+          const quantity = Math.min(99, Math.max(1, Math.floor(Number(entry.quantity) || 0)));
+          if (!Number.isFinite(productId) || quantity <= 0) continue;
+
+          const prod = allProducts.find((p) => p.id === productId && p.status === 'active');
+          if (!prod) continue;
+          const variant = prod.variants.find((v) => v.id === variantId) || prod.variants[0];
+          if (!variant) continue;
+
+          verifiedItems.push({
+            product_id: prod.id,
+            variant_id: variant.id,
+            price: variant.price,
+            quantity,
+          });
+        }
+
+        const evaluation = evaluateCartV2(verifiedItems, allProducts);
+        return jsonResponse(evaluation);
+      }
+
+      // 2.5.5 GET /api/v2/orders/:id/reorder-link (non-PII 1-tap cart restore + 21-30 day reminder)
+      if (
+        pathname.startsWith('/api/v2/orders/') &&
+        pathname.endsWith('/reorder-link') &&
+        method === 'GET'
+      ) {
+        const rawSegment = pathname
+          .slice('/api/v2/orders/'.length, pathname.length - '/reorder-link'.length)
+          .replace(/\/+$/, '');
+        const orderKey = (safeDecode(rawSegment) || '').trim().slice(0, 40);
+        if (!orderKey || !/^[a-zA-Z0-9_-]+$/.test(orderKey)) {
+          return jsonResponse({ error: 'Mã đơn hàng không hợp lệ.' }, 400);
+        }
+
+        const [allOrders, allProducts] = await Promise.all([
+          loadHydratedOrders(env),
+          loadHydratedProducts(env, true),
+        ]);
+
+        const numericId = Number(orderKey);
+        const order = allOrders.find(
+          (o) =>
+            (Number.isFinite(numericId) && o.id === numericId) ||
+            o.order_code.toUpperCase() === orderKey.toUpperCase()
+        );
+
+        if (!order) {
+          return jsonResponse(
+            { error: 'Không tìm thấy đơn hàng để tạo liên kết mua lại.' },
+            404
+          );
+        }
+
+        const schedule = computeReorderSchedule(order.items, allProducts, order.created_at);
+        const restoreItems = order.items
+          .filter((item) => !item.is_gift)
+          .map((item) => {
+            const prod = allProducts.find((p) => p.id === item.product_id);
+            const variant =
+              prod?.variants.find((v) => v.id === item.variant_id) || prod?.variants[0];
+            if (!prod || !variant) return null;
+            return {
+              product_id: prod.id,
+              variant_id: variant.id,
+              handle: prod.handle,
+              title: prod.title,
+              variant_title: variant.title,
+              sku: variant.sku,
+              price: variant.price,
+              compare_at_price: variant.compare_at_price,
+              quantity: Math.max(1, item.quantity),
+              image_src: resolveProductImageSrc(prod.images[0]),
+              weight_grams: variant.weight_grams,
+              has_gift_promo: prod.has_gift_promo,
+              gift_min_quantity: prod.gift_min_quantity,
+              gift_description: prod.gift_description,
+            };
+          })
+          .filter(Boolean);
+
+        return jsonResponse({
+          order_id: order.id,
+          order_code: order.order_code,
+          reorder_path: `/?reorder=${encodeURIComponent(order.order_code)}`,
+          reorder_cycle_days: schedule.reorder_cycle_days,
+          next_reorder_date: schedule.next_reorder_date,
+          next_reorder_display: schedule.next_reorder_display,
+          recommended_goal_name: schedule.recommended_goal_name,
+          items: restoreItems,
+          reminder_message: `Chào Quý khách! Đã đến chu kỳ ${schedule.reorder_cycle_days} ngày bổ sung thực dưỡng (${schedule.recommended_goal_name}). Chạm vào link để đặt lại đơn ${order.order_code} chỉ trong 1 bước.`,
         });
       }
 

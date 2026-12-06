@@ -8,18 +8,18 @@
 
   :root,
   [data-theme="wuxing-balance"] {
-    --bg-page: #F7F4EE;
-    --bg-surface: #ECE6DA;
-    --color-primary: #1E4D3B;
-    --color-primary-dark: #15382B;
+    --bg-page: #F7F9F8;
+    --bg-surface: #EDF3F0;
+    --color-primary: #1F6E4A;
+    --color-primary-dark: #155136;
     --color-accent: #C85A32;
     --color-accent-dark: #A94724;
-    --text-main: #22252A;
-    --text-muted: #5C646D;
-    --border-subtle: #E2DACB;
-    --hero-scrim-rgb: 21 56 43;
-    --ambient-motif: radial-gradient(circle at 14% 20%, rgba(30, 77, 59, 0.055) 0%, transparent 45%),
-      radial-gradient(circle at 86% 78%, rgba(200, 90, 50, 0.045) 0%, transparent 48%);
+    --text-main: #1F2622;
+    --text-muted: #52605A;
+    --border-subtle: #D8E4DE;
+    --hero-scrim-rgb: 21 81 54;
+    --ambient-motif: radial-gradient(circle at 14% 20%, rgba(31, 110, 74, 0.055) 0%, transparent 45%),
+      radial-gradient(circle at 86% 78%, rgba(200, 90, 50, 0.04) 0%, transparent 48%);
   }
 
   /* Nhóm 1: Tứ Quý (Xuân – Hạ – Thu – Đông) */

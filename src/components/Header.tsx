@@ -7,7 +7,6 @@ import {
   Menu,
   X,
   Phone,
-  Trash2,
   LogOut,
   Truck,
   PackageSearch,
@@ -22,7 +21,7 @@ import {
   normalizeVietnamese,
 } from '../utils/commerceRules';
 import { resolveProductImageSrc } from '../data/catalog';
-import { HEALTH_NEED_SOLUTIONS } from '../data/upgradeContent';
+import { getHealthGoalStats } from '../data/v2Catalog';
 import { HaravanApi } from '../services/api';
 
 interface HeaderProps {
@@ -34,8 +33,7 @@ interface HeaderProps {
   currentPath: string;
   themeBadge?: React.ReactNode;
   onNavigate: (path: string) => void;
-  onRemoveCartItem: (variantId: number) => void;
-  onUpdateCartQty: (variantId: number, qty: number) => void;
+  onOpenCartDrawer: () => void;
   onCustomerAuthSuccess: (customer: Customer, token: string) => void;
   onCustomerLogout: () => void;
 }
@@ -49,16 +47,15 @@ export const Header: React.FC<HeaderProps> = ({
   currentPath,
   themeBadge,
   onNavigate,
-  onRemoveCartItem,
-  onUpdateCartQty,
+  onOpenCartDrawer,
   onCustomerAuthSuccess,
   onCustomerLogout,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [goalMenuOpen, setGoalMenuOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
 
@@ -71,11 +68,12 @@ export const Header: React.FC<HeaderProps> = ({
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
-  const cartRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const goalMenuRef = useRef<HTMLDivElement>(null);
   const megaMenuRef = useRef<HTMLDivElement>(null);
 
   const navCollections = useMemo(() => cleanNavCollections(collections), [collections]);
+  const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
 
   const liveSearchSuggestions = useMemo(() => {
     const q = normalizeVietnamese(searchQuery);
@@ -92,7 +90,6 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (cartRef.current && !cartRef.current.contains(target)) setCartDropdownOpen(false);
       if (accountRef.current && !accountRef.current.contains(target)) setAccountDropdownOpen(false);
       if (
         searchBoxRef.current &&
@@ -101,6 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
       ) {
         setSearchFocused(false);
       }
+      if (goalMenuRef.current && !goalMenuRef.current.contains(target)) setGoalMenuOpen(false);
       if (megaMenuRef.current && !megaMenuRef.current.contains(target)) setMegaMenuOpen(false);
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -151,9 +149,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const handleNavClick = (path: string) => {
+    setGoalMenuOpen(false);
     setMegaMenuOpen(false);
     setMobileMenuOpen(false);
-    setCartDropdownOpen(false);
     setAccountDropdownOpen(false);
     setSearchFocused(false);
     onNavigate(path);
@@ -330,7 +328,6 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-label="Tài khoản khách hàng"
                 onClick={() => {
                   setAccountDropdownOpen((prev) => !prev);
-                  setCartDropdownOpen(false);
                 }}
                 className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:justify-start gap-2 text-[var(--text-main)] hover:text-[var(--color-primary)] transition-colors cursor-pointer py-1"
               >
@@ -418,291 +415,166 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* Cart + Mini-Cart Dropdown */}
-            <div ref={cartRef} className="relative">
-              <button
-                type="button"
-                aria-label="Mở giỏ hàng"
-                onClick={() => {
-                  setCartDropdownOpen((prev) => !prev);
-                  setAccountDropdownOpen(false);
-                }}
-                className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:justify-start gap-2 text-[var(--text-main)] hover:text-[var(--color-primary)] transition-colors cursor-pointer py-1"
-              >
-                <div className="relative">
-                  <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
-                  <span
-                    data-testid="header-cart-badge"
-                    className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"
-                  >
-                    {totalItems}
-                  </span>
-                </div>
-                <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-[11px] text-[var(--text-muted)]">Giỏ hàng</span>
-                  <span className="text-[13px] font-bold text-[var(--color-primary)] tabular-nums">
-                    {formatVND(cartSubtotal)}
-                  </span>
-                </div>
-              </button>
-
-              {cartDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-[310px] sm:w-[370px] max-w-[92vw] bg-white border border-[var(--border-subtle)] shadow-2xl z-50">
-                  <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between">
-                    <span className="text-xs font-bold text-[var(--color-primary)] uppercase tracking-wider">
-                      Giỏ hàng ({totalItems} sản phẩm)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setCartDropdownOpen(false)}
-                      className="text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
-                      aria-label="Đóng giỏ hàng"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {cart.length === 0 ? (
-                    <div className="p-8 text-center space-y-3">
-                      <ShoppingBag className="w-9 h-9 text-[var(--text-muted)]/50 mx-auto" />
-                      <p className="text-sm text-[var(--text-muted)]">
-                        Giỏ hàng của bạn đang trống.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleNavClick('/collections/all')}
-                        className="px-5 py-2.5 bg-[var(--color-primary)] text-white text-xs font-semibold cursor-pointer"
-                      >
-                        Khám phá sản phẩm
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="max-h-[290px] overflow-y-auto divide-y divide-[var(--border-subtle)]/60">
-                        {cart.map((item) => (
-                          <div key={item.variant_id} className="p-3.5 flex gap-3 items-start">
-                            <img
-                              src={item.image_src || resolveProductImageSrc(null)}
-                              alt={formatProductTitle(item.title)}
-                              className="w-14 h-14 object-contain border border-[var(--border-subtle)]/60 bg-white p-1 shrink-0"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <a
-                                href={`/products/${item.handle}`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleNavClick(`/products/${item.handle}`);
-                                }}
-                                className="text-xs font-semibold text-[var(--text-main)] hover:text-[var(--color-primary)] line-clamp-2"
-                              >
-                                {formatProductTitle(item.title)}
-                              </a>
-                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                                {item.variant_title}
-                              </p>
-                              <div className="mt-2 flex items-center justify-between gap-2">
-                                <div className="inline-flex items-center border border-[var(--border-subtle)]">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onUpdateCartQty(item.variant_id, item.quantity - 1)
-                                    }
-                                    className="w-7 h-7 text-xs text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
-                                  >
-                                    -
-                                  </button>
-                                  <span className="px-2 text-xs font-semibold tabular-nums">
-                                    {item.quantity}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onUpdateCartQty(item.variant_id, item.quantity + 1)
-                                    }
-                                    className="w-7 h-7 text-xs text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                                <span className="text-xs font-bold text-[var(--color-accent)] tabular-nums">
-                                  {formatVND(item.price * item.quantity)}
-                                </span>
-                                <button
-                                  type="button"
-                                  aria-label={`Xóa ${item.title}`}
-                                  onClick={() => onRemoveCartItem(item.variant_id)}
-                                  className="text-[var(--text-muted)] hover:text-[var(--color-accent)] cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Freeship nudge */}
-                      <div className="px-4 py-2 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] text-[11px] text-[var(--color-primary)]">
-                        {cartSubtotal >= 500000 ? (
-                          <span className="font-semibold">
-                            Đơn hàng đã đủ điều kiện Miễn phí vận chuyển!
-                          </span>
-                        ) : (
-                          <span>
-                            Mua thêm{' '}
-                            <strong className="text-[var(--color-accent)] tabular-nums">
-                              {formatVND(500000 - cartSubtotal)}
-                            </strong>{' '}
-                            để được miễn phí vận chuyển.
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="p-4 border-t border-[var(--border-subtle)] space-y-3 bg-white">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="font-medium text-[var(--text-muted)]">Tạm tính:</span>
-                          <span className="text-base font-bold text-[var(--color-accent)] tabular-nums">
-                            {formatVND(cartSubtotal)}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick('/cart')}
-                            className="min-h-[42px] py-2 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-semibold cursor-pointer"
-                          >
-                            Xem giỏ hàng
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick('/checkout')}
-                            className="min-h-[42px] py-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-semibold cursor-pointer"
-                          >
-                            Thanh toán
-                          </button>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+            {/* Cart — Opens Slide-out Cart Drawer */}
+            <button
+              type="button"
+              aria-label="Mở giỏ hàng"
+              onClick={() => {
+                setAccountDropdownOpen(false);
+                onOpenCartDrawer();
+              }}
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:justify-start gap-2.5 text-[var(--text-main)] hover:text-[var(--color-primary)] transition-colors cursor-pointer py-1"
+            >
+              <div className="relative">
+                <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
+                <span
+                  data-testid="header-cart-badge"
+                  className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"
+                >
+                  {totalItems}
+                </span>
+              </div>
+              <div className="hidden sm:flex flex-col items-start leading-tight">
+                <span className="text-[11px] text-[var(--text-muted)]">Giỏ hàng</span>
+                <span className="text-[13px] font-bold text-[var(--color-primary)] tabular-nums">
+                  {formatVND(cartSubtotal)}
+                </span>
+              </div>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Khối 1C: Clean Single-Row Desktop Navigation (ZERO expired promos, ZERO duplicates) */}
+      {/* Khối 1C: Streamlined 5-Item Desktop Navigation (Upgrade Plan v2) */}
       <nav
         aria-label="Điều hướng chính"
         className="hidden lg:block w-full bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]"
       >
-        <div className="max-w-[1280px] mx-auto px-6 h-[46px] flex items-center gap-7 text-[13.5px] font-medium text-[var(--text-main)]">
-          {/* Sản Phẩm Mega-Menu */}
+        <div className="max-w-[1280px] mx-auto px-6 h-[48px] flex items-center gap-8 text-[14px] font-medium text-[var(--text-main)]">
+          {/* 1. Mục tiêu sức khỏe (Dropdown 6 health_goal) */}
+          <div
+            ref={goalMenuRef}
+            className="relative h-full flex items-center"
+            onMouseEnter={() => {
+              setGoalMenuOpen(true);
+              setMegaMenuOpen(false);
+            }}
+            onMouseLeave={() => setGoalMenuOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setGoalMenuOpen((prev) => !prev)}
+              className="h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
+            >
+              <span>Mục tiêu sức khỏe</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${goalMenuOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {goalMenuOpen && (
+              <div className="absolute left-0 top-full w-[680px] bg-white border border-[var(--border-subtle)] shadow-2xl z-50 p-5">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                    6 Nhóm Thực Dưỡng Theo Thể Trạng
+                  </span>
+                  <a
+                    href="/collections/all"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick('/collections/all');
+                    }}
+                    className="text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Xem tất cả sản phẩm</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {healthGoalStats.map((g) => (
+                    <a
+                      key={g.slug}
+                      href={`/collections/all?goal=${g.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(`/collections/all?goal=${g.slug}`);
+                      }}
+                      className="p-3 border border-[var(--border-subtle)] hover:border-[var(--color-primary)] hover:bg-[var(--bg-page)] transition-colors group"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-[13.5px] font-bold text-[var(--color-primary)] group-hover:text-[var(--color-accent)] leading-snug">
+                          {g.name}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[var(--text-muted)] tabular-nums shrink-0">
+                          {g.active_sku_count} món
+                        </span>
+                      </div>
+                      <p className="text-[11.5px] text-[var(--text-muted)] mt-1 line-clamp-1">
+                        {g.highlight} · Chu kỳ {g.reorder_cycle_days} ngày
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 2. Sản phẩm (Dropdown Tất cả sản phẩm & danh mục) */}
           <div
             ref={megaMenuRef}
             className="relative h-full flex items-center"
-            onMouseEnter={() => setMegaMenuOpen(true)}
+            onMouseEnter={() => {
+              setMegaMenuOpen(true);
+              setGoalMenuOpen(false);
+            }}
             onMouseLeave={() => setMegaMenuOpen(false)}
           >
             <button
               type="button"
-              onClick={() => setMegaMenuOpen((prev) => !prev)}
+              onClick={() => handleNavClick('/collections/all')}
               className={`h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                isNavActive('/collections') &&
-                !currentPath.includes('chon-theo-nhu-cau') &&
-                !currentPath.includes('combo-lieu-trinh')
+                isNavActive('/collections') && !currentPath.includes('combo-lieu-trinh')
                   ? 'text-[var(--color-primary)] font-semibold'
                   : 'hover:text-[var(--color-primary)]'
               }`}
             >
-              <span>Sản Phẩm</span>
+              <span>Sản phẩm</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform ${megaMenuOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
             {megaMenuOpen && (
-              <div className="absolute left-0 top-full w-[640px] bg-white border border-[var(--border-subtle)] shadow-2xl z-50 p-6 grid grid-cols-12 gap-6">
-                <div className="col-span-7 space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] pb-2 border-b border-[var(--border-subtle)]">
-                    Danh mục thực phẩm
-                  </p>
-                  <ul className="space-y-1">
-                    <li>
-                      <a
-                        href="/collections/all"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleNavClick('/collections/all');
-                        }}
-                        className="flex items-center justify-between py-1.5 text-[13.5px] font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
-                      >
-                        <span>Tất cả sản phẩm thực dưỡng</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </a>
-                    </li>
-                    {navCollections.map((col) => (
-                      <li key={col.id}>
-                        <a
-                          href={`/collections/${col.handle}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleNavClick(`/collections/${col.handle}`);
-                          }}
-                          className="block py-1.5 text-[13.5px] text-[var(--text-main)] hover:text-[var(--color-primary)] hover:translate-x-0.5 transition-all"
-                        >
-                          {col.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="col-span-5 bg-[var(--bg-page)] p-4 space-y-2.5 border border-[var(--border-subtle)]/60">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                    Chọn nhanh theo nhu cầu
-                  </p>
-                  <ul className="space-y-2">
-                    {HEALTH_NEED_SOLUTIONS.map((item) => (
-                      <li key={item.key}>
-                        <a
-                          href={item.href}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleNavClick(item.href);
-                          }}
-                          className="block group"
-                        >
-                          <span className="text-xs font-semibold text-[var(--text-main)] group-hover:text-[var(--color-accent)] transition-colors block">
-                            {item.title}
-                          </span>
-                          <span className="text-[11px] text-[var(--text-muted)] line-clamp-1">
-                            {item.highlights}
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <div className="absolute left-0 top-full w-[320px] bg-white border border-[var(--border-subtle)] shadow-2xl z-50 p-4 space-y-1">
+                <a
+                  href="/collections/all"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick('/collections/all');
+                  }}
+                  className="flex items-center justify-between py-2 px-2.5 text-[13.5px] font-bold text-[var(--color-primary)] bg-[var(--bg-page)] hover:text-[var(--color-accent)] transition-colors"
+                >
+                  <span>Tất cả sản phẩm ({allProducts.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+                {navCollections.map((col) => (
+                  <a
+                    key={col.id}
+                    href={`/collections/${col.handle}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(`/collections/${col.handle}`);
+                    }}
+                    className="block py-2 px-2.5 text-[13.5px] text-[var(--text-main)] hover:bg-[var(--bg-page)] hover:text-[var(--color-primary)] transition-colors"
+                  >
+                    {col.title}
+                  </a>
+                ))}
               </div>
             )}
           </div>
 
-          <a
-            href="/collections/chon-theo-nhu-cau"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('/collections/chon-theo-nhu-cau');
-            }}
-            className={`whitespace-nowrap shrink-0 transition-colors ${
-              currentPath.includes('chon-theo-nhu-cau')
-                ? 'text-[var(--color-primary)] font-semibold'
-                : 'hover:text-[var(--color-primary)]'
-            }`}
-          >
-            Chọn Theo Nhu Cầu
-          </a>
-
+          {/* 3. Combo Liệu Trình */}
           <a
             href="/collections/combo-lieu-trinh"
             onClick={(e) => {
@@ -718,6 +590,7 @@ export const Header: React.FC<HeaderProps> = ({
             Combo Liệu Trình
           </a>
 
+          {/* 4. Cẩm Nang Thực Dưỡng */}
           <a
             href="/blogs/cam-nang-suc-khoe"
             onClick={(e) => {
@@ -730,24 +603,10 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'hover:text-[var(--color-primary)]'
             }`}
           >
-            Cẩm Nang Sức Khỏe
+            Cẩm Nang Thực Dưỡng
           </a>
 
-          <a
-            href="/pages/ve-chung-toi"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('/pages/ve-chung-toi');
-            }}
-            className={`whitespace-nowrap shrink-0 transition-colors ${
-              currentPath === '/pages/ve-chung-toi'
-                ? 'text-[var(--color-primary)] font-semibold'
-                : 'hover:text-[var(--color-primary)]'
-            }`}
-          >
-            Về Phúc Thọ
-          </a>
-
+          {/* 5. Liên Hệ */}
           <a
             href="/lien-he"
             onClick={(e) => {
@@ -865,25 +724,21 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
 
               <div className="py-3 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Danh mục sản phẩm
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                  Mục tiêu sức khỏe (6 nhóm)
                 </p>
-                <div className="space-y-1 pl-2">
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick('/collections/all')}
-                    className="block w-full min-h-[40px] py-1.5 text-left text-[13.5px] font-semibold text-[var(--color-primary)] cursor-pointer"
-                  >
-                    Tất cả sản phẩm
-                  </button>
-                  {navCollections.map((col) => (
+                <div className="space-y-1 pl-1">
+                  {healthGoalStats.map((g) => (
                     <button
-                      key={col.id}
+                      key={g.slug}
                       type="button"
-                      onClick={() => handleNavClick(`/collections/${col.handle}`)}
-                      className="block w-full min-h-[40px] py-1.5 text-left text-[13.5px] text-[var(--text-main)] hover:text-[var(--color-primary)] cursor-pointer"
+                      onClick={() => handleNavClick(`/collections/all?goal=${g.slug}`)}
+                      className="flex items-center justify-between w-full min-h-[42px] py-1.5 text-left text-[13.5px] text-[var(--text-main)] hover:text-[var(--color-primary)] cursor-pointer"
                     >
-                      {col.title}
+                      <span className="font-medium pr-2">{g.shortName}</span>
+                      <span className="text-[11px] text-[var(--text-muted)] tabular-nums shrink-0">
+                        {g.active_sku_count} món
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -891,10 +746,10 @@ export const Header: React.FC<HeaderProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleNavClick('/collections/chon-theo-nhu-cau')}
-                className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
+                onClick={() => handleNavClick('/collections/all')}
+                className="w-full min-h-[44px] py-2.5 text-left font-semibold text-[var(--color-primary)] cursor-pointer"
               >
-                Chọn Theo Nhu Cầu
+                Tất cả sản phẩm
               </button>
               <button
                 type="button"
@@ -908,14 +763,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => handleNavClick('/blogs/cam-nang-suc-khoe')}
                 className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
               >
-                Cẩm Nang Sức Khỏe
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('/pages/ve-chung-toi')}
-                className="w-full min-h-[44px] py-2.5 text-left font-medium text-[var(--text-main)] cursor-pointer"
-              >
-                Về Phúc Thọ
+                Cẩm Nang Thực Dưỡng
               </button>
               <button
                 type="button"

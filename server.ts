@@ -46,6 +46,14 @@ import {
   validateAndNormalizeThemeConfig,
   type ThemeSchedulerConfig,
 } from './src/data/themes';
+import {
+  enrichProductV2,
+  getHealthGoalStats,
+  filterProductsV2,
+  getSmartBundleForProduct,
+  evaluateCartV2,
+  computeReorderSchedule,
+} from './src/data/v2Catalog';
 import type {
   Product,
   Collection,
@@ -512,6 +520,176 @@ async function startServer() {
       sort: 'best-selling',
     }).slice(0, 8);
     res.json({ results });
+  });
+
+  // ============================================================================
+  // UPGRADE PLAN V2 — 5 DETERMINISTIC API ROUTES (ZERO-LLM)
+  // ============================================================================
+
+  // 1. GET /api/v2/health-goals — 6 health_goal groups with active SKU counts
+  app.get('/api/v2/health-goals', (_req: Request, res: Response) => {
+    const goals = getHealthGoalStats(products);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.json({
+      health_goals: goals,
+      total_groups: goals.length,
+    });
+  });
+
+  // 2. GET /api/v2/products?goal=&diet=&max_prep=&q=&collection= (is_primary DESC)
+  app.get('/api/v2/products', (req: Request, res: Response) => {
+    const goal =
+      typeof req.query.goal === 'string' ? req.query.goal.trim().slice(0, 64) : '';
+    const diet =
+      typeof req.query.diet === 'string' ? req.query.diet.trim().slice(0, 64) : '';
+    const q =
+      typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
+    const collection =
+      typeof req.query.collection === 'string' ? req.query.collection.trim().slice(0, 64) : '';
+    const rawMaxPrep =
+      typeof req.query.max_prep === 'string' ? Number(req.query.max_prep) : NaN;
+    const maxPrep =
+      Number.isFinite(rawMaxPrep) && rawMaxPrep > 0 && rawMaxPrep <= 180
+        ? Math.floor(rawMaxPrep)
+        : null;
+
+    const filtered = filterProductsV2(products, {
+      goal,
+      diet,
+      maxPrep,
+      q,
+      collection,
+    });
+
+    res.json({
+      products: filtered,
+      total: filtered.length,
+      filters: { goal: goal || null, diet: diet || null, max_prep: maxPrep, q: q || null },
+    });
+  });
+
+  // 3. GET /api/v2/products/:slug — Product detail + v2 attributes + 3 Smart Bundle items
+  app.get('/api/v2/products/:slug', (req: Request, res: Response) => {
+    const slug = String(req.params.slug || '').trim().slice(0, 160);
+    if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+      res.status(400).json({ error: 'Đường dẫn sản phẩm không hợp lệ.' });
+      return;
+    }
+
+    const found = products.find((p) => p.handle === slug && p.status === 'active');
+    if (!found) {
+      res.status(404).json({ error: 'Không tìm thấy sản phẩm.' });
+      return;
+    }
+
+    const enriched = enrichProductV2(found);
+    const smartBundle = getSmartBundleForProduct(found, products);
+
+    res.json({
+      product: enriched,
+      five_no_flags: enriched.v2.five_no_flags,
+      prep_steps: enriched.v2.prep_steps,
+      yin_yang_nature: enriched.v2.yin_yang_nature,
+      yin_yang_note: enriched.v2.yin_yang_note,
+      prep_minutes: enriched.v2.prep_minutes,
+      diet_tags: enriched.v2.diet_tags,
+      clean_ingredients: enriched.v2.clean_ingredients,
+      smart_bundle: smartBundle,
+    });
+  });
+
+  // 4. POST /api/v2/cart/evaluate — Authoritative cart totals + Freeship/Gift progress + 2 small-ticket upsells
+  app.post('/api/v2/cart/evaluate', (req: Request, res: Response) => {
+    const rawItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
+    const verifiedItems: Array<{
+      product_id: number;
+      variant_id: number;
+      price: number;
+      quantity: number;
+    }> = [];
+
+    for (const entry of rawItems) {
+      if (!entry || typeof entry !== 'object') continue;
+      const productId = Number(entry.product_id);
+      const variantId = Number(entry.variant_id);
+      const quantity = Math.min(99, Math.max(1, Math.floor(Number(entry.quantity) || 0)));
+      if (!Number.isFinite(productId) || quantity <= 0) continue;
+
+      const prod = products.find((p) => p.id === productId && p.status === 'active');
+      if (!prod) continue;
+      const variant = prod.variants.find((v) => v.id === variantId) || prod.variants[0];
+      if (!variant) continue;
+
+      verifiedItems.push({
+        product_id: prod.id,
+        variant_id: variant.id,
+        price: variant.price,
+        quantity,
+      });
+    }
+
+    const evaluation = evaluateCartV2(verifiedItems, products);
+    res.json(evaluation);
+  });
+
+  // 5. GET /api/v2/orders/:id/reorder-link — 1-tap reorder URL + 21-30 day reminder schedule (no PII exposed)
+  app.get('/api/v2/orders/:id/reorder-link', (req: Request, res: Response) => {
+    const rawId = String(req.params.id || '').trim().slice(0, 40);
+    if (!rawId || !/^[a-zA-Z0-9_-]+$/.test(rawId)) {
+      res.status(400).json({ error: 'Mã đơn hàng không hợp lệ.' });
+      return;
+    }
+
+    const numericId = Number(rawId);
+    const order = orders.find(
+      (o) =>
+        (Number.isFinite(numericId) && o.id === numericId) ||
+        o.order_code.toUpperCase() === rawId.toUpperCase()
+    );
+
+    if (!order) {
+      res.status(404).json({ error: 'Không tìm thấy đơn hàng để tạo liên kết mua lại.' });
+      return;
+    }
+
+    const schedule = computeReorderSchedule(order.items, products, order.created_at);
+    const restoreItems = order.items
+      .filter((item) => !item.is_gift)
+      .map((item) => {
+        const prod = products.find((p) => p.id === item.product_id);
+        const variant =
+          prod?.variants.find((v) => v.id === item.variant_id) || prod?.variants[0];
+        if (!prod || !variant) return null;
+        return {
+          product_id: prod.id,
+          variant_id: variant.id,
+          handle: prod.handle,
+          title: prod.title,
+          variant_title: variant.title,
+          sku: variant.sku,
+          price: variant.price,
+          compare_at_price: variant.compare_at_price,
+          quantity: Math.max(1, item.quantity),
+          image_src: resolveProductImageSrc(prod.images[0]),
+          weight_grams: variant.weight_grams,
+          has_gift_promo: prod.has_gift_promo,
+          gift_min_quantity: prod.gift_min_quantity,
+          gift_description: prod.gift_description,
+        };
+      })
+      .filter(Boolean);
+
+    res.json({
+      order_id: order.id,
+      order_code: order.order_code,
+      reorder_path: `/?reorder=${encodeURIComponent(order.order_code)}`,
+      reorder_cycle_days: schedule.reorder_cycle_days,
+      next_reorder_date: schedule.next_reorder_date,
+      next_reorder_display: schedule.next_reorder_display,
+      recommended_goal_name: schedule.recommended_goal_name,
+      items: restoreItems,
+      reminder_message: `Chào Quý khách! Đã đến chu kỳ ${schedule.reorder_cycle_days} ngày bổ sung thực dưỡng (${schedule.recommended_goal_name}). Chạm vào link để đặt lại đơn ${order.order_code} chỉ trong 1 bước.`,
+    });
   });
 
   // POST /api/storefront/cart/validate-promo

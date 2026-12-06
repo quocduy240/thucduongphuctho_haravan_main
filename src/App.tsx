@@ -30,15 +30,13 @@ import type {
   Customer,
   AdminUser,
 } from './types/haravan';
-import {
-  validateProductPromoRequirement,
-  formatProductTitle,
-} from './utils/commerceRules';
+import { formatProductTitle } from './utils/commerceRules';
 import { updatePageSeo } from './utils/seo';
 import { BRAND_IMAGES } from './data/upgradeContent';
 import { HaravanApi } from './services/api';
 import { Header } from './components/Header';
-import { Footer, FloatingWidgets, PromoWarningModal } from './components/Footer';
+import { Footer, FloatingWidgets } from './components/Footer';
+import { CartDrawer } from './components/CartDrawer';
 import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { THEME_BY_ID } from './data/themes';
@@ -100,14 +98,8 @@ export default function App() {
 
   // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
-
-  const [pendingPromoAdd, setPendingPromoAdd] = useState<{
-    product: Product;
-    quantity: number;
-    variantId?: number;
-    message: string;
-    giftDescription?: string;
-  } | null>(null);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [suggestedPromoCode, setSuggestedPromoCode] = useState<string | null>(null);
 
   const refreshStorefrontData = useCallback(async () => {
     const data = await HaravanApi.getHomeData();
@@ -207,44 +199,34 @@ export default function App() {
 
   const handleRequestAddToCart = useCallback(
     (product: Product, quantity: number, variantId?: number) => {
-      const variant =
-        product.variants.find((v) => v.id === variantId) || product.variants[0];
-      const existingQtyInCart =
-        cart.find((c) => c.variant_id === variant?.id)?.quantity || 0;
-      const totalAfterAdd = existingQtyInCart + quantity;
-
-      const promoCheck = validateProductPromoRequirement(product, totalAfterAdd);
-      if (promoCheck.requiresWarningModal) {
-        setPendingPromoAdd({
-          product,
-          quantity,
-          variantId,
-          message: promoCheck.message,
-          giftDescription: promoCheck.giftDescription,
-        });
-        return;
-      }
-
       commitAddToCart(product, quantity, variantId);
+      setCartDrawerOpen(true);
     },
-    [cart, commitAddToCart]
+    [commitAddToCart]
   );
 
   const handleBuyNow = useCallback(
     (product: Product, quantity: number, variantId?: number) => {
       commitAddToCart(product, quantity, variantId, true);
+      setCartDrawerOpen(false);
       navigate('/checkout');
     },
     [commitAddToCart, navigate]
   );
 
   const handleBatchAddToCart = useCallback(
-    (items: { product: Product; quantity: number }[]) => {
+    (items: { product: Product; quantity: number }[], isCombo = false) => {
       items.forEach(({ product, quantity }) => {
         commitAddToCart(product, quantity, product.variants[0]?.id, true);
       });
       if (items.length > 0) {
-        showToast(`Đã thêm ${items.length} sản phẩm kết hợp vào giỏ hàng`);
+        if (isCombo) {
+          setSuggestedPromoCode('COMBO8');
+          showToast(`Đã thêm Combo ${items.length} món (giảm 8% với mã COMBO8) vào giỏ hàng`);
+        } else {
+          showToast(`Đã thêm ${items.length} sản phẩm kết hợp vào giỏ hàng`);
+        }
+        setCartDrawerOpen(true);
       }
     },
     [commitAddToCart, showToast]
@@ -285,6 +267,57 @@ export default function App() {
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
     [cart]
   );
+
+  // Retention v2: 1-Tap Reorder link restoration (/?reorder=PT2026xxxx)
+  const reorderQueryParam = searchParams.get('reorder') || '';
+  useEffect(() => {
+    if (!reorderQueryParam) return;
+    let active = true;
+
+    HaravanApi.getV2OrderReorderLink(reorderQueryParam)
+      .then((res) => {
+        if (!active || !res.items || res.items.length === 0) return;
+        setCart((prev) => {
+          const merged = [...prev];
+          for (const incoming of res.items) {
+            const idx = merged.findIndex((i) => i.variant_id === incoming.variant_id);
+            if (idx > -1) {
+              merged[idx] = { ...merged[idx], quantity: merged[idx].quantity + incoming.quantity };
+            } else {
+              merged.push(incoming);
+            }
+          }
+          HaravanApi.saveCart(merged);
+          return merged;
+        });
+        setCartDrawerOpen(true);
+        showToast(
+          `Đã khôi phục đơn hàng ${res.order_code} vào giỏ hàng — chỉ cần xác nhận thanh toán!`
+        );
+      })
+      .catch(() => {
+        if (active) {
+          showToast(`Không tìm thấy đơn hàng ${reorderQueryParam} để khôi phục.`);
+        }
+      })
+      .finally(() => {
+        if (!active) return;
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.delete('reorder');
+        const nextQuery = nextParams.toString();
+        const cleanedUrl = `${window.location.pathname || '/'}${nextQuery ? `?${nextQuery}` : ''}`;
+        try {
+          window.history.replaceState({}, '', cleanedUrl);
+        } catch {
+          // Ignore History API restrictions
+        }
+        setCurrentRoute(cleanedUrl);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reorderQueryParam, showToast]);
 
   // Dynamic SEO & Schema.org JSON-LD updater on route changes
   useEffect(() => {
@@ -406,6 +439,9 @@ export default function App() {
           collectionHandle={handle}
           searchQueryParam={searchParams.get('q') || ''}
           needParam={searchParams.get('need') || ''}
+          goalParam={searchParams.get('goal') || ''}
+          dietParam={searchParams.get('diet') || ''}
+          maxPrepParam={searchParams.get('max_prep') || ''}
           collections={collections}
           allProducts={allProducts}
           onNavigate={navigate}
@@ -433,9 +469,11 @@ export default function App() {
       return (
         <CartPage
           cart={cart}
+          allProducts={allProducts}
           onNavigate={navigate}
           onUpdateQty={handleUpdateCartQty}
           onRemoveItem={handleRemoveCartItem}
+          onQuickAddProduct={handleRequestAddToCart}
         />
       );
     }
@@ -444,11 +482,14 @@ export default function App() {
       return (
         <CheckoutPage
           cart={cart}
+          allProducts={allProducts}
           customer={customer}
           promotions={promotions}
+          suggestedPromoCode={suggestedPromoCode}
           onNavigate={navigate}
           onOrderSuccess={() => {
             setCart([]);
+            setSuggestedPromoCode(null);
             HaravanApi.saveCart([]);
             refreshStorefrontData();
           }}
@@ -466,8 +507,10 @@ export default function App() {
       return (
         <BlogPage
           articles={articles}
+          allProducts={allProducts}
           selectedArticleHandle={articleHandle}
           onNavigate={navigate}
+          onRequestAddToCart={handleRequestAddToCart}
         />
       );
     }
@@ -547,8 +590,7 @@ export default function App() {
             />
           }
           onNavigate={navigate}
-          onRemoveCartItem={handleRemoveCartItem}
-          onUpdateCartQty={handleUpdateCartQty}
+          onOpenCartDrawer={() => setCartDrawerOpen(true)}
           onCustomerAuthSuccess={(cust, tok) => {
             setCustomer(cust);
             setCustomerToken(tok);
@@ -572,7 +614,7 @@ export default function App() {
             type="button"
             onClick={() => {
               setCartToast(null);
-              navigate('/cart');
+              setCartDrawerOpen(true);
             }}
             className="text-[#F4D9B8] font-bold hover:underline shrink-0 cursor-pointer"
           >
@@ -608,33 +650,21 @@ export default function App() {
             settings={settings}
             hidden={isPdpRoute}
             onNavigate={navigate}
+            onOpenCartDrawer={() => setCartDrawerOpen(true)}
           />
         </>
       )}
 
-      <PromoWarningModal
-        isOpen={Boolean(pendingPromoAdd)}
-        message={pendingPromoAdd?.message || ''}
-        giftDescription={pendingPromoAdd?.giftDescription}
-        onStayOnPage={() => {
-          if (pendingPromoAdd) {
-            const targetHandle = pendingPromoAdd.product.handle;
-            setPendingPromoAdd(null);
-            if (!pathname.startsWith('/products/')) {
-              navigate(`/products/${targetHandle}`);
-            }
-          }
-        }}
-        onProceedAddToCart={() => {
-          if (pendingPromoAdd) {
-            commitAddToCart(
-              pendingPromoAdd.product,
-              pendingPromoAdd.quantity,
-              pendingPromoAdd.variantId
-            );
-            setPendingPromoAdd(null);
-          }
-        }}
+      {/* Positive Slide-Out Cart Drawer with Freeship/Gift Progress & Quick-Add Upsells */}
+      <CartDrawer
+        isOpen={cartDrawerOpen}
+        cart={cart}
+        allProducts={allProducts}
+        onClose={() => setCartDrawerOpen(false)}
+        onUpdateQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onQuickAddProduct={handleRequestAddToCart}
+        onNavigate={navigate}
       />
     </div>
   );

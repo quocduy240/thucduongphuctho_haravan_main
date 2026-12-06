@@ -1,20 +1,28 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { SlidersHorizontal, X, RotateCcw } from 'lucide-react';
+import { SlidersHorizontal, X, RotateCcw, Clock } from 'lucide-react';
 import type { Collection, Product } from '../types/haravan';
 import {
-  filterAndSortProducts,
-  getDynamicFiltersForCollection,
   cleanNavCollections,
   type PriceRangeKey,
   type SortOptionKey,
-  type HealthNeedKey,
 } from '../utils/commerceRules';
-import { HEALTH_NEED_SOLUTIONS } from '../data/upgradeContent';
+import {
+  V2_HEALTH_GOALS,
+  V2_HEALTH_GOAL_BY_SLUG,
+  V2_DIET_TAGS,
+  getHealthGoalStats,
+  filterProductsV2,
+  type HealthGoalSlug,
+  type DietTagSlug,
+} from '../data/v2Catalog';
 import { ProductCard } from '../components/ProductCard';
 
 interface CollectionPageProps {
   collectionHandle: string;
   searchQueryParam?: string;
+  goalParam?: string;
+  dietParam?: string;
+  maxPrepParam?: string;
   needParam?: string;
   collections: Collection[];
   allProducts: Product[];
@@ -29,139 +37,299 @@ const PRICE_RANGES: { key: PriceRangeKey; label: string }[] = [
   { key: 'OVER_500K', label: 'Trên 500.000₫' },
 ];
 
+const PREP_TIME_OPTIONS: { value: number | null; label: string }[] = [
+  { value: null, label: 'Mọi thời gian chế biến' },
+  { value: 3, label: 'Siêu nhanh ≤ 3 phút' },
+  { value: 15, label: 'Nhanh gọn ≤ 15 phút' },
+];
+
 const SORT_OPTIONS: { key: SortOptionKey; label: string }[] = [
-  { key: 'featured', label: 'Sản phẩm nổi bật' },
+  { key: 'featured', label: 'Phù hợp nhất (Ưu tiên mục tiêu)' },
   { key: 'best-selling', label: 'Bán chạy nhất' },
   { key: 'price-asc', label: 'Giá: Tăng dần' },
   { key: 'price-desc', label: 'Giá: Giảm dần' },
   { key: 'title-asc', label: 'Tên: A – Z' },
-  { key: 'title-desc', label: 'Tên: Z – A' },
-  { key: 'created-desc', label: 'Mới nhất' },
 ];
 
-const VALID_NEEDS = new Set<HealthNeedKey>([
-  'nguoi-moi',
-  'duong-huyet-tim-mach',
-  'thanh-loc-duong-sinh',
-  'gia-vi-tu-nhien',
-]);
+// Graceful mapping from legacy ?need= links to v2 health_goal slugs
+const LEGACY_NEED_TO_GOAL: Record<string, HealthGoalSlug> = {
+  'nguoi-moi': 'bua-sang-nhanh-3-phut',
+  'duong-huyet-tim-mach': 'kiem-soat-duong-huyet',
+  'thanh-loc-duong-sinh': 'thanh-loc-duong-sinh',
+  'gia-vi-tu-nhien': 'bep-sach-khong-phu-gia',
+};
+
+function matchesPriceRange(price: number, range: PriceRangeKey): boolean {
+  if (range === 'UNDER_100K') return price < 100000;
+  if (range === '100K_300K') return price >= 100000 && price <= 300000;
+  if (range === '300K_500K') return price > 300000 && price <= 500000;
+  return price > 500000;
+}
 
 export const CollectionPage: React.FC<CollectionPageProps> = ({
   collectionHandle,
   searchQueryParam = '',
+  goalParam = '',
+  dietParam = '',
+  maxPrepParam = '',
   needParam = '',
   collections,
   allProducts,
   onNavigate,
   onRequestAddToCart,
 }) => {
-  const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
-  const [selectedPrices, setSelectedPrices] = useState<PriceRangeKey[]>([]);
-  const [selectedWeights, setSelectedWeights] = useState<string[]>([]);
-  const [selectedVolumes, setSelectedVolumes] = useState<string[]>([]);
-  const [selectedNeeds, setSelectedNeeds] = useState<HealthNeedKey[]>(() =>
-    VALID_NEEDS.has(needParam as HealthNeedKey) ? [needParam as HealthNeedKey] : []
+  const resolveInitialGoal = (): HealthGoalSlug | '' => {
+    if (goalParam && V2_HEALTH_GOAL_BY_SLUG.has(goalParam as HealthGoalSlug)) {
+      return goalParam as HealthGoalSlug;
+    }
+    if (needParam && LEGACY_NEED_TO_GOAL[needParam]) {
+      return LEGACY_NEED_TO_GOAL[needParam];
+    }
+    return '';
+  };
+
+  const [selectedGoal, setSelectedGoal] = useState<HealthGoalSlug | ''>(resolveInitialGoal);
+  const [selectedDiet, setSelectedDiet] = useState<DietTagSlug | ''>(
+    () => (V2_DIET_TAGS.some((t) => t.slug === dietParam) ? (dietParam as DietTagSlug) : '')
   );
+  const [maxPrepMinutes, setMaxPrepMinutes] = useState<number | null>(() => {
+    const parsed = Number(maxPrepParam);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  });
+  const [selectedPrices, setSelectedPrices] = useState<PriceRangeKey[]>([]);
   const [sortOption, setSortOption] = useState<SortOptionKey>('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Reset irrelevant filters cleanly whenever collectionHandle or needParam changes
+  // Sync filters whenever route or query params change
   useEffect(() => {
-    setSelectedVendors([]);
+    setSelectedGoal(resolveInitialGoal());
+    setSelectedDiet(
+      V2_DIET_TAGS.some((t) => t.slug === dietParam) ? (dietParam as DietTagSlug) : ''
+    );
+    const parsedPrep = Number(maxPrepParam);
+    setMaxPrepMinutes(Number.isFinite(parsedPrep) && parsedPrep > 0 ? parsedPrep : null);
     setSelectedPrices([]);
-    setSelectedWeights([]);
-    setSelectedVolumes([]);
-    if (needParam && VALID_NEEDS.has(needParam as HealthNeedKey)) {
-      setSelectedNeeds([needParam as HealthNeedKey]);
-    } else {
-      setSelectedNeeds([]);
-    }
-  }, [collectionHandle, needParam]);
+  }, [collectionHandle, goalParam, dietParam, maxPrepParam, needParam]);
 
   const activeCollection = collections.find((c) => c.handle === collectionHandle) || null;
+  const activeGoalDef = selectedGoal ? V2_HEALTH_GOAL_BY_SLUG.get(selectedGoal) || null : null;
   const sidebarCollections = useMemo(() => cleanNavCollections(collections), [collections]);
+  const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
 
-  // Base scope of products inside the active collection (before sidebar attribute filters)
-  const collectionScopedProducts = useMemo(() => {
-    return filterAndSortProducts(allProducts, {
-      collectionHandle,
-      searchQuery: searchQueryParam,
-    });
-  }, [allProducts, collectionHandle, searchQueryParam]);
-
-  // Dynamic attribute filters computed strictly from the current collection's actual products
-  const dynamicFilters = useMemo(
-    () => getDynamicFiltersForCollection(collectionScopedProducts, collectionHandle),
-    [collectionScopedProducts, collectionHandle]
-  );
-
+  // Core v2 filtering — prioritizes health_goal (is_primary DESC) + diet_tags + max_prep
   const filteredProducts = useMemo(() => {
-    return filterAndSortProducts(allProducts, {
-      collectionHandle,
-      vendors: selectedVendors,
-      priceRanges: selectedPrices,
-      weights: selectedWeights,
-      volumes: dynamicFilters.showVolumeFilter ? selectedVolumes : [],
-      healthNeeds: selectedNeeds,
-      searchQuery: searchQueryParam,
-      sort: sortOption,
+    const base = filterProductsV2(allProducts, {
+      goal: selectedGoal || undefined,
+      diet: selectedDiet || undefined,
+      maxPrep: maxPrepMinutes,
+      q: searchQueryParam || undefined,
+      collection: collectionHandle,
     });
+
+    const priceFiltered =
+      selectedPrices.length > 0
+        ? base.filter((p) => {
+            const price = p.variants[0]?.price || 0;
+            return selectedPrices.some((r) => matchesPriceRange(price, r));
+          })
+        : base;
+
+    if (sortOption === 'featured') {
+      return priceFiltered;
+    }
+
+    const sorted = [...priceFiltered];
+    sorted.sort((a, b) => {
+      const pa = a.variants[0]?.price || 0;
+      const pb = b.variants[0]?.price || 0;
+      if (sortOption === 'best-selling') return b.is_best_seller - a.is_best_seller;
+      if (sortOption === 'price-asc') return pa - pb;
+      if (sortOption === 'price-desc') return pb - pa;
+      if (sortOption === 'title-asc') return a.title.localeCompare(b.title, 'vi');
+      return 0;
+    });
+    return sorted;
   }, [
     allProducts,
-    collectionHandle,
-    selectedVendors,
-    selectedPrices,
-    selectedWeights,
-    selectedVolumes,
-    selectedNeeds,
-    dynamicFilters.showVolumeFilter,
+    selectedGoal,
+    selectedDiet,
+    maxPrepMinutes,
     searchQueryParam,
+    collectionHandle,
+    selectedPrices,
     sortOption,
   ]);
 
-  const toggleItem = <T,>(list: T[], item: T, setter: React.Dispatch<React.SetStateAction<T[]>>) => {
-    setter(list.includes(item) ? list.filter((i) => i !== item) : [...list, item]);
+  const togglePrice = (range: PriceRangeKey) => {
+    setSelectedPrices((prev) =>
+      prev.includes(range) ? prev.filter((r) => r !== range) : [...prev, range]
+    );
   };
 
   const resetAllFilters = () => {
-    setSelectedVendors([]);
+    setSelectedGoal('');
+    setSelectedDiet('');
+    setMaxPrepMinutes(null);
     setSelectedPrices([]);
-    setSelectedWeights([]);
-    setSelectedVolumes([]);
-    setSelectedNeeds([]);
     setSortOption('featured');
+    if (goalParam || dietParam || maxPrepParam || needParam) {
+      onNavigate(`/collections/${collectionHandle || 'all'}`);
+    }
   };
 
   const hasActiveFilters =
-    selectedVendors.length > 0 ||
-    selectedPrices.length > 0 ||
-    selectedWeights.length > 0 ||
-    selectedVolumes.length > 0 ||
-    selectedNeeds.length > 0;
+    Boolean(selectedGoal) ||
+    Boolean(selectedDiet) ||
+    maxPrepMinutes !== null ||
+    selectedPrices.length > 0;
 
   const pageTitle = searchQueryParam
     ? `Kết quả tìm kiếm: “${searchQueryParam}”`
-    : collectionHandle === 'combo-lieu-trinh'
-      ? 'Combo Liệu Trình & Ưu Đãi Tiết Kiệm'
-      : collectionHandle === 'chon-theo-nhu-cau'
-        ? 'Chọn Sản Phẩm Theo Nhu Cầu Sức Khỏe'
+    : activeGoalDef
+      ? activeGoalDef.name
+      : collectionHandle === 'combo-lieu-trinh'
+        ? 'Combo Liệu Trình & Ưu Đãi Tiết Kiệm'
         : activeCollection
-          ? activeCollection.title.replace(/\s+/g, ' ').replace(/\s+\(/g, ' (').trim()
+          ? activeCollection.title.replace(/\s+/g, ' ').trim()
           : 'Tất Cả Sản Phẩm Thực Dưỡng';
 
-  const cleanDescription = activeCollection?.description
-    ?.replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const pageDescription = activeGoalDef
+    ? `${activeGoalDef.description} (Chu kỳ bổ sung khuyến nghị: ${activeGoalDef.reorder_cycle_days} ngày).`
+    : activeCollection?.description?.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim() ||
+      'Lọc sản phẩm trực tiếp theo Mục tiêu sức khỏe, Nhãn chế độ ăn (Không đường, Nảy mầm, Thuần chay) và thời gian chế biến.';
 
   const renderFilterSidebar = () => (
-    <div className="space-y-6">
-      {/* Danh mục */}
+    <div className="space-y-5">
+      {/* 1. Primary Filter: 6 Health Goals */}
       <div className="border border-[var(--border-subtle)] bg-white">
         <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-          Danh mục sản phẩm
+          Mục tiêu sức khỏe (Ưu tiên)
         </div>
-        <ul className="divide-y divide-[#F0ECE3] text-[13px]">
+        <div className="p-2.5 space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedGoal('');
+              setMobileFilterOpen(false);
+            }}
+            className={`w-full px-3 py-2.5 text-left text-[13.5px] flex items-center justify-between transition-colors cursor-pointer ${
+              !selectedGoal
+                ? 'bg-[var(--color-primary)] text-white font-semibold'
+                : 'text-[var(--text-main)] hover:bg-[var(--bg-page)]'
+            }`}
+          >
+            <span>Tất cả mục tiêu</span>
+            <span className="text-xs opacity-80 tabular-nums">{allProducts.length}</span>
+          </button>
+          {healthGoalStats.map((g) => {
+            const active = selectedGoal === g.slug;
+            return (
+              <button
+                key={g.slug}
+                type="button"
+                onClick={() => {
+                  setSelectedGoal(active ? '' : g.slug);
+                  setMobileFilterOpen(false);
+                }}
+                className={`w-full px-3 py-2.5 text-left text-[13.5px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--color-primary)] text-white font-semibold'
+                    : 'text-[var(--text-main)] hover:bg-[var(--bg-page)]'
+                }`}
+              >
+                <span className="leading-snug">{g.shortName}</span>
+                <span className="text-xs opacity-80 tabular-nums shrink-0">
+                  {g.active_sku_count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2. Diet Tags Filter (Không đường, Nảy mầm, Thuần chay, Ăn liền 3 phút...) */}
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+          Nhãn chế độ ăn
+        </div>
+        <div className="p-3.5 flex flex-wrap gap-2">
+          {V2_DIET_TAGS.map((tag) => {
+            const active = selectedDiet === tag.slug;
+            return (
+              <button
+                key={tag.slug}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedDiet(active ? '' : tag.slug)}
+                className={`px-3 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                    : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                }`}
+              >
+                {tag.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 3. Prep Time Filter */}
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5" />
+          <span>Thời gian chế biến</span>
+        </div>
+        <div className="p-3 space-y-1.5">
+          {PREP_TIME_OPTIONS.map((opt) => {
+            const active = maxPrepMinutes === opt.value;
+            return (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => setMaxPrepMinutes(opt.value)}
+                className={`w-full px-3 py-2 text-left text-[13px] border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--bg-surface)] border-[var(--color-primary)] font-bold text-[var(--color-primary)]'
+                    : 'bg-white border-transparent text-[var(--text-main)] hover:bg-[var(--bg-page)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Mức giá */}
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+          Mức giá
+        </div>
+        <div className="p-4 space-y-2.5">
+          {PRICE_RANGES.map((pr) => (
+            <label
+              key={pr.key}
+              className="flex items-center gap-2.5 text-[13.5px] text-[var(--text-main)] cursor-pointer hover:text-[var(--color-primary)]"
+            >
+              <input
+                type="checkbox"
+                checked={selectedPrices.includes(pr.key)}
+                onChange={() => togglePrice(pr.key)}
+                className="w-4 h-4 accent-[var(--color-primary)] cursor-pointer"
+              />
+              <span>{pr.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* 5. Nhóm sản phẩm truyền thống (Phụ) */}
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+          Nhóm nguyên liệu
+        </div>
+        <ul className="divide-y divide-[var(--border-subtle)]/60 text-[13px]">
           <li>
             <button
               type="button"
@@ -172,10 +340,10 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
                 collectionHandle === 'all'
                   ? 'font-bold text-[var(--color-primary)] bg-[var(--bg-surface)]'
-                  : 'text-[#22252A] hover:text-[var(--color-primary)]'
+                  : 'text-[var(--text-main)] hover:text-[var(--color-primary)]'
               }`}
             >
-              Tất cả sản phẩm
+              Tất cả nhóm nguyên liệu
             </button>
           </li>
           {sidebarCollections.map((col) => (
@@ -189,7 +357,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
                   collectionHandle === col.handle
                     ? 'font-bold text-[var(--color-primary)] bg-[var(--bg-surface)]'
-                    : 'text-[#22252A] hover:text-[var(--color-primary)]'
+                    : 'text-[var(--text-main)] hover:text-[var(--color-primary)]'
                 }`}
               >
                 {col.title}
@@ -199,140 +367,11 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         </ul>
       </div>
 
-      {/* Filter: Theo nhu cầu sức khỏe */}
-      <div className="border border-[var(--border-subtle)] bg-white">
-        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-          Nhu cầu sức khỏe
-        </div>
-        <div className="p-4 space-y-2.5">
-          {HEALTH_NEED_SOLUTIONS.map((sol) => (
-            <label
-              key={sol.key}
-              className="flex items-start gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
-            >
-              <input
-                type="checkbox"
-                checked={selectedNeeds.includes(sol.key)}
-                onChange={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
-                className="w-4 h-4 mt-0.5 accent-[var(--color-primary)] cursor-pointer shrink-0"
-              />
-              <span className="leading-snug">{sol.title}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter: Mức giá */}
-      <div className="border border-[var(--border-subtle)] bg-white">
-        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-          Mức giá
-        </div>
-        <div className="p-4 space-y-2.5">
-          {PRICE_RANGES.map((pr) => (
-            <label
-              key={pr.key}
-              className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
-            >
-              <input
-                type="checkbox"
-                checked={selectedPrices.includes(pr.key)}
-                onChange={() => toggleItem(selectedPrices, pr.key, setSelectedPrices)}
-                className="w-4 h-4 accent-[var(--color-primary)] cursor-pointer"
-              />
-              <span>{pr.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter: Trọng lượng (Dynamic — only weights present in collection) */}
-      {dynamicFilters.showWeightFilter && (
-        <div className="border border-[var(--border-subtle)] bg-white">
-          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            Trọng lượng
-          </div>
-          <div className="p-4 flex flex-wrap gap-2">
-            {dynamicFilters.availableWeights.map((w) => {
-              const active = selectedWeights.includes(w);
-              return (
-                <button
-                  key={w}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleItem(selectedWeights, w, setSelectedWeights)}
-                  className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                      : 'bg-white border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                  }`}
-                >
-                  {w}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Filter: Dung tích (Dynamic — hidden automatically on Gạo Sạch Hữu Cơ & dry foods!) */}
-      {dynamicFilters.showVolumeFilter && (
-        <div className="border border-[var(--border-subtle)] bg-white">
-          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            Dung tích
-          </div>
-          <div className="p-4 flex flex-wrap gap-2">
-            {dynamicFilters.availableVolumes.map((vol) => {
-              const active = selectedVolumes.includes(vol);
-              return (
-                <button
-                  key={vol}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleItem(selectedVolumes, vol, setSelectedVolumes)}
-                  className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                      : 'bg-white border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                  }`}
-                >
-                  {vol}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Filter: Thương hiệu */}
-      {dynamicFilters.availableVendors.length > 1 && (
-        <div className="border border-[var(--border-subtle)] bg-white">
-          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            Thương hiệu
-          </div>
-          <div className="p-4 space-y-2.5 max-h-[240px] overflow-y-auto">
-            {dynamicFilters.availableVendors.map((vendor) => (
-              <label
-                key={vendor}
-                className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedVendors.includes(vendor)}
-                  onChange={() => toggleItem(selectedVendors, vendor, setSelectedVendors)}
-                  className="w-4 h-4 accent-[var(--color-primary)] cursor-pointer"
-                />
-                <span>{vendor}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-
       {hasActiveFilters && (
         <button
           type="button"
           onClick={resetAllFilters}
-          className="w-full py-2.5 border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="w-full min-h-[42px] py-2.5 border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Xóa tất cả bộ lọc</span>
@@ -342,7 +381,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   );
 
   return (
-    <div className="w-full bg-[var(--bg-page)] pb-12 pt-themed">
+    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
       {/* Breadcrumb Bar */}
       <div className="w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] py-3">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
@@ -352,59 +391,105 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[var(--color-primary)]"
+            className="text-[var(--text-muted)] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
-          <span className="text-[#A8A196]">/</span>
+          <span className="text-[var(--text-muted)]/60">/</span>
           <a
             href="/collections/all"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/collections/all');
             }}
-            className="text-[#5C646D] hover:text-[var(--color-primary)]"
+            className="text-[var(--text-muted)] hover:text-[var(--color-primary)]"
           >
             Sản phẩm
           </a>
-          <span className="text-[#A8A196]">/</span>
+          <span className="text-[var(--text-muted)]/60">/</span>
           <span className="text-[var(--color-primary)] font-semibold">{pageTitle}</span>
         </div>
       </div>
 
-      {/* Clean Collection Header */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-6 border-b border-[#EFECE4]">
+      {/* Collection Header + Priority Health-Goal & Diet Quick-Filter Bar */}
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-7 pb-6 border-b border-[var(--border-subtle)] space-y-5">
         <div className="max-w-3xl space-y-2">
-          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)]">
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] leading-snug">
             {pageTitle}
           </h1>
-          {cleanDescription && (
-            <p className="text-sm text-[#5C646D] leading-relaxed">{cleanDescription}</p>
-          )}
+          <p className="text-[14.5px] text-[var(--text-muted)] leading-relaxed">
+            {pageDescription}
+          </p>
         </div>
 
-        {/* Quick Health-Need Selector Strip when viewing all / chon-theo-nhu-cau */}
-        {(collectionHandle === 'chon-theo-nhu-cau' || collectionHandle === 'all') && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {HEALTH_NEED_SOLUTIONS.map((sol) => {
-              const active = selectedNeeds.includes(sol.key);
+        {/* 6 Health Goals Quick Bar (Mobile-first scrollable / desktop wrap) */}
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedGoal('')}
+              className={`min-h-[38px] px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold border transition-colors cursor-pointer ${
+                !selectedGoal
+                  ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                  : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
+              }`}
+            >
+              Tất cả ({allProducts.length})
+            </button>
+            {V2_HEALTH_GOALS.map((goal) => {
+              const active = selectedGoal === goal.slug;
               return (
                 <button
-                  key={sol.key}
+                  key={goal.slug}
                   type="button"
-                  onClick={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
-                  className={`px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                  onClick={() => setSelectedGoal(active ? '' : goal.slug)}
+                  className={`min-h-[38px] px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)]'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
                   }`}
                 >
-                  {sol.title}
+                  {goal.shortName}
                 </button>
               );
             })}
           </div>
-        )}
+
+          {/* Diet Tag Segmented Row */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs font-semibold text-[var(--text-muted)] mr-1">
+              Chế độ ăn:
+            </span>
+            {V2_DIET_TAGS.slice(0, 4).map((tag) => {
+              const active = selectedDiet === tag.slug;
+              return (
+                <button
+                  key={tag.slug}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedDiet(active ? '' : tag.slug)}
+                  className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-white'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  {tag.label}
+                </button>
+              );
+            })}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="ml-auto text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Đặt lại</span>
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-7">
@@ -414,31 +499,35 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
           {/* Main Product Listing */}
           <div className="lg:col-span-9">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-[#EFECE4]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 border border-[var(--color-primary)] text-xs font-semibold text-[var(--color-primary)] cursor-pointer"
+                  className="lg:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 border border-[var(--color-primary)] bg-white text-xs font-semibold text-[var(--color-primary)] cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span>Bộ lọc</span>
+                  <span>Bộ lọc thể trạng</span>
                 </button>
-                <p className="text-xs sm:text-sm text-[#5C646D] tabular-nums">
-                  Hiển thị <strong className="text-[var(--color-primary)]">{filteredProducts.length}</strong>{' '}
-                  sản phẩm
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
+                  Hiển thị{' '}
+                  <strong className="text-[var(--color-primary)]">{filteredProducts.length}</strong>{' '}
+                  sản phẩm phù hợp
                 </p>
               </div>
 
               <div className="flex items-center gap-2.5">
-                <label htmlFor="collection-sort" className="text-xs font-medium text-[#5C646D]">
+                <label
+                  htmlFor="collection-sort"
+                  className="text-xs font-medium text-[var(--text-muted)]"
+                >
                   Sắp xếp:
                 </label>
                 <select
                   id="collection-sort"
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value as SortOptionKey)}
-                  className="h-9 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-white text-[#22252A] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
+                  className="h-9 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-white text-[var(--text-main)] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.key} value={opt.key}>
@@ -452,15 +541,15 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
             {filteredProducts.length === 0 ? (
               <div className="py-16 text-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3 px-4">
                 <p className="font-serif-display text-lg font-bold text-[var(--color-primary)]">
-                  Chưa tìm thấy sản phẩm phù hợp với bộ lọc hiện tại
+                  Chưa tìm thấy sản phẩm khớp tất cả tiêu chí lọc
                 </p>
-                <p className="text-xs text-[#5C646D]">
-                  Bạn có thể xóa bớt tiêu chí lọc hoặc liên hệ Phúc Thọ để được tư vấn món phù hợp.
+                <p className="text-sm text-[var(--text-muted)]">
+                  Bạn có thể đặt lại bộ lọc hoặc gọi Hotline 0767.518.592 để Phúc Thọ tư vấn món đúng thể trạng.
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
                   Xóa bộ lọc &amp; Xem lại
                 </button>
@@ -485,15 +574,15 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFilterOpen(false)} />
-          <div className="relative w-[300px] max-w-[85vw] bg-white h-full overflow-y-auto p-4 space-y-4">
+          <div className="relative w-[310px] max-w-[88vw] bg-white h-full overflow-y-auto p-4 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-              <span className="font-serif-display text-sm font-bold text-[var(--color-primary)]">
-                Bộ lọc sản phẩm
+              <span className="font-serif-display text-base font-bold text-[var(--color-primary)]">
+                Lọc theo mục tiêu sức khỏe
               </span>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="p-1 cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
                 aria-label="Đóng bộ lọc"
               >
                 <X className="w-5 h-5" />

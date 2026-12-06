@@ -37,6 +37,20 @@ import {
   type ThemeSchedulerConfig,
   type ComputedThemeState,
 } from '../data/themes';
+import {
+  enrichProductV2,
+  getHealthGoalStats,
+  filterProductsV2,
+  getSmartBundleForProduct,
+  evaluateCartV2,
+  type HealthGoalStat,
+  type EnrichedProductV2,
+  type SmartBundleResult,
+  type CartEvaluationV2,
+  type PrepStep,
+  type YinYangNature,
+} from '../data/v2Catalog';
+import type { CartItem } from '../types/haravan';
 
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
@@ -565,6 +579,116 @@ export const HaravanApi = {
     return fetchJson('/api/admin/cloudflare/blueprint', {
       headers: { Authorization: `Bearer ${token}` },
     });
+  },
+
+  // ============================================================================
+  // UPGRADE PLAN V2 — DETERMINISTIC API CLIENT METHODS
+  // ============================================================================
+
+  async getV2HealthGoals(): Promise<{ health_goals: HealthGoalStat[]; total_groups: number }> {
+    try {
+      return await fetchJson('/api/v2/health-goals');
+    } catch {
+      const goals = getHealthGoalStats(CATALOG_PRODUCTS);
+      return { health_goals: goals, total_groups: goals.length };
+    }
+  },
+
+  async getV2Products(params?: {
+    goal?: string;
+    diet?: string;
+    max_prep?: number | null;
+    q?: string;
+    collection?: string;
+  }): Promise<{ products: EnrichedProductV2[]; total: number }> {
+    const qs = new URLSearchParams();
+    if (params?.goal) qs.set('goal', params.goal);
+    if (params?.diet) qs.set('diet', params.diet);
+    if (params?.max_prep) qs.set('max_prep', String(params.max_prep));
+    if (params?.q) qs.set('q', params.q);
+    if (params?.collection) qs.set('collection', params.collection);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+
+    try {
+      return await fetchJson(`/api/v2/products${suffix}`);
+    } catch {
+      const filtered = filterProductsV2(CATALOG_PRODUCTS, {
+        goal: params?.goal,
+        diet: params?.diet,
+        maxPrep: params?.max_prep ?? null,
+        q: params?.q,
+        collection: params?.collection,
+      });
+      return { products: filtered, total: filtered.length };
+    }
+  },
+
+  async getV2ProductDetail(
+    slug: string,
+    fallbackProducts: Product[] = CATALOG_PRODUCTS
+  ): Promise<{
+    product: EnrichedProductV2;
+    five_no_flags: string[];
+    prep_steps: PrepStep[];
+    yin_yang_nature: YinYangNature;
+    yin_yang_note: string;
+    prep_minutes: number;
+    diet_tags: string[];
+    clean_ingredients: string;
+    smart_bundle: SmartBundleResult;
+  } | null> {
+    try {
+      return await fetchJson(`/api/v2/products/${encodeURIComponent(slug)}`);
+    } catch {
+      const found = fallbackProducts.find((p) => p.handle === slug);
+      if (!found) return null;
+      const enriched = enrichProductV2(found);
+      return {
+        product: enriched,
+        five_no_flags: enriched.v2.five_no_flags,
+        prep_steps: enriched.v2.prep_steps,
+        yin_yang_nature: enriched.v2.yin_yang_nature,
+        yin_yang_note: enriched.v2.yin_yang_note,
+        prep_minutes: enriched.v2.prep_minutes,
+        diet_tags: enriched.v2.diet_tags,
+        clean_ingredients: enriched.v2.clean_ingredients,
+        smart_bundle: getSmartBundleForProduct(found, fallbackProducts),
+      };
+    }
+  },
+
+  async evaluateV2Cart(
+    cartItems: CartItem[],
+    fallbackProducts: Product[] = CATALOG_PRODUCTS
+  ): Promise<CartEvaluationV2> {
+    try {
+      return await fetchJson<CartEvaluationV2>('/api/v2/cart/evaluate', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: cartItems.map((i) => ({
+            product_id: i.product_id,
+            variant_id: i.variant_id,
+            quantity: i.quantity,
+          })),
+        }),
+      });
+    } catch {
+      return evaluateCartV2(cartItems, fallbackProducts);
+    }
+  },
+
+  async getV2OrderReorderLink(orderIdOrCode: string): Promise<{
+    order_id: number;
+    order_code: string;
+    reorder_path: string;
+    reorder_cycle_days: number;
+    next_reorder_date: string;
+    next_reorder_display: string;
+    recommended_goal_name: string;
+    items: CartItem[];
+    reminder_message: string;
+  }> {
+    return fetchJson(`/api/v2/orders/${encodeURIComponent(orderIdOrCode)}/reorder-link`);
   },
 
   // Cart storage helper (non-credential shopping cart items only)

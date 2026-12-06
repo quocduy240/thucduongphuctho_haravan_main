@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Leaf,
   ShieldCheck,
-  HeartHandshake,
   Truck,
   ArrowRight,
   Star,
@@ -12,11 +11,16 @@ import {
   X,
   Award,
   ZoomIn,
+  HeartPulse,
+  Sparkles,
+  Timer,
+  Sprout,
+  Utensils,
+  Phone,
 } from 'lucide-react';
 import type { StoreSettings, Collection, Product, Article } from '../types/haravan';
 import {
   UPGRADED_HERO_SLIDES,
-  HEALTH_NEED_SOLUTIONS,
   CORE_CATEGORY_CARDS,
   CUSTOMER_TESTIMONIALS,
   STORE_CERTIFICATES,
@@ -24,6 +28,7 @@ import {
   resolveBlogCoverImage,
   type CertBadgeItem,
 } from '../data/upgradeContent';
+import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog';
 import { ProductCard } from '../components/ProductCard';
 
 interface HomePageProps {
@@ -38,6 +43,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
+  settings,
   allProducts,
   newProducts,
   bestSellingProducts,
@@ -50,6 +56,24 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [selectedCert, setSelectedCert] = useState<CertBadgeItem | null>(null);
 
   const slides = UPGRADED_HERO_SLIDES;
+  const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
+
+  const renderGoalIcon = (iconKey: HealthGoalDefinition['iconKey']) => {
+    switch (iconKey) {
+      case 'heart-pulse':
+        return <HeartPulse className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+      case 'sparkles':
+        return <Sparkles className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+      case 'leaf':
+        return <Leaf className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+      case 'timer':
+        return <Timer className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+      case 'sprout':
+        return <Sprout className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+      case 'utensils':
+        return <Utensils className="w-5 h-5 text-[var(--color-primary)] shrink-0" />;
+    }
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -184,41 +208,93 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 3: Trust Bar — 4 Core Pillars on dynamic themed surface */}
+      {/* Khối 3: 6 Quick-Select Health Goal Buttons right below Hero (Upgrade Plan v2) */}
+      <section
+        aria-label="Chọn nhanh theo 6 mục tiêu sức khỏe"
+        className="w-full bg-white border-b border-[var(--border-subtle)]"
+      >
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 sm:py-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+                Ăn Lành · Hưởng Phúc · Sống Thọ
+              </p>
+              <h2 className="font-serif-display text-xl sm:text-2xl md:text-[28px] font-bold text-[var(--color-primary)]">
+                Chọn Nhanh Theo Mục Tiêu Sức Khỏe Của Bạn
+              </h2>
+            </div>
+            <a
+              href="/collections/all"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/collections/all');
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
+            >
+              <span>Xem tất cả {allProducts.length} sản phẩm</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            {healthGoalStats.map((goal) => (
+              <a
+                key={goal.slug}
+                href={`/collections/all?goal=${goal.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/collections/all?goal=${goal.slug}`);
+                }}
+                className="group bg-[var(--bg-page)] hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] p-4 sm:p-5 flex items-start gap-3.5 transition-all"
+              >
+                <span className="w-10 h-10 bg-white border border-[var(--border-subtle)] group-hover:border-[var(--color-primary)]/40 flex items-center justify-center shrink-0 mt-0.5">
+                  {renderGoalIcon(goal.iconKey)}
+                </span>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-sans-ui text-[15px] font-bold text-[var(--color-primary)] group-hover:text-[var(--color-accent)] transition-colors leading-snug">
+                      {goal.name}
+                    </h3>
+                  </div>
+                  <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
+                    {goal.description}
+                  </p>
+                  <div className="pt-1.5 flex items-center justify-between text-xs font-semibold text-[var(--text-main)]">
+                    <span className="tabular-nums text-[var(--color-primary)]">
+                      {goal.active_sku_count} sản phẩm · Chu kỳ {goal.reorder_cycle_days} ngày
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[var(--color-primary)] shrink-0 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Khối 4: Trust Strip — GPKD 089185004882, Đồng Kiểm & Hotline Tư Vấn Thực Dưỡng */}
       <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           <div className="flex items-start gap-3.5">
-            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
-                100% Thuận Tự Nhiên
-              </h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Không hóa chất bảo quản, không bột ngọt, không phẩm màu nhân tạo.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
             <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
-                Nguồn Gốc Minh Bạch
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Hộ Kinh Doanh Minh Bạch
               </h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Tuyển chọn nông sản canh tác an toàn, đầy đủ kiểm nghiệm VSATTP &amp; Non-GMO.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                GPKD số <strong className="text-[var(--text-main)] tabular-nums">089185004882</strong> · Đã thông báo Bộ Công Thương.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <HeartHandshake className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
-                Tư Vấn Thực Dưỡng 1-1
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Cam Kết Thực Dưỡng 5 Không
               </h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Gợi ý món ăn và tỉ lệ nấu phù hợp thể trạng từng thành viên gia đình.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Không chất bảo quản, không bột ngọt, không phẩm màu, minh bạch thành phần.
               </p>
             </div>
           </div>
@@ -226,72 +302,32 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="flex items-start gap-3.5">
             <Truck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
-                Giao Nhanh &amp; Freeship
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Đồng Kiểm Khi Nhận Hàng
               </h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Miễn phí giao hàng toàn quốc từ 500.000₫, hỗ trợ đồng kiểm khi nhận.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Mở hộp kiểm tra trước khi thanh toán. Tặng Trà Lá Sen đơn 350K · Freeship từ 500K.
               </p>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Khối 4: Solution-Based Grid — 4 Health-Need Cards */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-              Chọn thực phẩm theo thể trạng
-            </p>
-            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
-              Bạn Đang Tìm Giải Pháp Thực Dưỡng Cho Ai?
-            </h2>
+          <div className="flex items-start gap-3.5">
+            <Phone className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Tư Vấn Thực Dưỡng 1-1
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Hotline / Zalo:{' '}
+                <a
+                  href={`tel:${settings.primary_phone}`}
+                  className="font-bold text-[var(--color-accent)] hover:underline tabular-nums"
+                >
+                  0767.518.592 - 0858.816.070
+                </a>
+              </p>
+            </div>
           </div>
-          <a
-            href="/collections/chon-theo-nhu-cau"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/collections/chon-theo-nhu-cau');
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
-          >
-            <span>Xem toàn bộ gợi ý</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {HEALTH_NEED_SOLUTIONS.map((sol, idx) => (
-            <a
-              key={sol.key}
-              href={sol.href}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(sol.href);
-              }}
-              className="group bg-white hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-[0_10px_28px_rgba(30,77,59,0.08)]"
-            >
-              <div className="space-y-2.5 sm:space-y-3">
-                <span className="font-serif-display text-xs font-bold text-[var(--color-accent)] tabular-nums">
-                  0{idx + 1}
-                </span>
-                <h3 className="font-serif-display text-lg font-bold text-[var(--color-primary)] leading-snug group-hover:text-[var(--color-accent)] transition-colors">
-                  {sol.title}
-                </h3>
-                <p className="text-[13px] text-[var(--text-muted)] leading-relaxed">
-                  {sol.subtitle}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium text-[var(--text-main)] line-clamp-1">
-                  {sol.highlights}
-                </span>
-                <ArrowRight className="w-4 h-4 text-[var(--color-primary)] shrink-0 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </a>
-          ))}
         </div>
       </section>
 
@@ -554,15 +590,15 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 9: Cẩm Nang Sức Khỏe — 3 Real-Photo Articles (16:9) */}
+      {/* Khối 9: Cẩm Nang Thực Dưỡng — 3 Shoppable Articles */}
       <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-              Kiến thức thực dưỡng hiện đại
+              Kiến thức thực dưỡng hiện đại · Gắn giỏ hàng trực tiếp
             </p>
             <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
-              Cẩm Nang Sức Khỏe &amp; Bếp Lành
+              Cẩm Nang Thực Dưỡng &amp; Thực Đơn Lành
             </h2>
           </div>
           <a

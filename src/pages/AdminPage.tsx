@@ -1036,7 +1036,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   required
                   value={newPromoName}
                   onChange={(e) => setNewPromoName(e.target.value)}
-                  placeholder="Tên chương trình (VD: Đại Lễ 30/04)"
+                  placeholder="Tên chương trình (VD: Thực Dưỡng An Lành)"
                   className="w-full h-9 px-3 border border-[#E5E5E5]"
                 />
                 <input
