@@ -383,13 +383,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <p className="text-xs sm:text-[13px] font-medium text-[#2D4A3E] flex items-center gap-1.5 flex-wrap">
                   <span>Không chất bảo quản</span>
                   <span aria-hidden="true" className="text-[#B8863B]">·</span>
+                  <span className="text-[#2D4A3E]">Tư vấn Zalo:</span>
                   <a
                     href="https://zalo.me/0767518592"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-2 font-semibold text-[#2D4A3E]"
+                    className="hover:underline underline-offset-2 font-semibold text-[#2D4A3E] tabular-nums"
                   >
-                    Tư vấn Zalo 0767.518.592
+                    0767.518.592
+                  </a>
+                  <span aria-hidden="true" className="text-[#B8863B]">-</span>
+                  <a
+                    href="https://zalo.me/0858816070"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline underline-offset-2 font-semibold text-[#2D4A3E] tabular-nums"
+                  >
+                    0858.816.070
                   </a>
                 </p>
               </div>
@@ -485,10 +495,24 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <div className="flex items-start gap-2">
                     <Phone className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
                     <span>
-                      Tư vấn thể trạng:{' '}
-                      <strong className="text-[var(--text-main)] tabular-nums">
+                      Tư vấn Zalo:{' '}
+                      <a
+                        href="https://zalo.me/0767518592"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[var(--text-main)] hover:text-[var(--color-primary)] hover:underline tabular-nums"
+                      >
                         0767.518.592
-                      </strong>
+                      </a>
+                      {' - '}
+                      <a
+                        href="https://zalo.me/0858816070"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[var(--text-main)] hover:text-[var(--color-primary)] hover:underline tabular-nums"
+                      >
+                        0858.816.070
+                      </a>
                     </span>
                   </div>
                 </div>
