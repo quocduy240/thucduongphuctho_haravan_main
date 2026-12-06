@@ -43,6 +43,12 @@ import {
   type PriceRangeKey,
   type SortOptionKey,
 } from './src/utils/commerceRules';
+import {
+  INITIAL_THEME_SCHEDULER_CONFIG,
+  computeThemeState,
+  validateAndNormalizeThemeConfig,
+  type ThemeSchedulerConfig,
+} from './src/data/themes';
 import type {
   Product,
   ProductVariant,
@@ -107,6 +113,7 @@ export interface Env {
 const HOME_CACHE_KEY = 'cache:storefront:home:v3';
 const PRODUCTS_CACHE_KEY = 'cache:storefront:products:v2';
 const HOMEPAGE_MEDIA_CACHE_KEY = 'cache:storefront:homepage-media:v1';
+const THEME_CONFIG_KV_KEY = 'config:theme_scheduler:v1';
 const ADMIN_CLAIMED_HASH_KEY = 'admin_auth:claimed_hash';
 const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 const CUSTOMER_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -881,6 +888,54 @@ export default {
       // ======================================================================
       // 3. STOREFRONT API ENDPOINTS
       // ======================================================================
+
+      // GET /api/public/theme-state — Deterministic active theme + next_switch_at
+      if (pathname === '/api/public/theme-state' && method === 'GET') {
+        let config: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
+        try {
+          const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+          if (kvVal) {
+            config = JSON.parse(kvVal) as ThemeSchedulerConfig;
+          } else {
+            const row = await env.DB.prepare(
+              'SELECT value_json FROM store_settings WHERE key = ?'
+            )
+              .bind('theme_scheduler_config')
+              .first<{ value_json: string }>();
+            if (row?.value_json) {
+              config = JSON.parse(row.value_json) as ThemeSchedulerConfig;
+              await env.KV.put(THEME_CONFIG_KV_KEY, row.value_json, { expirationTtl: 3600 });
+            }
+          }
+        } catch {
+          config = INITIAL_THEME_SCHEDULER_CONFIG;
+        }
+        return new Response(JSON.stringify(computeThemeState(config)), {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        });
+      }
+
+      // GET /api/public/theme-stream — Pure Web Standard SSE snapshot stream
+      if (pathname === '/api/public/theme-stream' && method === 'GET') {
+        let config: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
+        try {
+          const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+          if (kvVal) config = JSON.parse(kvVal) as ThemeSchedulerConfig;
+        } catch {
+          config = INITIAL_THEME_SCHEDULER_CONFIG;
+        }
+        const payload = JSON.stringify(computeThemeState(config));
+        const body = `retry: 10000\nevent: theme-update\ndata: ${payload}\n\n`;
+        return new Response(body, {
+          headers: {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-cache, no-transform',
+          },
+        });
+      }
 
       // GET /api/storefront/home (D1 + KV Edge Cache)
       if (pathname === '/api/storefront/home' && method === 'GET') {
@@ -2183,6 +2238,56 @@ export default {
 
           await invalidateStorefrontCaches(env);
           return jsonResponse({ settings: updated });
+        }
+
+        // GET & PUT /api/admin/theme-config (RBAC Protected)
+        if (pathname === '/api/admin/theme-config' && method === 'GET') {
+          let config: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
+          try {
+            const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+            if (kvVal) {
+              config = JSON.parse(kvVal) as ThemeSchedulerConfig;
+            } else {
+              const row = await env.DB.prepare(
+                'SELECT value_json FROM store_settings WHERE key = ?'
+              )
+                .bind('theme_scheduler_config')
+                .first<{ value_json: string }>();
+              if (row?.value_json) config = JSON.parse(row.value_json) as ThemeSchedulerConfig;
+            }
+          } catch {
+            config = INITIAL_THEME_SCHEDULER_CONFIG;
+          }
+          return jsonResponse({
+            config,
+            state: computeThemeState(config),
+          });
+        }
+
+        if (pathname === '/api/admin/theme-config' && method === 'PUT') {
+          let current: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
+          try {
+            const kvVal = await env.KV.get(THEME_CONFIG_KV_KEY);
+            if (kvVal) current = JSON.parse(kvVal) as ThemeSchedulerConfig;
+          } catch {
+            current = INITIAL_THEME_SCHEDULER_CONFIG;
+          }
+          const body = await parseJsonBody<unknown>(request);
+          const validation = validateAndNormalizeThemeConfig(body, current);
+          if (!validation.ok) {
+            return jsonResponse({ error: validation.error }, 400);
+          }
+          const serialized = JSON.stringify(validation.config);
+          await Promise.all([
+            env.DB.prepare('INSERT OR REPLACE INTO store_settings (key, value_json) VALUES (?, ?)')
+              .bind('theme_scheduler_config', serialized)
+              .run(),
+            env.KV.put(THEME_CONFIG_KV_KEY, serialized, { expirationTtl: 3600 }),
+          ]);
+          return jsonResponse({
+            config: validation.config,
+            state: computeThemeState(validation.config),
+          });
         }
 
         // POST /api/admin/r2-upload

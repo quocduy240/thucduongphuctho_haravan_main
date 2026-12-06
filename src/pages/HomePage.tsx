@@ -85,31 +85,34 @@ export const HomePage: React.FC<HomePageProps> = ({
   const featuredArticles = articles.slice(0, 3);
 
   return (
-    <div className="w-full bg-white">
-      {/* Khối 2: Hero Carousel — Clean Editorial Photography + Crisp HTML Overlay */}
-      <section aria-label="Giới thiệu nổi bật" className="w-full relative overflow-hidden bg-[#15382B]">
-        <div className="relative min-h-[450px] md:min-h-[540px] flex items-center">
+    <div className="w-full bg-[var(--bg-page)] pt-themed">
+      {/* Khối 2: Hero Carousel — Clean Editorial Photography + Dynamic Theme Scrim */}
+      <section
+        aria-label="Giới thiệu nổi bật"
+        className="w-full relative overflow-hidden bg-[var(--color-primary-dark)]"
+      >
+        <div className="relative min-h-[420px] sm:min-h-[470px] md:min-h-[540px] flex items-center">
           <img
             src={currentSlide.imageUrl}
             alt={currentSlide.imageAlt}
             className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
           />
-          {/* Directional dark forest scrim ensuring >= 9:1 contrast for left-aligned text */}
+          {/* Directional themed scrim ensuring >= 9:1 contrast for left-aligned text */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(95deg, rgba(20,52,39,0.94) 0%, rgba(20,52,39,0.82) 48%, rgba(20,52,39,0.28) 100%)',
+                'linear-gradient(95deg, rgb(var(--hero-scrim-rgb) / 0.93) 0%, rgb(var(--hero-scrim-rgb) / 0.80) 48%, rgb(var(--hero-scrim-rgb) / 0.28) 100%)',
             }}
           />
 
-          <div className="relative z-10 max-w-[1280px] mx-auto w-full px-4 md:px-6 py-14 md:py-20">
-            <div className="max-w-[600px] space-y-5">
+          <div className="relative z-10 max-w-[1280px] mx-auto w-full px-4 md:px-6 py-12 md:py-20">
+            <div className="max-w-[600px] space-y-4 sm:space-y-5">
               <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#E8C9A6]">
                 {currentSlide.tag}
               </p>
 
-              <h1 className="font-serif-display text-[30px] sm:text-[40px] lg:text-[46px] font-bold text-white leading-[1.16] tracking-tight">
+              <h1 className="font-serif-display text-[28px] sm:text-[40px] lg:text-[46px] font-bold text-white leading-[1.16] tracking-tight">
                 {currentSlide.headline}
               </h1>
 
@@ -117,14 +120,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 {currentSlide.description}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={currentSlide.primaryCtaLink}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(currentSlide.primaryCtaLink);
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 sm:px-6 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors"
                 >
                   <span>{currentSlide.primaryCtaText}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -137,7 +140,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       e.preventDefault();
                       onNavigate(currentSlide.secondaryCtaLink!);
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 bg-white/10 hover:bg-white/20 border border-white/60 text-white text-xs sm:text-[13px] font-semibold uppercase tracking-wider transition-colors backdrop-blur-[2px]"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 sm:px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/60 text-white text-xs sm:text-[13px] font-semibold uppercase tracking-wider transition-colors backdrop-blur-[2px]"
                   >
                     <span>{currentSlide.secondaryCtaText}</span>
                   </a>
@@ -151,7 +154,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             type="button"
             aria-label="Banner trước"
             onClick={() => setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)}
-            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-black/25 hover:bg-[#1E4D3B] text-white border border-white/25 transition-colors cursor-pointer"
+            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-black/25 hover:bg-[var(--color-primary)] text-white border border-white/25 transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -159,13 +162,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             type="button"
             aria-label="Banner kế tiếp"
             onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
-            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-black/25 hover:bg-[#1E4D3B] text-white border border-white/25 transition-colors cursor-pointer"
+            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-black/25 hover:bg-[var(--color-primary)] text-white border border-white/25 transition-colors cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
           {/* Minimal Slide Indicators */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+          <div className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
             {slides.map((s, idx) => (
               <button
                 key={s.id}
@@ -181,52 +184,52 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 3: Trust Bar — 4 Core Pillars on warm cream (#F7F4EE) */}
-      <section className="w-full bg-[#F7F4EE] border-b border-[#E5E0D5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Khối 3: Trust Bar — 4 Core Pillars on dynamic themed surface */}
+      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           <div className="flex items-start gap-3.5">
-            <Leaf className="w-6 h-6 text-[#1E4D3B] shrink-0 mt-0.5" />
+            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[#22252A]">
+              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
                 100% Thuận Tự Nhiên
               </h2>
-              <p className="text-xs text-[#5C646D] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                 Không hóa chất bảo quản, không bột ngọt, không phẩm màu nhân tạo.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <ShieldCheck className="w-6 h-6 text-[#1E4D3B] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[#22252A]">
+              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
                 Nguồn Gốc Minh Bạch
               </h2>
-              <p className="text-xs text-[#5C646D] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                 Tuyển chọn nông sản canh tác an toàn, đầy đủ kiểm nghiệm VSATTP &amp; Non-GMO.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <HeartHandshake className="w-6 h-6 text-[#1E4D3B] shrink-0 mt-0.5" />
+            <HeartHandshake className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[#22252A]">
+              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
                 Tư Vấn Thực Dưỡng 1-1
               </h2>
-              <p className="text-xs text-[#5C646D] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                 Gợi ý món ăn và tỉ lệ nấu phù hợp thể trạng từng thành viên gia đình.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <Truck className="w-6 h-6 text-[#1E4D3B] shrink-0 mt-0.5" />
+            <Truck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-sans-ui text-[14px] font-bold text-[#22252A]">
+              <h2 className="font-sans-ui text-[14px] font-bold text-[var(--text-main)]">
                 Giao Nhanh &amp; Freeship
               </h2>
-              <p className="text-xs text-[#5C646D] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                 Miễn phí giao hàng toàn quốc từ 500.000₫, hỗ trợ đồng kiểm khi nhận.
               </p>
             </div>
@@ -235,13 +238,13 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 4: Solution-Based Grid — 4 Health-Need Cards */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
               Chọn thực phẩm theo thể trạng
             </p>
-            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[#1E4D3B]">
+            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
               Bạn Đang Tìm Giải Pháp Thực Dưỡng Cho Ai?
             </h2>
           </div>
@@ -251,14 +254,14 @@ export const HomePage: React.FC<HomePageProps> = ({
               e.preventDefault();
               onNavigate('/collections/chon-theo-nhu-cau');
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:text-[#C85A32] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
             <span>Xem toàn bộ gợi ý</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {HEALTH_NEED_SOLUTIONS.map((sol, idx) => (
             <a
               key={sol.key}
@@ -267,41 +270,43 @@ export const HomePage: React.FC<HomePageProps> = ({
                 e.preventDefault();
                 onNavigate(sol.href);
               }}
-              className="group bg-[#F7F4EE] hover:bg-white border border-[#E5E0D5] hover:border-[#1E4D3B] p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-[0_10px_28px_rgba(30,77,59,0.08)]"
+              className="group bg-white hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:shadow-[0_10px_28px_rgba(30,77,59,0.08)]"
             >
-              <div className="space-y-3">
-                <span className="font-serif-display text-xs font-bold text-[#C85A32] tabular-nums">
+              <div className="space-y-2.5 sm:space-y-3">
+                <span className="font-serif-display text-xs font-bold text-[var(--color-accent)] tabular-nums">
                   0{idx + 1}
                 </span>
-                <h3 className="font-serif-display text-lg font-bold text-[#1E4D3B] leading-snug group-hover:text-[#C85A32] transition-colors">
+                <h3 className="font-serif-display text-lg font-bold text-[var(--color-primary)] leading-snug group-hover:text-[var(--color-accent)] transition-colors">
                   {sol.title}
                 </h3>
-                <p className="text-[13px] text-[#5C646D] leading-relaxed">{sol.subtitle}</p>
+                <p className="text-[13px] text-[var(--text-muted)] leading-relaxed">
+                  {sol.subtitle}
+                </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#E5E0D5] flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium text-[#22252A] line-clamp-1">
+              <div className="mt-5 pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                <span className="text-[11.5px] font-medium text-[var(--text-main)] line-clamp-1">
                   {sol.highlights}
                 </span>
-                <ArrowRight className="w-4 h-4 text-[#1E4D3B] shrink-0 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 text-[var(--color-primary)] shrink-0 group-hover:translate-x-1 transition-transform" />
               </div>
             </a>
           ))}
         </div>
       </section>
 
-      {/* Khối 5: 3 Core Ingredient Category Cards (Clean Photo + Scrim + HTML Text) */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16">
-        <div className="text-center max-w-xl mx-auto mb-8 space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+      {/* Khối 5: 3 Core Ingredient Category Cards */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
+        <div className="text-center max-w-xl mx-auto mb-7 sm:mb-8 space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
             Tinh hoa gian bếp thuận tự nhiên
           </p>
-          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[#1E4D3B]">
+          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
             Ba Nhóm Nguyên Liệu Cốt Lõi
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {CORE_CATEGORY_CARDS.map((cat) => (
             <a
               key={cat.handle}
@@ -310,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 e.preventDefault();
                 onNavigate(`/collections/${cat.handle}`);
               }}
-              className="group relative aspect-[16/10] overflow-hidden bg-[#15382B] block"
+              className="group relative aspect-[16/10] overflow-hidden bg-[var(--color-primary-dark)] block"
             >
               <img
                 src={cat.imageUrl}
@@ -322,13 +327,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(20,52,39,0.08) 15%, rgba(20,52,39,0.88) 100%)',
+                    'linear-gradient(180deg, rgb(var(--hero-scrim-rgb) / 0.08) 15%, rgb(var(--hero-scrim-rgb) / 0.88) 100%)',
                 }}
               />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white space-y-1.5">
-                <h3 className="font-serif-display text-xl font-bold text-white">
-                  {cat.title}
-                </h3>
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white space-y-1.5">
+                <h3 className="font-serif-display text-xl font-bold text-white">{cat.title}</h3>
                 <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed line-clamp-2">
                   {cat.description}
                 </p>
@@ -342,14 +345,18 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 6: Best Sellers & Combo Tabs — Uniform 1:1 Product Grid */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E0D5] pb-4 mb-8">
+      {/* Khối 6: Best Sellers & Combo Tabs — Mobile 2-Col / Desktop 4-Col Pure White Product Cards */}
+      <section className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 pt-14 md:pt-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4 mb-6 sm:mb-8">
           <div className="space-y-2">
-            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[#1E4D3B]">
+            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
               Sản Phẩm Được Tin Dùng Nhất
             </h2>
-            <div className="flex items-center gap-6" role="tablist" aria-label="Nhóm sản phẩm nổi bật">
+            <div
+              className="flex items-center gap-5 sm:gap-6"
+              role="tablist"
+              aria-label="Nhóm sản phẩm nổi bật"
+            >
               <button
                 type="button"
                 role="tab"
@@ -357,8 +364,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setProductTab('best-sellers')}
                 className={`pb-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                   productTab === 'best-sellers'
-                    ? 'border-[#C85A32] text-[#1E4D3B]'
-                    : 'border-transparent text-[#5C646D] hover:text-[#1E4D3B]'
+                    ? 'border-[var(--color-accent)] text-[var(--color-primary)]'
+                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--color-primary)]'
                 }`}
               >
                 Sản Phẩm Bán Chạy
@@ -370,8 +377,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setProductTab('combos')}
                 className={`pb-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                   productTab === 'combos'
-                    ? 'border-[#C85A32] text-[#1E4D3B]'
-                    : 'border-transparent text-[#5C646D] hover:text-[#1E4D3B]'
+                    ? 'border-[var(--color-accent)] text-[var(--color-primary)]'
+                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--color-primary)]'
                 }`}
               >
                 Combo &amp; Ưu Đãi Tiết Kiệm
@@ -380,21 +387,23 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <a
-            href={productTab === 'best-sellers' ? '/collections/all' : '/collections/combo-lieu-trinh'}
+            href={
+              productTab === 'best-sellers' ? '/collections/all' : '/collections/combo-lieu-trinh'
+            }
             onClick={(e) => {
               e.preventDefault();
               onNavigate(
                 productTab === 'best-sellers' ? '/collections/all' : '/collections/combo-lieu-trinh'
               );
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:text-[#C85A32] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
             <span>Xem tất cả sản phẩm</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {activeProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -406,12 +415,12 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 7: About Phúc Thọ & VSATTP Certifications (2 Balanced Columns, Zero Watermarks, No ALL-CAPS) */}
-      <section className="w-full bg-[#F7F4EE] mt-16 border-t border-b border-[#E5E0D5]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-14 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* Khối 7: About Phúc Thọ & VSATTP Certifications */}
+      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-14 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Clean Store Interior Photo + Clickable Cert Badges */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="overflow-hidden border border-[#DFD8CA] bg-white">
+            <div className="overflow-hidden border border-[var(--border-subtle)] bg-white">
               <img
                 src={BRAND_IMAGES.aboutStore}
                 alt="Không gian cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ với kệ gỗ trưng bày gạo lứt, đậu hạt và trà thảo mộc"
@@ -426,16 +435,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   key={cert.id}
                   type="button"
                   onClick={() => setSelectedCert(cert)}
-                  className="bg-white border border-[#DFD8CA] hover:border-[#1E4D3B] p-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer group"
+                  className="bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)] p-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer group"
                 >
-                  <Award className="w-5 h-5 text-[#1E4D3B] shrink-0 mt-0.5" />
+                  <Award className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-[#22252A] group-hover:text-[#1E4D3B] leading-snug">
+                    <p className="text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--color-primary)] leading-snug">
                       {cert.title}
                     </p>
-                    <p className="text-[11px] text-[#5C646D] mt-0.5 truncate">{cert.code}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                      {cert.code}
+                    </p>
                   </div>
-                  <ZoomIn className="w-3.5 h-3.5 text-[#5C646D] group-hover:text-[#C85A32] shrink-0 mt-1" />
+                  <ZoomIn className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--color-accent)] shrink-0 mt-1" />
                 </button>
               ))}
             </div>
@@ -443,25 +454,25 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           {/* Right Column: Warm Editorial Story */}
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
               Câu chuyện thương hiệu
             </p>
-            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#1E4D3B] leading-tight">
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[var(--color-primary)] leading-tight">
               Thực Dưỡng Phúc Thọ – Gìn Giữ Bữa Ăn Lành Từ Tâm
             </h2>
 
-            <div className="space-y-3.5 text-[14.5px] text-[#22252A] leading-relaxed">
+            <div className="space-y-3.5 text-[14.5px] text-[var(--text-main)] leading-relaxed">
               <p>
                 Với phương châm <strong>Ăn Lành – Hưởng Phúc – Sống Thọ</strong>, Cửa Hàng Thực
                 Dưỡng Hiện Đại Phúc Thọ tuyển chọn tỉ mỉ từng bao gạo lứt nguyên cám, chai tương
-                Tamari ủ lên men tự nhiên, hộp canh dưỡng sinh và các loại ngũ cốc đậu hạt sạch
-                đạt tiêu chuẩn an toàn thực phẩm.
+                Tamari ủ lên men tự nhiên, hộp canh dưỡng sinh và các loại ngũ cốc đậu hạt sạch đạt
+                tiêu chuẩn an toàn thực phẩm.
               </p>
-              <p className="text-[#5C646D]">
-                Chúng tôi tin rằng thực dưỡng không phải là sự kiêng khem khắc khổ, mà là hành
-                trình trở về với nguyên liệu thuần khiết, dễ nấu và ngon miệng cho mọi thế hệ trong
-                gia đình. Mỗi đơn hàng gửi đi đều đi kèm sự tận tâm và tư vấn chân thành từ đội ngũ
-                Phúc Thọ.
+              <p className="text-[var(--text-muted)]">
+                Chúng tôi tin rằng thực dưỡng không phải là sự kiêng khem khắc khổ, mà là hành trình
+                trở về với nguyên liệu thuần khiết, dễ nấu và ngon miệng cho mọi thế hệ trong gia
+                đình. Mỗi đơn hàng gửi đi đều đi kèm sự tận tâm và tư vấn chân thành từ đội ngũ Phúc
+                Thọ.
               </p>
             </div>
 
@@ -472,7 +483,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   e.preventDefault();
                   onNavigate('/pages/ve-chung-toi');
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors"
               >
                 <span>Tìm hiểu câu chuyện Phúc Thọ</span>
                 <ArrowRight className="w-4 h-4" />
@@ -483,7 +494,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   e.preventDefault();
                   onNavigate('/lien-he');
                 }}
-                className="text-xs font-semibold text-[#1E4D3B] hover:text-[#C85A32] underline underline-offset-4"
+                className="text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] underline underline-offset-4"
               >
                 Ghé cửa hàng tại Bình Hưng, TP.HCM
               </a>
@@ -492,22 +503,22 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 8: Social Proof — 3 Horizontal Customer Review Cards */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-16">
-        <div className="text-center max-w-xl mx-auto mb-9 space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+      {/* Khối 8: Social Proof — 3 Customer Review Cards */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16">
+        <div className="text-center max-w-xl mx-auto mb-8 sm:mb-9 space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
             Cảm nhận khách hàng
           </p>
-          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[#1E4D3B]">
+          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
             Niềm Tin Từ Hàng Nghìn Bữa Cơm Lành
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {CUSTOMER_TESTIMONIALS.map((review) => (
             <article
               key={review.id}
-              className="bg-white border border-[#E5E0D5] p-6 flex flex-col justify-between space-y-5"
+              className="bg-white border border-[var(--border-subtle)] p-5 sm:p-6 flex flex-col justify-between space-y-5"
             >
               <div className="space-y-3.5">
                 <div className="flex items-center gap-0.5 text-[#D9822B]" aria-label="5 trên 5 sao">
@@ -515,15 +526,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <Star key={idx} className="w-4 h-4 fill-current" />
                   ))}
                 </div>
-                <p className="text-[14px] text-[#22252A] leading-relaxed">
+                <p className="text-[14px] text-[var(--text-main)] leading-relaxed">
                   “{review.quote}”
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#EFECE4] space-y-1">
-                <p className="text-sm font-bold text-[#1E4D3B]">
+              <div className="pt-4 border-t border-[var(--border-subtle)]/70 space-y-1">
+                <p className="text-sm font-bold text-[var(--color-primary)]">
                   {review.name}{' '}
-                  <span className="font-normal text-xs text-[#5C646D]">· {review.location}</span>
+                  <span className="font-normal text-xs text-[var(--text-muted)]">
+                    · {review.location}
+                  </span>
                 </p>
                 <a
                   href={`/products/${review.productHandle}`}
@@ -531,7 +544,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     e.preventDefault();
                     onNavigate(`/products/${review.productHandle}`);
                   }}
-                  className="inline-block text-xs text-[#C85A32] hover:underline"
+                  className="inline-block text-xs text-[var(--color-accent)] hover:underline"
                 >
                   Đã mua: {review.purchasedProduct}
                 </a>
@@ -542,13 +555,13 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 9: Cẩm Nang Sức Khỏe — 3 Real-Photo Articles (16:9) */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-16 pb-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
               Kiến thức thực dưỡng hiện đại
             </p>
-            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[#1E4D3B]">
+            <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
               Cẩm Nang Sức Khỏe &amp; Bếp Lành
             </h2>
           </div>
@@ -558,20 +571,20 @@ export const HomePage: React.FC<HomePageProps> = ({
               e.preventDefault();
               onNavigate('/blogs/cam-nang-suc-khoe');
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:text-[#C85A32] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
             <span>Xem tất cả bài viết</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {featuredArticles.map((article, idx) => {
             const photoUrl = resolveBlogCoverImage(article.handle, idx);
             return (
               <article
                 key={article.id}
-                className="group bg-white border border-[#E5E0D5] hover:border-[#1E4D3B]/45 transition-all flex flex-col justify-between overflow-hidden"
+                className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/45 transition-all flex flex-col justify-between overflow-hidden"
               >
                 <div>
                   <a
@@ -580,7 +593,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       e.preventDefault();
                       onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
                     }}
-                    className="block aspect-[16/9] overflow-hidden bg-[#F7F4EE]"
+                    className="block aspect-[16/9] overflow-hidden bg-[var(--bg-surface)]"
                   >
                     <img
                       src={photoUrl}
@@ -590,12 +603,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     />
                   </a>
                   <div className="p-5 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs text-[#5C646D]">
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                       <span>{article.author || 'Thực Dưỡng Phúc Thọ'}</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.read_time || '4 phút đọc'}</span>
                     </div>
-                    <h3 className="font-serif-display text-[17px] font-bold text-[#1E4D3B] leading-snug line-clamp-2 group-hover:text-[#C85A32] transition-colors">
+                    <h3 className="font-serif-display text-[17px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
                       <a
                         href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
                         onClick={(e) => {
@@ -606,7 +619,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {article.title}
                       </a>
                     </h3>
-                    <p className="text-[13px] text-[#5C646D] leading-relaxed line-clamp-2">
+                    <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
                       {article.excerpt}
                     </p>
                   </div>
@@ -619,7 +632,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       e.preventDefault();
                       onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E4D3B] hover:text-[#C85A32] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Đọc chi tiết</span>
@@ -640,10 +653,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           onClick={() => setSelectedCert(null)}
         >
           <div
-            className="bg-white max-w-lg w-full border border-[#E5E0D5] shadow-2xl overflow-hidden"
+            className="bg-white max-w-lg w-full border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 bg-[#1E4D3B] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-[var(--color-primary)] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#E8C9A6]" />
                 <span className="font-serif-display font-bold text-sm">{selectedCert.title}</span>
@@ -658,19 +671,23 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="p-5 bg-[#F7F4EE] border border-[#DFD8CA] text-center space-y-2">
-                <ShieldCheck className="w-10 h-10 text-[#1E4D3B] mx-auto" />
-                <p className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+              <div className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center space-y-2">
+                <ShieldCheck className="w-10 h-10 text-[var(--color-primary)] mx-auto" />
+                <p className="font-serif-display text-lg font-bold text-[var(--color-primary)]">
                   {selectedCert.title}
                 </p>
-                <p className="text-xs font-semibold text-[#C85A32]">{selectedCert.code}</p>
-                <p className="text-xs text-[#5C646D]">{selectedCert.subtitle}</p>
+                <p className="text-xs font-semibold text-[var(--color-accent)]">
+                  {selectedCert.code}
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">{selectedCert.subtitle}</p>
               </div>
-              <p className="text-sm text-[#22252A] leading-relaxed">{selectedCert.details}</p>
+              <p className="text-sm text-[var(--text-main)] leading-relaxed">
+                {selectedCert.details}
+              </p>
               <button
                 type="button"
                 onClick={() => setSelectedCert(null)}
-                className="w-full py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Đóng
               </button>

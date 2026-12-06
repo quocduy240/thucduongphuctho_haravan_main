@@ -22,6 +22,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Palette,
 } from 'lucide-react';
 import type {
   Product,
@@ -39,10 +40,25 @@ import {
   signInSuperAdminWithGoogle,
   logoutGoogleAccount,
 } from '../services/googleAuth';
+import { AdminThemeScheduler } from '../components/AdminThemeScheduler';
+import type { ThemeId } from '../data/themes';
+
+type AdminTabKey =
+  | 'products'
+  | 'orders'
+  | 'promotions'
+  | 'leads'
+  | 'themes'
+  | 'settings'
+  | 'admins'
+  | 'cloudflare';
 
 interface AdminPageProps {
   adminToken: string | null;
   adminUser: AdminUser | null;
+  initialTab?: AdminTabKey;
+  activePreviewTheme: ThemeId | null;
+  onPreviewTheme: (id: ThemeId | null) => void;
   onSetAdminSession: (token: string | null, user: AdminUser | null) => void;
   collections: Collection[];
   onStorefrontRefresh: () => Promise<void>;
@@ -52,6 +68,9 @@ interface AdminPageProps {
 export const AdminPage: React.FC<AdminPageProps> = ({
   adminToken,
   adminUser,
+  initialTab,
+  activePreviewTheme,
+  onPreviewTheme,
   onSetAdminSession,
   collections,
   onStorefrontRefresh,
@@ -64,9 +83,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [authLoading, setAuthLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<
-    'products' | 'orders' | 'promotions' | 'leads' | 'settings' | 'admins' | 'cloudflare'
-  >('products');
+  const [activeTab, setActiveTab] = useState<AdminTabKey>(initialTab || 'products');
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   const isSuperAdmin = adminUser?.role === 'superadmin';
 
@@ -157,7 +180,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       const res = await HaravanApi.loginAdmin(identifierInput.trim(), passwordInput);
       setIdentifierInput('');
       setPasswordInput('');
-      setActiveTab('products');
+      setActiveTab(initialTab || 'products');
       onSetAdminSession(res.token, res.admin);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Xác thực thất bại.');
@@ -172,7 +195,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     try {
       const { accessToken } = await signInSuperAdminWithGoogle();
       const res = await HaravanApi.loginAdminWithGoogle(accessToken);
-      setActiveTab('products');
+      setActiveTab(initialTab || 'products');
       onSetAdminSession(res.token, res.admin);
     } catch (err) {
       await logoutGoogleAccount();
@@ -564,6 +587,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             { key: 'orders', label: `Đơn hàng (${orders.length})`, icon: ShoppingCart },
             { key: 'promotions', label: `Khuyến mãi (${promotions.length})`, icon: Tag },
             { key: 'leads', label: `Leads & Nhận tin (${leads.length})`, icon: Users },
+            { key: 'themes', label: 'Giao Diện Động (14 Chủ Đề)', icon: Palette },
             { key: 'settings', label: 'Cấu hình cửa hàng', icon: Settings },
             ...(isSuperAdmin
               ? [
@@ -1052,6 +1076,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </div>
             ))}
           </div>
+        )}
+
+        {/* TAB 4B: DYNAMIC MULTI-THEME SCHEDULER */}
+        {activeTab === 'themes' && (
+          <AdminThemeScheduler
+            adminToken={adminToken}
+            activePreviewTheme={activePreviewTheme}
+            onPreviewTheme={onPreviewTheme}
+            onNotify={notify}
+          />
         )}
 
         {/* TAB 5: STORE SETTINGS */}

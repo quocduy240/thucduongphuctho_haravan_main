@@ -31,6 +31,12 @@ import {
   type PromoValidationResult,
   type OrderCalculationResult,
 } from '../utils/commerceRules';
+import {
+  INITIAL_THEME_SCHEDULER_CONFIG,
+  computeThemeState,
+  type ThemeSchedulerConfig,
+  type ComputedThemeState,
+} from '../data/themes';
 
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
@@ -510,6 +516,38 @@ export const HaravanApi = {
     payload: Partial<StoreSettings>
   ): Promise<{ settings: StoreSettings }> {
     return fetchJson('/api/admin/settings', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // Dynamic Multi-Theme Scheduler API
+  async getPublicThemeState(): Promise<ComputedThemeState> {
+    try {
+      return await fetchJson<ComputedThemeState>('/api/public/theme-state');
+    } catch {
+      return computeThemeState(INITIAL_THEME_SCHEDULER_CONFIG);
+    }
+  },
+
+  async getAdminThemeConfig(token: string): Promise<{
+    config: ThemeSchedulerConfig;
+    state: ComputedThemeState;
+  }> {
+    return fetchJson('/api/admin/theme-config', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminThemeConfig(
+    token: string,
+    payload: Partial<ThemeSchedulerConfig>
+  ): Promise<{
+    config: ThemeSchedulerConfig;
+    state: ComputedThemeState;
+  }> {
+    return fetchJson('/api/admin/theme-config', {
       method: 'PUT',
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),

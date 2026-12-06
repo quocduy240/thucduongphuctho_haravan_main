@@ -20,6 +20,7 @@ interface FooterProps {
   settings: StoreSettings;
   pages: StaticPage[];
   collections: Collection[];
+  themeBadge?: React.ReactNode;
   onNavigate: (path: string) => void;
 }
 
@@ -27,6 +28,7 @@ export const Footer: React.FC<FooterProps> = ({
   settings,
   pages,
   collections,
+  themeBadge,
   onNavigate,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -57,21 +59,21 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer className="w-full mt-14">
-      {/* Khối 10A: Newsletter Bar on warm brown-rice cream (#F7F4EE) */}
-      <div className="w-full bg-[#F7F4EE] border-t border-b border-[#E5E0D5]">
+      {/* Khối 10A: Newsletter Bar on dynamic themed surface */}
+      <div className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-t border-b border-[var(--border-subtle)] pt-themed">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-5 space-y-1">
-            <h3 className="font-serif-display text-lg md:text-xl font-bold text-[#1E4D3B]">
+            <h3 className="font-serif-display text-lg md:text-xl font-bold text-[var(--color-primary)]">
               Nhận thực đơn thực dưỡng 7 ngày miễn phí qua Email
             </h3>
-            <p className="text-xs text-[#5C646D]">
+            <p className="text-xs text-[var(--text-muted)]">
               Kèm hướng dẫn nấu gạo lứt mềm dẻo và cẩm nang kết hợp gia vị tự nhiên từ Phúc Thọ.
             </p>
           </div>
 
           <div className="lg:col-span-4">
             {newsletterStatus === 'done' ? (
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#1E4D3B] bg-white border border-[#1E4D3B]/30 px-4 py-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)] bg-white border border-[var(--color-primary)]/30 px-4 py-3">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Đã đăng ký thành công! Phúc Thọ sẽ gửi thực đơn qua email của bạn.</span>
               </div>
@@ -84,12 +86,12 @@ export const Footer: React.FC<FooterProps> = ({
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Nhập email của bạn..."
                   aria-label="Email nhận thực đơn thực dưỡng"
-                  className="flex-1 h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] text-[#22252A] focus:outline-none focus:border-[#1E4D3B]"
+                  className="flex-1 h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] text-[var(--text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
                 <button
                   type="submit"
                   disabled={newsletterStatus === 'submitting'}
-                  className="h-11 px-5 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="h-11 px-5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   ĐĂNG KÝ
                 </button>
@@ -98,14 +100,16 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="lg:col-span-3 flex items-center lg:justify-end gap-3">
-            <span className="w-10 h-10 bg-[#1E4D3B] text-white flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
               <Phone className="w-4 h-4" />
             </span>
             <div className="leading-tight">
-              <span className="block text-[11px] text-[#5C646D]">Tư vấn trực tiếp (08:00 – 20:00)</span>
+              <span className="block text-[11px] text-[var(--text-muted)]">
+                Tư vấn trực tiếp (08:00 – 20:00)
+              </span>
               <a
                 href={`tel:${settings.primary_phone}`}
-                className="text-sm font-bold text-[#1E4D3B] hover:text-[#C85A32] tabular-nums"
+                className="text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] tabular-nums"
               >
                 {settings.hotlines}
               </a>
@@ -114,13 +118,13 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      {/* Khối 10B: 4-Column Main Footer (#1E4D3B) — ZERO /admin, ZERO Google+ */}
-      <div className="w-full bg-[#1E4D3B] text-[#E6ECE8]">
+      {/* Khối 10B: 4-Column Main Footer (Dynamic Primary Token) — ZERO /admin, ZERO Google+ */}
+      <div className="w-full bg-[var(--color-primary)] text-[#E6ECE8] pt-themed">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
           {/* Column 1: Giới thiệu + GPKD + Bộ Công Thương + Modern Socials */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 bg-[#F7F4EE] text-[#1E4D3B] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 bg-white text-[var(--color-primary)] flex items-center justify-center shrink-0">
                 <Leaf className="w-4 h-4" />
               </span>
               <span className="font-serif-display text-xl font-bold text-white tracking-wide">
@@ -142,15 +146,15 @@ export const Footer: React.FC<FooterProps> = ({
                 href="http://online.gov.vn/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-3.5 py-2 bg-white text-[#1E4D3B] border border-white/20 hover:bg-[#F7F4EE] transition-colors"
+                className="inline-flex items-center gap-2.5 px-3.5 py-2 bg-white text-[var(--color-primary)] border border-white/20 hover:bg-[var(--bg-surface)] transition-colors"
                 aria-label="Đã thông báo Bộ Công Thương - Kiểm tra trên online.gov.vn"
               >
-                <ShieldCheck className="w-6 h-6 text-[#1E4D3B] shrink-0" />
+                <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0" />
                 <div className="leading-tight">
-                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C646D]">
+                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Đã thông báo
                   </span>
-                  <span className="block text-[11px] font-extrabold uppercase text-[#1E4D3B]">
+                  <span className="block text-[11px] font-extrabold uppercase text-[var(--color-primary)]">
                     Bộ Công Thương
                   </span>
                 </div>
@@ -164,7 +168,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
               >
                 Facebook
               </a>
@@ -173,7 +177,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Zalo Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
               >
                 Zalo
               </a>
@@ -182,7 +186,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
               >
                 TikTok
               </a>
@@ -191,7 +195,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[#C85A32] text-white text-xs font-medium transition-colors"
+                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
               >
                 YouTube
               </a>
@@ -325,9 +329,15 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Copyright Strip */}
-        <div className="w-full bg-[#15382B] border-t border-white/10 py-4 px-4 text-center text-xs text-white/75">
-          © 2026 Thực Dưỡng Hiện Đại Phúc Thọ · Hộ Kinh Doanh Cửa Hàng Phúc Thọ · Ăn Lành – Hưởng Phúc – Sống Thọ.
+        {/* Bottom Copyright Strip + Subtle Theme Picker + Mobile Bottom Clearance */}
+        <div className="w-full bg-[var(--color-primary-dark)] border-t border-white/10 pt-themed pb-mobile-nav sm:pb-0">
+          <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/80">
+            <p className="text-center sm:text-left">
+              © 2026 Thực Dưỡng Hiện Đại Phúc Thọ · Hộ Kinh Doanh Cửa Hàng Phúc Thọ · Ăn Lành –
+              Hưởng Phúc – Sống Thọ.
+            </p>
+            {themeBadge && <div className="shrink-0">{themeBadge}</div>}
+          </div>
         </div>
       </div>
     </footer>
@@ -335,7 +345,7 @@ export const Footer: React.FC<FooterProps> = ({
 };
 
 // ============================================================================
-// Single Collapsed Floating Action Button (prevents obscuring page content!)
+// Single Collapsed Floating Action Button (shifted above Mobile Bottom Bar!)
 // ============================================================================
 
 interface FloatingWidgetsProps {
@@ -371,14 +381,14 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
 
   return (
     <>
-      <div className="fixed right-6 bottom-6 z-40 flex flex-col items-end gap-2.5">
+      <div className="fixed right-4 bottom-20 sm:right-6 sm:bottom-6 z-40 flex flex-col items-end gap-2.5">
         {expanded && (
-          <div className="bg-white border border-[#E5E0D5] shadow-2xl p-2.5 w-[210px] space-y-1.5 mb-1">
+          <div className="bg-white border border-[var(--border-subtle)] shadow-2xl p-2.5 w-[215px] space-y-1.5 mb-1">
             <a
               href={`tel:${settings.primary_phone}`}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
             >
-              <Phone className="w-4 h-4 text-[#C85A32] shrink-0" />
+              <Phone className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
               <span className="tabular-nums">Gọi {settings.primary_phone}</span>
             </a>
 
@@ -386,7 +396,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
               href={settings.zalo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
             >
               <span className="w-4 h-4 rounded bg-[#0068FF] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
                 Z
@@ -400,9 +410,9 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
                 setExpanded(false);
                 setContactOpen(true);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#22252A] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left"
             >
-              <MessageCircle className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+              <MessageCircle className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
               <span>Để lại lời nhắn tư vấn</span>
             </button>
 
@@ -412,7 +422,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
                 setExpanded(false);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#5C646D] hover:bg-[#F7F4EE] hover:text-[#1E4D3B] transition-colors cursor-pointer text-left border-t border-[#EFECE4] pt-2"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left border-t border-[var(--border-subtle)]/70 pt-2"
             >
               <ArrowUp className="w-4 h-4 shrink-0" />
               <span>Lên đầu trang</span>
@@ -425,7 +435,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
           aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
-          className="h-12 px-4 rounded-full bg-[#1E4D3B] hover:bg-[#C85A32] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer"
+          className="h-11 sm:h-12 px-3.5 sm:px-4 rounded-full bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer"
         >
           {expanded ? (
             <X className="w-5 h-5" />
@@ -441,8 +451,8 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
       {/* Contact / Consultation Modal */}
       {contactOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white w-full max-w-md border border-[#E5E0D5] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#1E4D3B] text-white flex items-center justify-between">
+          <div className="bg-white w-full max-w-md border border-[var(--border-subtle)] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[var(--color-primary)] text-white flex items-center justify-between">
               <span className="font-serif-display font-bold text-base">
                 Để lại lời nhắn tư vấn thực dưỡng
               </span>
@@ -458,15 +468,15 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
             <div className="p-6">
               {submitted ? (
                 <div className="py-6 text-center space-y-2">
-                  <CheckCircle2 className="w-10 h-10 text-[#1E4D3B] mx-auto" />
-                  <p className="font-bold text-[#1E4D3B]">Đã gửi lời nhắn thành công!</p>
-                  <p className="text-xs text-[#5C646D]">
+                  <CheckCircle2 className="w-10 h-10 text-[var(--color-primary)] mx-auto" />
+                  <p className="font-bold text-[var(--color-primary)]">Đã gửi lời nhắn thành công!</p>
+                  <p className="text-xs text-[var(--text-muted)]">
                     Thực Dưỡng Phúc Thọ sẽ liên hệ tư vấn cho bạn trong thời gian sớm nhất.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-3.5">
-                  <p className="text-xs text-[#5C646D] leading-relaxed">
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                     Chia sẻ nhu cầu sức khỏe hoặc món bạn đang tìm, Phúc Thọ sẽ gợi ý gạo lứt và
                     gia vị phù hợp nhất.
                   </p>
@@ -476,7 +486,7 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Họ và tên của bạn *"
-                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-11 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <input
                     type="tel"
@@ -484,18 +494,18 @@ export const FloatingWidgets: React.FC<FloatingWidgetsProps> = ({ settings }) =>
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Số điện thoại / Zalo *"
-                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-11 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <textarea
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Nội dung cần tư vấn (VD: Người mới ăn thực dưỡng, kiểm soát đường huyết...)"
-                    className="w-full p-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full p-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <button
                     type="submit"
-                    className="w-full py-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="w-full min-h-[44px] py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Gửi yêu cầu tư vấn
                   </button>
@@ -537,8 +547,8 @@ export const PromoWarningModal: React.FC<PromoWarningModalProps> = ({
       aria-labelledby="promo-warning-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
     >
-      <div className="bg-white w-full max-w-md border border-[#E5E0D5] shadow-2xl overflow-hidden">
-        <div className="px-5 py-3.5 bg-[#1E4D3B] text-white flex items-center justify-between">
+      <div className="bg-white w-full max-w-md border border-[var(--border-subtle)] shadow-2xl overflow-hidden">
+        <div className="px-5 py-3.5 bg-[var(--color-primary)] text-white flex items-center justify-between">
           <h3 id="promo-warning-title" className="font-serif-display font-bold text-sm">
             Thông báo ưu đãi tặng kèm
           </h3>
@@ -552,9 +562,9 @@ export const PromoWarningModal: React.FC<PromoWarningModalProps> = ({
           </button>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-sm font-semibold text-[#22252A] leading-relaxed">{message}</p>
+          <p className="text-sm font-semibold text-[var(--text-main)] leading-relaxed">{message}</p>
           {giftDescription && (
-            <div className="p-3.5 bg-[#F7F4EE] border border-[#E5E0D5] text-xs text-[#1E4D3B] font-medium">
+            <div className="p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--color-primary)] font-medium">
               Ưu đãi áp dụng: {giftDescription}
             </div>
           )}
@@ -562,14 +572,14 @@ export const PromoWarningModal: React.FC<PromoWarningModalProps> = ({
             <button
               type="button"
               onClick={onStayOnPage}
-              className="py-2.5 px-3 border border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#F7F4EE] text-xs font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] py-2.5 px-3 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-semibold transition-colors cursor-pointer"
             >
               Xem thêm sản phẩm
             </button>
             <button
               type="button"
               onClick={onProceedAddToCart}
-              className="py-2.5 px-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] py-2.5 px-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               Vẫn thêm vào giỏ
             </button>

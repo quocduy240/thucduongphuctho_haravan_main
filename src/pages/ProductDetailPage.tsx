@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   ShoppingBag,
   Truck,
@@ -11,6 +11,8 @@ import {
   Gift,
   Plus,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Leaf,
 } from 'lucide-react';
 import type { Product } from '../types/haravan';
@@ -42,6 +44,8 @@ interface ReviewItem {
   hasPhoto: boolean;
   comment: string;
 }
+
+type PdpTabKey = 'benefits' | 'cooking' | 'origin' | 'reviews';
 
 const INITIAL_PRODUCT_REVIEWS: ReviewItem[] = [
   {
@@ -101,10 +105,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
-  // 4 Structured Tabs
-  const [activeTab, setActiveTab] = useState<'benefits' | 'cooking' | 'origin' | 'reviews'>(
-    'benefits'
-  );
+  // Touch swipe tracking for Mobile Gallery Carousel
+  const touchStartXRef = useRef<number | null>(null);
+
+  // 4 Structured Tabs (Desktop Tabs / Mobile Accordion)
+  const [activeTab, setActiveTab] = useState<PdpTabKey>('benefits');
+  const [mobileAccordionOpen, setMobileAccordionOpen] = useState<PdpTabKey | null>('benefits');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   // Reviews interactive state
@@ -159,6 +165,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       setThumbLoadedMap({});
       setQuantity(1);
       setActiveTab('benefits');
+      setMobileAccordionOpen('benefits');
       setReviews(INITIAL_PRODUCT_REVIEWS);
       setReviewSubmitted(false);
     }
@@ -195,7 +202,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         p.collection_handles.some((h) => product.collection_handles.includes(h))
     );
     const fallback = allProducts.filter(
-      (p) => p.id !== product.id && p.status === 'active' && !sameCollection.some((s) => s.id === p.id)
+      (p) =>
+        p.id !== product.id &&
+        p.status === 'active' &&
+        !sameCollection.some((s) => s.id === p.id)
     );
     return [...sameCollection, ...fallback].slice(0, 4);
   }, [allProducts, product]);
@@ -205,6 +215,41 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     if (reviewFilter === 'photo') return reviews.filter((r) => r.hasPhoto);
     return reviews;
   }, [reviews, reviewFilter]);
+
+  const handleSelectImage = (idx: number) => {
+    if (idx === selectedImageIdx) return;
+    setSelectedImageIdx(idx);
+    setMainImgLoaded(false);
+  };
+
+  const handlePrevImage = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (images.length <= 1) return;
+    handleSelectImage((selectedImageIdx - 1 + images.length) % images.length);
+  };
+
+  const handleNextImage = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (images.length <= 1) return;
+    handleSelectImage((selectedImageIdx + 1) % images.length);
+  };
+
+  const handleGalleryTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null || images.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const deltaX = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) < 40) return;
+    if (deltaX < 0) {
+      handleNextImage();
+    } else {
+      handlePrevImage();
+    }
+  };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -235,10 +280,252 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     .filter((p) => selectedCompanionIds.includes(p.id))
     .reduce((sum, p) => sum + (p.variants[0]?.price ?? 0), 0);
 
+  const tabDefinitions: { id: PdpTabKey; label: string }[] = [
+    { id: 'benefits', label: 'Đặc Tính Thực Dưỡng & Công Dụng' },
+    { id: 'cooking', label: 'Hướng Dẫn Ngâm & Nấu Ngon Nhất' },
+    { id: 'origin', label: 'Nguồn Gốc & Chứng Nhận An Toàn' },
+    { id: 'reviews', label: `Đánh Giá & Hỏi Đáp (${reviews.length + 21})` },
+  ];
+
+  const renderTabBody = (tabId: PdpTabKey) => {
+    if (tabId === 'benefits') {
+      return (
+        <div className="max-w-3xl space-y-4 sm:space-y-5">
+          <h2 className="font-serif-display text-lg sm:text-xl font-bold text-[var(--color-primary)]">
+            Giá trị dưỡng sinh từ {cleanTitle}
+          </h2>
+          <p className="text-[14px] sm:text-[14.5px] text-[var(--text-main)] leading-relaxed">
+            {macrobioticTabs.benefitsLead}
+          </p>
+          <ul className="space-y-3">
+            {macrobioticTabs.benefitsBullets.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-3 text-[13.5px] sm:text-[14px] text-[var(--text-main)]">
+                <Check className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-1" />
+                <span className="leading-relaxed">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    if (tabId === 'cooking') {
+      return (
+        <div className="max-w-3xl space-y-4 sm:space-y-5">
+          <h2 className="font-serif-display text-lg sm:text-xl font-bold text-[var(--color-primary)]">
+            {macrobioticTabs.cookingTitle}
+          </h2>
+          <ol className="space-y-3.5 sm:space-y-4">
+            {macrobioticTabs.cookingSteps.map((step, idx) => (
+              <li key={idx} className="flex items-start gap-3.5">
+                <span className="w-7 h-7 bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
+                  {idx + 1}
+                </span>
+                <p className="text-[13.5px] sm:text-[14px] text-[var(--text-main)] leading-relaxed pt-0.5">
+                  {step}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    }
+
+    if (tabId === 'origin') {
+      return (
+        <div className="max-w-3xl space-y-5 sm:space-y-6">
+          <h2 className="font-serif-display text-lg sm:text-xl font-bold text-[var(--color-primary)]">
+            Minh bạch nguồn gốc &amp; hướng dẫn bảo quản
+          </h2>
+          <dl className="divide-y divide-[var(--border-subtle)]/70 border border-[var(--border-subtle)]">
+            {macrobioticTabs.originBullets.map((row) => (
+              <div
+                key={row.label}
+                className="grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-2 px-4 py-3 text-sm"
+              >
+                <dt className="sm:col-span-4 font-semibold text-[var(--text-muted)]">
+                  {row.label}
+                </dt>
+                <dd className="sm:col-span-8 text-[var(--text-main)] font-medium">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-main)] leading-relaxed">
+            <strong className="text-[var(--color-primary)]">Cách bảo quản:</strong>{' '}
+            {macrobioticTabs.storageNote}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8">
+        {/* Reviews List & Filter */}
+        <div className="lg:col-span-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]/70">
+            <div className="flex items-center gap-3">
+              <span className="font-serif-display text-3xl font-bold text-[var(--color-primary)] tabular-nums">
+                4.9
+              </span>
+              <div>
+                <div className="flex items-center gap-0.5 text-[#D9822B]">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Dựa trên {reviews.length + 21} lượt mua thực tế
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {[
+                { key: 'all', label: 'Tất cả' },
+                { key: '5star', label: '5 sao' },
+                { key: 'photo', label: 'Có hình ảnh' },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setReviewFilter(f.key as 'all' | '5star' | 'photo')}
+                  className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold border cursor-pointer transition-colors ${
+                    reviewFilter === f.key
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="divide-y divide-[var(--border-subtle)]/70">
+            {filteredReviews.map((rev) => (
+              <div key={rev.id} className="py-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-[var(--text-main)]">{rev.author}</span>
+                    {rev.verified && (
+                      <span className="text-[11px] font-semibold text-[var(--color-primary)]">
+                        · Đã mua hàng
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs text-[var(--text-muted)] tabular-nums shrink-0">
+                    {rev.date}
+                  </span>
+                </div>
+                <div className="flex items-center gap-0.5 text-[#D9822B]">
+                  {Array.from({ length: rev.rating }).map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+                <p className="text-sm text-[var(--text-main)] leading-relaxed">{rev.comment}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Submit Review Form + Q&A Accordion */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3.5">
+            <h3 className="font-serif-display text-base font-bold text-[var(--color-primary)]">
+              Viết đánh giá của bạn
+            </h3>
+            {reviewSubmitted ? (
+              <p className="text-xs font-semibold text-[var(--color-primary)]">
+                Cảm ơn bạn đã chia sẻ cảm nhận về {cleanTitle}!
+              </p>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="space-y-3">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      aria-label={`Đánh giá ${star} sao`}
+                      className="cursor-pointer p-1"
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          star <= reviewRating
+                            ? 'fill-[#D9822B] text-[#D9822B]'
+                            : 'text-[var(--border-subtle)]'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={reviewAuthor}
+                  onChange={(e) => setReviewAuthor(e.target.value)}
+                  placeholder="Họ tên của bạn *"
+                  className="w-full h-10 px-3 text-xs bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                />
+                <textarea
+                  rows={3}
+                  required
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  placeholder="Chia sẻ trải nghiệm nấu ăn hoặc chất lượng sản phẩm..."
+                  className="w-full p-3 text-xs bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                />
+                <button
+                  type="submit"
+                  className="w-full min-h-[42px] py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Gửi đánh giá
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Q&A Accordion */}
+          <div className="space-y-2.5">
+            <h3 className="font-serif-display text-base font-bold text-[var(--color-primary)]">
+              Câu hỏi thường gặp
+            </h3>
+            <div className="border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]/70 bg-white">
+              {macrobioticTabs.faqItems.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div key={idx}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      className="w-full min-h-[44px] px-4 py-3 text-left flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-main)] hover:text-[var(--color-primary)] cursor-pointer"
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-3.5 text-xs text-[var(--text-muted)] leading-relaxed">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="w-full bg-white pb-14">
+    <div className="w-full bg-[var(--bg-page)] pb-24 sm:pb-14 pt-themed">
       {/* Clean Breadcrumb Bar */}
-      <div className="w-full bg-[#F7F4EE] border-b border-[#E5E0D5] py-3">
+      <div className="w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] py-3">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
           <a
             href="/"
@@ -246,34 +533,38 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[var(--text-muted)] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
-          <span className="text-[#A8A196]">/</span>
+          <span className="text-[var(--text-muted)]/60">/</span>
           <a
             href={`/collections/${product.collection_handles[0] || 'all'}`}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(`/collections/${product.collection_handles[0] || 'all'}`);
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[var(--text-muted)] hover:text-[var(--color-primary)]"
           >
             {product.product_type || 'Sản phẩm'}
           </a>
-          <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold line-clamp-1">{cleanTitle}</span>
+          <span className="text-[var(--text-muted)]/60">/</span>
+          <span className="text-[var(--color-primary)] font-semibold line-clamp-1">
+            {cleanTitle}
+          </span>
         </div>
       </div>
 
       {/* Above-The-Fold 50/50 Split */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left 50% (6 cols): Product Gallery + Eager Preloaded Thumbnails */}
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-6 sm:pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
+          {/* Left 50% (6 cols): Pure White Gallery with Mobile Swipe Carousel */}
           <div className="lg:col-span-6 space-y-3.5 lg:sticky lg:top-[128px]">
             <div
               onClick={() => setLightboxOpen(true)}
-              className="group relative w-full aspect-square bg-white border border-[#E5E0D5] overflow-hidden cursor-zoom-in"
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+              className="group relative w-full aspect-square bg-white border border-[var(--border-subtle)] overflow-hidden cursor-zoom-in select-none"
             >
               {!mainImgLoaded && <div className="absolute inset-0 pt-skeleton" aria-hidden="true" />}
 
@@ -289,29 +580,71 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     e.currentTarget.src = fallback;
                   }
                 }}
-                className={`w-full h-full object-contain p-6 transition-transform duration-300 group-hover:scale-105 ${
+                className={`w-full h-full object-contain p-5 sm:p-6 transition-transform duration-300 group-hover:scale-105 ${
                   mainImgLoaded ? 'opacity-100' : 'opacity-0'
                 }`}
               />
 
               {discountPercent > 0 && (
-                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 bg-[#C85A32] text-white text-xs font-bold tabular-nums">
+                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 bg-[var(--color-accent)] text-white text-xs font-bold tabular-nums">
                   -{discountPercent}%
                 </span>
               )}
 
-              <span className="absolute bottom-3.5 right-3.5 w-9 h-9 bg-white/90 border border-[#E5E0D5] text-[#1E4D3B] flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity">
+              {/* Mobile/Desktop Prev & Next arrows when multiple images exist */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Ảnh trước"
+                    onClick={handlePrevImage}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white border border-[var(--border-subtle)] text-[var(--color-primary)] flex items-center justify-center shadow-sm cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Ảnh tiếp theo"
+                    onClick={handleNextImage}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white border border-[var(--border-subtle)] text-[var(--color-primary)] flex items-center justify-center shadow-sm cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+
+                  {/* Swipe dot indicators on mobile */}
+                  <div className="sm:hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-white/85 backdrop-blur-xs px-2.5 py-1 rounded-full border border-[var(--border-subtle)]">
+                    {images.map((img, idx) => (
+                      <button
+                        key={img.id || idx}
+                        type="button"
+                        aria-label={`Xem ảnh ${idx + 1}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectImage(idx);
+                        }}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          idx === selectedImageIdx
+                            ? 'w-5 bg-[var(--color-primary)]'
+                            : 'w-1.5 bg-[var(--border-subtle)]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <span className="absolute bottom-3.5 right-3.5 w-9 h-9 bg-white/90 border border-[var(--border-subtle)] text-[var(--color-primary)] flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity">
                 <ZoomIn className="w-4 h-4" />
               </span>
             </div>
 
             {/* Subtle Organic / Non-GMO Certification Strip */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2.5 bg-[#F7F4EE] border border-[#E5E0D5] text-xs text-[#1E4D3B] font-medium">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--color-primary)] font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <Leaf className="w-3.5 h-3.5 shrink-0" />
                 <span>Không biến đổi gen (Non-GMO)</span>
               </span>
-              <span className="text-[#C7C0B3]" aria-hidden="true">
+              <span className="text-[var(--text-muted)]/60" aria-hidden="true">
                 ·
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -320,7 +653,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </span>
             </div>
 
-            {/* Preloaded Thumbnails with Skeleton Placeholder (Never blank white squares!) */}
+            {/* Preloaded Thumbnails with Skeleton Placeholder */}
             {images.length > 1 && (
               <div className="grid grid-cols-5 gap-2.5">
                 {images.map((img, idx) => {
@@ -330,17 +663,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <button
                       key={img.id || idx}
                       type="button"
-                      onClick={() => {
-                        setSelectedImageIdx(idx);
-                        setMainImgLoaded(false);
-                      }}
+                      onClick={() => handleSelectImage(idx)}
                       className={`relative aspect-square bg-white border overflow-hidden cursor-pointer transition-colors ${
                         selectedImageIdx === idx
-                          ? 'border-[#1E4D3B] ring-1 ring-[#1E4D3B]'
-                          : 'border-[#E5E0D5] hover:border-[#1E4D3B]/60'
+                          ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                          : 'border-[var(--border-subtle)] hover:border-[var(--color-primary)]/60'
                       }`}
                     >
-                      {!loaded && <div className="absolute inset-0 pt-skeleton" aria-hidden="true" />}
+                      {!loaded && (
+                        <div className="absolute inset-0 pt-skeleton" aria-hidden="true" />
+                      )}
                       <img
                         src={thumbSrc}
                         alt={`${cleanTitle} - ảnh ${idx + 1}`}
@@ -366,34 +698,42 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           {/* Right 50% (6 cols): Contiguous Buy Box */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="space-y-2.5 border-b border-[#EFECE4] pb-4">
-              <h1 className="font-serif-display text-2xl sm:text-[28px] font-bold text-[#1E4D3B] leading-snug">
+          <div className="lg:col-span-6 space-y-5 bg-white p-5 sm:p-7 border border-[var(--border-subtle)]">
+            <div className="space-y-2.5 border-b border-[var(--border-subtle)]/70 pb-4">
+              <h1 className="font-serif-display text-2xl sm:text-[28px] font-bold text-[var(--color-primary)] leading-snug">
                 {cleanTitle}
               </h1>
 
               {/* Unboxed Metadata Row */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5C646D]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
                 <span>
                   Thương hiệu:{' '}
-                  <strong className="text-[#22252A]">{product.vendor || 'Thực Dưỡng Phúc Thọ'}</strong>
+                  <strong className="text-[var(--text-main)]">
+                    {product.vendor || 'Thực Dưỡng Phúc Thọ'}
+                  </strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  Mã SKU: <strong className="text-[#22252A] tabular-nums">{activeVariant?.sku}</strong>
+                  Mã SKU:{' '}
+                  <strong className="text-[var(--text-main)] tabular-nums">
+                    {activeVariant?.sku}
+                  </strong>
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-[#1E4D3B]">
-                  {activeVariant && activeVariant.inventory_quantity > 0 ? 'Còn hàng' : 'Đặt trước'}
+                <span className="font-semibold text-[var(--color-primary)]">
+                  {activeVariant && activeVariant.inventory_quantity > 0
+                    ? 'Còn hàng'
+                    : 'Đặt trước'}
                 </span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab('reviews');
+                    setMobileAccordionOpen('reviews');
                     document.getElementById('pdp-tabs')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1 text-[#22252A] hover:text-[#C85A32] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[var(--text-main)] hover:text-[var(--color-accent)] cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 fill-[#D9822B] text-[#D9822B]" />
                   <strong className="tabular-nums">4.9</strong>
@@ -403,14 +743,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             {/* Price Display */}
-            <div className="flex items-baseline gap-3.5 tabular-nums">
-              <span className="text-[28px] font-bold text-[#C85A32]">{formatVND(price)}</span>
+            <div className="flex items-baseline gap-3.5 flex-wrap tabular-nums">
+              <span className="text-[26px] sm:text-[28px] font-bold text-[var(--color-accent)]">
+                {formatVND(price)}
+              </span>
               {compareAt && compareAt > price && (
                 <>
-                  <span className="text-base text-[#8A9199] line-through">
+                  <span className="text-base text-[var(--text-muted)]/70 line-through">
                     {formatVND(compareAt)}
                   </span>
-                  <span className="text-xs font-semibold text-[#C85A32]">
+                  <span className="text-xs font-semibold text-[var(--color-accent)]">
                     Tiết kiệm {formatVND(compareAt - price)}
                   </span>
                 </>
@@ -418,26 +760,26 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             {/* Dynamic Freeship Progress Bar (500.000₫ threshold) */}
-            <div className="p-4 bg-[#F7F4EE] border border-[#E5E0D5] space-y-2">
+            <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2">
               <div className="flex items-center gap-2 text-xs">
-                <Truck className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+                <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
                 {remainingForFreeShip === 0 ? (
-                  <span className="font-semibold text-[#1E4D3B]">
+                  <span className="font-semibold text-[var(--color-primary)]">
                     Chúc mừng! Đơn hàng đã đủ điều kiện Miễn phí vận chuyển toàn quốc.
                   </span>
                 ) : (
-                  <span className="text-[#22252A]">
+                  <span className="text-[var(--text-main)]">
                     Mua thêm{' '}
-                    <strong className="text-[#C85A32] tabular-nums">
+                    <strong className="text-[var(--color-accent)] tabular-nums">
                       {formatVND(remainingForFreeShip)}
                     </strong>{' '}
                     nữa để được <strong>Miễn phí vận chuyển</strong> (Đơn từ 500.000₫)
                   </span>
                 )}
               </div>
-              <div className="w-full h-1.5 bg-[#DFD8CA] overflow-hidden">
+              <div className="w-full h-1.5 bg-[var(--border-subtle)] overflow-hidden">
                 <div
-                  className="h-full bg-[#1E4D3B] transition-all duration-300"
+                  className="h-full bg-[var(--color-primary)] transition-all duration-300"
                   style={{ width: `${freeshipPercent}%` }}
                 />
               </div>
@@ -445,11 +787,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Gift Promo Note if applicable */}
             {product.has_gift_promo === 1 && (
-              <div className="p-3.5 bg-white border border-[#1E4D3B]/35 flex items-start gap-2.5 text-xs">
-                <Gift className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
+              <div className="p-3.5 bg-[var(--bg-page)] border border-[var(--color-primary)]/35 flex items-start gap-2.5 text-xs">
+                <Gift className="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-[#1E4D3B]">Ưu đãi tặng kèm thực dưỡng</p>
-                  <p className="text-[#5C646D] mt-0.5">
+                  <p className="font-bold text-[var(--color-primary)]">
+                    Ưu đãi tặng kèm thực dưỡng
+                  </p>
+                  <p className="text-[var(--text-muted)] mt-0.5">
                     {product.gift_description ||
                       `Mua từ ${product.gift_min_quantity || 2} sản phẩm để nhận quà tặng thực dưỡng đi kèm.`}
                   </p>
@@ -460,9 +804,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {/* Variant Selector */}
             {product.variants.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#5C646D]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   {activeVariant?.option1_label || 'Quy cách đóng gói'}:{' '}
-                  <span className="text-[#22252A] normal-case">{activeVariant?.title}</span>
+                  <span className="text-[var(--text-main)] normal-case">
+                    {activeVariant?.title}
+                  </span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {product.variants.map((v) => {
@@ -472,10 +818,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVariantId(v.id)}
-                        className={`px-4 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                        className={`min-h-[40px] px-4 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
-                            : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B]'
+                            ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                            : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--color-primary)]'
                         }`}
                       >
                         {v.title}
@@ -486,18 +832,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
             )}
 
-            {/* Quantity Stepper + Dual CTAs (MUA NGAY + THÊM VÀO GIỎ HÀNG) */}
+            {/* Quantity Stepper + Dual CTAs */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center gap-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5C646D]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   Số lượng:
                 </span>
-                <div className="inline-flex items-center border border-[#DFD8CA] bg-white">
+                <div className="inline-flex items-center border border-[var(--border-subtle)] bg-white">
                   <button
                     type="button"
                     aria-label="Giảm số lượng"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-10 h-10 text-base font-bold text-[#22252A] hover:bg-[#F7F4EE] cursor-pointer"
+                    className="w-11 h-11 text-base font-bold text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
                   >
                     −
                   </button>
@@ -508,13 +854,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     value={quantity}
                     onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
                     aria-label="Số lượng mua"
-                    className="w-12 h-10 text-center text-sm font-bold text-[#22252A] border-x border-[#DFD8CA] focus:outline-none tabular-nums"
+                    className="w-12 h-11 text-center text-sm font-bold text-[var(--text-main)] border-x border-[var(--border-subtle)] focus:outline-none tabular-nums"
                   />
                   <button
                     type="button"
                     aria-label="Tăng số lượng"
                     onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                    className="w-10 h-10 text-base font-bold text-[#22252A] hover:bg-[#F7F4EE] cursor-pointer"
+                    className="w-11 h-11 text-base font-bold text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
                   >
                     +
                   </button>
@@ -525,14 +871,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onBuyNow(product, quantity, activeVariant?.id)}
-                  className="h-12 px-5 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="min-h-[48px] px-5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   MUA NGAY
                 </button>
                 <button
                   type="button"
                   onClick={() => onRequestAddToCart(product, quantity, activeVariant?.id)}
-                  className="h-12 px-5 bg-white border-2 border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#1E4D3B] hover:text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-[48px] px-5 bg-white border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white text-xs sm:text-[13px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>THÊM VÀO GIỎ HÀNG</span>
@@ -542,8 +888,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Cross-Sell Companion Box */}
             {companionProducts.length > 0 && (
-              <div className="p-4 bg-[#F7F4EE] border border-[#E5E0D5] space-y-3">
-                <p className="text-xs font-bold text-[#1E4D3B] uppercase tracking-wider">
+              <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+                <p className="text-xs font-bold text-[var(--color-primary)] uppercase tracking-wider">
                   Thường được nấu kèm để đạt vị quân bình
                 </p>
                 <div className="space-y-2.5">
@@ -553,7 +899,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     return (
                       <label
                         key={cp.id}
-                        className="flex items-center gap-3 bg-white border border-[#E5E0D5] p-2.5 cursor-pointer hover:border-[#1E4D3B]/50 transition-colors"
+                        className="flex items-center gap-3 bg-white border border-[var(--border-subtle)] p-2.5 cursor-pointer hover:border-[var(--color-primary)]/50 transition-colors"
                       >
                         <input
                           type="checkbox"
@@ -565,18 +911,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                                 : [...prev, cp.id]
                             )
                           }
-                          className="w-4 h-4 accent-[#1E4D3B] shrink-0 cursor-pointer"
+                          className="w-4 h-4 accent-[var(--color-primary)] shrink-0 cursor-pointer"
                         />
                         <img
                           src={resolveProductImageSrc(cp.images[0])}
                           alt={formatProductTitle(cp.title)}
-                          className="w-11 h-11 object-contain border border-[#EFECE4] bg-white p-0.5 shrink-0"
+                          className="w-11 h-11 object-contain border border-[var(--border-subtle)]/60 bg-white p-0.5 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <span className="block text-xs font-semibold text-[#22252A] truncate">
+                          <span className="block text-xs font-semibold text-[var(--text-main)] truncate">
                             {formatProductTitle(cp.title)}
                           </span>
-                          <span className="text-xs font-bold text-[#C85A32] tabular-nums">
+                          <span className="text-xs font-bold text-[var(--color-accent)] tabular-nums">
                             {formatVND(cpPrice)}
                           </span>
                         </div>
@@ -593,7 +939,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       .map((p) => ({ product: p, quantity: 1 }));
                     onBatchAddToCart(chosen);
                   }}
-                  className="w-full py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>
@@ -605,28 +951,28 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             )}
 
             {/* In-Depth Consultation Box */}
-            <div className="p-4 border border-[#E5E0D5] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 border border-[var(--border-subtle)] bg-[var(--bg-page)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <p className="text-xs font-bold text-[#1E4D3B]">
+                <p className="text-xs font-bold text-[var(--color-primary)]">
                   Cần tư vấn cách nấu &amp; thực đơn thực dưỡng?
                 </p>
-                <p className="text-xs text-[#5C646D]">
+                <p className="text-xs text-[var(--text-muted)]">
                   Phúc Thọ hỗ trợ 1-1 miễn phí cho người mới bắt đầu &amp; người lớn tuổi.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <a
                   href="tel:0767518592"
-                  className="px-3.5 py-2 bg-[#F7F4EE] border border-[#DFD8CA] hover:border-[#1E4D3B] text-xs font-bold text-[#1E4D3B] inline-flex items-center gap-1.5 tabular-nums"
+                  className="min-h-[40px] px-3.5 py-2 bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5 tabular-nums"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#C85A32]" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                   <span>0767.518.592</span>
                 </a>
                 <a
                   href="https://zalo.me/0767518592"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-2 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-semibold"
+                  className="min-h-[40px] px-3.5 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-semibold inline-flex items-center"
                 >
                   Chat Zalo
                 </a>
@@ -635,276 +981,76 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
         </div>
 
-        {/* 4 Structured Detail Tabs Below the Fold */}
-        <section id="pdp-tabs" className="mt-14 border border-[#E5E0D5] bg-white">
-          <div
-            className="flex items-center overflow-x-auto border-b border-[#E5E0D5] bg-[#F7F4EE]"
-            role="tablist"
-            aria-label="Thông tin chi tiết sản phẩm"
-          >
-            {[
-              { id: 'benefits', label: 'Đặc Tính Thực Dưỡng & Công Dụng' },
-              { id: 'cooking', label: 'Hướng Dẫn Ngâm & Nấu Ngon Nhất' },
-              { id: 'origin', label: 'Nguồn Gốc & Chứng Nhận An Toàn' },
-              { id: 'reviews', label: `Đánh Giá & Hỏi Đáp (${reviews.length + 21})` },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
+        {/* 4 Structured Details: Horizontal Tabs on Tablet/Desktop (md:block), Accordion on Mobile (md:hidden) */}
+        <section id="pdp-tabs" className="mt-10 sm:mt-14 border border-[var(--border-subtle)] bg-white">
+          {/* Desktop / Tablet Tabs */}
+          <div className="hidden md:block">
+            <div
+              className="flex items-center overflow-x-auto border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              role="tablist"
+              aria-label="Thông tin chi tiết sản phẩm"
+            >
+              {tabDefinitions.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-5 py-3.5 text-[13px] font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-white border-[var(--color-accent)] text-[var(--color-primary)]'
+                        : 'border-transparent text-[var(--text-muted)] hover:text-[var(--color-primary)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-6 md:p-8">{renderTabBody(activeTab)}</div>
+          </div>
+
+          {/* Mobile Accordion (< 768px) — Easy 1-Hand Vertical Reading */}
+          <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+            {tabDefinitions.map((tab) => {
+              const isOpen = mobileAccordionOpen === tab.id;
               return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() =>
-                    setActiveTab(tab.id as 'benefits' | 'cooking' | 'origin' | 'reviews')
-                  }
-                  className={`px-5 py-3.5 text-xs sm:text-[13px] font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-white border-[#C85A32] text-[#1E4D3B]'
-                      : 'border-transparent text-[#5C646D] hover:text-[#1E4D3B]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
+                <div key={tab.id}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setMobileAccordionOpen(isOpen ? null : tab.id)}
+                    className={`w-full min-h-[52px] px-4 py-3.5 flex items-center justify-between gap-3 text-left text-[13.5px] font-bold transition-colors cursor-pointer ${
+                      isOpen
+                        ? 'bg-[var(--bg-surface)] text-[var(--color-primary)]'
+                        : 'bg-white text-[var(--text-main)]'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 text-[var(--color-primary)] transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && <div className="p-4 bg-white">{renderTabBody(tab.id)}</div>}
+                </div>
               );
             })}
           </div>
-
-          <div className="p-6 md:p-8">
-            {/* Tab 1: Đặc tính thực dưỡng & công dụng */}
-            {activeTab === 'benefits' && (
-              <div className="max-w-3xl space-y-5">
-                <h2 className="font-serif-display text-xl font-bold text-[#1E4D3B]">
-                  Giá trị dưỡng sinh từ {cleanTitle}
-                </h2>
-                <p className="text-[14.5px] text-[#22252A] leading-relaxed">
-                  {macrobioticTabs.benefitsLead}
-                </p>
-                <ul className="space-y-3">
-                  {macrobioticTabs.benefitsBullets.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-3 text-[14px] text-[#22252A]">
-                      <Check className="w-4 h-4 text-[#1E4D3B] shrink-0 mt-1" />
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Tab 2: Hướng dẫn ngâm & nấu ngon nhất */}
-            {activeTab === 'cooking' && (
-              <div className="max-w-3xl space-y-5">
-                <h2 className="font-serif-display text-xl font-bold text-[#1E4D3B]">
-                  {macrobioticTabs.cookingTitle}
-                </h2>
-                <ol className="space-y-4">
-                  {macrobioticTabs.cookingSteps.map((step, idx) => (
-                    <li key={idx} className="flex items-start gap-3.5">
-                      <span className="w-7 h-7 bg-[#1E4D3B] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
-                        {idx + 1}
-                      </span>
-                      <p className="text-[14px] text-[#22252A] leading-relaxed pt-0.5">{step}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-
-            {/* Tab 3: Nguồn gốc & chứng nhận an toàn */}
-            {activeTab === 'origin' && (
-              <div className="max-w-3xl space-y-6">
-                <h2 className="font-serif-display text-xl font-bold text-[#1E4D3B]">
-                  Minh bạch nguồn gốc &amp; hướng dẫn bảo quản
-                </h2>
-                <dl className="divide-y divide-[#EFECE4] border border-[#E5E0D5]">
-                  {macrobioticTabs.originBullets.map((row) => (
-                    <div
-                      key={row.label}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 px-4 py-3 text-sm"
-                    >
-                      <dt className="sm:col-span-4 font-semibold text-[#5C646D]">{row.label}</dt>
-                      <dd className="sm:col-span-8 text-[#22252A] font-medium">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="p-4 bg-[#F7F4EE] border border-[#E5E0D5] text-sm text-[#22252A] leading-relaxed">
-                  <strong className="text-[#1E4D3B]">Cách bảo quản:</strong>{' '}
-                  {macrobioticTabs.storageNote}
-                </div>
-              </div>
-            )}
-
-            {/* Tab 4: Đánh giá & Hỏi đáp */}
-            {activeTab === 'reviews' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                {/* Reviews List & Filter */}
-                <div className="lg:col-span-7 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EFECE4]">
-                    <div className="flex items-center gap-3">
-                      <span className="font-serif-display text-3xl font-bold text-[#1E4D3B] tabular-nums">
-                        4.9
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-0.5 text-[#D9822B]">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-current" />
-                          ))}
-                        </div>
-                        <p className="text-xs text-[#5C646D]">
-                          Dựa trên {reviews.length + 21} lượt mua thực tế
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {[
-                        { key: 'all', label: 'Tất cả' },
-                        { key: '5star', label: '5 sao' },
-                        { key: 'photo', label: 'Có hình ảnh' },
-                      ].map((f) => (
-                        <button
-                          key={f.key}
-                          type="button"
-                          onClick={() => setReviewFilter(f.key as 'all' | '5star' | 'photo')}
-                          className={`px-3 py-1.5 text-xs font-semibold border cursor-pointer transition-colors ${
-                            reviewFilter === f.key
-                              ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
-                              : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B]'
-                          }`}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="divide-y divide-[#EFECE4]">
-                    {filteredReviews.map((rev) => (
-                      <div key={rev.id} className="py-4 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#22252A]">{rev.author}</span>
-                            {rev.verified && (
-                              <span className="text-[11px] font-semibold text-[#1E4D3B]">
-                                · Đã mua hàng
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs text-[#5C646D] tabular-nums">{rev.date}</span>
-                        </div>
-                        <div className="flex items-center gap-0.5 text-[#D9822B]">
-                          {Array.from({ length: rev.rating }).map((_, i) => (
-                            <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                          ))}
-                        </div>
-                        <p className="text-sm text-[#22252A] leading-relaxed">{rev.comment}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Right: Submit Review Form + Q&A Accordion */}
-                <div className="lg:col-span-5 space-y-6">
-                  <div className="p-5 bg-[#F7F4EE] border border-[#E5E0D5] space-y-3.5">
-                    <h3 className="font-serif-display text-base font-bold text-[#1E4D3B]">
-                      Viết đánh giá của bạn
-                    </h3>
-                    {reviewSubmitted ? (
-                      <p className="text-xs font-semibold text-[#1E4D3B]">
-                        Cảm ơn bạn đã chia sẻ cảm nhận về {cleanTitle}!
-                      </p>
-                    ) : (
-                      <form onSubmit={handleReviewSubmit} className="space-y-3">
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={() => setReviewRating(star)}
-                              aria-label={`Đánh giá ${star} sao`}
-                              className="cursor-pointer p-0.5"
-                            >
-                              <Star
-                                className={`w-5 h-5 ${
-                                  star <= reviewRating
-                                    ? 'fill-[#D9822B] text-[#D9822B]'
-                                    : 'text-[#C7C0B3]'
-                                }`}
-                              />
-                            </button>
-                          ))}
-                        </div>
-                        <input
-                          type="text"
-                          required
-                          value={reviewAuthor}
-                          onChange={(e) => setReviewAuthor(e.target.value)}
-                          placeholder="Họ tên của bạn *"
-                          className="w-full h-9 px-3 text-xs bg-white border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
-                        />
-                        <textarea
-                          rows={3}
-                          required
-                          value={reviewText}
-                          onChange={(e) => setReviewText(e.target.value)}
-                          placeholder="Chia sẻ trải nghiệm nấu ăn hoặc chất lượng sản phẩm..."
-                          className="w-full p-3 text-xs bg-white border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
-                        />
-                        <button
-                          type="submit"
-                          className="w-full py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
-                        >
-                          Gửi đánh giá
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  {/* Q&A Accordion */}
-                  <div className="space-y-2.5">
-                    <h3 className="font-serif-display text-base font-bold text-[#1E4D3B]">
-                      Câu hỏi thường gặp
-                    </h3>
-                    <div className="border border-[#E5E0D5] divide-y divide-[#EFECE4]">
-                      {macrobioticTabs.faqItems.map((faq, idx) => {
-                        const isOpen = openFaqIdx === idx;
-                        return (
-                          <div key={idx}>
-                            <button
-                              type="button"
-                              onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                              className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-xs font-semibold text-[#22252A] hover:text-[#1E4D3B] cursor-pointer"
-                            >
-                              <span>{faq.q}</span>
-                              <ChevronDown
-                                className={`w-4 h-4 shrink-0 transition-transform ${
-                                  isOpen ? 'rotate-180' : ''
-                                }`}
-                              />
-                            </button>
-                            {isOpen && (
-                              <div className="px-4 pb-3.5 text-xs text-[#5C646D] leading-relaxed">
-                                {faq.a}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
         </section>
 
-        {/* Related Products (4 Uniform 1:1 Cards) */}
+        {/* Related Products (2-col mobile / 4-col desktop pure white cards) */}
         {relatedProducts.length > 0 && (
-          <section className="mt-14">
-            <h2 className="font-serif-display text-2xl font-bold text-[#1E4D3B] mb-6">
+          <section className="mt-12 sm:mt-14">
+            <h2 className="font-serif-display text-2xl font-bold text-[var(--color-primary)] mb-5 sm:mb-6">
               Sản Phẩm Thực Dưỡng Liên Quan
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
               {relatedProducts.map((rel) => (
                 <ProductCard
                   key={rel.id}
@@ -916,6 +1062,30 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           </section>
         )}
+      </div>
+
+      {/* Mobile Sticky Bottom Buy CTA Bar (< 640px) — Always reachable in thumb zone */}
+      <div
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[var(--border-subtle)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-3 pt-2.5"
+        style={{ paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))' }}
+      >
+        <div className="grid grid-cols-12 gap-2 items-center">
+          <button
+            type="button"
+            onClick={() => onRequestAddToCart(product, quantity, activeVariant?.id)}
+            className="col-span-5 min-h-[44px] px-2 bg-white border-2 border-[var(--color-primary)] text-[var(--color-primary)] text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <span>Thêm giỏ</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onBuyNow(product, quantity, activeVariant?.id)}
+            className="col-span-7 min-h-[44px] px-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>Mua ngay · {formatVND(price * quantity)}</span>
+          </button>
+        </div>
       </div>
 
       {/* Product Image Lightbox */}
@@ -930,7 +1100,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Đóng ảnh phóng to"
-            className="absolute top-5 right-5 w-10 h-10 bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer"
+            className="absolute top-5 right-5 w-11 h-11 bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>

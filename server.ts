@@ -40,6 +40,12 @@ import {
   type PriceRangeKey,
   type SortOptionKey,
 } from './src/utils/commerceRules';
+import {
+  INITIAL_THEME_SCHEDULER_CONFIG,
+  computeThemeState,
+  validateAndNormalizeThemeConfig,
+  type ThemeSchedulerConfig,
+} from './src/data/themes';
 import type {
   Product,
   Collection,
@@ -79,6 +85,19 @@ let orders: Order[] = structuredClone(INITIAL_ORDERS);
 let leads: Lead[] = structuredClone(INITIAL_LEADS);
 let customers: Customer[] = structuredClone(INITIAL_CUSTOMERS);
 let adminUsers: AdminUserRecord[] = structuredClone(INITIAL_ADMIN_USERS);
+let themeSchedulerConfig: ThemeSchedulerConfig = structuredClone(INITIAL_THEME_SCHEDULER_CONFIG);
+const themeSseClients = new Set<Response>();
+
+function broadcastThemeState(): void {
+  const payload = JSON.stringify(computeThemeState(themeSchedulerConfig));
+  for (const client of themeSseClients) {
+    try {
+      client.write(`event: theme-update\ndata: ${payload}\n\n`);
+    } catch {
+      themeSseClients.delete(client);
+    }
+  }
+}
 
 // Customer passwords map: customerId -> "salt:hash"
 const customerPasswordHashes = new Map<number, string>();
@@ -283,6 +302,39 @@ async function startServer() {
       products: filtered,
       collections,
       total: filtered.length,
+    });
+  });
+
+  // GET /api/public/theme-state — Deterministic active theme + next switch timestamp
+  app.get('/api/public/theme-state', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(computeThemeState(themeSchedulerConfig));
+  });
+
+  // GET /api/public/theme-stream — Real-time SSE sync for live theme switches
+  app.get('/api/public/theme-stream', (req: Request, res: Response) => {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const initialPayload = JSON.stringify(computeThemeState(themeSchedulerConfig));
+    res.write(`retry: 5000\nevent: theme-update\ndata: ${initialPayload}\n\n`);
+
+    themeSseClients.add(res);
+    const keepAlive = setInterval(() => {
+      try {
+        res.write(': keepalive\n\n');
+      } catch {
+        clearInterval(keepAlive);
+        themeSseClients.delete(res);
+      }
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepAlive);
+      themeSseClients.delete(res);
     });
   });
 
@@ -1247,6 +1299,30 @@ async function startServer() {
       storeSettings.messenger_url = messenger_url.trim();
     }
     res.json({ settings: storeSettings });
+  });
+
+  // Admin Dynamic Theme Scheduler (Protected by requireAdminAuth)
+  app.get('/api/admin/theme-config', requireAdminAuth, (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      config: themeSchedulerConfig,
+      state: computeThemeState(themeSchedulerConfig),
+    });
+  });
+
+  app.put('/api/admin/theme-config', requireAdminAuth, (req: Request, res: Response) => {
+    const validation = validateAndNormalizeThemeConfig(req.body, themeSchedulerConfig);
+    if (!validation.ok) {
+      res.status(400).json({ error: validation.error });
+      return;
+    }
+    themeSchedulerConfig = validation.config;
+    const liveState = computeThemeState(themeSchedulerConfig);
+    broadcastThemeState();
+    res.json({
+      config: themeSchedulerConfig,
+      state: liveState,
+    });
   });
 
   // Admin Cloudflare Infrastructure & Live D1 SQL Export (SuperAdmin only)

@@ -31,8 +31,8 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   const activeArticle = activeArticleIdx >= 0 ? articles[activeArticleIdx] : null;
 
   return (
-    <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
+      <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
           <a
             href="/"
@@ -40,7 +40,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
@@ -51,14 +51,14 @@ export const BlogPage: React.FC<BlogPageProps> = ({
               e.preventDefault();
               onNavigate('/blogs/cam-nang-suc-khoe');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Cẩm Nang Sức Khỏe
           </a>
           {activeArticle && (
             <>
               <span className="text-[#A8A196]">/</span>
-              <span className="text-[#1E4D3B] font-semibold line-clamp-1">
+              <span className="text-[var(--color-primary)] font-semibold line-clamp-1">
                 {activeArticle.title}
               </span>
             </>
@@ -75,7 +75,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>{activeArticle.read_time || '4 phút đọc'}</span>
               </div>
-              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[#1E4D3B] leading-snug">
+              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[var(--color-primary)] leading-snug">
                 {activeArticle.title}
               </h1>
             </div>
@@ -83,26 +83,26 @@ export const BlogPage: React.FC<BlogPageProps> = ({
             <img
               src={resolveBlogCoverImage(activeArticle.handle, activeArticleIdx)}
               alt={activeArticle.title}
-              className="w-full aspect-[16/9] object-cover border border-[#E5E0D5]"
+              className="w-full aspect-[16/9] object-cover border border-[var(--border-subtle)]"
             />
 
             <div
-              className="text-[15px] text-[#22252A] leading-relaxed space-y-4 [&_h4]:font-serif-display [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-[#1E4D3B] [&_h4]:pt-2"
+              className="text-[15px] text-[#22252A] leading-relaxed space-y-4 [&_h4]:font-serif-display [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-[var(--color-primary)] [&_h4]:pt-2"
               dangerouslySetInnerHTML={{ __html: activeArticle.body_html }}
             />
 
-            <div className="pt-6 border-t border-[#E5E0D5] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('/blogs/cam-nang-suc-khoe')}
-                className="px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Xem tất cả bài viết Cẩm Nang Sức Khỏe
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/collections/gao-sach-huu-co')}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
               >
                 <span>Khám phá gạo lứt sạch hữu cơ</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -112,10 +112,10 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         ) : (
           <>
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C85A32]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
                 Kiến thức ăn lành mỗi ngày
               </p>
-              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[#1E4D3B]">
+              <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[var(--color-primary)]">
                 Cẩm Nang Sức Khỏe Thực Dưỡng
               </h1>
               <p className="text-sm text-[#5C646D]">
@@ -128,7 +128,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
               {articles.map((article, idx) => (
                 <article
                   key={article.id}
-                  className="group border border-[#E5E0D5] bg-white flex flex-col justify-between hover:border-[#1E4D3B]/50 transition-colors overflow-hidden"
+                  className="group border border-[var(--border-subtle)] bg-white flex flex-col justify-between hover:border-[var(--color-primary)]/50 transition-colors overflow-hidden"
                 >
                   <div>
                     <a
@@ -137,7 +137,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         e.preventDefault();
                         onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
                       }}
-                      className="block aspect-[16/9] overflow-hidden bg-[#F7F4EE]"
+                      className="block aspect-[16/9] overflow-hidden bg-[var(--bg-surface)]"
                     >
                       <img
                         src={resolveBlogCoverImage(article.handle, idx)}
@@ -151,7 +151,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         <span aria-hidden="true">·</span>
                         <span>{article.read_time || '4 phút đọc'}</span>
                       </div>
-                      <h2 className="font-serif-display text-base font-bold text-[#1E4D3B] leading-snug group-hover:text-[#C85A32] transition-colors">
+                      <h2 className="font-serif-display text-base font-bold text-[var(--color-primary)] leading-snug group-hover:text-[var(--color-accent)] transition-colors">
                         <a
                           href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
                           onClick={(e) => {
@@ -174,7 +174,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         e.preventDefault();
                         onNavigate(`/blogs/cam-nang-suc-khoe/${article.handle}`);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E4D3B] hover:text-[#C85A32]"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)]"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Đọc chi tiết</span>
@@ -229,8 +229,8 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
   };
 
   return (
-    <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
+      <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
             href="/"
@@ -238,12 +238,12 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold">
+          <span className="text-[var(--color-primary)] font-semibold">
             {isContactPage ? 'Liên Hệ' : activePage?.title}
           </span>
         </div>
@@ -253,48 +253,48 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
         {isContactPage ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-6 space-y-5">
-              <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+              <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)]">
                 Liên hệ Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ
               </h1>
               <p className="text-sm text-[#5C646D] leading-relaxed">
                 Quý khách cần tư vấn sản phẩm thực dưỡng theo thể trạng, đặt combo liệu trình hoặc
                 hỗ trợ đơn hàng vui lòng liên hệ trực tiếp hoặc gửi lời nhắn cho Phúc Thọ:
               </p>
-              <div className="p-6 bg-[#F7F4EE] border border-[#E5E0D5] space-y-3.5 text-sm">
-                <p className="font-bold text-[#1E4D3B]">{settings.legal_entity}</p>
+              <div className="p-6 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3.5 text-sm">
+                <p className="font-bold text-[var(--color-primary)]">{settings.legal_entity}</p>
                 <p className="text-xs text-[#5C646D]">{settings.business_license}</p>
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <MapPin className="w-4 h-4 text-[var(--color-primary)] mt-0.5 shrink-0" />
                   <span>Địa chỉ: {settings.address}</span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Phone className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <Phone className="w-4 h-4 text-[var(--color-primary)] mt-0.5 shrink-0" />
                   <a
                     href={`tel:${settings.primary_phone}`}
-                    className="font-bold text-[#C85A32] hover:underline tabular-nums"
+                    className="font-bold text-[var(--color-accent)] hover:underline tabular-nums"
                   >
                     Hotline / Zalo: {settings.hotlines}
                   </a>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Mail className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <Mail className="w-4 h-4 text-[var(--color-primary)] mt-0.5 shrink-0" />
                   <span>Email: {settings.email}</span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-[#1E4D3B] mt-0.5 shrink-0" />
+                  <Clock className="w-4 h-4 text-[var(--color-primary)] mt-0.5 shrink-0" />
                   <span>Giờ mở cửa: 08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 border border-[#E5E0D5] bg-white p-6 md:p-8">
-              <h2 className="font-serif-display text-lg font-bold text-[#1E4D3B] mb-4">
+            <div className="lg:col-span-6 border border-[var(--border-subtle)] bg-white p-6 md:p-8">
+              <h2 className="font-serif-display text-lg font-bold text-[var(--color-primary)] mb-4">
                 Gửi tin nhắn tư vấn miễn phí
               </h2>
               {submitted ? (
                 <div className="py-10 text-center space-y-2.5">
-                  <CheckCircle2 className="w-10 h-10 text-[#1E4D3B] mx-auto" />
-                  <p className="font-bold text-[#1E4D3B]">Đã gửi thông tin liên hệ thành công!</p>
+                  <CheckCircle2 className="w-10 h-10 text-[var(--color-primary)] mx-auto" />
+                  <p className="font-bold text-[var(--color-primary)]">Đã gửi thông tin liên hệ thành công!</p>
                   <p className="text-xs text-[#5C646D]">
                     Thực Dưỡng Phúc Thọ sẽ phản hồi Quý khách trong thời gian sớm nhất.
                   </p>
@@ -307,7 +307,7 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Họ và tên của bạn *"
-                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-10 px-3.5 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <input
                     type="tel"
@@ -315,14 +315,14 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Số điện thoại / Zalo liên hệ *"
-                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-10 px-3.5 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email của bạn (không bắt buộc)"
-                    className="w-full h-10 px-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-10 px-3.5 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <textarea
                     rows={4}
@@ -330,11 +330,11 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
                     value={msg}
                     onChange={(e) => setMsg(e.target.value)}
                     placeholder="Nội dung cần tư vấn (VD: Người mới ăn thực dưỡng, chọn gạo lứt cho người tiểu đường...)"
-                    className="w-full p-3.5 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full p-3.5 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    className="px-6 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
                   >
                     Gửi yêu cầu tư vấn
                   </button>
@@ -344,8 +344,8 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <aside className="lg:col-span-3 border border-[#E5E0D5] h-fit">
-              <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+            <aside className="lg:col-span-3 border border-[var(--border-subtle)] h-fit">
+              <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
                 Hỗ trợ &amp; Chính sách
               </div>
               <ul className="divide-y divide-[#EFECE4] text-xs">
@@ -356,8 +356,8 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
                       onClick={() => onNavigate(`/pages/${p.handle}`)}
                       className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
                         p.handle === activePage?.handle
-                          ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
-                          : 'text-[#22252A] hover:text-[#1E4D3B]'
+                          ? 'font-bold text-[var(--color-primary)] bg-[var(--bg-surface)]'
+                          : 'text-[#22252A] hover:text-[var(--color-primary)]'
                       }`}
                     >
                       {p.title}
@@ -367,12 +367,12 @@ export const PolicyAndContactPage: React.FC<PolicyAndContactPageProps> = ({
               </ul>
             </aside>
 
-            <div className="lg:col-span-9 border border-[#E5E0D5] p-6 md:p-8 space-y-4">
-              <h1 className="font-serif-display text-2xl font-bold text-[#1E4D3B] border-b border-[#EFECE4] pb-3">
+            <div className="lg:col-span-9 border border-[var(--border-subtle)] p-6 md:p-8 space-y-4">
+              <h1 className="font-serif-display text-2xl font-bold text-[var(--color-primary)] border-b border-[#EFECE4] pb-3">
                 {activePage?.title}
               </h1>
               <div
-                className="text-sm text-[#22252A] leading-relaxed space-y-3 [&_h3]:font-serif-display [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#1E4D3B] [&_h3]:pt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                className="text-sm text-[#22252A] leading-relaxed space-y-3 [&_h3]:font-serif-display [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[var(--color-primary)] [&_h3]:pt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
                 dangerouslySetInnerHTML={{ __html: activePage?.body_html || '' }}
               />
             </div>
@@ -426,8 +426,8 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
   };
 
   return (
-    <div className="w-full bg-white pb-16">
-      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+    <div className="w-full bg-[var(--bg-page)] pb-16 pt-themed">
+      <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
             href="/"
@@ -435,19 +435,19 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold">Kiểm tra đơn hàng</span>
+          <span className="text-[var(--color-primary)] font-semibold">Kiểm tra đơn hàng</span>
         </div>
       </div>
 
       <div className="max-w-[680px] mx-auto px-4 md:px-6 pt-12 space-y-6">
         <div className="text-center space-y-2">
-          <PackageSearch className="w-10 h-10 text-[#1E4D3B] mx-auto" />
-          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+          <PackageSearch className="w-10 h-10 text-[var(--color-primary)] mx-auto" />
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)]">
             Kiểm Tra Trạng Thái Đơn Hàng
           </h1>
           <p className="text-sm text-[#5C646D]">
@@ -458,10 +458,10 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
 
         <form
           onSubmit={handleLookup}
-          className="border border-[#E5E0D5] bg-[#F7F4EE] p-6 md:p-8 space-y-4"
+          className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 md:p-8 space-y-4"
         >
           <div>
-            <label htmlFor="track-code" className="block text-xs font-bold text-[#1E4D3B] mb-1">
+            <label htmlFor="track-code" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
               Mã đơn hàng *
             </label>
             <input
@@ -471,11 +471,11 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
               value={orderCode}
               onChange={(e) => setOrderCode(e.target.value)}
               placeholder="Ví dụ: PT20260001"
-              className="w-full h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] uppercase focus:outline-none focus:border-[#1E4D3B]"
+              className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] uppercase focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
           <div>
-            <label htmlFor="track-phone" className="block text-xs font-bold text-[#1E4D3B] mb-1">
+            <label htmlFor="track-phone" className="block text-xs font-bold text-[var(--color-primary)] mb-1">
               Số điện thoại nhận hàng *
             </label>
             <input
@@ -485,12 +485,12 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Ví dụ: 0908123456"
-              className="w-full h-11 px-3.5 text-sm bg-white border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+              className="w-full h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
           <button
             type="submit"
-            className="w-full h-11 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            className="w-full h-11 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
           >
             Tra cứu đơn hàng
           </button>
@@ -500,12 +500,12 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
           <div
             className={`p-5 border space-y-2 ${
               lookupResult.found
-                ? 'bg-white border-[#1E4D3B]'
+                ? 'bg-white border-[var(--color-primary)]'
                 : 'bg-[#FFF8F5] border-[#C85A32]'
             }`}
           >
-            <div className="flex items-center gap-2 text-sm font-bold text-[#1E4D3B]">
-              <Truck className="w-4 h-4 text-[#C85A32]" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]">
+              <Truck className="w-4 h-4 text-[var(--color-accent)]" />
               <span>{lookupResult.statusLabel}</span>
             </div>
             <p className="text-xs text-[#22252A] leading-relaxed">{lookupResult.detail}</p>

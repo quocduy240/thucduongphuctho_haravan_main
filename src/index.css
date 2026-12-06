@@ -1,32 +1,242 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --pt-primary: #1E4D3B;
-    --pt-primary-dark: #15382B;
-    --pt-surface: #F7F4EE;
-    --pt-accent: #C85A32;
-    --pt-accent-dark: #A94724;
-    --pt-ink: #22252A;
-    --pt-muted: #5C646D;
-    --pt-border: #E5E0D5;
+  /* ========================================================================
+   * 14 Dynamic Philosophy Themes (Tứ Quý · Tứ Đại · Âm Dương – Ngũ Hành)
+   * WCAG AA+ (>= 4.5:1) contrast · Warm organic tones · Pure white product frames
+   * ======================================================================== */
+
+  :root,
+  [data-theme="wuxing-balance"] {
+    --bg-page: #F7F4EE;
+    --bg-surface: #ECE6DA;
+    --color-primary: #1E4D3B;
+    --color-primary-dark: #15382B;
+    --color-accent: #C85A32;
+    --color-accent-dark: #A94724;
+    --text-main: #22252A;
+    --text-muted: #5C646D;
+    --border-subtle: #E2DACB;
+    --hero-scrim-rgb: 21 56 43;
+    --ambient-motif: radial-gradient(circle at 14% 20%, rgba(30, 77, 59, 0.055) 0%, transparent 45%),
+      radial-gradient(circle at 86% 78%, rgba(200, 90, 50, 0.045) 0%, transparent 48%);
+  }
+
+  /* Nhóm 1: Tứ Quý (Xuân – Hạ – Thu – Đông) */
+  [data-theme="season-spring"] {
+    --bg-page: #F6F9F4;
+    --bg-surface: #EBF3E8;
+    --color-primary: #2D6A4F;
+    --color-primary-dark: #1E4D38;
+    --color-accent: #D97736;
+    --color-accent-dark: #B85E24;
+    --text-main: #22252A;
+    --text-muted: #54615A;
+    --border-subtle: #D9E5D6;
+    --hero-scrim-rgb: 30 77 56;
+    --ambient-motif: radial-gradient(circle at 12% 18%, rgba(45, 106, 79, 0.06) 0%, transparent 44%),
+      radial-gradient(circle at 88% 80%, rgba(217, 119, 54, 0.045) 0%, transparent 46%);
+  }
+
+  [data-theme="season-summer"] {
+    --bg-page: #FDFBF5;
+    --bg-surface: #F9F2E2;
+    --color-primary: #8C4A27;
+    --color-primary-dark: #6A361B;
+    --color-accent: #C85A32;
+    --color-accent-dark: #A64623;
+    --text-main: #26221E;
+    --text-muted: #635A52;
+    --border-subtle: #EADFCA;
+    --hero-scrim-rgb: 106 54 27;
+    --ambient-motif: radial-gradient(circle at 84% 16%, rgba(200, 90, 50, 0.06) 0%, transparent 48%),
+      radial-gradient(circle at 16% 82%, rgba(140, 74, 39, 0.045) 0%, transparent 46%);
+  }
+
+  [data-theme="season-autumn"] {
+    --bg-page: #FAF6F0;
+    --bg-surface: #F2E9DC;
+    --color-primary: #6B4423;
+    --color-primary-dark: #4E3118;
+    --color-accent: #B85D19;
+    --color-accent-dark: #964911;
+    --text-main: #26231F;
+    --text-muted: #615950;
+    --border-subtle: #E4D8C7;
+    --hero-scrim-rgb: 78 49 24;
+    --ambient-motif: radial-gradient(circle at 18% 22%, rgba(184, 93, 25, 0.055) 0%, transparent 46%),
+      radial-gradient(circle at 82% 76%, rgba(107, 68, 35, 0.05) 0%, transparent 48%);
+  }
+
+  [data-theme="season-winter"] {
+    --bg-page: #F7F5F2;
+    --bg-surface: #EDE8E1;
+    --color-primary: #3B4252;
+    --color-primary-dark: #2A303C;
+    --color-accent: #A64B2A;
+    --color-accent-dark: #873A1F;
+    --text-main: #22252A;
+    --text-muted: #5A5F68;
+    --border-subtle: #DFD9D0;
+    --hero-scrim-rgb: 42 48 60;
+    --ambient-motif: radial-gradient(circle at 15% 24%, rgba(59, 66, 82, 0.055) 0%, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(166, 75, 42, 0.045) 0%, transparent 46%);
+  }
+
+  /* Nhóm 2: Tứ Đại (Đất – Nước – Gió – Lửa) */
+  [data-theme="element-earth"] {
+    --bg-page: #F8F5F0;
+    --bg-surface: #EFE8DC;
+    --color-primary: #5C4033;
+    --color-primary-dark: #432D23;
+    --color-accent: #B5651D;
+    --color-accent-dark: #935014;
+    --text-main: #25211E;
+    --text-muted: #615852;
+    --border-subtle: #E3D9C8;
+    --hero-scrim-rgb: 67 45 35;
+    --ambient-motif: radial-gradient(circle at 20% 80%, rgba(92, 64, 51, 0.06) 0%, transparent 48%),
+      radial-gradient(circle at 82% 18%, rgba(181, 101, 29, 0.045) 0%, transparent 44%);
+  }
+
+  [data-theme="element-water"] {
+    --bg-page: #F4F8FA;
+    --bg-surface: #E6F0F5;
+    --color-primary: #1D4E68;
+    --color-primary-dark: #13374B;
+    --color-accent: #2A7B9B;
+    --color-accent-dark: #1E607A;
+    --text-main: #1E272E;
+    --text-muted: #52626D;
+    --border-subtle: #D4E3EB;
+    --hero-scrim-rgb: 19 55 75;
+    --ambient-motif: radial-gradient(ellipse at 16% 24%, rgba(29, 78, 104, 0.06) 0%, transparent 48%),
+      radial-gradient(ellipse at 86% 78%, rgba(42, 123, 155, 0.05) 0%, transparent 50%);
+  }
+
+  [data-theme="element-wind"] {
+    --bg-page: #F5F8F7;
+    --bg-surface: #E9F0EE;
+    --color-primary: #3D635B;
+    --color-primary-dark: #2B4943;
+    --color-accent: #6B8E4E;
+    --color-accent-dark: #54733B;
+    --text-main: #212726;
+    --text-muted: #566461;
+    --border-subtle: #D7E3DF;
+    --hero-scrim-rgb: 43 73 67;
+    --ambient-motif: radial-gradient(ellipse at 78% 18%, rgba(61, 99, 91, 0.055) 0%, transparent 46%),
+      radial-gradient(ellipse at 14% 76%, rgba(107, 142, 78, 0.05) 0%, transparent 48%);
+  }
+
+  [data-theme="element-fire"] {
+    --bg-page: #FCF7F4;
+    --bg-surface: #F7EAE2;
+    --color-primary: #7A2E1D;
+    --color-primary-dark: #5B2013;
+    --color-accent: #C84B31;
+    --color-accent-dark: #A53A24;
+    --text-main: #27201E;
+    --text-muted: #665752;
+    --border-subtle: #ECDAD0;
+    --hero-scrim-rgb: 91 32 19;
+    --ambient-motif: radial-gradient(circle at 82% 20%, rgba(200, 75, 49, 0.06) 0%, transparent 46%),
+      radial-gradient(circle at 18% 80%, rgba(122, 46, 29, 0.05) 0%, transparent 48%);
+  }
+
+  /* Nhóm 3: Âm Dương – Ngũ Hành */
+  [data-theme="wuxing-kim"] {
+    --bg-page: #F8F8F6;
+    --bg-surface: #EEEEEC;
+    --color-primary: #4A5568;
+    --color-primary-dark: #333C4A;
+    --color-accent: #B7791F;
+    --color-accent-dark: #946014;
+    --text-main: #22252A;
+    --text-muted: #5D636B;
+    --border-subtle: #DFDFDC;
+    --hero-scrim-rgb: 51 60 74;
+    --ambient-motif: radial-gradient(circle at 16% 20%, rgba(74, 85, 104, 0.05) 0%, transparent 44%),
+      radial-gradient(circle at 86% 78%, rgba(183, 121, 31, 0.05) 0%, transparent 46%);
+  }
+
+  [data-theme="wuxing-moc"] {
+    --bg-page: #F4F8F3;
+    --bg-surface: #E6EFE4;
+    --color-primary: #276749;
+    --color-primary-dark: #1B4B35;
+    --color-accent: #C05621;
+    --color-accent-dark: #9D4418;
+    --text-main: #202622;
+    --text-muted: #536258;
+    --border-subtle: #D6E4D3;
+    --hero-scrim-rgb: 27 75 53;
+    --ambient-motif: radial-gradient(circle at 14% 22%, rgba(39, 103, 73, 0.06) 0%, transparent 46%),
+      radial-gradient(circle at 84% 76%, rgba(192, 86, 33, 0.045) 0%, transparent 46%);
+  }
+
+  [data-theme="wuxing-thuy"] {
+    --bg-page: #F3F6F9;
+    --bg-surface: #E4EBF2;
+    --color-primary: #234E70;
+    --color-primary-dark: #173751;
+    --color-accent: #8C583A;
+    --color-accent-dark: #6E432A;
+    --text-main: #1E252B;
+    --text-muted: #54616C;
+    --border-subtle: #D4DEE8;
+    --hero-scrim-rgb: 23 55 81;
+    --ambient-motif: radial-gradient(circle at 18% 20%, rgba(35, 78, 112, 0.06) 0%, transparent 48%),
+      radial-gradient(circle at 84% 80%, rgba(140, 88, 58, 0.045) 0%, transparent 46%);
+  }
+
+  [data-theme="wuxing-hoa"] {
+    --bg-page: #FDF6F4;
+    --bg-surface: #F8E8E3;
+    --color-primary: #822727;
+    --color-primary-dark: #611B1B;
+    --color-accent: #C55B17;
+    --color-accent-dark: #A14810;
+    --text-main: #272020;
+    --text-muted: #665656;
+    --border-subtle: #EDD7D0;
+    --hero-scrim-rgb: 97 27 27;
+    --ambient-motif: radial-gradient(circle at 84% 18%, rgba(197, 91, 23, 0.06) 0%, transparent 46%),
+      radial-gradient(circle at 16% 80%, rgba(130, 39, 39, 0.05) 0%, transparent 48%);
+  }
+
+  [data-theme="wuxing-tho"] {
+    --bg-page: #FAF6EC;
+    --bg-surface: #F3EBD8;
+    --color-primary: #744210;
+    --color-primary-dark: #552F0A;
+    --color-accent: #B75E24;
+    --color-accent-dark: #954B1A;
+    --text-main: #26221C;
+    --text-muted: #635A4D;
+    --border-subtle: #E6DBC2;
+    --hero-scrim-rgb: 85 47 10;
+    --ambient-motif: radial-gradient(circle at 16% 78%, rgba(116, 66, 16, 0.055) 0%, transparent 48%),
+      radial-gradient(circle at 84% 20%, rgba(183, 94, 36, 0.05) 0%, transparent 46%);
   }
 
   html {
     scroll-behavior: smooth;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #22252A;
-    background-color: #FFFFFF;
+    color: var(--text-main);
+    background-color: var(--bg-page);
+    transition: background-color 1.2s ease-in-out, color 1.2s ease-in-out;
   }
 
   body {
     margin: 0;
     padding: 0;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #22252A;
-    background-color: #FFFFFF;
+    color: var(--text-main);
+    background-color: var(--bg-page);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 1.2s ease-in-out, color 1.2s ease-in-out;
   }
 
   h1, h2, .font-serif-display {
@@ -38,8 +248,38 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #1E4D3B;
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+/* Smooth 1.2s organic color transition on themed layout containers */
+.pt-themed,
+header,
+footer,
+nav,
+section {
+  transition: background-color 1.2s ease-in-out, color 1.2s ease-in-out, border-color 1.2s ease-in-out;
+}
+
+/* Subtle 4%–6% ambient seasonal/elemental motif without heavy particle loops */
+.pt-ambient-motif {
+  background-image: var(--ambient-motif);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .pt-themed,
+  header,
+  footer,
+  nav,
+  section {
+    transition-duration: 0.01ms !important;
+  }
+  .pt-skeleton {
+    animation: none !important;
   }
 }
 
@@ -62,23 +302,28 @@
 }
 
 .pt-skeleton {
-  background: linear-gradient(90deg, #F3EFE7 25%, #FAF8F4 50%, #F3EFE7 75%);
+  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-page) 50%, var(--bg-surface) 75%);
   background-size: 200% 100%;
   animation: ptShimmer 1.4s ease-in-out infinite;
 }
 
-/* Clean custom scrollbar */
+/* Safe-area spacing for iOS/Android mobile sticky bottom bar */
+.pb-mobile-nav {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Clean custom scrollbar synced with theme tokens */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F4EE;
+  background: var(--bg-surface);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C7C0B3;
+  background: var(--border-subtle);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1E4D3B;
+  background: var(--color-primary);
 }

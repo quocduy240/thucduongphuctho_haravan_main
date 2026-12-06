@@ -157,8 +157,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   const renderFilterSidebar = () => (
     <div className="space-y-6">
       {/* Danh mục */}
-      <div className="border border-[#E5E0D5] bg-white">
-        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
           Danh mục sản phẩm
         </div>
         <ul className="divide-y divide-[#F0ECE3] text-[13px]">
@@ -171,8 +171,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               }}
               className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
                 collectionHandle === 'all'
-                  ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
-                  : 'text-[#22252A] hover:text-[#1E4D3B]'
+                  ? 'font-bold text-[var(--color-primary)] bg-[var(--bg-surface)]'
+                  : 'text-[#22252A] hover:text-[var(--color-primary)]'
               }`}
             >
               Tất cả sản phẩm
@@ -188,8 +188,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 }}
                 className={`w-full px-4 py-2.5 text-left transition-colors cursor-pointer ${
                   collectionHandle === col.handle
-                    ? 'font-bold text-[#1E4D3B] bg-[#F7F4EE]'
-                    : 'text-[#22252A] hover:text-[#1E4D3B]'
+                    ? 'font-bold text-[var(--color-primary)] bg-[var(--bg-surface)]'
+                    : 'text-[#22252A] hover:text-[var(--color-primary)]'
                 }`}
               >
                 {col.title}
@@ -200,21 +200,21 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       </div>
 
       {/* Filter: Theo nhu cầu sức khỏe */}
-      <div className="border border-[#E5E0D5] bg-white">
-        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
           Nhu cầu sức khỏe
         </div>
         <div className="p-4 space-y-2.5">
           {HEALTH_NEED_SOLUTIONS.map((sol) => (
             <label
               key={sol.key}
-              className="flex items-start gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+              className="flex items-start gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
             >
               <input
                 type="checkbox"
                 checked={selectedNeeds.includes(sol.key)}
                 onChange={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
-                className="w-4 h-4 mt-0.5 accent-[#1E4D3B] cursor-pointer shrink-0"
+                className="w-4 h-4 mt-0.5 accent-[var(--color-primary)] cursor-pointer shrink-0"
               />
               <span className="leading-snug">{sol.title}</span>
             </label>
@@ -223,21 +223,21 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       </div>
 
       {/* Filter: Mức giá */}
-      <div className="border border-[#E5E0D5] bg-white">
-        <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+      <div className="border border-[var(--border-subtle)] bg-white">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
           Mức giá
         </div>
         <div className="p-4 space-y-2.5">
           {PRICE_RANGES.map((pr) => (
             <label
               key={pr.key}
-              className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+              className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
             >
               <input
                 type="checkbox"
                 checked={selectedPrices.includes(pr.key)}
                 onChange={() => toggleItem(selectedPrices, pr.key, setSelectedPrices)}
-                className="w-4 h-4 accent-[#1E4D3B] cursor-pointer"
+                className="w-4 h-4 accent-[var(--color-primary)] cursor-pointer"
               />
               <span>{pr.label}</span>
             </label>
@@ -247,8 +247,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
       {/* Filter: Trọng lượng (Dynamic — only weights present in collection) */}
       {dynamicFilters.showWeightFilter && (
-        <div className="border border-[#E5E0D5] bg-white">
-          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+        <div className="border border-[var(--border-subtle)] bg-white">
+          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
             Trọng lượng
           </div>
           <div className="p-4 flex flex-wrap gap-2">
@@ -262,8 +262,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   onClick={() => toggleItem(selectedWeights, w, setSelectedWeights)}
                   className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
-                      : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B] hover:text-[#1E4D3B]'
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
                   }`}
                 >
                   {w}
@@ -276,8 +276,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
       {/* Filter: Dung tích (Dynamic — hidden automatically on Gạo Sạch Hữu Cơ & dry foods!) */}
       {dynamicFilters.showVolumeFilter && (
-        <div className="border border-[#E5E0D5] bg-white">
-          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+        <div className="border border-[var(--border-subtle)] bg-white">
+          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
             Dung tích
           </div>
           <div className="p-4 flex flex-wrap gap-2">
@@ -291,8 +291,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   onClick={() => toggleItem(selectedVolumes, vol, setSelectedVolumes)}
                   className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
-                      : 'bg-white border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B] hover:text-[#1E4D3B]'
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
                   }`}
                 >
                   {vol}
@@ -305,21 +305,21 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
       {/* Filter: Thương hiệu */}
       {dynamicFilters.availableVendors.length > 1 && (
-        <div className="border border-[#E5E0D5] bg-white">
-          <div className="px-4 py-3 bg-[#F7F4EE] border-b border-[#E5E0D5] text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+        <div className="border border-[var(--border-subtle)] bg-white">
+          <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
             Thương hiệu
           </div>
           <div className="p-4 space-y-2.5 max-h-[240px] overflow-y-auto">
             {dynamicFilters.availableVendors.map((vendor) => (
               <label
                 key={vendor}
-                className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[#1E4D3B]"
+                className="flex items-center gap-2.5 text-[13px] text-[#22252A] cursor-pointer hover:text-[var(--color-primary)]"
               >
                 <input
                   type="checkbox"
                   checked={selectedVendors.includes(vendor)}
                   onChange={() => toggleItem(selectedVendors, vendor, setSelectedVendors)}
-                  className="w-4 h-4 accent-[#1E4D3B] cursor-pointer"
+                  className="w-4 h-4 accent-[var(--color-primary)] cursor-pointer"
                 />
                 <span>{vendor}</span>
               </label>
@@ -332,7 +332,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         <button
           type="button"
           onClick={resetAllFilters}
-          className="w-full py-2.5 border border-[#C85A32] text-[#C85A32] hover:bg-[#C85A32] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="w-full py-2.5 border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Xóa tất cả bộ lọc</span>
@@ -342,9 +342,9 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   );
 
   return (
-    <div className="w-full bg-white pb-12">
+    <div className="w-full bg-[var(--bg-page)] pb-12 pt-themed">
       {/* Breadcrumb Bar */}
-      <div className="w-full bg-[#F7F4EE] border-b border-[#E5E0D5] py-3">
+      <div className="w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] py-3">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
           <a
             href="/"
@@ -352,7 +352,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
@@ -363,19 +363,19 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               e.preventDefault();
               onNavigate('/collections/all');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Sản phẩm
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold">{pageTitle}</span>
+          <span className="text-[var(--color-primary)] font-semibold">{pageTitle}</span>
         </div>
       </div>
 
       {/* Clean Collection Header */}
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-6 border-b border-[#EFECE4]">
         <div className="max-w-3xl space-y-2">
-          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)]">
             {pageTitle}
           </h1>
           {cleanDescription && (
@@ -395,8 +395,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   onClick={() => toggleItem(selectedNeeds, sol.key, setSelectedNeeds)}
                   className={`px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#1E4D3B] border-[#1E4D3B] text-white'
-                      : 'bg-[#F7F4EE] border-[#DFD8CA] text-[#22252A] hover:border-[#1E4D3B]'
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)]'
                   }`}
                 >
                   {sol.title}
@@ -419,13 +419,13 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#1E4D3B] text-xs font-semibold text-[#1E4D3B] cursor-pointer"
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 border border-[var(--color-primary)] text-xs font-semibold text-[var(--color-primary)] cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Bộ lọc</span>
                 </button>
                 <p className="text-xs sm:text-sm text-[#5C646D] tabular-nums">
-                  Hiển thị <strong className="text-[#1E4D3B]">{filteredProducts.length}</strong>{' '}
+                  Hiển thị <strong className="text-[var(--color-primary)]">{filteredProducts.length}</strong>{' '}
                   sản phẩm
                 </p>
               </div>
@@ -438,7 +438,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   id="collection-sort"
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value as SortOptionKey)}
-                  className="h-9 px-3 text-xs font-medium border border-[#DFD8CA] bg-white text-[#22252A] focus:outline-none focus:border-[#1E4D3B] cursor-pointer"
+                  className="h-9 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-white text-[#22252A] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.key} value={opt.key}>
@@ -450,8 +450,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="py-16 text-center border border-[#E5E0D5] bg-[#F7F4EE] space-y-3 px-4">
-                <p className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+              <div className="py-16 text-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3 px-4">
+                <p className="font-serif-display text-lg font-bold text-[var(--color-primary)]">
                   Chưa tìm thấy sản phẩm phù hợp với bộ lọc hiện tại
                 </p>
                 <p className="text-xs text-[#5C646D]">
@@ -460,13 +460,13 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
                   Xóa bộ lọc &amp; Xem lại
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -486,8 +486,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFilterOpen(false)} />
           <div className="relative w-[300px] max-w-[85vw] bg-white h-full overflow-y-auto p-4 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E0D5]">
-              <span className="font-serif-display text-sm font-bold text-[#1E4D3B]">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <span className="font-serif-display text-sm font-bold text-[var(--color-primary)]">
                 Bộ lọc sản phẩm
               </span>
               <button

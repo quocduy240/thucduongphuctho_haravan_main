@@ -44,8 +44,8 @@ export const CartPage: React.FC<CartPageProps> = ({
   const progressPct = Math.min(100, Math.round((subtotal / freeShipThreshold) * 100));
 
   return (
-    <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
+      <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
             href="/"
@@ -53,30 +53,30 @@ export const CartPage: React.FC<CartPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold">Giỏ hàng của bạn</span>
+          <span className="text-[var(--color-primary)] font-semibold">Giỏ hàng của bạn</span>
         </div>
       </div>
 
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
-        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B] mb-6">
+        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] mb-6">
           Giỏ hàng của bạn ({cart.reduce((s, i) => s + i.quantity, 0)} sản phẩm)
         </h1>
 
         {cart.length === 0 ? (
-          <div className="py-16 text-center border border-[#E5E0D5] bg-[#F7F4EE] space-y-4">
+          <div className="py-16 text-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
             <ShoppingBag className="w-12 h-12 text-[#A8A196] mx-auto" />
-            <p className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+            <p className="font-serif-display text-lg font-bold text-[var(--color-primary)]">
               Giỏ hàng của Quý khách hiện đang trống.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('/collections/all')}
-              className="px-6 py-3 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="px-6 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               Khám phá sản phẩm thực dưỡng
             </button>
@@ -85,17 +85,17 @@ export const CartPage: React.FC<CartPageProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8 space-y-4">
               {/* Dynamic Freeship Bar */}
-              <div className="p-4 bg-[#F7F4EE] border border-[#E5E0D5] space-y-2 text-xs">
+              <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2 text-xs">
                 <div className="flex items-center gap-2.5">
-                  <Truck className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+                  <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
                   {remainingForFreeShip === 0 ? (
-                    <span className="font-bold text-[#1E4D3B]">
+                    <span className="font-bold text-[var(--color-primary)]">
                       Chúc mừng! Đơn hàng của bạn được MIỄN PHÍ VẬN CHUYỂN toàn quốc.
                     </span>
                   ) : (
                     <span className="text-[#22252A]">
                       Mua thêm{' '}
-                      <strong className="text-[#C85A32] tabular-nums">
+                      <strong className="text-[var(--color-accent)] tabular-nums">
                         {formatVND(remainingForFreeShip)}
                       </strong>{' '}
                       để được <strong>Miễn phí vận chuyển</strong> (đơn từ 500.000₫).
@@ -104,13 +104,13 @@ export const CartPage: React.FC<CartPageProps> = ({
                 </div>
                 <div className="w-full h-1.5 bg-[#DFD8CA]">
                   <div
-                    className="h-full bg-[#1E4D3B] transition-all duration-300"
+                    className="h-full bg-[var(--color-primary)] transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
               </div>
 
-              <div className="border border-[#E5E0D5] divide-y divide-[#EFECE4]">
+              <div className="border border-[var(--border-subtle)] divide-y divide-[#EFECE4]">
                 {cart.map((item) => {
                   const giftEligible =
                     item.has_gift_promo === 1 &&
@@ -129,7 +129,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             e.preventDefault();
                             onNavigate(`/products/${item.handle}`);
                           }}
-                          className="text-sm font-bold text-[#1E4D3B] hover:text-[#C85A32]"
+                          className="text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)]"
                         >
                           {formatProductTitle(item.title)}
                         </a>
@@ -137,8 +137,8 @@ export const CartPage: React.FC<CartPageProps> = ({
                           Quy cách: {item.variant_title} · Mã: {item.sku}
                         </p>
                         {item.has_gift_promo === 1 && (
-                          <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#1E4D3B]">
-                            <Gift className="w-3.5 h-3.5 text-[#C85A32]" />
+                          <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-primary)]">
+                            <Gift className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                             <span>
                               {giftEligible
                                 ? 'Đã đủ điều kiện nhận quà tặng thực dưỡng đi kèm!'
@@ -149,15 +149,15 @@ export const CartPage: React.FC<CartPageProps> = ({
                       </div>
 
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                        <span className="text-sm font-bold text-[#C85A32] tabular-nums">
+                        <span className="text-sm font-bold text-[var(--color-accent)] tabular-nums">
                           {formatVND(item.price * item.quantity)}
                         </span>
                         <div className="flex items-center gap-3">
-                          <div className="inline-flex items-center border border-[#DFD8CA]">
+                          <div className="inline-flex items-center border border-[var(--border-subtle)]">
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.variant_id, item.quantity - 1)}
-                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[#F7F4EE] cursor-pointer"
+                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
                               -
                             </button>
@@ -167,7 +167,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.variant_id, item.quantity + 1)}
-                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[#F7F4EE] cursor-pointer"
+                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
                               +
                             </button>
@@ -176,7 +176,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             type="button"
                             onClick={() => onRemoveItem(item.variant_id)}
                             aria-label={`Xóa ${item.title}`}
-                            className="p-1.5 text-[#8A9199] hover:text-[#C85A32] cursor-pointer"
+                            className="p-1.5 text-[#8A9199] hover:text-[var(--color-accent)] cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -190,20 +190,20 @@ export const CartPage: React.FC<CartPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/collections/all')}
-                className="inline-flex items-center gap-2 text-xs font-bold uppercase text-[#1E4D3B] hover:text-[#C85A32] cursor-pointer"
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase text-[var(--color-primary)] hover:text-[var(--color-accent)] cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Tiếp tục mua hàng</span>
               </button>
             </div>
 
-            <div className="lg:col-span-4 border border-[#E5E0D5] bg-[#F7F4EE] p-6 space-y-4">
-              <h2 className="font-serif-display text-lg font-bold text-[#1E4D3B] border-b border-[#E5E0D5] pb-3">
+            <div className="lg:col-span-4 border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
+              <h2 className="font-serif-display text-lg font-bold text-[var(--color-primary)] border-b border-[var(--border-subtle)] pb-3">
                 Thông tin đơn hàng
               </h2>
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-[#5C646D]">Tạm tính:</span>
-                <span className="text-lg font-bold text-[#C85A32] tabular-nums">
+                <span className="text-lg font-bold text-[var(--color-accent)] tabular-nums">
                   {formatVND(subtotal)}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export const CartPage: React.FC<CartPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/checkout')}
-                className="w-full py-3.5 bg-[#C85A32] hover:bg-[#A94724] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                className="w-full py-3.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 Tiến hành thanh toán
               </button>
@@ -385,14 +385,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   if (completedOrder) {
     return (
       <div className="max-w-[900px] mx-auto px-4 md:px-6 py-12">
-        <div className="border border-[#1E4D3B] bg-white p-6 md:p-8 shadow-sm space-y-6">
+        <div className="border border-[var(--color-primary)] bg-white p-6 md:p-8 shadow-sm space-y-6">
           <div className="flex items-start gap-4">
-            <CheckCircle2 className="w-10 h-10 text-[#1E4D3B] shrink-0" />
+            <CheckCircle2 className="w-10 h-10 text-[var(--color-primary)] shrink-0" />
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1E4D3B]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
                 Đặt hàng thành công
               </p>
-              <h1 className="font-serif-display text-2xl font-bold text-[#1E4D3B]">
+              <h1 className="font-serif-display text-2xl font-bold text-[var(--color-primary)]">
                 Mã đơn hàng: {completedOrder.order_code}
               </h1>
               <p className="text-sm text-[#22252A] mt-1">
@@ -404,19 +404,19 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
           {completedOrder.payment_method === 'BANK_TRANSFER_VIETQR' &&
             completedOrder.vietqr_info && (
-              <div className="p-5 bg-[#F7F4EE] border border-[#1E4D3B] grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div className="p-5 bg-[var(--bg-surface)] border border-[var(--color-primary)] grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-4 flex flex-col items-center">
                   <img
                     src={completedOrder.vietqr_info.qr_svg_data_uri}
                     alt={`Mã VietQR đơn hàng ${completedOrder.order_code}`}
-                    className="w-44 h-44 object-contain bg-white p-2 border border-[#E5E0D5]"
+                    className="w-44 h-44 object-contain bg-white p-2 border border-[var(--border-subtle)]"
                   />
-                  <span className="text-[11px] font-bold text-[#1E4D3B] mt-2">
+                  <span className="text-[11px] font-bold text-[var(--color-primary)] mt-2">
                     Quét mã VietQR bằng App Ngân hàng
                   </span>
                 </div>
                 <div className="md:col-span-8 space-y-2 text-sm">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#1E4D3B]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[var(--color-primary)]">
                     <QrCode className="w-4 h-4" />
                     <span>Thông tin chuyển khoản VietQR tự động</span>
                   </div>
@@ -425,7 +425,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </p>
                   <p>
                     Số tài khoản:{' '}
-                    <strong className="tabular-nums text-[#1E4D3B]">
+                    <strong className="tabular-nums text-[var(--color-primary)]">
                       {completedOrder.vietqr_info.account_no}
                     </strong>
                   </p>
@@ -434,13 +434,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </p>
                   <p>
                     Số tiền chuyển:{' '}
-                    <strong className="text-[#C85A32] text-base tabular-nums">
+                    <strong className="text-[var(--color-accent)] text-base tabular-nums">
                       {formatVND(completedOrder.vietqr_info.amount)}
                     </strong>
                   </p>
                   <p>
                     Nội dung chuyển khoản:{' '}
-                    <strong className="bg-white px-2 py-0.5 border border-[#E5E0D5] text-[#1E4D3B]">
+                    <strong className="bg-white px-2 py-0.5 border border-[var(--border-subtle)] text-[var(--color-primary)]">
                       {completedOrder.vietqr_info.transfer_content}
                     </strong>
                   </p>
@@ -449,7 +449,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             )}
 
           <div className="border-t border-[#EFECE4] pt-4 space-y-2 text-sm">
-            <h2 className="font-bold text-[#1E4D3B] uppercase text-xs">
+            <h2 className="font-bold text-[var(--color-primary)] uppercase text-xs">
               Chi tiết sản phẩm đã đặt
             </h2>
             <div className="divide-y divide-[#EFECE4]">
@@ -458,7 +458,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <div>
                     <p
                       className={`font-semibold ${
-                        item.is_gift ? 'text-[#1E4D3B]' : 'text-[#22252A]'
+                        item.is_gift ? 'text-[var(--color-primary)]' : 'text-[#22252A]'
                       }`}
                     >
                       {formatProductTitle(item.title_snapshot)}
@@ -467,7 +467,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       SL: {item.quantity} · {item.variant_title_snapshot}
                     </p>
                   </div>
-                  <span className="font-bold text-[#1E4D3B] tabular-nums">
+                  <span className="font-bold text-[var(--color-primary)] tabular-nums">
                     {item.is_gift ? 'Quà tặng 0₫' : formatVND(item.unit_price * item.quantity)}
                   </span>
                 </div>
@@ -487,7 +487,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </>
                 )}
               </p>
-              <p className="text-base font-bold text-[#C85A32]">
+              <p className="text-base font-bold text-[var(--color-accent)]">
                 Tổng thanh toán: {formatVND(completedOrder.total_price)} (
                 {completedOrder.payment_method === 'COD'
                   ? 'Thanh toán khi nhận hàng COD'
@@ -499,14 +499,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/tra-cuu-don-hang')}
-                className="px-4 py-2.5 border border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#F7F4EE] text-xs font-bold uppercase cursor-pointer"
+                className="px-4 py-2.5 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase cursor-pointer"
               >
                 Theo dõi đơn hàng
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase cursor-pointer"
+                className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase cursor-pointer"
               >
                 Về trang chủ
               </button>
@@ -518,8 +518,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   }
 
   return (
-    <div className="w-full bg-white pb-14">
-      <div className="w-full bg-[#F7F4EE] py-3 border-b border-[#E5E0D5]">
+    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
+      <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
             href="/"
@@ -527,7 +527,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Trang chủ
           </a>
@@ -538,29 +538,29 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               e.preventDefault();
               onNavigate('/cart');
             }}
-            className="text-[#5C646D] hover:text-[#1E4D3B]"
+            className="text-[#5C646D] hover:text-[var(--color-primary)]"
           >
             Giỏ hàng
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#1E4D3B] font-semibold">Thanh toán đơn hàng</span>
+          <span className="text-[var(--color-primary)] font-semibold">Thanh toán đơn hàng</span>
         </div>
       </div>
 
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
-        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B] mb-6">
+        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] mb-6">
           Thông tin giao hàng &amp; Thanh toán
         </h1>
 
         {cart.length === 0 ? (
-          <div className="p-10 text-center border border-[#E5E0D5] bg-[#F7F4EE] space-y-3">
-            <p className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+          <div className="p-10 text-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
+            <p className="font-serif-display text-lg font-bold text-[var(--color-primary)]">
               Chưa có sản phẩm nào trong giỏ hàng để thanh toán.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('/collections/all')}
-              className="px-5 py-2.5 bg-[#1E4D3B] text-white text-xs font-bold uppercase cursor-pointer"
+              className="px-5 py-2.5 bg-[var(--color-primary)] text-white text-xs font-bold uppercase cursor-pointer"
             >
               Chọn sản phẩm thực dưỡng
             </button>
@@ -570,13 +570,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             {/* Left 7 Cols: 3-Level VN Shipping Address & Payment Method */}
             <div className="lg:col-span-7 space-y-6">
               {submitError && (
-                <div className="p-3.5 bg-[#C85A32]/10 border border-[#C85A32] text-[#C85A32] text-xs font-bold">
+                <div className="p-3.5 bg-[var(--color-accent)]/10 border border-[#C85A32] text-[var(--color-accent)] text-xs font-bold">
                   {submitError}
                 </div>
               )}
 
-              <div className="border border-[#E5E0D5] p-5 space-y-4">
-                <h2 className="text-sm font-bold uppercase text-[#1E4D3B] border-b border-[#EFECE4] pb-2.5">
+              <div className="border border-[var(--border-subtle)] p-5 space-y-4">
+                <h2 className="text-sm font-bold uppercase text-[var(--color-primary)] border-b border-[#EFECE4] pb-2.5">
                   1. Thông tin người nhận hàng
                 </h2>
 
@@ -595,7 +595,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Ví dụ: Nguyễn Văn An"
-                      className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                      className="w-full h-10 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                     />
                   </div>
                   <div>
@@ -612,7 +612,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="Ví dụ: 0908123456"
-                      className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                      className="w-full h-10 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                     />
                   </div>
                 </div>
@@ -630,7 +630,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Nhập địa chỉ email của bạn"
-                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-10 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                 </div>
 
@@ -646,7 +646,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       id="checkout-province"
                       value={provinceCode}
                       onChange={(e) => handleProvinceChange(e.target.value)}
-                      className="w-full h-10 px-2.5 text-xs font-medium border border-[#DFD8CA] bg-white focus:outline-none focus:border-[#1E4D3B]"
+                      className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
                     >
                       {VN_PROVINCES.map((prov) => (
                         <option key={prov.code} value={prov.code}>
@@ -667,7 +667,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       id="checkout-district"
                       value={activeDistrict.code}
                       onChange={(e) => handleDistrictChange(e.target.value)}
-                      className="w-full h-10 px-2.5 text-xs font-medium border border-[#DFD8CA] bg-white focus:outline-none focus:border-[#1E4D3B]"
+                      className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
                     >
                       {activeProvince.districts.map((dist) => (
                         <option key={dist.code} value={dist.code}>
@@ -688,7 +688,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       id="checkout-ward"
                       value={activeWard.code}
                       onChange={(e) => setWardCode(e.target.value)}
-                      className="w-full h-10 px-2.5 text-xs font-medium border border-[#DFD8CA] bg-white focus:outline-none focus:border-[#1E4D3B]"
+                      className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
                     >
                       {activeDistrict.wards.map((ward) => (
                         <option key={ward.code} value={ward.code}>
@@ -713,7 +713,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     value={streetAddress}
                     onChange={(e) => setStreetAddress(e.target.value)}
                     placeholder="Ví dụ: Số 15 Đường số 2, Ấp 1"
-                    className="w-full h-10 px-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full h-10 px-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                 </div>
 
@@ -730,22 +730,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     value={customerNote}
                     onChange={(e) => setCustomerNote(e.target.value)}
                     placeholder="Ghi chú thời gian giao hàng hoặc hướng dẫn chỉ đường..."
-                    className="w-full p-3 text-sm border border-[#DFD8CA] focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full p-3 text-sm border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                   />
                 </div>
               </div>
 
               {/* Payment Methods */}
-              <div className="border border-[#E5E0D5] p-5 space-y-3">
-                <h2 className="text-sm font-bold uppercase text-[#1E4D3B] border-b border-[#EFECE4] pb-2.5">
+              <div className="border border-[var(--border-subtle)] p-5 space-y-3">
+                <h2 className="text-sm font-bold uppercase text-[var(--color-primary)] border-b border-[#EFECE4] pb-2.5">
                   2. Phương thức thanh toán
                 </h2>
 
                 <label
                   className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${
                     paymentMethod === 'COD'
-                      ? 'border-[#1E4D3B] bg-[#F7F4EE]'
-                      : 'border-[#E5E0D5]'
+                      ? 'border-[var(--color-primary)] bg-[var(--bg-surface)]'
+                      : 'border-[var(--border-subtle)]'
                   }`}
                 >
                   <input
@@ -753,10 +753,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     name="payment_method"
                     checked={paymentMethod === 'COD'}
                     onChange={() => setPaymentMethod('COD')}
-                    className="mt-1 accent-[#1E4D3B]"
+                    className="mt-1 accent-[var(--color-primary)]"
                   />
                   <div className="text-sm">
-                    <p className="font-bold text-[#1E4D3B]">
+                    <p className="font-bold text-[var(--color-primary)]">
                       Thanh toán khi giao hàng (COD — Mặc định)
                     </p>
                     <p className="text-xs text-[#5C646D] mt-0.5">
@@ -769,8 +769,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 <label
                   className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${
                     paymentMethod === 'BANK_TRANSFER_VIETQR'
-                      ? 'border-[#1E4D3B] bg-[#F7F4EE]'
-                      : 'border-[#E5E0D5]'
+                      ? 'border-[var(--color-primary)] bg-[var(--bg-surface)]'
+                      : 'border-[var(--border-subtle)]'
                   }`}
                 >
                   <input
@@ -778,10 +778,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     name="payment_method"
                     checked={paymentMethod === 'BANK_TRANSFER_VIETQR'}
                     onChange={() => setPaymentMethod('BANK_TRANSFER_VIETQR')}
-                    className="mt-1 accent-[#1E4D3B]"
+                    className="mt-1 accent-[var(--color-primary)]"
                   />
                   <div className="text-sm">
-                    <p className="font-bold text-[#1E4D3B]">
+                    <p className="font-bold text-[var(--color-primary)]">
                       Chuyển khoản ngân hàng qua mã VietQR
                     </p>
                     <p className="text-xs text-[#5C646D] mt-0.5">
@@ -795,8 +795,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
             {/* Right 5 Cols: Order Summary + Coupon Engine + Submit */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="border border-[#E5E0D5] bg-[#F7F4EE] p-5 space-y-4">
-                <h2 className="font-serif-display text-base font-bold text-[#1E4D3B] border-b border-[#E5E0D5] pb-2.5">
+              <div className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+                <h2 className="font-serif-display text-base font-bold text-[var(--color-primary)] border-b border-[var(--border-subtle)] pb-2.5">
                   Đơn hàng của bạn ({cart.reduce((s, i) => s + i.quantity, 0)} sản phẩm)
                 </h2>
 
@@ -806,7 +806,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       <img
                         src={item.image_src || FALLBACK_PRODUCT_IMAGE}
                         alt={formatProductTitle(item.title)}
-                        className="w-12 h-12 object-contain bg-white border border-[#E5E0D5] p-0.5 shrink-0"
+                        className="w-12 h-12 object-contain bg-white border border-[var(--border-subtle)] p-0.5 shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-bold text-[#22252A] truncate">
@@ -816,7 +816,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                           SL: {item.quantity} × {formatVND(item.price)}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#1E4D3B] tabular-nums">
+                      <span className="text-xs font-bold text-[var(--color-primary)] tabular-nums">
                         {formatVND(item.price * item.quantity)}
                       </span>
                     </div>
@@ -824,10 +824,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
 
                 {/* Coupon Box */}
-                <div className="pt-3 border-t border-[#E5E0D5] space-y-2">
+                <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
                   <label
                     htmlFor="promo-code-input"
-                    className="block text-xs font-bold text-[#1E4D3B]"
+                    className="block text-xs font-bold text-[var(--color-primary)]"
                   >
                     Mã ưu đãi / Khuyến mãi
                   </label>
@@ -838,12 +838,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       value={promoCodeInput}
                       onChange={(e) => setPromoCodeInput(e.target.value)}
                       placeholder="Nhập mã (VD: ANLANH30K)"
-                      className="flex-1 h-9 px-3 text-xs bg-white border border-[#DFD8CA] uppercase focus:outline-none focus:border-[#1E4D3B]"
+                      className="flex-1 h-9 px-3 text-xs bg-white border border-[var(--border-subtle)] uppercase focus:outline-none focus:border-[var(--color-primary)]"
                     />
                     <button
                       type="button"
                       onClick={() => handleApplyPromoCode()}
-                      className="h-9 px-4 bg-[#1E4D3B] hover:bg-[#15382B] text-white text-xs font-bold uppercase cursor-pointer whitespace-nowrap"
+                      className="h-9 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase cursor-pointer whitespace-nowrap"
                     >
                       Áp dụng
                     </button>
@@ -857,7 +857,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                           key={p.id}
                           type="button"
                           onClick={() => handleApplyPromoCode(p.code!)}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-white border border-dashed border-[#1E4D3B] text-[#1E4D3B] hover:bg-[#1E4D3B] hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-white border border-dashed border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors cursor-pointer"
                         >
                           <Tag className="w-3 h-3" />
                           <span>{p.code}</span>
@@ -866,13 +866,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </div>
 
                   {promoFeedback && (
-                    <p className="text-xs font-bold text-[#1E4D3B]">{promoFeedback}</p>
+                    <p className="text-xs font-bold text-[var(--color-primary)]">{promoFeedback}</p>
                   )}
-                  {promoError && <p className="text-xs font-bold text-[#C85A32]">{promoError}</p>}
+                  {promoError && <p className="text-xs font-bold text-[var(--color-accent)]">{promoError}</p>}
                 </div>
 
                 {/* Price Breakdown */}
-                <div className="pt-3 border-t border-[#E5E0D5] space-y-2 text-sm tabular-nums">
+                <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2 text-sm tabular-nums">
                   <div className="flex justify-between">
                     <span className="text-[#5C646D]">Tạm tính:</span>
                     <span className="font-semibold text-[#22252A]">
@@ -883,23 +883,23 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <span className="text-[#5C646D]">
                       Phí vận chuyển ({activeProvince.name}):
                     </span>
-                    <span className="font-semibold text-[#1E4D3B]">
+                    <span className="font-semibold text-[var(--color-primary)]">
                       {calcTotals.shippingFee === 0
                         ? 'Miễn phí (0₫)'
                         : formatVND(calcTotals.shippingFee)}
                     </span>
                   </div>
                   {calcTotals.discountAmount > 0 && (
-                    <div className="flex justify-between text-[#1E4D3B]">
+                    <div className="flex justify-between text-[var(--color-primary)]">
                       <span>Giảm giá khuyến mãi:</span>
                       <span className="font-bold">-{formatVND(calcTotals.discountAmount)}</span>
                     </div>
                   )}
-                  <div className="pt-2 border-t border-[#E5E0D5] flex justify-between items-baseline">
-                    <span className="text-base font-bold text-[#1E4D3B]">Tổng cộng:</span>
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-baseline">
+                    <span className="text-base font-bold text-[var(--color-primary)]">Tổng cộng:</span>
                     <span
                       data-testid="checkout-total-price"
-                      className="text-xl font-bold text-[#C85A32]"
+                      className="text-xl font-bold text-[var(--color-accent)]"
                     >
                       {formatVND(calcTotals.totalPrice)}
                     </span>
@@ -909,7 +909,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3.5 bg-[#C85A32] hover:bg-[#A94724] text-white text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="w-full py-3.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   {submitting ? 'Đang xử lý đơn hàng...' : 'Hoàn tất đặt hàng'}
                 </button>

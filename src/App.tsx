@@ -39,6 +39,9 @@ import { BRAND_IMAGES } from './data/upgradeContent';
 import { HaravanApi } from './services/api';
 import { Header } from './components/Header';
 import { Footer, FloatingWidgets, PromoWarningModal } from './components/Footer';
+import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
+import { MobileBottomBar } from './components/MobileBottomBar';
+import { THEME_BY_ID } from './data/themes';
 import { HomePage } from './pages/HomePage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -69,6 +72,7 @@ function getInitialRoute(): string {
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<string>(getInitialRoute);
+  const dynamicTheme = useDynamicTheme();
 
   const [settings, setSettings] = useState<StoreSettings>(INITIAL_HOMEPAGE_HYDRATED.settings);
   const [collections, setCollections] = useState<Collection[]>(
@@ -271,8 +275,14 @@ export default function App() {
   const [pathname, queryString] = currentRoute.split('?');
   const searchParams = useMemo(() => new URLSearchParams(queryString || ''), [queryString]);
   const isAdminRoute = pathname.startsWith('/admin');
+  const isThemeSchedulerRoute = pathname === '/admin/theme-scheduler';
+  const isPdpRoute = pathname.startsWith('/products/');
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cart]
+  );
+  const totalCartCount = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
     [cart]
   );
 
@@ -375,6 +385,9 @@ export default function App() {
         <AdminPage
           adminToken={adminToken}
           adminUser={adminUser}
+          initialTab={isThemeSchedulerRoute ? 'themes' : undefined}
+          activePreviewTheme={dynamicTheme.adminPreviewTheme}
+          onPreviewTheme={dynamicTheme.setAdminPreviewTheme}
           onSetAdminSession={(token, user) => {
             setAdminToken(token);
             setAdminUser(user);
@@ -487,7 +500,35 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#22252A]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-main)] pt-themed">
+      {/* Live Admin Theme Preview Banner when inspecting Storefront */}
+      {!isAdminRoute && dynamicTheme.adminPreviewTheme && (
+        <div className="w-full bg-[#111827] text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-50">
+          <span>
+            Chế độ xem trước Admin:{' '}
+            <strong className="text-[#FDE68A]">
+              {THEME_BY_ID.get(dynamicTheme.adminPreviewTheme)?.name}
+            </strong>
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/theme-scheduler')}
+              className="px-2.5 py-1 bg-[#00A63F] text-white font-bold cursor-pointer"
+            >
+              Quay lại Lập Lịch Giao Diện
+            </button>
+            <button
+              type="button"
+              onClick={() => dynamicTheme.setAdminPreviewTheme(null)}
+              className="px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white font-semibold cursor-pointer"
+            >
+              Tắt xem trước
+            </button>
+          </div>
+        </div>
+      )}
+
       {!isAdminRoute && (
         <Header
           settings={settings}
@@ -496,6 +537,15 @@ export default function App() {
           cart={cart}
           customer={customer}
           currentPath={pathname}
+          themeBadge={
+            <ThemeBadgePicker
+              effectiveThemeId={dynamicTheme.effectiveThemeId}
+              allowUserOverride={dynamicTheme.serverState.allow_user_override}
+              userOverride={dynamicTheme.userOverride}
+              onSelectOverride={dynamicTheme.setUserOverride}
+              variant="topbar"
+            />
+          }
           onNavigate={navigate}
           onRemoveCartItem={handleRemoveCartItem}
           onUpdateCartQty={handleUpdateCartQty}
@@ -510,12 +560,12 @@ export default function App() {
         />
       )}
 
-      {/* Cart Feedback Toast — Relocated to bottom-left so it NEVER covers Header Account/Cart */}
+      {/* Cart Feedback Toast — Relocated to bottom-left above mobile nav so it never covers controls */}
       {cartToast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-4 z-50 max-w-[340px] bg-[#1E4D3B] text-white text-xs font-medium px-4 py-3 shadow-xl border border-white/15 flex items-center gap-3"
+          className="fixed bottom-20 sm:bottom-6 left-4 z-50 max-w-[340px] bg-[var(--color-primary)] text-white text-xs font-medium px-4 py-3 shadow-xl border border-white/15 flex items-center gap-3"
         >
           <span className="flex-1 leading-snug">{cartToast}</span>
           <button
@@ -539,9 +589,26 @@ export default function App() {
             settings={settings}
             pages={pages}
             collections={collections}
+            themeBadge={
+              <ThemeBadgePicker
+                effectiveThemeId={dynamicTheme.effectiveThemeId}
+                allowUserOverride={dynamicTheme.serverState.allow_user_override}
+                userOverride={dynamicTheme.userOverride}
+                onSelectOverride={dynamicTheme.setUserOverride}
+                variant="footer"
+              />
+            }
             onNavigate={navigate}
           />
           <FloatingWidgets settings={settings} />
+          <MobileBottomBar
+            currentPath={pathname}
+            cartCount={totalCartCount}
+            collections={collections}
+            settings={settings}
+            hidden={isPdpRoute}
+            onNavigate={navigate}
+          />
         </>
       )}
 
