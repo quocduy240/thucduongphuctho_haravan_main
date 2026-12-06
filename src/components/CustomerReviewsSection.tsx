@@ -19,8 +19,10 @@ import {
   ArrowUpDown,
   Calendar,
   Plus,
+  Shuffle,
+  Sparkles,
 } from 'lucide-react';
-import type { Product } from '../types/haravan';
+import type { CartItem, Product } from '../types/haravan';
 import {
   CUSTOMER_REVIEWS_200,
   REVIEW_CATEGORIES,
@@ -32,13 +34,29 @@ import {
   type CustomerReviewCategory,
   type CustomerReviewRecord,
 } from '../data/customerReviews200';
+import {
+  BEHAVIOR_UPDATED_EVENT,
+  clearPersonalizationProfile,
+  getOrInitReviewSession,
+  loadUserBehavior,
+  rankPersonalizedReviews,
+  recordShownTopReviews,
+  rotateReviewSessionSeed,
+  trackProductInteraction,
+  trackReviewCategoryInteraction,
+  type PersonalizedReviewItem,
+  type UserBehaviorProfile,
+} from '../utils/reviewPersonalization';
 
 const CUSTOM_REVIEWS_STORAGE_KEY = 'pt_custom_reviews_v1';
 const FEATURED_COUNTRIES = new Set(['Việt Nam', 'Thụy Sĩ', 'Đức', 'Úc', 'Pháp']);
 const REVIEW_YEARS = ['2026', '2025', '2024', '2023', '2022'] as const;
 
+type ReviewSortMode = 'recommended' | 'newest' | 'oldest';
+
 interface CustomerReviewsSectionProps {
   allProducts: Product[];
+  cartItems: CartItem[];
   onNavigate: (path: string) => void;
 }
 
@@ -128,11 +146,36 @@ function loadSavedCustomReviews(): CustomerReviewRecord[] {
 
 export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
   allProducts,
+  cartItems,
   onNavigate,
 }) => {
   const [customReviews, setCustomReviews] = useState<CustomerReviewRecord[]>(() =>
     loadSavedCustomReviews()
   );
+
+  // Per-visit non-repeating shuffle state (captured once per mount / manual rotate so current cards stay stable while reading)
+  const [shuffleSession, setShuffleSession] = useState<{
+    seed: number;
+    seenSnapshot: number[];
+  }>(() => {
+    const init = getOrInitReviewSession();
+    return { seed: init.sessionSeed, seenSnapshot: init.recentTopIds };
+  });
+
+  // Live behavioral profile synchronized with storefront interactions
+  const [behaviorProfile, setBehaviorProfile] = useState<UserBehaviorProfile>(() =>
+    loadUserBehavior()
+  );
+
+  useEffect(() => {
+    const syncBehavior = () => setBehaviorProfile(loadUserBehavior());
+    window.addEventListener(BEHAVIOR_UPDATED_EVENT, syncBehavior);
+    window.addEventListener('storage', syncBehavior);
+    return () => {
+      window.removeEventListener(BEHAVIOR_UPDATED_EVENT, syncBehavior);
+      window.removeEventListener('storage', syncBehavior);
+    };
+  }, []);
 
   // Compact Filters, Timeline Sort & Expandable Cards
   const [activeCategory, setActiveCategory] = useState<'all' | CustomerReviewCategory>('all');
@@ -140,7 +183,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [countryFilter, setCountryFilter] = useState<string>('all');
   const [productFilter, setProductFilter] = useState<string>('all');
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [sortMode, setSortMode] = useState<ReviewSortMode>('recommended');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [pageSize, setPageSize] = useState<number>(6);
@@ -161,6 +204,11 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
 
   const allReviews = useMemo(
     () => [...customReviews, ...CUSTOMER_REVIEWS_200],
+    [customReviews]
+  );
+
+  const customReviewIds = useMemo(
+    () => new Set(customReviews.map((r) => r.id)),
     [customReviews]
   );
 
@@ -192,11 +240,11 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
     };
   }, [allReviews]);
 
-  const filteredReviews = useMemo(() => {
+  const filteredRaw = useMemo(() => {
     const normalizedQuery = normalizeSearchText(searchQuery);
     const normalizedProductFilter = normalizeSearchText(productFilter);
 
-    const matched = allReviews.filter((review) => {
+    return allReviews.filter((review) => {
       if (activeCategory !== 'all' && review.category !== activeCategory) return false;
       if (yearFilter !== 'all' && !review.date.startsWith(yearFilter)) return false;
 
@@ -223,22 +271,130 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
 
       return true;
     });
+  }, [allReviews, activeCategory, yearFilter, countryFilter, productFilter, searchQuery]);
 
-    return matched.sort((a, b) =>
-      sortOrder === 'newest'
+  // Apply Personalized Non-Repeating Shuffle OR Chronological Sort
+  const rankedResult = useMemo(() => {
+    const userSubmitted = filteredRaw.filter((r) => customReviewIds.has(r.id));
+    const catalogReviews = filteredRaw.filter((r) => !customReviewIds.has(r.id));
+
+    const pinnedCustom: PersonalizedReviewItem[] = userSubmitted.map((review) => ({
+      review,
+      matchReason: 'Cảm nhận bạn vừa gửi',
+      affinityScore: 100,
+    }));
+
+    if (sortMode === 'recommended') {
+      const applyDiversityComposition =
+        activeCategory === 'all' &&
+        yearFilter === 'all' &&
+        countryFilter === 'all' &&
+        productFilter === 'all' &&
+        searchQuery.trim().length === 0;
+
+      const ranked = rankPersonalizedReviews({
+        reviews: catalogReviews,
+        allProducts,
+        cartItems,
+        behavior: behaviorProfile,
+        sessionSeed: shuffleSession.seed,
+        recentTopIds: shuffleSession.seenSnapshot,
+        applyDiversityComposition,
+      });
+
+      return {
+        items: [...pinnedCustom, ...ranked.items],
+        summary: ranked.summary,
+      };
+    }
+
+    const sortedChrono = [...catalogReviews].sort((a, b) =>
+      sortMode === 'newest'
         ? b.date.localeCompare(a.date) || b.id - a.id
         : a.date.localeCompare(b.date) || a.id - b.id
     );
-  }, [allReviews, activeCategory, yearFilter, countryFilter, productFilter, searchQuery, sortOrder]);
 
-  const totalFiltered = filteredReviews.length;
+    return {
+      items: [
+        ...pinnedCustom,
+        ...sortedChrono.map((review) => ({
+          review,
+          matchReason: null,
+          affinityScore: 0,
+        })),
+      ],
+      summary: {
+        hasSignals: false,
+        headline: null,
+        visitCount: 1,
+      },
+    };
+  }, [
+    filteredRaw,
+    customReviewIds,
+    sortMode,
+    activeCategory,
+    yearFilter,
+    countryFilter,
+    productFilter,
+    searchQuery,
+    allProducts,
+    cartItems,
+    behaviorProfile,
+    shuffleSession,
+  ]);
+
+  const totalFiltered = rankedResult.items.length;
   const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
   const safePage = Math.min(currentPage, totalPages);
 
-  const visibleReviews = useMemo(() => {
+  const visibleItems = useMemo(() => {
     const start = (safePage - 1) * pageSize;
-    return filteredReviews.slice(start, start + pageSize);
-  }, [filteredReviews, safePage, pageSize]);
+    return rankedResult.items.slice(start, start + pageSize);
+  }, [rankedResult.items, safePage, pageSize]);
+
+  // Persist currently shown Page-1 IDs to localStorage so the NEXT refresh/visit guarantees fresh unseen stories
+  const visibleTopKey = useMemo(
+    () =>
+      visibleItems
+        .slice(0, 6)
+        .map((i) => i.review.id)
+        .join(','),
+    [visibleItems]
+  );
+
+  useEffect(() => {
+    if (sortMode !== 'recommended' || safePage !== 1 || searchQuery.trim().length > 0) return;
+    const ids = visibleItems
+      .slice(0, 6)
+      .map((i) => i.review.id)
+      .filter((id) => !customReviewIds.has(id));
+    if (ids.length > 0) {
+      recordShownTopReviews(ids);
+    }
+  }, [visibleTopKey, sortMode, safePage, searchQuery, visibleItems, customReviewIds]);
+
+  const handleManualShuffle = useCallback(() => {
+    const shownIds = visibleItems
+      .slice(0, 6)
+      .map((i) => i.review.id)
+      .filter((id) => !customReviewIds.has(id));
+    const nextSeed = rotateReviewSessionSeed(shownIds);
+    const updatedSession = getOrInitReviewSession();
+    setShuffleSession({
+      seed: nextSeed,
+      seenSnapshot: updatedSession.recentTopIds,
+    });
+    setSortMode('recommended');
+    setCurrentPage(1);
+  }, [visibleItems, customReviewIds]);
+
+  const cycleSortMode = useCallback(() => {
+    setSortMode((prev) =>
+      prev === 'recommended' ? 'newest' : prev === 'newest' ? 'oldest' : 'recommended'
+    );
+    setCurrentPage(1);
+  }, []);
 
   const advancedFilterCount =
     (yearFilter !== 'all' ? 1 : 0) +
@@ -257,8 +413,16 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
     setCurrentPage(1);
   }, []);
 
-  const toggleExpand = (id: number) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleExpand = (review: CustomerReviewRecord) => {
+    const nextOpen = !expandedIds[review.id];
+    setExpandedIds((prev) => ({ ...prev, [review.id]: nextOpen }));
+    if (nextOpen) {
+      trackReviewCategoryInteraction(review.category, 1.5);
+      const links = resolveReviewProductLinks(review.product, allProducts);
+      if (links[0]?.handle) {
+        trackProductInteraction(links[0].handle, 2, links[0].label);
+      }
+    }
   };
 
   useEffect(() => {
@@ -332,7 +496,6 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
     setCountryFilter('all');
     setProductFilter('all');
     setSearchQuery('');
-    setSortOrder('newest');
     setCurrentPage(1);
     setSubmitBanner(
       `Cảm ơn ${cleanName} đã gửi cảm nhận đến Thực Dưỡng Hiện Đại Phúc Thọ! Đánh giá của quý khách đã được hiển thị đầu danh sách.`
@@ -357,6 +520,9 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
 
   const startIndex = totalFiltered === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const endIndex = Math.min(safePage * pageSize, totalFiltered);
+
+  const sortLabel =
+    sortMode === 'recommended' ? 'Gợi ý cho bạn' : sortMode === 'newest' ? 'Mới nhất' : 'Từ 2022';
 
   return (
     <section
@@ -420,7 +586,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
         </div>
       </div>
 
-      {/* Slim Single-Line Trust Ribbon (Replaces 4 Heavy Cards) */}
+      {/* Slim Single-Line Trust Ribbon */}
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 py-2.5 px-3.5 bg-[#FAF7F2] border-x border-b border-[#EAE3D2] text-[11.5px] text-[#4C473E] mb-4">
         <span className="inline-flex items-center gap-1.5">
           <Globe2 className="w-3.5 h-3.5 text-[#2D4A3E] shrink-0" />
@@ -466,8 +632,8 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
         </div>
       )}
 
-      {/* Compact Single-Row Filter & Timeline Bar */}
-      <div className="space-y-2.5 mb-5">
+      {/* Compact Single-Row Filter, Personalization & Shuffle Bar */}
+      <div className="space-y-2.5 mb-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           {/* Category Pills */}
           <div
@@ -503,6 +669,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                   onClick={() => {
                     setActiveCategory(category);
                     setCurrentPage(1);
+                    trackReviewCategoryInteraction(category, 2.5);
                   }}
                   className={`shrink-0 px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
                     active
@@ -517,9 +684,9 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
             })}
           </div>
 
-          {/* Right Compact Controls: Search + Sort + Collapsible Advanced Filter Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex-1 sm:w-56">
+          {/* Right Compact Controls: Search + Shuffle + Sort + Advanced Filter Drawer */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="relative flex-1 sm:w-48">
               <Search className="w-3.5 h-3.5 text-[#7D766A] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -528,7 +695,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Tìm tên, sản phẩm, bệnh lý..."
+                placeholder="Tìm sản phẩm, bệnh lý..."
                 aria-label="Tìm kiếm cảm nhận khách hàng"
                 className="w-full h-8 pl-8 pr-7 text-xs bg-white border border-[#DDD5C4] text-[#2C2A26] placeholder:text-[#8B8477] focus:outline-none focus:border-[#2D4A3E]"
               />
@@ -549,17 +716,22 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
 
             <button
               type="button"
-              onClick={() => {
-                setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'));
-                setCurrentPage(1);
-              }}
-              title="Đổi thứ tự thời gian"
+              onClick={handleManualShuffle}
+              title="Xem lượt cảm nhận mới không trùng lặp"
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium bg-[#FAF7F2] hover:bg-[#EFE8D8] border border-[#DDD5C4] text-[#2D4A3E] shrink-0 transition-colors cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5 text-[#B8863B]" />
+              <span className="hidden sm:inline">Đổi gợi ý</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={cycleSortMode}
+              title="Đổi chế độ sắp xếp"
               className="h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium bg-white border border-[#DDD5C4] text-[#3B3832] hover:border-[#2D4A3E]/50 shrink-0 cursor-pointer"
             >
               <ArrowUpDown className="w-3.5 h-3.5 text-[#B8863B]" />
-              <span className="hidden sm:inline">
-                {sortOrder === 'newest' ? 'Mới nhất' : 'Từ 2022'}
-              </span>
+              <span className="hidden md:inline">{sortLabel}</span>
             </button>
 
             <button
@@ -575,13 +747,33 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Lọc</span>
               {advancedFilterCount > 0 && (
-                <span className="px-1.5 py-0.2 bg-[#2D4A3E] text-white text-[10px] font-bold">
+                <span className="px-1.5 bg-[#2D4A3E] text-white text-[10px] font-bold">
                   {advancedFilterCount}
                 </span>
               )}
             </button>
           </div>
         </div>
+
+        {/* Subtle Contextual Personalization Ribbon (only appears when visitor has interacted with products/goals/articles) */}
+        {sortMode === 'recommended' && rankedResult.summary.hasSignals && rankedResult.summary.headline && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#F7F3EA] border border-[#EAE1CE] text-[11.5px] text-[#3D4B41]">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-[#B8863B] shrink-0" />
+              <span>{rankedResult.summary.headline}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                clearPersonalizationProfile();
+                handleManualShuffle();
+              }}
+              className="text-[11px] font-semibold text-[#7A7468] hover:text-[#2D4A3E] underline underline-offset-2 cursor-pointer"
+            >
+              Xem ngẫu nhiên toàn bộ
+            </button>
+          </div>
+        )}
 
         {/* Collapsible Secondary Filter Drawer (Year Timeline, Country, Product) */}
         {showAdvancedFilters && (
@@ -660,7 +852,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
       </div>
 
       {/* Compact Editorial Review Cards Grid */}
-      {visibleReviews.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <div className="bg-[#FAF7F2] border border-[#E5DEC9] py-8 px-5 text-center space-y-2.5">
           <p className="font-serif-display text-base font-bold text-[#2D4A3E]">
             Chưa có cảm nhận khớp với bộ lọc hiện tại
@@ -676,7 +868,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visibleReviews.map((review) => {
+          {visibleItems.map(({ review, matchReason }) => {
             const catMeta = getCategoryMeta(review.category);
             const storeReply = getStoreReplyForReview(review);
             const productLinks = resolveReviewProductLinks(review.product, allProducts);
@@ -721,9 +913,9 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                     </time>
                   </div>
 
-                  {/* Slim Rating + Verified + Category Strip */}
+                  {/* Slim Rating + Verified + Relevance or Category Strip */}
                   <div className="flex items-center justify-between gap-2 text-[11px] pb-2 border-b border-[#F2ECE0]">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <div
                         className="flex items-center gap-0.5 text-[#D9822B]"
                         aria-label={`${review.rating} trên 5 sao`}
@@ -745,9 +937,15 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                       )}
                     </div>
 
-                    <span className={`font-semibold truncate ${catMeta.accentText}`}>
-                      {catMeta.shortLabel}
-                    </span>
+                    {matchReason ? (
+                      <span className="font-semibold text-[#9A6B21] truncate text-right">
+                        {matchReason}
+                      </span>
+                    ) : (
+                      <span className={`font-semibold truncate ${catMeta.accentText}`}>
+                        {catMeta.shortLabel}
+                      </span>
+                    )}
                   </div>
 
                   {/* Clamped / Expandable Review Text */}
@@ -762,7 +960,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                     {isLongComment && (
                       <button
                         type="button"
-                        onClick={() => toggleExpand(review.id)}
+                        onClick={() => toggleExpand(review)}
                         className="mt-1 text-[11px] font-semibold text-[#B8863B] hover:text-[#2D4A3E] transition-colors cursor-pointer"
                       >
                         {isExpanded ? 'Thu gọn' : 'Đọc tiếp'}
@@ -796,6 +994,9 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                       href={item.href}
                       onClick={(e) => {
                         e.preventDefault();
+                        if (item.handle) {
+                          trackProductInteraction(item.handle, 4, item.label);
+                        }
                         onNavigate(item.href);
                       }}
                       className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#2D4A3E] bg-[#FAF7F2] hover:bg-[#2D4A3E] hover:text-white border border-[#E5DEC9] px-2 py-0.5 transition-colors max-w-full"

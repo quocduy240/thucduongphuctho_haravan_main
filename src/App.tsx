@@ -36,6 +36,10 @@ import type {
 } from './types/haravan';
 import { formatProductTitle } from './utils/commerceRules';
 import { updatePageSeo } from './utils/seo';
+import {
+  trackProductInteraction,
+  trackRouteInteraction,
+} from './utils/reviewPersonalization';
 import { BRAND_IMAGES } from './data/upgradeContent';
 import { HaravanApi } from './services/api';
 import { Header } from './components/Header';
@@ -217,6 +221,8 @@ export default function App() {
         return updated;
       });
 
+      trackProductInteraction(product.handle, 8, product.title);
+
       if (!silentToast) {
         showToast(`Đã thêm "${formatProductTitle(product.title)}" vào giỏ hàng`);
       }
@@ -376,6 +382,12 @@ export default function App() {
       active = false;
     };
   }, [reorderQueryParam, showToast]);
+
+  // Behavioral signal tracking for personalized customer reviews (100% client-side, deterministic)
+  useEffect(() => {
+    if (isAdminRoute) return;
+    trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLES_20);
+  }, [pathname, searchParams, isAdminRoute, allProducts]);
 
   // Dynamic SEO & Schema.org JSON-LD updater on route changes
   useEffect(() => {
@@ -619,6 +631,7 @@ export default function App() {
         newProducts={newProducts}
         bestSellingProducts={bestSellingProducts}
         articles={articles}
+        cart={cart}
         onNavigate={navigate}
         onRequestAddToCart={handleRequestAddToCart}
         onBatchAddToCart={handleBatchAddToCart}

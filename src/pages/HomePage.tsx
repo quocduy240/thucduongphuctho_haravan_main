@@ -18,7 +18,7 @@ import {
   Phone,
   ShoppingCart,
 } from 'lucide-react';
-import type { StoreSettings, Collection, Product, Article } from '../types/haravan';
+import type { StoreSettings, Collection, Product, Article, CartItem } from '../types/haravan';
 import { resolveProductImageSrc } from '../data/catalog';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
@@ -41,6 +41,7 @@ interface HomePageProps {
   newProducts: Product[];
   bestSellingProducts: Product[];
   articles: Article[];
+  cart: CartItem[];
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
@@ -51,6 +52,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   allProducts,
   newProducts,
   bestSellingProducts,
+  cart,
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
@@ -603,7 +605,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 8: Social Proof — 200 Verified Customer Reviews Module */}
-      <CustomerReviewsSection allProducts={allProducts} onNavigate={onNavigate} />
+      <CustomerReviewsSection
+        allProducts={allProducts}
+        cartItems={cart}
+        onNavigate={onNavigate}
+      />
 
       {/* Khối 9: Cẩm Nang Thực Dưỡng — 3 Shoppable Articles */}
       <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
