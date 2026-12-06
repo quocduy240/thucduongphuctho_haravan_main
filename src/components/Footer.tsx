@@ -63,10 +63,10 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-5 space-y-1">
             <h3 className="font-serif-display text-lg md:text-xl font-bold text-[var(--color-primary)]">
-              Nhận thực đơn thực dưỡng 7 ngày miễn phí qua Email
+              Tặng thực đơn thực dưỡng 7 ngày
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              Kèm hướng dẫn nấu gạo lứt mềm dẻo và cẩm nang kết hợp gia vị tự nhiên từ Phúc Thọ.
+              Kèm bí quyết nấu gạo lứt mềm dẻo và phối gia vị lành gửi qua email.
             </p>
           </div>
 

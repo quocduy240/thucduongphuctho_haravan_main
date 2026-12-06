@@ -643,6 +643,7 @@ export default function App() {
           initialVideoId={vParam}
           initialStartSeconds={tParam}
           allProducts={allProducts}
+          cartSubtotal={cartSubtotal}
           onNavigate={navigate}
           onRequestAddToCart={handleRequestAddToCart}
           onBatchAddToCart={handleBatchAddToCart}
