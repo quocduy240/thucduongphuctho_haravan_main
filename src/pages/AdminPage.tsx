@@ -39,6 +39,8 @@ import { HaravanApi } from '../services/api';
 import {
   signInSuperAdminWithGoogle,
   logoutGoogleAccount,
+  preloadGoogleIdentityScript,
+  GoogleUnauthorizedDomainError,
 } from '../services/googleAuth';
 import { AdminThemeScheduler } from '../components/AdminThemeScheduler';
 import type { ThemeId } from '../data/themes';
@@ -80,10 +82,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [unauthorizedHost, setUnauthorizedHost] = useState<{
+    hostname: string;
+    origin: string;
+    projectId: string;
+  } | null>(null);
+  const [copiedHost, setCopiedHost] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTabKey>(initialTab || 'products');
+
+  useEffect(() => {
+    if (!adminToken || !adminUser) {
+      preloadGoogleIdentityScript().catch(() => {});
+    }
+  }, [adminToken, adminUser]);
 
   useEffect(() => {
     if (initialTab) {
@@ -196,6 +210,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleGoogleSuperAdminLogin = async () => {
     setAuthError(null);
+    setUnauthorizedHost(null);
+    setCopiedHost(false);
     setGoogleLoading(true);
     try {
       const { accessToken, idToken } = await signInSuperAdminWithGoogle();
@@ -204,6 +220,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       onSetAdminSession(res.token, res.admin);
     } catch (err) {
       await logoutGoogleAccount();
+      if (err instanceof GoogleUnauthorizedDomainError) {
+        setUnauthorizedHost({
+          hostname: err.hostname,
+          origin: err.origin,
+          projectId: err.projectId,
+        });
+      }
       setAuthError(
         err instanceof Error
           ? err.message
@@ -405,8 +428,35 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </p>
 
           {authError && (
-            <div className="p-3 bg-[#F94C43]/10 border border-[#F94C43] text-[#F94C43] text-xs font-bold">
-              {authError}
+            <div className="p-3 bg-[#F94C43]/10 border border-[#F94C43] text-[#B91C1C] text-xs space-y-2">
+              <p className="font-bold">{authError}</p>
+              {unauthorizedHost && (
+                <div className="pt-2 border-t border-[#F94C43]/30 space-y-1.5 text-[11px] text-[#7F1D1D]">
+                  <p>
+                    1. Mở <strong>Firebase Console → Authentication → Settings → Authorized domains</strong> (dự án{' '}
+                    <code className="bg-white/80 px-1 py-0.5 font-mono">{unauthorizedHost.projectId}</code>) và thêm tên miền:
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 bg-white px-2 py-1 border border-[#F94C43]/40 font-mono text-[11px] truncate">
+                      {unauthorizedHost.hostname}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(unauthorizedHost.hostname).catch(() => {});
+                        setCopiedHost(true);
+                      }}
+                      className="px-2.5 py-1 bg-[#1E3A5F] text-white font-semibold hover:bg-[#162C47] shrink-0 cursor-pointer"
+                    >
+                      {copiedHost ? 'Đã chép' : 'Sao chép'}
+                    </button>
+                  </div>
+                  <p>
+                    2. Đồng thời thêm <code className="bg-white/80 px-1 py-0.5 font-mono">{unauthorizedHost.origin}</code> vào{' '}
+                    <strong>Authorized JavaScript origins</strong> của Google OAuth Client để đăng nhập Google trực tiếp.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
