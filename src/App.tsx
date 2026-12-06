@@ -588,7 +588,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-main)] pt-themed">
+    <div
+      className={`min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-main)] pt-themed ${
+        isAdminRoute ? '' : 'pt-bg-motif'
+      }`}
+    >
       {/* Live Admin Theme Preview Banner when inspecting Storefront */}
       {!isAdminRoute && dynamicTheme.adminPreviewTheme && (
         <div className="w-full bg-[#111827] text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-50">

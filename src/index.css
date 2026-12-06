@@ -20,6 +20,11 @@
     --hero-scrim-rgb: 21 81 54;
     --ambient-motif: radial-gradient(circle at 14% 20%, rgba(31, 110, 74, 0.055) 0%, transparent 45%),
       radial-gradient(circle at 86% 78%, rgba(200, 90, 50, 0.04) 0%, transparent 48%);
+    /* Core Brand Watermark & Editorial Seal Tokens */
+    --pt-bg: #FAF7F2;
+    --pt-sage: #2D4A3E;
+    --pt-ochre: #B8863B;
+    --pt-ink: #2C2A26;
   }
 
   /* Nhóm 1: Tứ Quý (Xuân – Hạ – Thu – Đông) */
@@ -265,6 +270,13 @@ section {
 /* Subtle 4%–6% ambient seasonal/elemental motif without heavy particle loops */
 .pt-ambient-motif {
   background-image: var(--ambient-motif);
+}
+
+/* Delicate 160x160 repeating rice-stalk yin-yang SVG motif (#2D4A3E, opacity 0.045) */
+.pt-bg-motif {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cg stroke='%232D4A3E' stroke-opacity='0.045' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='80' cy='80' r='34' stroke-dasharray='3 4'/%3E%3Cpath d='M80 46 A17 17 0 0 1 80 80 A17 17 0 0 0 80 114'/%3E%3Ccircle cx='80' cy='63' r='2.4'/%3E%3Ccircle cx='80' cy='97' r='2.4'/%3E%3Cpath d='M80 46 C73 35 66 26 56 20'/%3E%3Cpath d='M67 31 C65 26 69 22 72 25 C73 28 70 32 67 31 Z'/%3E%3Cpath d='M60 25 C55 24 53 19 57 17 C61 17 63 22 60 25 Z'/%3E%3Cpath d='M80 114 C87 125 94 134 104 140'/%3E%3Cpath d='M93 129 C95 134 91 138 88 135 C87 132 90 128 93 129 Z'/%3E%3Cpath d='M100 135 C105 136 107 141 103 143 C99 143 97 138 100 135 Z'/%3E%3Cpath d='M16 144 C26 130 34 122 44 118'/%3E%3Cpath d='M144 16 C134 30 126 38 116 42'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
 }
 
 /* Respect prefers-reduced-motion */

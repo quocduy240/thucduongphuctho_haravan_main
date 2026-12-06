@@ -19,8 +19,13 @@ import type {
   HealthArticleRecord,
 } from '../data/healthArticles20';
 import { resolveProductImageSrc } from '../data/catalog';
+import { enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { HaravanApi } from '../services/api';
+import {
+  PhucThoWatermarkSeal,
+  ProductAuthenticBadge,
+} from './PhucThoWatermarkSeal';
 
 // ============================================================================
 // 1. <ProductEmbedCard /> & <ProductEmbedGrid />
@@ -85,11 +90,19 @@ export const ProductEmbedCard: React.FC<ProductEmbedCardProps> = ({
             />
           </a>
           {customBadge && (
-            <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-[#2D5A27] text-white">
+            <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-[#2D5A27] text-white">
               <Award className="w-3 h-3 text-[#F5D98E]" />
               <span>{customBadge}</span>
             </span>
           )}
+          <ProductAuthenticBadge label="Chính hãng Phúc Thọ" />
+          <PhucThoWatermarkSeal
+            variant="seal"
+            position="bottom-right"
+            opacity={0.2}
+            tone="cream"
+            size={52}
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -128,6 +141,12 @@ export const ProductEmbedCard: React.FC<ProductEmbedCardProps> = ({
               </span>
             )}
           </div>
+          <p
+            title="Không chất bảo quản · Tư vấn Zalo 0767.518.592"
+            className="text-[10.5px] text-[#2D4A3E]/85 font-medium truncate leading-tight"
+          >
+            Không chất bảo quản · Tư vấn Zalo 0767.518.592
+          </p>
         </div>
       </div>
 
@@ -381,6 +400,211 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
 };
 
 // ============================================================================
+// 3b. <PhucThoPracticeBox /> — Mid-Article "Góc Thực Hành Phúc Thọ" Box
+// ============================================================================
+
+interface PhucThoPracticeBoxProps {
+  product: Product;
+  customBadge?: string;
+  onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onNavigate: (path: string) => void;
+}
+
+export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
+  product,
+  customBadge,
+  onAddToCart,
+  onNavigate,
+}) => {
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  const variant = product.variants[0];
+  const price = variant?.price || 0;
+  const inStock = (variant?.inventory_quantity ?? 1) > 0;
+  const cleanTitle = formatProductTitle(product.title);
+  const imgSrc = resolveProductImageSrc(product.images[0]);
+  const enriched = useMemo(() => enrichProductV2(product), [product]);
+  const firstStep = enriched.v2.prep_steps[0];
+  const shortGuide = firstStep
+    ? `${firstStep.title}: ${firstStep.detail}`
+    : `Chế biến nhanh trong khoảng ${enriched.v2.prep_minutes} phút, phù hợp áp dụng ngay vào thực đơn thực dưỡng hằng ngày.`;
+
+  const handleQuickAdd = async () => {
+    if (!inStock || adding) return;
+    setAdding(true);
+    try {
+      await HaravanApi.addToCartApi({
+        product_id: product.id,
+        variant_id: variant?.id,
+        handle: product.handle,
+        quantity: 1,
+      });
+    } finally {
+      onAddToCart(product, 1, variant?.id);
+      setAdding(false);
+      setAdded(true);
+      window.setTimeout(() => setAdded(false), 1800);
+    }
+  };
+
+  return (
+    <aside
+      aria-label="Góc Thực Hành Phúc Thọ"
+      className="my-7 bg-[#FAF7F2] border border-[#B8863B]/45 border-l-4 border-l-[#B8863B] p-4 sm:p-5 space-y-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2D4A3E] inline-flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[#B8863B]" />
+          <span>Góc Thực Hành Phúc Thọ</span>
+        </p>
+        {customBadge && (
+          <span className="text-[10.5px] font-semibold text-[#8F6322] bg-white border border-[#B8863B]/40 px-2 py-0.5">
+            {customBadge}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <a
+          href={`/products/${product.handle}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(`/products/${product.handle}`);
+          }}
+          className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-white border border-[#E5DEC9] overflow-hidden p-2 block"
+        >
+          <img
+            src={imgSrc}
+            alt={cleanTitle}
+            loading="lazy"
+            className="w-full h-full object-contain"
+          />
+          <PhucThoWatermarkSeal
+            variant="seal"
+            position="bottom-right"
+            opacity={0.2}
+            tone="cream"
+            size={34}
+            className="bottom-1 right-1"
+          />
+        </a>
+
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <a
+            href={`/products/${product.handle}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`/products/${product.handle}`);
+            }}
+            className="block font-editorial text-[15.5px] sm:text-[16.5px] font-bold text-[#2C2A26] hover:text-[#2D4A3E] leading-snug"
+          >
+            {cleanTitle}
+          </a>
+          <p className="text-[13.5px] text-[#4B5563] leading-relaxed line-clamp-2">
+            {shortGuide}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="space-y-0.5">
+              <span className="block text-base font-bold text-[#2D4A3E] tabular-nums">
+                {price > 0 ? formatVND(price) : 'Liên hệ'}
+              </span>
+              <span className="block text-[11px] text-[#2D4A3E]/80">
+                Không chất bảo quản · Tư vấn Zalo 0767.518.592
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={!inStock || adding}
+                onClick={handleQuickAdd}
+                className="min-h-[40px] px-3.5 bg-[#2D4A3E] hover:bg-[#1E362C] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {added ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F5D98E]" />
+                    <span>Đã thêm</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-3.5 h-3.5" />
+                    <span>{adding ? 'Đang thêm...' : 'Thêm vào giỏ'}</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={`/products/${product.handle}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/products/${product.handle}`);
+                }}
+                className="min-h-[40px] px-3 bg-white border border-[#2D4A3E]/30 hover:border-[#2D4A3E] text-[#2D4A3E] text-xs font-semibold inline-flex items-center transition-colors"
+              >
+                Chi tiết
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+// ============================================================================
+// 3c. <ArticleVerificationSeal /> — End-of-Article Brand Verification Stamp
+// ============================================================================
+
+export const ArticleVerificationSeal: React.FC = () => (
+  <section
+    aria-label="Xác thực nội dung Thực Dưỡng Hiện Đại Phúc Thọ"
+    className="my-8 bg-[#FAF7F2] border border-[#2D4A3E]/20 border-t-2 border-t-[#B8863B] p-5 sm:p-6"
+  >
+    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+      <PhucThoWatermarkSeal
+        variant="seal"
+        position="inline"
+        opacity={0.85}
+        tone="sage"
+        size={78}
+      />
+
+      <div className="flex-1 space-y-1.5 min-w-0">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8863B]">
+          Ăn Lành · Hưởng Phúc · Sống Thọ
+        </p>
+        <h3 className="font-editorial text-base sm:text-lg font-bold text-[#2D4A3E] leading-snug">
+          Xác thực nội dung · Thực Dưỡng Hiện Đại Phúc Thọ
+        </h3>
+        <p className="text-xs sm:text-[13px] text-[#2C2A26]/85 leading-relaxed">
+          GPKD <strong>089185004882</strong> · Zalo/Hotline{' '}
+          <a href="tel:0767518592" className="font-semibold text-[#2D4A3E] hover:underline">
+            0767.518.592
+          </a>{' '}
+          –{' '}
+          <a href="tel:0858816070" className="font-semibold text-[#2D4A3E] hover:underline">
+            0858.816.070
+          </a>
+        </p>
+        <p className="text-[11.5px] sm:text-xs text-[#52605A] leading-relaxed">
+          Ấp 1, Xã Bình Hưng, TP. Hồ Chí Minh · thucduonghiendaiphuctho@gmail.com
+        </p>
+      </div>
+
+      <a
+        href="https://zalo.me/0767518592"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 bg-[#2D4A3E] hover:bg-[#1E362C] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+      >
+        <MessageCircle className="w-4 h-4 text-[#F5D98E]" />
+        <span>Zalo 0767.518.592</span>
+      </a>
+    </div>
+  </section>
+);
+
+// ============================================================================
 // 4. Safe Deterministic Markdown + [[PRODUCT_EMBED:...]] Shortcode Parser
 //    Zero dangerouslySetInnerHTML!
 // ============================================================================
@@ -615,26 +839,68 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
     return parsed;
   }, [article.content_markdown]);
 
-  // Insert contextual 4:3 detail photography right before section-3 for editorial pacing
+  // Resolve 1 curated featured product for the mid-article "Góc Thực Hành Phúc Thọ" box
+  const practicePick = useMemo(() => {
+    const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
+    for (const link of article.product_links) {
+      const prod = byHandle.get(link.product_handle.toLowerCase());
+      if (prod) return { product: prod, badge: link.custom_badge };
+    }
+    for (const handle of article.combo_cta.product_handles) {
+      const prod = byHandle.get(handle.toLowerCase());
+      if (prod) return { product: prod, badge: 'Gợi ý thực hành' };
+    }
+    return allProducts[0] ? { product: allProducts[0], badge: 'Gợi ý thực hành' } : null;
+  }, [allProducts, article.product_links, article.combo_cta.product_handles]);
+
+  // Insert mid-article "Góc Thực Hành Phúc Thọ" before section-2 (or midpoint)
+  // and contextual 4:3 detail photography right before section-3 for editorial pacing
+  const hasSection2 = blocks.some((b) => b.type === 'h2' && b.id === 'section-2');
+  const fallbackPracticeIdx = Math.max(2, Math.floor(blocks.length * 0.4));
+  let practiceInserted = false;
   let detailInserted = false;
 
   return (
     <div className="space-y-5 text-[16px] sm:text-[17px] text-[#1F2937] leading-[1.78]">
       {blocks.map((block, idx) => {
+        const shouldRenderPracticeBefore =
+          !practiceInserted &&
+          Boolean(practicePick) &&
+          (hasSection2
+            ? block.type === 'h2' && block.id === 'section-2'
+            : idx === fallbackPracticeIdx);
+        if (shouldRenderPracticeBefore) practiceInserted = true;
+
         const shouldRenderDetailBefore =
           !detailInserted && block.type === 'h2' && block.id === 'section-3';
         if (shouldRenderDetailBefore) detailInserted = true;
 
         return (
           <React.Fragment key={idx}>
+            {shouldRenderPracticeBefore && practicePick && (
+              <PhucThoPracticeBox
+                product={practicePick.product}
+                customBadge={practicePick.badge}
+                onAddToCart={onAddToCart}
+                onNavigate={onNavigate}
+              />
+            )}
+
             {shouldRenderDetailBefore && article.infographic_url && (
               <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
-                <div className="aspect-[4/3] overflow-hidden bg-white">
+                <div className="relative aspect-[4/3] overflow-hidden bg-white">
                   <img
                     src={article.infographic_url}
                     alt={article.infographic_alt}
                     loading="lazy"
                     className="w-full h-full object-cover"
+                  />
+                  <PhucThoWatermarkSeal
+                    variant="seal"
+                    position="bottom-right"
+                    opacity={0.18}
+                    tone="cream"
+                    size={56}
                   />
                 </div>
                 <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">

@@ -7,6 +7,10 @@ import {
   formatProductTitle,
 } from '../utils/commerceRules';
 import { resolveProductImageSrc } from '../data/catalog';
+import {
+  PhucThoWatermarkSeal,
+  ProductAuthenticBadge,
+} from './PhucThoWatermarkSeal';
 
 interface ProductCardProps {
   product: Product;
@@ -37,6 +41,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     .map((s) => (s || '').trim())
     .filter((s) => s && s.toLowerCase() !== 'default title' && s.toLowerCase() !== 'td');
   const subtitleText = subtitleParts.slice(0, 2).join(' · ') || 'Thực dưỡng Phúc Thọ';
+  const isOrganicTitle = /hữu cơ|organic|tự nhiên/i.test(`${product.title} ${product.tags || ''}`);
+  const authenticBadgeLabel = isOrganicTitle ? '100% Thiên Nhiên' : 'Chính hãng Phúc Thọ';
 
   const handleQuickAddClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -77,14 +83,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Maximum 1 subtle tag — no badge spam */}
         {discountPercent > 0 ? (
-          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 bg-[var(--color-accent)] text-white text-[10.5px] sm:text-[11px] font-semibold tracking-wide tabular-nums">
+          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-accent)] text-white text-[10.5px] sm:text-[11px] font-semibold tracking-wide tabular-nums">
             -{discountPercent}%
           </span>
         ) : product.has_gift_promo === 1 ? (
-          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 bg-[var(--color-primary)] text-white text-[10.5px] sm:text-[11px] font-semibold">
+          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-primary)] text-white text-[10.5px] sm:text-[11px] font-semibold">
             Có quà tặng
           </span>
         ) : null}
+
+        {/* Top-right subtle brand/quality micro-badge */}
+        <ProductAuthenticBadge label={authenticBadgeLabel} />
+
+        {/* Bottom-right gentle circular watermark seal (opacity 0.20, non-interactive) */}
+        <PhucThoWatermarkSeal
+          variant="seal"
+          position="bottom-right"
+          opacity={0.2}
+          tone="cream"
+          size={54}
+        />
       </a>
 
       {/* Card Body */}
@@ -118,6 +136,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             )}
           </div>
+
+          <p
+            title="Không chất bảo quản · Tư vấn Zalo 0767.518.592"
+            className="text-[10.5px] sm:text-[11px] text-[#2D4A3E]/85 font-medium truncate leading-tight"
+          >
+            Không chất bảo quản · Tư vấn Zalo 0767.518.592
+          </p>
 
           <button
             type="button"

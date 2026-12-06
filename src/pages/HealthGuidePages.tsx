@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   BookOpen,
@@ -30,8 +30,10 @@ import {
   MarkdownArticleRenderer,
   MedicalDisclaimer,
   ConsultationCTA,
+  ArticleVerificationSeal,
   extractTocHeadings,
 } from '../components/HealthArticleComponents';
+import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
 
 const DISEASE_QUICK_CHIPS = [
   'Tiểu đường',
@@ -381,6 +383,32 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
     localArticle ? getRelatedHealthArticles(HEALTH_ARTICLES_20, localArticle, 3) : []
   );
   const [refsOpen, setRefsOpen] = useState(false);
+  const articleContentRef = useRef<HTMLElement | null>(null);
+
+  // Auto-append clean brand attribution when readers copy >= 40 chars from article content
+  useEffect(() => {
+    const handleCopy = (e: ClipboardEvent) => {
+      const container = articleContentRef.current;
+      const selection = window.getSelection();
+      if (!container || !selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      if (!container.contains(range.commonAncestorContainer)) return;
+
+      const selectedText = selection.toString();
+      if (selectedText.trim().length < 40) return;
+
+      if (e.clipboardData) {
+        e.preventDefault();
+        const attribution =
+          '\n— Nguồn: Thực Dưỡng Phúc Thọ (thucduongphuctho.net) · Zalo: 0767.518.592';
+        e.clipboardData.setData('text/plain', `${selectedText}${attribution}`);
+      }
+    };
+
+    document.addEventListener('copy', handleCopy);
+    return () => document.removeEventListener('copy', handleCopy);
+  }, []);
 
   useEffect(() => {
     setArticle(localArticle);
@@ -476,9 +504,22 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
       </div>
 
       {/* Main Optimal Reading Column (~740px / 72ch) */}
-      <article className="max-w-[780px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
+      <article
+        ref={articleContentRef}
+        className="relative max-w-[780px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 overflow-x-clip"
+      >
+        {/* Top-right subtle editorial rice-stalk yin-yang seal (opacity 0.06, non-interactive) */}
+        <PhucThoWatermarkSeal
+          variant="editorial"
+          position="top-right"
+          opacity={0.06}
+          tone="sage"
+          size={210}
+          className="top-3 -right-6 sm:right-0"
+        />
+
         {/* 2. Hero Section */}
-        <header className="space-y-4">
+        <header className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#2D5A27] text-white text-[11px] font-bold uppercase tracking-wider">
               <ShieldCheck className="w-3.5 h-3.5 text-[#F5D98E]" />
@@ -509,13 +550,21 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
             </span>
           </div>
 
-          {/* 16:9 Cover Image */}
+          {/* 16:9 Cover Image with gentle bottom-right seal */}
           <figure className="pt-1">
-            <div className="aspect-[16/9] overflow-hidden bg-[#F9F6F0] border border-[#E5DEC9]">
+            <div className="relative aspect-[16/9] overflow-hidden bg-[#F9F6F0] border border-[#E5DEC9]">
               <img
                 src={article.cover_image_url}
                 alt={article.cover_image_alt}
                 className="w-full h-full object-cover"
+              />
+              <PhucThoWatermarkSeal
+                variant="seal"
+                position="bottom-right"
+                opacity={0.18}
+                tone="cream"
+                size={66}
+                className="bottom-3 right-3"
               />
             </div>
             <figcaption className="text-xs text-[#6B7280] mt-2 text-center">
@@ -648,6 +697,9 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
             )}
           </section>
         )}
+
+        {/* 8b. End-of-Article Brand Verification Block */}
+        <ArticleVerificationSeal />
       </article>
 
       {/* 8b. Related Articles in Cluster */}

@@ -34,6 +34,10 @@ import {
 import { HaravanApi } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { RelatedArticlesForProduct } from '../components/HealthArticleComponents';
+import {
+  PhucThoWatermarkSeal,
+  ProductAuthenticBadge,
+} from '../components/PhucThoWatermarkSeal';
 
 interface ProductDetailPageProps {
   productHandle: string;
@@ -268,15 +272,31 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   className="w-full h-full object-contain p-4 sm:p-6"
                 />
                 {discountPct > 0 && (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-[var(--color-accent)] text-white text-xs font-bold tabular-nums">
+                  <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[var(--color-accent)] text-white text-xs font-bold tabular-nums">
                     -{discountPct}%
                   </span>
                 )}
+                <ProductAuthenticBadge
+                  label={
+                    /hữu cơ|organic|tự nhiên/i.test(`${product.title} ${product.tags || ''}`)
+                      ? '100% Thiên Nhiên'
+                      : 'Chính hãng Phúc Thọ'
+                  }
+                  className="top-3 right-3"
+                />
+                <PhucThoWatermarkSeal
+                  variant="seal"
+                  position="bottom-right"
+                  opacity={0.2}
+                  tone="cream"
+                  size={84}
+                  className="bottom-3 right-3"
+                />
                 <button
                   type="button"
                   onClick={() => setZoomOpen(true)}
                   aria-label="Phóng to ảnh sản phẩm"
-                  className="absolute bottom-3 right-3 w-9 h-9 bg-white/90 hover:bg-[var(--color-primary)] text-[var(--color-primary)] hover:text-white border border-[var(--border-subtle)] flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute bottom-3 left-3 z-10 w-9 h-9 bg-white/90 hover:bg-[var(--color-primary)] text-[var(--color-primary)] hover:text-white border border-[var(--border-subtle)] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
@@ -345,19 +365,33 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </span>
               </div>
 
-              {/* Price Block */}
-              <div className="py-4 px-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-wrap items-baseline gap-3 tabular-nums">
-                <span className="text-2xl sm:text-3xl font-bold text-[var(--color-accent)]">
-                  {formatVND(price)}
-                </span>
-                {compareAt && compareAt > price && (
-                  <span className="text-sm sm:text-base text-[var(--text-muted)] line-through">
-                    {formatVND(compareAt)}
+              {/* Price Block + 1-Line Brand Commitment */}
+              <div className="space-y-2">
+                <div className="py-4 px-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-wrap items-baseline gap-3 tabular-nums">
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--color-accent)]">
+                    {formatVND(price)}
                   </span>
-                )}
-                <span className="ml-auto text-xs font-semibold text-[var(--color-primary)]">
-                  Mã: {activeVariant?.sku} · Còn hàng
-                </span>
+                  {compareAt && compareAt > price && (
+                    <span className="text-sm sm:text-base text-[var(--text-muted)] line-through">
+                      {formatVND(compareAt)}
+                    </span>
+                  )}
+                  <span className="ml-auto text-xs font-semibold text-[var(--color-primary)]">
+                    Mã: {activeVariant?.sku} · Còn hàng
+                  </span>
+                </div>
+                <p className="text-xs sm:text-[13px] font-medium text-[#2D4A3E] flex items-center gap-1.5 flex-wrap">
+                  <span>Không chất bảo quản</span>
+                  <span aria-hidden="true" className="text-[#B8863B]">·</span>
+                  <a
+                    href="https://zalo.me/0767518592"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline underline-offset-2 font-semibold text-[#2D4A3E]"
+                  >
+                    Tư vấn Zalo 0767.518.592
+                  </a>
+                </p>
               </div>
 
               {/* Consistent Weight / Pack Variant Selector */}
@@ -847,11 +881,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             >
               <X className="w-5 h-5" />
             </button>
-            <img
-              src={mainImgSrc}
-              alt={cleanTitle}
-              className="w-full max-h-[75vh] object-contain"
-            />
+            <div className="relative overflow-hidden bg-white">
+              <img
+                src={mainImgSrc}
+                alt={cleanTitle}
+                className="w-full max-h-[75vh] object-contain"
+              />
+              <PhucThoWatermarkSeal
+                variant="seal"
+                position="bottom-right"
+                opacity={0.2}
+                tone="cream"
+                size={90}
+                className="bottom-3 right-3"
+              />
+            </div>
           </div>
         </div>
       )}
