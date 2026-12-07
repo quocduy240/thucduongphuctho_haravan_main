@@ -13,6 +13,7 @@ import {
 import type { Order, StoreSettings } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
 import { PhucThoApi } from '../../services/api';
+import { AdminShippingCodPanels } from './AdminShippingCodPanels';
 
 interface AdminOrdersTabProps {
   adminToken: string;
@@ -44,6 +45,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
   onReload,
   onNotify,
 }) => {
+  const [subTab, setSubTab] = useState<'orders' | 'shipments' | 'cod'>('orders');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -142,6 +144,54 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* Sub-tabs: Orders | Shipments | COD Reconciliation */}
+      <div className="bg-white border border-[#E5E2DC] p-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSubTab('orders')}
+          className={`px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'orders'
+              ? 'bg-[#2D4A3E] text-white'
+              : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+          }`}
+        >
+          Đơn hàng Web &amp; POS ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('shipments')}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'shipments'
+              ? 'bg-[#2D4A3E] text-white'
+              : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+          }`}
+        >
+          <Truck className="w-3.5 h-3.5" />
+          <span>Vận đơn (Shipments)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('cod')}
+          className={`px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            subTab === 'cod'
+              ? 'bg-[#2D4A3E] text-white'
+              : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+          }`}
+        >
+          Đối soát COD
+        </button>
+      </div>
+
+      {subTab !== 'orders' ? (
+        <AdminShippingCodPanels
+          adminToken={adminToken}
+          activePanel={subTab}
+          orders={orders}
+          onReloadOrders={onReload}
+          onNotify={onNotify}
+        />
+      ) : (
+        <>
       {/* Filters */}
       <div className="bg-white border border-[#E5E2DC] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
@@ -451,6 +501,8 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
           </tbody>
         </table>
       </div>
+        </>
+      )}
 
       {/* Printable A5 Delivery Slip Modal (uses window.print()) */}
       {printOrder && (

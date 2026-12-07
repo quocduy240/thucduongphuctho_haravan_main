@@ -19,6 +19,24 @@ import type {
   AdminAuditLog,
   SiteMediaRecord,
   AdminAnalyticsOverview,
+  BankConfig,
+  Warehouse,
+  InventoryBatch,
+  StockDocument,
+  StockDocumentItem,
+  StockDocumentType,
+  PosHeldCart,
+  PosCartItemPayload,
+  CustomerDebtEntry,
+  Shipment,
+  ShipmentCarrierCode,
+  ShipmentStatus,
+  CodReconciliationItem,
+  KvSyncConfig,
+  KvEntityMapping,
+  KvSyncJob,
+  KvWebhookEvent,
+  WmsImportPreviewRow,
 } from '../types/commerce';
 import {
   INITIAL_STORE_SETTINGS,
@@ -1226,6 +1244,347 @@ export const PhucThoApi = {
     } catch {
       return { ok: false };
     }
+  },
+
+  // ============================================================================
+  // POS, CUSTOMER DEBT, WMS FEFO, SHIPPING/COD & KIOTVIET 2-WAY SYNC METHODS
+  // ============================================================================
+
+  async getPosBootstrap(token: string): Promise<{
+    warehouses: Warehouse[];
+    products: Product[];
+    batches: InventoryBatch[];
+    customers: Customer[];
+    held_carts: PosHeldCart[];
+    bank_config: BankConfig;
+  }> {
+    return fetchJson('/api/admin/pos/bootstrap', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async savePosHeldCart(
+    token: string,
+    payload: {
+      id?: number;
+      cart_label?: string;
+      customer_id?: number | null;
+      customer_name?: string | null;
+      customer_phone?: string | null;
+      items: PosCartItemPayload[];
+      discount_amount?: number;
+      note?: string | null;
+    }
+  ): Promise<{ held_cart: PosHeldCart }> {
+    return fetchJson('/api/admin/pos/held-carts', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deletePosHeldCart(token: string, id: number): Promise<{ ok: boolean }> {
+    return fetchJson(`/api/admin/pos/held-carts/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async checkoutPos(
+    token: string,
+    payload: {
+      warehouse_id?: number;
+      items: PosCartItemPayload[];
+      customer_id?: number | null;
+      customer_name?: string;
+      customer_phone?: string;
+      customer_email?: string;
+      discount_amount?: number;
+      shipping_fee?: number;
+      payment_method: PaymentMethod;
+      paid_amount?: number;
+      note?: string;
+      held_cart_id?: number | null;
+      shipping_address?: string;
+      create_shipment?: {
+        carrier: ShipmentCarrierCode;
+        weight_grams?: number;
+        cod_amount?: number;
+        service_name?: string;
+      };
+    }
+  ): Promise<{
+    order: Order;
+    stock_document?: StockDocument;
+    shipment?: Shipment | null;
+    customer?: Customer | null;
+  }> {
+    return fetchJson('/api/admin/pos/checkout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getCustomerDebtLedger(
+    token: string,
+    customerId: number
+  ): Promise<{ customer: Customer; entries: CustomerDebtEntry[] }> {
+    return fetchJson(`/api/admin/customers/${customerId}/debt-ledger`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async recordCustomerDebtPayment(
+    token: string,
+    customerId: number,
+    payload: { amount: number; payment_method?: string; note?: string }
+  ): Promise<{ customer: Customer; entry: CustomerDebtEntry }> {
+    return fetchJson(`/api/admin/customers/${customerId}/debt-payment`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getWmsBatches(
+    token: string,
+    params?: { warehouse_id?: number; q?: string; expiring_days?: number; status?: string }
+  ): Promise<{
+    warehouses: Warehouse[];
+    batches: InventoryBatch[];
+    summary: {
+      total_batches: number;
+      total_on_hand: number;
+      total_reserved: number;
+      total_available: number;
+      expiring_30d_count: number;
+      expired_count: number;
+    };
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.warehouse_id) qs.set('warehouse_id', String(params.warehouse_id));
+    if (params?.q) qs.set('q', params.q);
+    if (params?.expiring_days !== undefined) qs.set('expiring_days', String(params.expiring_days));
+    if (params?.status) qs.set('status', params.status);
+    return fetchJson(`/api/admin/wms/batches${qs.toString() ? `?${qs.toString()}` : ''}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getWmsDocuments(
+    token: string
+  ): Promise<{ documents: StockDocument[]; warehouses: Warehouse[] }> {
+    return fetchJson('/api/admin/wms/documents', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createWmsDocument(
+    token: string,
+    payload: {
+      doc_type: StockDocumentType;
+      source_warehouse_id?: number;
+      target_warehouse_id?: number;
+      supplier_name?: string;
+      reference_order_code?: string;
+      note?: string;
+      auto_approve?: boolean;
+      items: Array<Partial<StockDocumentItem> & { variant_id: number; quantity: number }>;
+    }
+  ): Promise<{ document: StockDocument }> {
+    return fetchJson('/api/admin/wms/documents', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async approveWmsDocument(token: string, docId: number): Promise<{ document: StockDocument }> {
+    return fetchJson(`/api/admin/wms/documents/${docId}/approve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async previewWmsImport(
+    token: string,
+    payload: { csv_text?: string; rows?: Array<Record<string, unknown>> }
+  ): Promise<{
+    valid_rows: WmsImportPreviewRow[];
+    error_rows: WmsImportPreviewRow[];
+    total_rows: number;
+  }> {
+    return fetchJson('/api/admin/wms/import/preview', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async commitWmsImport(
+    token: string,
+    payload: {
+      rows: WmsImportPreviewRow[];
+      supplier_name?: string;
+      note?: string;
+    }
+  ): Promise<{
+    document: StockDocument;
+    imported_count: number;
+    skipped_error_count: number;
+  }> {
+    return fetchJson('/api/admin/wms/import/commit', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async downloadWmsExportCsv(
+    token: string,
+    type: 'batches' | 'documents' | 'debt' | 'cod'
+  ): Promise<{ csvText: string; filename: string }> {
+    const res = await fetch(`/api/admin/wms/export?type=${encodeURIComponent(type)}&format=csv`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      throw new Error('Không thể xuất file CSV.');
+    }
+    const csvText = await res.text();
+    const filename = `phuctho-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+    return { csvText, filename };
+  },
+
+  async getAdminShipments(token: string): Promise<{ shipments: Shipment[] }> {
+    return fetchJson('/api/admin/shipments', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createAdminShipment(
+    token: string,
+    payload: {
+      order_id: number;
+      carrier: ShipmentCarrierCode;
+      tracking_code?: string;
+      service_name?: string;
+      weight_grams?: number;
+      cod_amount?: number;
+      shipping_fee?: number;
+    }
+  ): Promise<{ shipment: Shipment; order?: Order }> {
+    return fetchJson('/api/admin/shipments', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminShipmentStatus(
+    token: string,
+    shipmentId: number,
+    payload: { status: ShipmentStatus; restock_on_return?: boolean }
+  ): Promise<{ shipment: Shipment }> {
+    return fetchJson(`/api/admin/shipments/${shipmentId}/status`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getCodReconciliations(token: string): Promise<{
+    items: CodReconciliationItem[];
+    summary: {
+      total_items: number;
+      expected_total: number;
+      received_total: number;
+      fee_total: number;
+      discrepancy_total: number;
+      discrepancy_count: number;
+    };
+  }> {
+    return fetchJson('/api/admin/cod-reconciliations', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async createCodReconciliation(
+    token: string,
+    payload: {
+      batch_code?: string;
+      items: Array<{
+        shipment_id: number;
+        received_cod: number;
+        carrier_fee?: number;
+        note?: string;
+        resolve?: boolean;
+      }>;
+    }
+  ): Promise<{ batch_code: string; items: CodReconciliationItem[] }> {
+    return fetchJson('/api/admin/cod-reconciliations', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getKiotVietConfig(token: string): Promise<{
+    config: KvSyncConfig;
+    stats: {
+      mappings_count: number;
+      pending_jobs: number;
+      success_jobs: number;
+      failed_jobs: number;
+      dead_letter_jobs: number;
+      webhook_events_count: number;
+    };
+  }> {
+    return fetchJson('/api/admin/kiotviet/config', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateKiotVietConfig(
+    token: string,
+    payload: Partial<KvSyncConfig>
+  ): Promise<{ config: KvSyncConfig }> {
+    return fetchJson('/api/admin/kiotviet/config', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async triggerKiotVietSync(
+    token: string,
+    payload: { entity_type: string; direction: 'push' | 'pull'; entity_id?: string }
+  ): Promise<{ job: KvSyncJob }> {
+    return fetchJson('/api/admin/kiotviet/sync/trigger', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getKiotVietJobs(
+    token: string,
+    status: string = 'all'
+  ): Promise<{
+    jobs: KvSyncJob[];
+    webhook_events: KvWebhookEvent[];
+    mappings: KvEntityMapping[];
+  }> {
+    return fetchJson(`/api/admin/kiotviet/jobs?status=${encodeURIComponent(status)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async retryKiotVietJob(token: string, jobId: number): Promise<{ job: KvSyncJob }> {
+    return fetchJson(`/api/admin/kiotviet/jobs/${jobId}/retry`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
   },
 
   // Cart storage helper (non-credential shopping cart items only)

@@ -82,6 +82,7 @@ import {
   toLegacyArticle,
   type HealthArticleRecord,
 } from './src/data/healthArticles20';
+import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressRoutes';
 import type {
   Product,
   ProductVariant,
@@ -3011,6 +3012,19 @@ async function startServer() {
     articles = healthArticles.filter((a) => a.is_published === 1).map(toLegacyArticle);
     recordAudit(req.adminUser, 'ARTICLE_IMPORT', 'article', 'bulk', `Import ${importedCount} bài viết sức khỏe`);
     res.json({ ok: true, imported_count: importedCount, total_articles: healthArticles.length });
+  });
+
+  // Register POS, WMS FEFO, Shipping/COD & KiotViet 2-Way Sync deterministic routes
+  registerPosWmsKiotVietExpressRoutes(app, {
+    getProducts: () => products,
+    getOrders: () => orders,
+    getCustomers: () => customers,
+    getStoreSettings: () => storeSettings,
+    appendInventoryLog,
+    recordAudit,
+    restockOrderItemsIfNeeded,
+    requireAdminAuth,
+    requireModuleAccess,
   });
 
   app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {

@@ -21,6 +21,8 @@ import {
   Copy,
   Menu,
   X,
+  ScanBarcode,
+  RefreshCw,
 } from 'lucide-react';
 import type {
   Product,
@@ -57,6 +59,8 @@ import {
 } from '../components/admin/AdminCollectionsInventoryTab';
 import { AdminPromotionsTab, AdminCrmTab } from '../components/admin/AdminPromosCrmTab';
 import { AdminCmsTab, AdminSettingsTab } from '../components/admin/AdminCmsSettingsTab';
+import { AdminPosTab } from '../components/admin/AdminPosTab';
+import { AdminKiotVietTab } from '../components/admin/AdminKiotVietTab';
 import type { ThemeId } from '../data/themes';
 
 export type AdminTabKey = AdminModuleKey | 'themes' | 'leads' | 'admins' | 'cloudflare';
@@ -557,24 +561,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     icon: React.FC<{ className?: string }>;
   }> = [
     { key: 'dashboard', label: '1. Tổng quan', icon: LayoutDashboard },
+    { key: 'pos', label: 'POS Bán hàng tại quầy', icon: ScanBarcode },
     { key: 'products', label: '2. Sản phẩm (PIM)', badge: products.length, icon: Package },
     { key: 'collections', label: '3. Danh mục & Bộ lọc', badge: collections.length, icon: FolderTree },
     {
       key: 'orders',
-      label: '4. Đơn hàng (OMS)',
+      label: '4. Đơn hàng & Vận đơn',
       badge: orders.filter((o) => o.fulfillment_status === 'unfulfilled').length || undefined,
       icon: ShoppingCart,
     },
     {
       key: 'inventory',
-      label: '5. Kho hàng (WMS)',
+      label: '5. Kho FEFO (WMS)',
       badge: inventorySummary?.low_stock_count || undefined,
       icon: Boxes,
     },
     { key: 'promotions', label: '6. Khuyến mãi', badge: promotions.length, icon: Tag },
     {
       key: 'crm',
-      label: '7. CRM & Đánh giá',
+      label: '7. CRM & Công nợ',
       badge:
         leads.filter((l) => (l.status || 'new') === 'new').length +
           reviews.filter((r) => r.is_approved === 0).length || undefined,
@@ -582,6 +587,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     },
     { key: 'cms', label: '8. Nội dung & Ảnh R2', icon: FileText },
     { key: 'theme-scheduler', label: '9. 14 Chủ đề động', icon: Palette },
+    { key: 'kiotviet', label: 'Đồng bộ KiotViet', icon: RefreshCw },
     { key: 'settings', label: '10. Cấu hình & RBAC', icon: Settings },
   ];
   const navItems = allNavItems.filter((item) => canAccessAdminModule(adminUser.role, item.key));
@@ -769,6 +775,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               />
             )}
 
+            {safeActiveTab === 'pos' && (
+              <AdminPosTab
+                adminToken={adminToken}
+                settings={settings}
+                onReload={reloadAll}
+                onNotify={notify}
+              />
+            )}
+
             {safeActiveTab === 'products' && (
               <AdminProductsTab
                 adminToken={adminToken}
@@ -849,6 +864,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 adminToken={adminToken}
                 activePreviewTheme={activePreviewTheme}
                 onPreviewTheme={onPreviewTheme}
+                onNotify={notify}
+              />
+            )}
+
+            {safeActiveTab === 'kiotviet' && (
+              <AdminKiotVietTab
+                adminToken={adminToken}
+                currentAdmin={adminUser}
                 onNotify={notify}
               />
             )}

@@ -9,8 +9,10 @@ import {
   Users,
   Mail,
   Save,
+  Wallet,
+  X,
 } from 'lucide-react';
-import type { Promotion, Product, Customer, Lead, ProductReview } from '../../types/commerce';
+import type { Promotion, Product, Customer, CustomerDebtEntry, Lead, ProductReview } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
 import { PhucThoApi } from '../../services/api';
 
@@ -290,6 +292,48 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
   const [leadNotes, setLeadNotes] = useState<Record<number, string>>({});
   const [leadStatuses, setLeadStatuses] = useState<Record<number, Lead['status']>>({});
   const [reviewReplies, setReviewReplies] = useState<Record<number, string>>({});
+  const [debtModalCustomer, setDebtModalCustomer] = useState<Customer | null>(null);
+  const [debtEntries, setDebtEntries] = useState<CustomerDebtEntry[]>([]);
+  const [debtPayAmount, setDebtPayAmount] = useState('');
+  const [debtPayMethod, setDebtPayMethod] = useState('CASH');
+  const [debtPayNote, setDebtPayNote] = useState('');
+  const [savingDebt, setSavingDebt] = useState(false);
+
+  const openDebtModal = async (c: Customer) => {
+    setDebtModalCustomer(c);
+    setDebtPayAmount(String(c.debt_balance || 0));
+    setDebtPayNote('Thu công nợ khách hàng');
+    try {
+      const res = await PhucThoApi.getCustomerDebtLedger(adminToken, c.id);
+      setDebtEntries(res.entries);
+    } catch {
+      setDebtEntries([]);
+    }
+  };
+
+  const handleRecordDebtPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!debtModalCustomer) return;
+    const amt = Number(debtPayAmount) || 0;
+    if (amt <= 0) return;
+    setSavingDebt(true);
+    try {
+      const res = await PhucThoApi.recordCustomerDebtPayment(adminToken, debtModalCustomer.id, {
+        amount: amt,
+        payment_method: debtPayMethod,
+        note: debtPayNote,
+      });
+      setDebtModalCustomer(res.customer);
+      setDebtEntries((prev) => [res.entry, ...prev]);
+      setDebtPayAmount(String(res.customer.debt_balance || 0));
+      onNotify(`Đã thu công nợ ${formatVND(amt)} từ ${res.customer.full_name}.`);
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi thu công nợ.');
+    } finally {
+      setSavingDebt(false);
+    }
+  };
 
   const handleSaveLead = async (l: Lead) => {
     try {
@@ -526,13 +570,21 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
                 <th className="py-2.5 px-3 font-bold">Email / SĐT</th>
                 <th className="py-2.5 px-3 font-bold text-right">Số đơn</th>
                 <th className="py-2.5 px-3 font-bold text-right">Tổng chi tiêu</th>
-                <th className="py-2.5 px-4 font-bold">Ngày tạo</th>
+                <th className="py-2.5 px-3 font-bold text-right">Công nợ</th>
+                <th className="py-2.5 px-4 font-bold text-right">Thu công nợ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F0ECE4] text-xs">
               {customers.map((c) => (
                 <tr key={c.id} className="hover:bg-[#FAF7F2]/60">
-                  <td className="py-2.5 px-4 font-semibold text-[#2C2A26]">{c.full_name}</td>
+                  <td className="py-2.5 px-4 font-semibold text-[#2C2A26]">
+                    {c.full_name}
+                    {c.customer_group && (
+                      <span className="ml-1.5 px-1.5 py-0.5 text-[9px] uppercase bg-[#FAF7F2] border border-[#E5E2DC] text-[#57534E]">
+                        {c.customer_group}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2.5 px-3 text-[#57534E]">
                     {c.email} {c.phone ? `· ${c.phone}` : ''}
                   </td>
@@ -542,20 +594,155 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
                   <td className="py-2.5 px-3 text-right tabular-nums font-bold text-[#2D4A3E]">
                     {formatVND(c.total_spent)}
                   </td>
-                  <td className="py-2.5 px-4 text-[#78716C]">
-                    {new Date(c.created_at).toLocaleDateString('vi-VN')}
+                  <td
+                    className={`py-2.5 px-3 text-right tabular-nums font-extrabold ${
+                      (c.debt_balance || 0) > 0 ? 'text-[#C2410C]' : 'text-[#78716C]'
+                    }`}
+                  >
+                    {formatVND(c.debt_balance || 0)}
+                  </td>
+                  <td className="py-2.5 px-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => openDebtModal(c)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#2D4A3E] hover:bg-[#1E332B] text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      <Wallet className="w-3 h-3" />
+                      <span>Sổ nợ / Thu tiền</span>
+                    </button>
                   </td>
                 </tr>
               ))}
               {customers.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-xs text-[#78716C]">
+                  <td colSpan={6} className="py-8 text-center text-xs text-[#78716C]">
                     Chưa có tài khoản khách hàng đăng ký.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Customer Debt Collection & Ledger Modal */}
+      {debtModalCustomer && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D3C8] w-full max-w-lg max-h-[88vh] overflow-y-auto">
+            <div className="px-5 py-3.5 bg-[#2D4A3E] text-white flex items-center justify-between">
+              <span className="text-xs font-extrabold uppercase">
+                Sổ công nợ — {debtModalCustomer.full_name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDebtModalCustomer(null)}
+                className="text-white/80 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4 text-xs">
+              <div className="bg-[#FAF7F2] border border-[#E5E2DC] p-3 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-[#2C2A26]">{debtModalCustomer.full_name}</p>
+                  <p className="text-[11px] text-[#6B665F]">{debtModalCustomer.phone || debtModalCustomer.email}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase text-[#6B665F]">Dư nợ hiện tại</p>
+                  <p className="text-lg font-extrabold text-[#C2410C] tabular-nums">
+                    {formatVND(debtModalCustomer.debt_balance || 0)}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleRecordDebtPayment} className="space-y-2.5 border border-[#E5E2DC] p-3">
+                <p className="font-bold text-[#2D4A3E] uppercase text-[11px]">Ghi nhận phiếu thu công nợ</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-[#57534E] mb-1">Số tiền thu (₫) *</label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={debtPayAmount}
+                      onChange={(e) => setDebtPayAmount(e.target.value)}
+                      className="w-full h-8 px-2 border border-[#D8D3C8] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#57534E] mb-1">Hình thức</label>
+                    <select
+                      value={debtPayMethod}
+                      onChange={(e) => setDebtPayMethod(e.target.value)}
+                      className="w-full h-8 px-2 border border-[#D8D3C8] bg-white"
+                    >
+                      <option value="CASH">Tiền mặt</option>
+                      <option value="BANK_TRANSFER_VIETQR">Chuyển khoản BIDV</option>
+                    </select>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value={debtPayNote}
+                  onChange={(e) => setDebtPayNote(e.target.value)}
+                  placeholder="Ghi chú thu công nợ..."
+                  className="w-full h-8 px-2 border border-[#D8D3C8]"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={savingDebt}
+                    className="px-4 py-1.5 bg-[#2D4A3E] text-white font-bold cursor-pointer"
+                  >
+                    {savingDebt ? 'Đang ghi...' : 'Xác nhận thu tiền'}
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-1.5">
+                <p className="font-bold text-[#57534E] uppercase text-[11px]">
+                  Lịch sử biến động công nợ ({debtEntries.length})
+                </p>
+                <div className="divide-y divide-[#F0ECE4] border border-[#E5E2DC] max-h-48 overflow-y-auto">
+                  {debtEntries.map((entry) => (
+                    <div key={entry.id} className="p-2.5 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[#2C2A26]">
+                          {entry.entry_type === 'payment_in' ? 'Thu công nợ' : 'Ghi nợ đơn hàng'}{' '}
+                          {entry.reference_code && (
+                            <span className="font-mono text-[10px] text-[#2D4A3E]">
+                              ({entry.reference_code})
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[10px] text-[#78716C]">
+                          {entry.note} · {new Date(entry.created_at).toLocaleString('vi-VN')}
+                        </p>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        <p
+                          className={`font-bold ${
+                            entry.entry_type === 'payment_in' ? 'text-[#2D4A3E]' : 'text-[#C2410C]'
+                          }`}
+                        >
+                          {entry.entry_type === 'payment_in' ? '-' : '+'}
+                          {formatVND(entry.amount)}
+                        </p>
+                        <p className="text-[10px] text-[#78716C]">
+                          Còn: {formatVND(entry.balance_after)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {debtEntries.length === 0 && (
+                    <p className="p-4 text-center text-[11px] text-[#78716C]">
+                      Chưa có phát sinh công nợ nào.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

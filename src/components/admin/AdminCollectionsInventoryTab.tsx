@@ -14,6 +14,7 @@ import {
 import type { Collection, InventoryLog } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
 import { PhucThoApi } from '../../services/api';
+import { AdminWmsFefoPanels } from './AdminWmsFefoPanels';
 
 const FILTER_OPTIONS = [
   { key: 'vendor', label: 'Thương hiệu (Vendor)' },
@@ -420,7 +421,7 @@ export const AdminInventoryTab: React.FC<AdminInventoryTabProps> = ({
   onReload,
   onNotify,
 }) => {
-  const [subTab, setSubTab] = useState<'ledger' | 'logs'>('ledger');
+  const [subTab, setSubTab] = useState<'ledger' | 'batches' | 'documents' | 'import-export' | 'logs'>('batches');
   const [search, setSearch] = useState('');
   const [lowOnly, setLowOnly] = useState(false);
   const [adjustItem, setAdjustItem] = useState<InventorySkuItem | null>(null);
@@ -512,7 +513,40 @@ export const AdminInventoryTab: React.FC<AdminInventoryTabProps> = ({
 
       {/* Sub-tabs */}
       <div className="bg-white border border-[#E5E2DC] p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSubTab('batches')}
+            className={`px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              subTab === 'batches'
+                ? 'bg-[#2D4A3E] text-white'
+                : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+            }`}
+          >
+            Lô hàng &amp; HSD (FEFO)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('documents')}
+            className={`px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              subTab === 'documents'
+                ? 'bg-[#2D4A3E] text-white'
+                : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+            }`}
+          >
+            Phiếu Nhập/Xuất (GRN)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('import-export')}
+            className={`px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              subTab === 'import-export'
+                ? 'bg-[#2D4A3E] text-white'
+                : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
+            }`}
+          >
+            Import / Export CSV
+          </button>
           <button
             type="button"
             onClick={() => setSubTab('ledger')}
@@ -522,7 +556,7 @@ export const AdminInventoryTab: React.FC<AdminInventoryTabProps> = ({
                 : 'bg-[#FAF7F2] text-[#57534E] hover:bg-[#ECE8E0]'
             }`}
           >
-            Bảng tồn kho SKU ({items.length})
+            Bảng SKU ({items.length})
           </button>
           <button
             type="button"
@@ -534,7 +568,7 @@ export const AdminInventoryTab: React.FC<AdminInventoryTabProps> = ({
             }`}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Nhật ký xuất nhập kho ({logs.length})</span>
+            <span>Nhật ký ({logs.length})</span>
           </button>
         </div>
 
@@ -563,7 +597,15 @@ export const AdminInventoryTab: React.FC<AdminInventoryTabProps> = ({
         )}
       </div>
 
-      {subTab === 'ledger' ? (
+      {subTab === 'batches' || subTab === 'documents' || subTab === 'import-export' ? (
+        <AdminWmsFefoPanels
+          adminToken={adminToken}
+          activePanel={subTab}
+          skuItems={items}
+          onReloadInventory={onReload}
+          onNotify={onNotify}
+        />
+      ) : subTab === 'ledger' ? (
         <div className="bg-white border border-[#E5E2DC] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

@@ -77,6 +77,10 @@ import {
   extractEmbeddedHandlesFromMarkdown,
   type HealthArticleRecord,
 } from './src/data/healthArticles20';
+import {
+  handlePosWmsPublicWebhookWorker,
+  handlePosWmsAdminWorker,
+} from './src/routes/posWmsWorkerRoutes';
 import type {
   Product,
   ProductVariant,
@@ -156,6 +160,11 @@ export interface Env {
   R2_PUBLIC_URL?: string;
   ASSETS?: { fetch(request: Request): Promise<Response> };
   ADMIN_PASSCODE?: string;
+  KIOTVIET_CLIENT_ID?: string;
+  KIOTVIET_CLIENT_SECRET?: string;
+  KIOTVIET_RETAILER?: string;
+  KIOTVIET_WEBHOOK_SECRET?: string;
+  SHIPPING_WEBHOOK_SECRET?: string;
 }
 
 function getR2Bucket(env: Env): R2Bucket | null {
@@ -2786,6 +2795,29 @@ export default {
       }
 
       // ======================================================================
+      // 5.5 PUBLIC WEBHOOKS (Shipping Carriers & KiotViet 2-Way Sync)
+      // ======================================================================
+      if (pathname.startsWith('/api/webhooks/')) {
+        const webhookRes = await handlePosWmsPublicWebhookWorker({
+          env,
+          request,
+          url,
+          pathname,
+          method,
+          currentAdmin: null,
+          jsonResponse,
+          parseJsonBody,
+          loadProducts: () => loadHydratedProducts(env, false),
+          loadOrders: () => loadHydratedOrders(env),
+          loadStoreSettings: () => loadStoreSettings(env),
+          recordAudit: async (admin, action, entityType, entityId, summary) => {
+            if (admin) await recordAuditD1(env, admin, action, entityType, entityId, summary);
+          },
+        });
+        if (webhookRes) return webhookRes;
+      }
+
+      // ======================================================================
       // 6. PROTECTED ADMIN ROUTES (/api/admin/*)
       // ======================================================================
 
@@ -2808,6 +2840,25 @@ export default {
           }
           return jsonResponse({ ok: true });
         }
+
+        // POS, WMS FEFO, Shipments/COD, Customer Debt & KiotViet 2-Way Sync Admin Routes
+        const posWmsRes = await handlePosWmsAdminWorker({
+          env,
+          request,
+          url,
+          pathname,
+          method,
+          currentAdmin,
+          jsonResponse,
+          parseJsonBody,
+          loadProducts: () => loadHydratedProducts(env, false),
+          loadOrders: () => loadHydratedOrders(env),
+          loadStoreSettings: () => loadStoreSettings(env),
+          recordAudit: async (admin, action, entityType, entityId, summary) => {
+            if (admin) await recordAuditD1(env, admin, action, entityType, entityId, summary);
+          },
+        });
+        if (posWmsRes) return posWmsRes;
 
         // SuperAdmin / Owner: Manage Admin Accounts (/api/admin/users)
         if (pathname === '/api/admin/users' && method === 'GET') {

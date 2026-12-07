@@ -127,6 +127,9 @@ export interface Customer {
   accepts_marketing: number;
   orders_count: number;
   total_spent: number;
+  debt_balance?: number;
+  customer_group?: 'retail' | 'wholesale' | 'vip' | string;
+  kiotviet_customer_id?: string | null;
   created_at: string;
 }
 
@@ -144,10 +147,17 @@ export interface OrderItem {
   image_src?: string;
 }
 
-export type PaymentMethod = 'COD' | 'BANK_TRANSFER_VIETQR' | 'MOMO' | 'VNPAY';
-export type FinancialStatus = 'pending' | 'paid' | 'refunded' | 'cancelled';
+export type PaymentMethod =
+  | 'COD'
+  | 'BANK_TRANSFER_VIETQR'
+  | 'MOMO'
+  | 'VNPAY'
+  | 'CASH'
+  | 'DEBT'
+  | 'SPLIT';
+export type FinancialStatus = 'pending' | 'partial' | 'paid' | 'refunded' | 'cancelled';
 export type FulfillmentStatus = 'unfulfilled' | 'packing' | 'shipping' | 'delivered' | 'returned';
-export type ShippingCarrier = 'GHN' | 'GHTK' | 'VIETTEL_POST' | 'AHAMOVE' | 'SELF_DELIVERY';
+export type ShippingCarrier = 'GHN' | 'GHTK' | 'VIETTEL_POST' | 'VNPOST' | 'AHAMOVE' | 'SELF_DELIVERY';
 
 export interface VietQrInfo {
   bank_id: string;
@@ -185,6 +195,14 @@ export interface Order {
   cancelled_reason?: string | null;
   restocked_at?: string | null;
   payment_verified_at?: string | null;
+  channel?: 'web' | 'pos' | 'kiotviet' | string;
+  warehouse_id?: number | null;
+  external_code?: string | null;
+  paid_amount?: number;
+  debt_amount?: number;
+  kiotviet_order_id?: string | null;
+  kiotviet_invoice_id?: string | null;
+  sync_source?: string | null;
   created_at: string;
   items: OrderItem[];
   vietqr_info?: VietQrInfo;
@@ -223,6 +241,241 @@ export interface Article {
   read_time?: string;
   seo_title?: string;
   seo_description?: string;
+}
+
+// --- POS, WMS FEFO, Shipping/COD & KiotViet 2-Way Sync Types ---
+
+export interface Warehouse {
+  id: number;
+  code: string;
+  name: string;
+  address?: string | null;
+  is_default: number;
+  kiotviet_branch_id?: number | null;
+  is_active: number;
+  created_at: string;
+}
+
+export type InventoryBatchStatus = 'active' | 'expired' | 'blocked';
+
+export interface InventoryBatch {
+  id: number;
+  warehouse_id: number;
+  warehouse_name?: string;
+  variant_id: number;
+  product_id?: number;
+  product_title?: string;
+  variant_title?: string;
+  sku?: string;
+  barcode?: string;
+  price?: number;
+  batch_code: string;
+  manufacture_date?: string | null;
+  expiry_date?: string | null;
+  unit_cost: number;
+  on_hand_qty: number;
+  reserved_qty: number;
+  available_qty?: number;
+  days_to_expiry?: number | null;
+  status: InventoryBatchStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type StockDocumentType = 'purchase_in' | 'sale_out' | 'return_in' | 'damage_out' | 'transfer' | 'stocktake';
+export type StockDocumentStatus = 'draft' | 'approved' | 'cancelled';
+
+export interface StockDocumentItem {
+  id?: number;
+  document_id?: number;
+  variant_id: number;
+  sku?: string;
+  product_title?: string;
+  variant_title?: string;
+  batch_id?: number | null;
+  batch_code?: string | null;
+  expiry_date?: string | null;
+  quantity: number;
+  unit_cost: number;
+  line_total: number;
+}
+
+export interface StockDocument {
+  id: number;
+  doc_code: string;
+  doc_type: StockDocumentType;
+  status: StockDocumentStatus;
+  source_warehouse_id?: number | null;
+  target_warehouse_id?: number | null;
+  supplier_name?: string | null;
+  reference_order_code?: string | null;
+  total_qty: number;
+  total_value: number;
+  note?: string | null;
+  created_by?: string | null;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  created_at: string;
+  items: StockDocumentItem[];
+}
+
+export interface PosCartItemPayload {
+  product_id: number;
+  variant_id: number;
+  title: string;
+  variant_title: string;
+  sku: string;
+  barcode?: string;
+  unit_price: number;
+  discount_amount?: number;
+  quantity: number;
+  batch_id?: number | null;
+  batch_code?: string | null;
+  expiry_date?: string | null;
+  image_src?: string;
+}
+
+export interface PosHeldCart {
+  id: number;
+  cart_label: string;
+  cashier_email: string;
+  customer_id?: number | null;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  items_json: string;
+  items?: PosCartItemPayload[];
+  discount_amount: number;
+  note?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CustomerDebtEntry {
+  id: number;
+  customer_id: number;
+  entry_type: 'order_debt' | 'payment_in' | 'adjustment';
+  amount: number;
+  balance_before: number;
+  balance_after: number;
+  reference_code?: string | null;
+  payment_method?: string | null;
+  note?: string | null;
+  created_by?: string | null;
+  created_at: string;
+}
+
+export type ShipmentCarrierCode = 'ghn' | 'ghtk' | 'viettel_post' | 'vnpost' | 'self_delivery';
+export type ShipmentStatus = 'created' | 'picked' | 'in_transit' | 'delivered' | 'returning' | 'returned' | 'cancelled';
+
+export interface Shipment {
+  id: number;
+  order_id: number;
+  order_code: string;
+  customer_name?: string;
+  customer_phone?: string;
+  carrier: ShipmentCarrierCode;
+  tracking_code: string;
+  service_name?: string | null;
+  weight_grams: number;
+  cod_amount: number;
+  shipping_fee: number;
+  status: ShipmentStatus;
+  carrier_payload_json?: string | null;
+  restocked_on_return: number;
+  created_by?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CodReconciliationItem {
+  id: number;
+  batch_code: string;
+  shipment_id: number;
+  order_code: string;
+  tracking_code: string;
+  carrier: string;
+  expected_cod: number;
+  received_cod: number;
+  carrier_fee: number;
+  discrepancy_amount: number;
+  status: 'pending' | 'matched' | 'discrepancy' | 'resolved';
+  note?: string | null;
+  reconciled_by?: string | null;
+  reconciled_at?: string | null;
+  created_at: string;
+}
+
+export interface KvSyncConfig {
+  id: number;
+  is_enabled: number;
+  retailer: string;
+  default_branch_id?: number | null;
+  sync_products: number;
+  sync_inventory: number;
+  sync_orders: number;
+  sync_invoices: number;
+  sync_customers: number;
+  inventory_source: 'system' | 'kiotviet';
+  polling_interval_minutes: number;
+  last_synced_at?: string | null;
+  updated_at?: string;
+  credentials_configured?: boolean;
+  webhook_secret_configured?: boolean;
+}
+
+export interface KvEntityMapping {
+  id: number;
+  entity_type: 'product' | 'variant' | 'customer' | 'order' | 'invoice';
+  local_id: string;
+  kiotviet_id: string;
+  kiotviet_code?: string | null;
+  last_hash?: string | null;
+  last_synced_at: string;
+}
+
+export type KvSyncJobStatus = 'pending' | 'processing' | 'success' | 'failed' | 'dead_letter';
+
+export interface KvSyncJob {
+  id: number;
+  idempotency_key: string;
+  direction: 'push' | 'pull';
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  payload_json: string;
+  status: KvSyncJobStatus;
+  retry_count: number;
+  max_retries: number;
+  next_retry_at?: string | null;
+  last_error?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KvWebhookEvent {
+  id: number;
+  event_key: string;
+  event_type: string;
+  payload_json: string;
+  signature_valid: number;
+  processed_status: 'received' | 'processed' | 'ignored' | 'failed';
+  error_message?: string | null;
+  received_at: string;
+  processed_at?: string | null;
+}
+
+export interface WmsImportPreviewRow {
+  row_number: number;
+  sku: string;
+  variant_id?: number;
+  product_title?: string;
+  batch_code: string;
+  expiry_date?: string | null;
+  quantity: number;
+  unit_cost: number;
+  warehouse_code?: string;
+  valid: boolean;
+  errors: string[];
 }
 
 export interface StaticPage {

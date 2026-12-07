@@ -8,6 +8,7 @@ export const SUPERADMIN_EMAIL = 'duyweb5@gmail.com';
 
 export type AdminModuleKey =
   | 'dashboard'
+  | 'pos'
   | 'products'
   | 'collections'
   | 'orders'
@@ -16,6 +17,7 @@ export type AdminModuleKey =
   | 'crm'
   | 'cms'
   | 'theme-scheduler'
+  | 'kiotviet'
   | 'settings';
 
 /**
@@ -44,7 +46,7 @@ export function getRoleLabel(role: AdminRole): string {
     case 'editor':
       return 'Biên Tập Nội Dung (Editor)';
     case 'staff':
-      return 'Nhân Viên Đơn Hàng (Staff)';
+      return 'Nhân Viên POS & Đơn Hàng (Staff)';
     case 'admin':
     default:
       return 'Admin (Quản lý cửa hàng)';
@@ -72,7 +74,13 @@ export function canAccessAdminModule(role: AdminRole, moduleKey: AdminModuleKey)
     );
   }
   if (role === 'staff') {
-    return moduleKey === 'dashboard' || moduleKey === 'orders' || moduleKey === 'crm';
+    return (
+      moduleKey === 'dashboard' ||
+      moduleKey === 'pos' ||
+      moduleKey === 'orders' ||
+      moduleKey === 'inventory' ||
+      moduleKey === 'crm'
+    );
   }
   return false;
 }
