@@ -1084,6 +1084,13 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
       const finalImages: ProductImage[] =
         dbImages.length > 0 ? dbImages : catalogFallback?.images || [];
 
+      const finalVariants = dbVariants.length > 0 ? dbVariants : catalogFallback?.variants || [];
+      const canonicalSku = String(
+        (row.sku as string | null) || finalVariants[0]?.sku || ''
+      ).trim();
+      const isPublic =
+        row.is_public === undefined || row.is_public === null ? 1 : Number(row.is_public) === 0 ? 0 : 1;
+
       return {
         id,
         title,
@@ -1095,6 +1102,13 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
         vendor,
         product_type: String(row.product_type || 'Thực Phẩm Thực Dưỡng'),
         tags: String(row.tags || ''),
+        sku: canonicalSku,
+        haravan_product_id: String(row.haravan_product_id || ''),
+        haravan_handle: String(row.haravan_handle || ''),
+        show_contact_price: Number(row.show_contact_price || 0) === 1 ? 1 : 0,
+        is_public: isPublic,
+        unit_spec: String(row.unit_spec || ''),
+        cost_price: Number(row.cost_price ?? finalVariants[0]?.cost_price ?? 0),
         has_gift_promo: Number(row.has_gift_promo || 0),
         gift_min_quantity: Number(row.gift_min_quantity || 2),
         gift_description: (row.gift_description as string | undefined) || catalogFallback?.gift_description,
@@ -1107,10 +1121,10 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
           dbColHandles.length > 0
             ? dbColHandles
             : catalogFallback?.collection_handles || ['thuc-pham-thuc-duong'],
-        variants: dbVariants.length > 0 ? dbVariants : catalogFallback?.variants || [],
+        variants: finalVariants,
         images: finalImages,
       };
-    });
+    }).filter((p) => (!activeOnly ? true : p.status === 'active' && p.is_public !== 0));
   } catch {
     return structuredClone(CATALOG_PRODUCTS);
   }
@@ -2852,8 +2866,10 @@ export default {
           jsonResponse,
           parseJsonBody,
           loadProducts: () => loadHydratedProducts(env, false),
+          loadCollections: () => loadCollections(env),
           loadOrders: () => loadHydratedOrders(env),
           loadStoreSettings: () => loadStoreSettings(env),
+          invalidateCache: () => invalidateStorefrontCaches(env),
           recordAudit: async (admin, action, entityType, entityId, summary) => {
             if (admin) await recordAuditD1(env, admin, action, entityType, entityId, summary);
           },

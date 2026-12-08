@@ -37,6 +37,11 @@ import type {
   KvSyncJob,
   KvWebhookEvent,
   WmsImportPreviewRow,
+  HaravanDryRunMatchRow,
+  HaravanImportMode,
+  HaravanParsedProduct,
+  KiotVietImportPreviewRow,
+  SyncHaravanRunRecord,
 } from '../types/commerce';
 import {
   INITIAL_STORE_SETTINGS,
@@ -1584,6 +1589,191 @@ export const PhucThoApi = {
     return fetchJson(`/api/admin/kiotviet/jobs/${jobId}/retry`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  // --- Haravan + KiotViet Feature-Only Single-SKU Methods ---
+
+  async quickToggleAdminProduct(
+    token: string,
+    productId: number,
+    payload: {
+      variant_id?: number;
+      sku?: string;
+      is_public?: number | boolean;
+      show_contact_price?: number | boolean;
+      price?: number;
+      compare_at_price?: number | null;
+      cost_price?: number;
+      unit_spec?: string;
+    }
+  ): Promise<{ product: Product }> {
+    return fetchJson(`/api/admin/products/${productId}/quick-toggle`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async bulkUpdateAdminProductVisibility(
+    token: string,
+    payload: {
+      product_ids: number[];
+      is_public?: number | boolean;
+      show_contact_price?: number | boolean;
+    }
+  ): Promise<{ ok: boolean; updated_count: number; product_ids: number[] }> {
+    return fetchJson('/api/admin/products/bulk-visibility', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async exportPublicProductsJson(token: string): Promise<{
+    exported_at: string;
+    total: number;
+    products: Array<Record<string, unknown>>;
+  }> {
+    return fetchJson('/api/admin/products/export-public-json', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async kiotVietImport(
+    token: string,
+    payload: {
+      mode: 'preview' | 'apply';
+      csv_text?: string;
+      rows?: Array<Record<string, unknown>>;
+      selected_skus?: string[];
+    }
+  ): Promise<{
+    mode: 'preview' | 'apply';
+    rows?: KiotVietImportPreviewRow[];
+    updated_count?: number;
+    skipped_count?: number;
+    summary: {
+      total_rows: number;
+      matched_count: number;
+      new_sku_count: number;
+      skipped_service_count: number;
+      error_count: number;
+    };
+  }> {
+    return fetchJson('/api/admin/kiotviet/import', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async downloadKiotVietOrdersCsv(
+    token: string
+  ): Promise<{ csvText: string; filename: string }> {
+    const res = await fetch('/api/admin/orders/export-kiotviet', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      throw new Error('Không thể xuất CSV đơn hàng chuẩn KiotViet.');
+    }
+    const csvText = await res.text();
+    const filename = `kiotviet-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    return { csvText, filename };
+  },
+
+  async getHaravanSyncRuns(
+    token: string
+  ): Promise<{ runs: SyncHaravanRunRecord[]; mappings_count: number }> {
+    return fetchJson('/api/admin/import/haravan/runs', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async runHaravanDryRun(
+    token: string,
+    payload: { csv_text?: string; json_text?: string; products?: unknown[] }
+  ): Promise<{
+    action: 'dry-run';
+    parsed_products: HaravanParsedProduct[];
+    matches: HaravanDryRunMatchRow[];
+    candidates: Array<{
+      id: number;
+      title: string;
+      sku: string;
+      handle: string;
+      is_public: number;
+      price: number;
+    }>;
+    summary: {
+      total: number;
+      matched_count: number;
+      unmatched_count: number;
+      tier0_count: number;
+      tier1_count: number;
+      tier2_count: number;
+      tier3_count: number;
+    };
+    runs: SyncHaravanRunRecord[];
+  }> {
+    return fetchJson('/api/admin/import/haravan', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'dry-run', ...payload }),
+    });
+  },
+
+  async startHaravanCutover(
+    token: string
+  ): Promise<{ action: 'start-cutover'; run: SyncHaravanRunRecord }> {
+    return fetchJson('/api/admin/import/haravan', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'start-cutover' }),
+    });
+  },
+
+  async runHaravanImportBatch(
+    token: string,
+    payload: {
+      items: HaravanParsedProduct[];
+      mode: HaravanImportMode;
+      run_id?: string;
+      mirror_images?: boolean;
+      finalize_cutover?: boolean;
+      imported_d1_ids?: number[];
+    }
+  ): Promise<{
+    action: 'import-batch';
+    mode: HaravanImportMode;
+    matched_count: number;
+    created_count: number;
+    skipped_count: number;
+    images_synced_count: number;
+    hidden_count: number;
+    processed_d1_ids: number[];
+    run: SyncHaravanRunRecord | null;
+  }> {
+    return fetchJson('/api/admin/import/haravan', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'import-batch', ...payload }),
+    });
+  },
+
+  async rollbackHaravanCutover(
+    token: string,
+    runId?: string
+  ): Promise<{
+    action: 'rollback-cutover';
+    restored_products_count: number;
+    restored_collections_count: number;
+    run: SyncHaravanRunRecord;
+  }> {
+    return fetchJson('/api/admin/import/haravan', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'rollback-cutover', run_id: runId }),
     });
   },
 

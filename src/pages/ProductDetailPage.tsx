@@ -416,16 +416,24 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {/* Price Block + 1-Line Brand Commitment */}
               <div className="space-y-2">
                 <div className="py-4 px-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-wrap items-baseline gap-3 tabular-nums">
-                  <span className="text-2xl sm:text-3xl font-bold text-[var(--color-accent)]">
-                    {formatVND(price)}
-                  </span>
-                  {compareAt && compareAt > price && (
-                    <span className="text-sm sm:text-base text-[var(--text-muted)] line-through">
-                      {formatVND(compareAt)}
+                  {product.show_contact_price === 1 ? (
+                    <span className="text-xl sm:text-2xl font-bold text-[#9A5B13]">
+                      Giá: Liên hệ tư vấn
                     </span>
+                  ) : (
+                    <>
+                      <span className="text-2xl sm:text-3xl font-bold text-[var(--color-accent)]">
+                        {formatVND(price)}
+                      </span>
+                      {compareAt && compareAt > price && (
+                        <span className="text-sm sm:text-base text-[var(--text-muted)] line-through">
+                          {formatVND(compareAt)}
+                        </span>
+                      )}
+                    </>
                   )}
                   <span className="ml-auto text-xs font-semibold text-[var(--color-primary)]">
-                    Mã: {activeVariant?.sku} · Còn hàng
+                    Mã: {activeVariant?.sku || product.sku} · Còn hàng
                   </span>
                 </div>
                 <p className="text-xs sm:text-[13px] font-medium text-[#2D4A3E] flex items-center gap-1.5 flex-wrap">
@@ -483,46 +491,69 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {/* Quantity & Dual Primary CTAs */}
               <div className="pt-2 space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center border border-[var(--border-subtle)] bg-white">
+                {product.show_contact_price === 1 ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href="https://zalo.me/0767518592"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-w-[200px] min-h-[48px] px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>Tư vấn Zalo: 0767.518.592</span>
+                    </a>
+                    <a
+                      href="https://zalo.me/0858816070"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-w-[200px] min-h-[48px] px-6 bg-[#B8863B] hover:bg-[#9E702B] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>Tư vấn Zalo: 0858.816.070</span>
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="inline-flex items-center border border-[var(--border-subtle)] bg-white">
+                      <button
+                        type="button"
+                        aria-label="Giảm số lượng"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="w-11 h-12 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-12 text-center text-base font-bold tabular-nums">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Tăng số lượng"
+                        onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                        className="w-11 h-12 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+
                     <button
                       type="button"
-                      aria-label="Giảm số lượng"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-11 h-12 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                      onClick={() => onRequestAddToCart(product, quantity, activeVariant?.id)}
+                      className="flex-1 min-w-[180px] min-h-[48px] px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Minus className="w-4 h-4" />
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Thêm vào giỏ</span>
                     </button>
-                    <span className="w-12 text-center text-base font-bold tabular-nums">
-                      {quantity}
-                    </span>
+
                     <button
                       type="button"
-                      aria-label="Tăng số lượng"
-                      onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                      className="w-11 h-12 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                      onClick={() => onBuyNow(product, quantity, activeVariant?.id)}
+                      className="flex-1 min-w-[160px] min-h-[48px] px-6 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Plus className="w-4 h-4" />
+                      <span>Mua ngay</span>
                     </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onRequestAddToCart(product, quantity, activeVariant?.id)}
-                    className="flex-1 min-w-[180px] min-h-[48px] px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>Thêm vào giỏ</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onBuyNow(product, quantity, activeVariant?.id)}
-                    className="flex-1 min-w-[160px] min-h-[48px] px-6 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <span>Mua ngay</span>
-                  </button>
-                </div>
+                )}
 
                 {/* Positive Freeship / Consultation Strip */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-[13px] text-[var(--text-muted)]">

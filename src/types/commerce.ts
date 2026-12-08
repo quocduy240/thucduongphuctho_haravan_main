@@ -15,6 +15,8 @@ export interface ProductVariant {
   low_stock_threshold?: number;
   inventory_policy: 'deny' | 'continue';
   position: number;
+  haravan_variant_id?: string;
+  unit_spec?: string;
 }
 
 export interface ProductImage {
@@ -79,6 +81,12 @@ export interface Product {
   is_new: number; // 0 or 1
   is_best_seller: number; // 0 or 1
   status: 'active' | 'draft' | 'archived';
+  sku?: string;
+  haravan_product_id?: string;
+  haravan_handle?: string;
+  show_contact_price?: number; // 0 or 1
+  is_public?: number; // 0 or 1
+  unit_spec?: string;
   seo_title?: string;
   seo_description?: string;
   created_at: string;
@@ -102,6 +110,7 @@ export interface Collection {
   is_featured_banner: number; // 0 or 1
   allowed_filters_json?: string; // JSON array: ["vendor","price","weight","health_need","volume"]
   is_active?: number; // 0 or 1
+  is_public?: number; // 0 or 1
 }
 
 export interface CustomerAddress {
@@ -476,6 +485,105 @@ export interface WmsImportPreviewRow {
   warehouse_code?: string;
   valid: boolean;
   errors: string[];
+}
+
+// --- Haravan + KiotViet Feature-Only Integration Types (Single Canonical SKU) ---
+
+export type HaravanMatchMethod =
+  | 'manual_override'
+  | 'saved_map'
+  | 'sku_or_slug_exact'
+  | 'normalized_name'
+  | 'token_jaccard'
+  | 'unmatched';
+
+export type HaravanImportMode = 'patch_missing' | 'upsert_all' | 'one_way_cutover';
+
+export interface HaravanParsedVariant {
+  haravan_variant_id: string;
+  title: string;
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  cost_price: number;
+  weight_grams: number;
+  inventory_quantity: number;
+  unit_spec: string;
+}
+
+export interface HaravanParsedProduct {
+  haravan_product_id: string;
+  handle: string;
+  title: string;
+  body_html: string;
+  vendor: string;
+  product_type: string;
+  tags: string;
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  cost_price: number;
+  weight_grams: number;
+  unit_spec: string;
+  collection_handles: string[];
+  images: string[];
+  variants: HaravanParsedVariant[];
+  manual_d1_product_id?: number | null;
+}
+
+export interface HaravanDryRunMatchRow {
+  haravan_product_id: string;
+  haravan_handle: string;
+  haravan_title: string;
+  haravan_sku: string;
+  price: number;
+  compare_at_price: number | null;
+  weight_grams: number;
+  images_count: number;
+  first_image_url: string;
+  matched_d1_product_id: number | null;
+  matched_d1_title: string | null;
+  inherited_sku: string;
+  r2_code_key: string;
+  r2_primary_path: string;
+  match_method: HaravanMatchMethod;
+  confidence: number;
+  spec_tokens: string[];
+}
+
+export interface SyncHaravanRunRecord {
+  id: string;
+  started_at: string;
+  finished_at?: string | null;
+  status: string;
+  hidden_product_ids_json?: string | null;
+  hidden_category_ids_json?: string | null;
+  matched_count: number;
+  created_count: number;
+  images_synced_count: number;
+  notes?: string | null;
+}
+
+export interface KiotVietImportPreviewRow {
+  row_number: number;
+  sku: string;
+  title: string;
+  item_type: string;
+  category_name: string;
+  unit_spec: string;
+  price: number | null;
+  cost_price: number | null;
+  stock_qty: number | null;
+  status: 'matched_update' | 'new_sku' | 'skipped_service' | 'error';
+  match_method: 'sku_exact' | 'normalized_name' | 'none';
+  matched_product_id: number | null;
+  matched_variant_id: number | null;
+  matched_sku: string | null;
+  matched_title: string | null;
+  current_price: number | null;
+  current_cost: number | null;
+  current_stock: number | null;
+  reason: string;
 }
 
 export interface StaticPage {

@@ -35,11 +35,29 @@ import {
   verifyHmacSha256Hex,
   type VariantLookupMeta,
 } from '../utils/posWmsKiotViet';
+import {
+  buildHaravanDryRunRows,
+  buildKiotVietOrdersCsv,
+  buildPublicMediaPathFromR2Key,
+  buildR2CodeKey,
+  buildR2ProductImageKey,
+  getCanonicalProductSku,
+  isSafeExternalImageUrl,
+  matchHaravanProductToD1,
+  parseHaravanPayload,
+  parseKiotVietImportRows,
+  toMatchCandidates,
+  toVietSlug,
+  type SavedHaravanMapEntry,
+} from '../utils/haravanKiotVietEngine';
 import type {
   AdminUser,
   CodReconciliationItem,
+  Collection,
   Customer,
   CustomerDebtEntry,
+  HaravanImportMode,
+  HaravanParsedProduct,
   InventoryBatch,
   KvEntityMapping,
   KvSyncConfig,
@@ -57,6 +75,7 @@ import type {
   StockDocumentItem,
   StockDocumentType,
   StoreSettings,
+  SyncHaravanRunRecord,
   Warehouse,
 } from '../types/commerce';
 
@@ -71,8 +90,20 @@ export interface WorkerD1Database {
   prepare(query: string): WorkerD1PreparedStatement;
 }
 
+export interface WorkerR2PutBucket {
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView | string,
+    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }
+  ): Promise<unknown>;
+}
+
 export interface PosWmsWorkerEnv {
   DB?: WorkerD1Database;
+  R2?: WorkerR2PutBucket;
+  R2_BUCKET?: WorkerR2PutBucket;
+  MEDIA_BUCKET?: WorkerR2PutBucket;
+  BUCKET?: WorkerR2PutBucket;
   KIOTVIET_CLIENT_ID?: string;
   KIOTVIET_CLIENT_SECRET?: string;
   KIOTVIET_RETAILER?: string;
@@ -90,8 +121,10 @@ export interface PosWmsWorkerDeps {
   jsonResponse: (data: unknown, status?: number) => Response;
   parseJsonBody: <T>(request: Request) => Promise<T | null>;
   loadProducts: () => Promise<Product[]>;
+  loadCollections?: () => Promise<Collection[]>;
   loadOrders: () => Promise<Order[]>;
   loadStoreSettings: () => Promise<StoreSettings>;
+  invalidateCache?: () => Promise<void>;
   recordAudit: (
     admin: AdminUser | null,
     action: string,
@@ -303,6 +336,45 @@ async function ensurePosWmsD1Tables(env: PosWmsWorkerEnv): Promise<void> {
       received_at TEXT NOT NULL DEFAULT (datetime('now')),
       processed_at TEXT
     )`,
+    `CREATE TABLE IF NOT EXISTS media (
+      id TEXT PRIMARY KEY,
+      r2_key TEXT NOT NULL,
+      source_url TEXT NOT NULL,
+      code_key TEXT NOT NULL DEFAULT '',
+      mime_type TEXT NOT NULL DEFAULT 'image/webp',
+      byte_size INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS sync_haravan_runs (
+      id TEXT PRIMARY KEY,
+      started_at TEXT NOT NULL,
+      finished_at TEXT,
+      status TEXT NOT NULL,
+      hidden_product_ids_json TEXT,
+      hidden_category_ids_json TEXT,
+      matched_count INTEGER DEFAULT 0,
+      created_count INTEGER DEFAULT 0,
+      images_synced_count INTEGER DEFAULT 0,
+      notes TEXT
+    )`,
+    `CREATE TABLE IF NOT EXISTS haravan_kiotviet_map (
+      haravan_product_id TEXT PRIMARY KEY,
+      haravan_slug TEXT NOT NULL,
+      d1_product_id TEXT NOT NULL,
+      sku TEXT NOT NULL,
+      match_method TEXT NOT NULL,
+      confidence REAL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    )`,
+    `ALTER TABLE products ADD COLUMN sku TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE products ADD COLUMN haravan_product_id TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE products ADD COLUMN haravan_handle TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE products ADD COLUMN show_contact_price INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE products ADD COLUMN is_public INTEGER NOT NULL DEFAULT 1`,
+    `ALTER TABLE products ADD COLUMN unit_spec TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE product_variants ADD COLUMN haravan_variant_id TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE product_variants ADD COLUMN unit_spec TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE collections ADD COLUMN is_public INTEGER NOT NULL DEFAULT 1`,
   ];
 
   for (const sql of statements) {
@@ -2025,5 +2097,879 @@ export async function handlePosWmsAdminWorker(
     return jsonResponse({ job: processed });
   }
 
+  // ============================================================================
+  // HARAVAN + KIOTVIET FEATURE-ONLY ROUTES (SINGLE CANONICAL SKU, ZERO DATA PURGE)
+  // ============================================================================
+
+  const r2Bucket = env.R2 || env.R2_BUCKET || env.MEDIA_BUCKET || env.BUCKET || null;
+  const ALLOWED_MIRROR_MIMES = new Map<string, string>([
+    ['image/webp', 'webp'],
+    ['image/jpeg', 'jpg'],
+    ['image/jpg', 'jpg'],
+    ['image/png', 'png'],
+    ['image/avif', 'avif'],
+    ['image/gif', 'gif'],
+  ]);
+  const MAX_MIRROR_BYTES = 5 * 1024 * 1024;
+
+  const mirrorExternalImageD1 = async (
+    sourceUrl: string,
+    codeKey: string,
+    index1Based: number
+  ): Promise<{ public_url: string; r2_key: string; mirrored: boolean } | null> => {
+    const trimmed = String(sourceUrl || '').trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('/media/')) {
+      return { public_url: trimmed, r2_key: trimmed.slice('/media/'.length), mirrored: false };
+    }
+    const existing = await db
+      .prepare('SELECT r2_key FROM media WHERE source_url = ? LIMIT 1')
+      .bind(trimmed)
+      .first<{ r2_key: string }>();
+    if (existing?.r2_key) {
+      return {
+        public_url: buildPublicMediaPathFromR2Key(existing.r2_key),
+        r2_key: existing.r2_key,
+        mirrored: false,
+      };
+    }
+    if (!isSafeExternalImageUrl(trimmed)) {
+      return null;
+    }
+    try {
+      const resp = await fetch(trimmed, { redirect: 'follow' });
+      if (!resp.ok) return null;
+      const mime = String(resp.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const ext = ALLOWED_MIRROR_MIMES.get(mime);
+      if (!ext) return null;
+      const arrBuf = await resp.arrayBuffer();
+      if (arrBuf.byteLength === 0 || arrBuf.byteLength > MAX_MIRROR_BYTES) return null;
+      const r2Key = buildR2ProductImageKey(codeKey, index1Based, ext === 'jpg' ? 'webp' : ext);
+      if (r2Bucket) {
+        await r2Bucket.put(r2Key, arrBuf, {
+          httpMetadata: {
+            contentType: mime,
+            cacheControl: 'public, max-age=31536000, immutable',
+          },
+        });
+      }
+      const mediaId = `med-${(await sha256Hex(`${trimmed}:${r2Key}`)).slice(0, 20)}`;
+      await db
+        .prepare(
+          `INSERT OR REPLACE INTO media (id, r2_key, source_url, code_key, mime_type, byte_size, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(mediaId, r2Key, trimmed, codeKey, mime, arrBuf.byteLength, new Date().toISOString())
+        .run();
+      return {
+        public_url: buildPublicMediaPathFromR2Key(r2Key),
+        r2_key: r2Key,
+        mirrored: true,
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  // 1. PATCH /api/admin/products/:id/quick-toggle
+  const quickToggleMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/quick-toggle$/);
+  if (quickToggleMatch && method === 'PATCH') {
+    if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+      return jsonResponse({ error: 'Không có quyền cập nhật nhanh sản phẩm.' }, 403);
+    }
+    const prodId = Number(quickToggleMatch[1]);
+    const allProducts = await deps.loadProducts();
+    const product = allProducts.find((p) => p.id === prodId);
+    if (!product) {
+      return jsonResponse({ error: 'Không tìm thấy sản phẩm.' }, 404);
+    }
+    const body = (await parseJsonBody<Record<string, unknown>>(request)) || {};
+    const variantId = body.variant_id ? Number(body.variant_id) : product.variants[0]?.id;
+    const targetVariant = product.variants.find((v) => v.id === variantId) || product.variants[0];
+    const nowIso = new Date().toISOString();
+
+    if (typeof body.sku === 'string' && body.sku.trim()) {
+      const nextSku = body.sku.trim();
+      const dup = allProducts.some(
+        (p) =>
+          p.id !== product.id &&
+          (String(p.sku || '').toUpperCase() === nextSku.toUpperCase() ||
+            p.variants.some((v) => v.sku.toUpperCase() === nextSku.toUpperCase()))
+      );
+      if (dup) {
+        return jsonResponse({ error: `Mã SKU "${nextSku}" đã tồn tại ở sản phẩm khác.` }, 409);
+      }
+      if (targetVariant) {
+        await db.prepare('UPDATE product_variants SET sku = ? WHERE id = ?').bind(nextSku, targetVariant.id).run();
+      }
+      if (!targetVariant || targetVariant.id === product.variants[0]?.id) {
+        await db.prepare('UPDATE products SET sku = ?, updated_at = ? WHERE id = ?').bind(nextSku, nowIso, prodId).run();
+      }
+    }
+
+    if (body.is_public !== undefined) {
+      const nextPub = body.is_public === 0 || body.is_public === false || body.is_public === '0' ? 0 : 1;
+      await db.prepare('UPDATE products SET is_public = ?, updated_at = ? WHERE id = ?').bind(nextPub, nowIso, prodId).run();
+    }
+    if (body.show_contact_price !== undefined) {
+      const nextContact =
+        body.show_contact_price === 1 || body.show_contact_price === true || body.show_contact_price === '1'
+          ? 1
+          : 0;
+      await db
+        .prepare('UPDATE products SET show_contact_price = ?, updated_at = ? WHERE id = ?')
+        .bind(nextContact, nowIso, prodId)
+        .run();
+    }
+    if (typeof body.unit_spec === 'string') {
+      const spec = body.unit_spec.trim();
+      await db.prepare('UPDATE products SET unit_spec = ?, updated_at = ? WHERE id = ?').bind(spec, nowIso, prodId).run();
+      if (targetVariant) {
+        await db.prepare('UPDATE product_variants SET unit_spec = ? WHERE id = ?').bind(spec, targetVariant.id).run();
+      }
+    }
+    if (body.price !== undefined && targetVariant) {
+      const nextPrice = Math.max(0, Math.round(Number(body.price) || 0));
+      await db.prepare('UPDATE product_variants SET price = ? WHERE id = ?').bind(nextPrice, targetVariant.id).run();
+    }
+    if (body.compare_at_price !== undefined && targetVariant) {
+      const rawComp = body.compare_at_price;
+      const nextComp =
+        rawComp === null || rawComp === '' || Number(rawComp) <= 0 ? null : Math.round(Number(rawComp));
+      await db
+        .prepare('UPDATE product_variants SET compare_at_price = ? WHERE id = ?')
+        .bind(nextComp, targetVariant.id)
+        .run();
+    }
+    if (body.cost_price !== undefined) {
+      const nextCost = Math.max(0, Math.round(Number(body.cost_price) || 0));
+      if (targetVariant) {
+        try {
+          await db.prepare('UPDATE product_variants SET cost_price = ? WHERE id = ?').bind(nextCost, targetVariant.id).run();
+        } catch {
+          // cost_price column optional before migration 0010
+        }
+      }
+      if (!targetVariant || targetVariant.id === product.variants[0]?.id) {
+        try {
+          await db.prepare('UPDATE products SET cost_price = ?, updated_at = ? WHERE id = ?').bind(nextCost, nowIso, prodId).run();
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    await deps.invalidateCache?.();
+    const refreshed = (await deps.loadProducts()).find((p) => p.id === prodId) || product;
+    await deps.recordAudit(
+      currentAdmin,
+      'PRODUCT_QUICK_TOGGLE',
+      'product',
+      prodId,
+      `Cập nhật nhanh #${prodId} (${getCanonicalProductSku(refreshed)})`
+    );
+    return jsonResponse({ product: refreshed });
+  }
+
+  // 2. POST /api/admin/products/bulk-visibility
+  if (pathname === '/api/admin/products/bulk-visibility' && method === 'POST') {
+    if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+      return jsonResponse({ error: 'Không có quyền cập nhật hiển thị hàng loạt.' }, 403);
+    }
+    const body = (await parseJsonBody<{
+      product_ids?: unknown[];
+      is_public?: number | boolean;
+      show_contact_price?: number | boolean;
+    }>(request)) || {};
+    const ids = Array.isArray(body.product_ids)
+      ? body.product_ids.map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0)
+      : [];
+    if (ids.length === 0) {
+      return jsonResponse({ error: 'Vui lòng chọn ít nhất 1 sản phẩm.' }, 400);
+    }
+    const nowIso = new Date().toISOString();
+    let updatedCount = 0;
+    for (const prodId of ids) {
+      if (body.is_public !== undefined) {
+        const nextPub = body.is_public === 0 || body.is_public === false ? 0 : 1;
+        await db.prepare('UPDATE products SET is_public = ?, updated_at = ? WHERE id = ?').bind(nextPub, nowIso, prodId).run();
+      }
+      if (body.show_contact_price !== undefined) {
+        const nextContact = body.show_contact_price === 1 || body.show_contact_price === true ? 1 : 0;
+        await db
+          .prepare('UPDATE products SET show_contact_price = ?, updated_at = ? WHERE id = ?')
+          .bind(nextContact, nowIso, prodId)
+          .run();
+      }
+      updatedCount++;
+    }
+    await deps.invalidateCache?.();
+    await deps.recordAudit(
+      currentAdmin,
+      'PRODUCT_BULK_VISIBILITY',
+      'product',
+      'bulk',
+      `Cập nhật hiển thị hàng loạt ${updatedCount} sản phẩm`
+    );
+    return jsonResponse({ ok: true, updated_count: updatedCount, product_ids: ids });
+  }
+
+  // 3. GET /api/admin/products/export-public-json
+  if (pathname === '/api/admin/products/export-public-json' && method === 'GET') {
+    if (!canAccessAdminModule(currentAdmin.role, 'products')) {
+      return jsonResponse({ error: 'Không có quyền xuất JSON sản phẩm.' }, 403);
+    }
+    const allProducts = await deps.loadProducts();
+    const publicProducts = allProducts
+      .filter((p) => p.status === 'active' && p.is_public !== 0)
+      .map((p) => ({
+        id: p.id,
+        sku: getCanonicalProductSku(p),
+        title: p.title,
+        handle: p.handle,
+        vendor: p.vendor,
+        product_type: p.product_type,
+        unit_spec: p.unit_spec || '',
+        is_public: p.is_public === 0 ? 0 : 1,
+        show_contact_price: p.show_contact_price === 1 ? 1 : 0,
+        price: p.variants[0]?.price ?? 0,
+        compare_at_price: p.variants[0]?.compare_at_price ?? null,
+        cost_price: p.variants[0]?.cost_price ?? p.cost_price ?? 0,
+        inventory_quantity: p.variants.reduce((sum, v) => sum + v.inventory_quantity, 0),
+        collection_handles: p.collection_handles,
+        images: p.images.map((img) => img.src),
+        variants: p.variants.map((v) => ({
+          id: v.id,
+          sku: v.sku,
+          title: v.title,
+          price: v.price,
+          compare_at_price: v.compare_at_price,
+          cost_price: v.cost_price ?? 0,
+          weight_grams: v.weight_grams,
+          inventory_quantity: v.inventory_quantity,
+        })),
+      }));
+    return jsonResponse({
+      exported_at: new Date().toISOString(),
+      total: publicProducts.length,
+      products: publicProducts,
+    });
+  }
+
+  // 4. POST /api/admin/kiotviet/import (Preview -> Apply by single canonical SKU)
+  if (pathname === '/api/admin/kiotviet/import' && method === 'POST') {
+    if (!canAccessAdminModule(currentAdmin.role, 'kiotviet')) {
+      return jsonResponse({ error: 'Không có quyền đọc/import file KiotViet.' }, 403);
+    }
+    const body = (await parseJsonBody<{
+      mode?: 'preview' | 'apply';
+      csv_text?: string;
+      rows?: Array<Record<string, unknown>>;
+      selected_skus?: string[];
+    }>(request)) || {};
+    const mode = body.mode === 'apply' ? 'apply' : 'preview';
+    const allProducts = await deps.loadProducts();
+    const parsed = parseKiotVietImportRows(
+      { csv_text: body.csv_text, rows: body.rows },
+      allProducts
+    );
+    if (mode === 'preview') {
+      return jsonResponse({ mode: 'preview', rows: parsed.rows, summary: parsed.summary });
+    }
+
+    const selectedSet =
+      Array.isArray(body.selected_skus) && body.selected_skus.length > 0
+        ? new Set(body.selected_skus.map((s) => String(s).trim().toUpperCase()))
+        : null;
+    const nowIso = new Date().toISOString();
+    let updatedCount = 0;
+    let skippedCount = 0;
+
+    for (const row of parsed.rows) {
+      if (row.status !== 'matched_update' || !row.matched_product_id || !row.matched_variant_id) {
+        skippedCount++;
+        continue;
+      }
+      if (selectedSet && row.matched_sku && !selectedSet.has(row.matched_sku.toUpperCase())) {
+        skippedCount++;
+        continue;
+      }
+      const product = allProducts.find((p) => p.id === row.matched_product_id);
+      const variant = product?.variants.find((v) => v.id === row.matched_variant_id);
+      if (!product || !variant) {
+        skippedCount++;
+        continue;
+      }
+      if (row.price !== null && row.price > 0) {
+        await db.prepare('UPDATE product_variants SET price = ? WHERE id = ?').bind(row.price, variant.id).run();
+      }
+      if (row.cost_price !== null && row.cost_price >= 0) {
+        try {
+          await db.prepare('UPDATE product_variants SET cost_price = ? WHERE id = ?').bind(row.cost_price, variant.id).run();
+          if (variant.id === product.variants[0]?.id) {
+            await db.prepare('UPDATE products SET cost_price = ? WHERE id = ?').bind(row.cost_price, product.id).run();
+          }
+        } catch {
+          // optional
+        }
+      }
+      if (row.unit_spec) {
+        await db.prepare('UPDATE product_variants SET unit_spec = ? WHERE id = ?').bind(row.unit_spec, variant.id).run();
+        if (variant.id === product.variants[0]?.id) {
+          await db.prepare('UPDATE products SET unit_spec = ? WHERE id = ?').bind(row.unit_spec, product.id).run();
+        }
+      }
+      if (row.stock_qty !== null && row.stock_qty >= 0) {
+        const beforeQty = variant.inventory_quantity;
+        const nextQty = Math.max(0, Math.floor(row.stock_qty));
+        await db
+          .prepare('UPDATE product_variants SET inventory_quantity = ? WHERE id = ?')
+          .bind(nextQty, variant.id)
+          .run();
+        const existingBatch = await db
+          .prepare(
+            "SELECT * FROM inventory_batches WHERE variant_id = ? AND status = 'active' ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END, expiry_date ASC, id ASC LIMIT 1"
+          )
+          .bind(variant.id)
+          .first<InventoryBatch>();
+        if (existingBatch) {
+          await db
+            .prepare('UPDATE inventory_batches SET on_hand_qty = ?, unit_cost = ?, updated_at = ? WHERE id = ?')
+            .bind(
+              nextQty,
+              row.cost_price !== null && row.cost_price >= 0 ? row.cost_price : existingBatch.unit_cost,
+              nowIso,
+              existingBatch.id
+            )
+            .run();
+        } else {
+          await db
+            .prepare(
+              `INSERT OR IGNORE INTO inventory_batches
+               (warehouse_id, variant_id, batch_code, manufacture_date, expiry_date, unit_cost, on_hand_qty, reserved_qty, status, created_at, updated_at)
+               VALUES (1, ?, ?, ?, ?, ?, ?, 0, 'active', ?, ?)`
+            )
+            .bind(
+              variant.id,
+              `LOT-KV-${nowIso.slice(0, 10).replace(/-/g, '')}-${variant.id}`,
+              nowIso.slice(0, 10),
+              new Date(Date.now() + 180 * 86_400_000).toISOString().slice(0, 10),
+              row.cost_price !== null && row.cost_price >= 0 ? row.cost_price : Number(variant.cost_price || 0),
+              nextQty,
+              nowIso,
+              nowIso
+            )
+            .run();
+        }
+        if (nextQty !== beforeQty) {
+          try {
+            await db
+              .prepare(
+                `INSERT INTO inventory_logs (variant_id, delta_quantity, quantity_before, quantity_after, reason, reference_order_code, note, admin_email, created_at)
+                 VALUES (?, ?, ?, ?, 'MANUAL_ADJUST', ?, ?, ?, ?)`
+              )
+              .bind(
+                variant.id,
+                nextQty - beforeQty,
+                beforeQty,
+                nextQty,
+                `KV-CSV-${nowIso.slice(0, 10)}`,
+                'Cập nhật tồn kho từ công cụ Đọc Excel/CSV KiotViet theo SKU chuẩn',
+                currentAdmin.email,
+                nowIso
+              )
+              .run();
+          } catch {
+            // optional
+          }
+        }
+      }
+      await db.prepare('UPDATE products SET updated_at = ? WHERE id = ?').bind(nowIso, product.id).run();
+      updatedCount++;
+    }
+
+    await deps.invalidateCache?.();
+    await deps.recordAudit(
+      currentAdmin,
+      'KIOTVIET_CSV_IMPORT',
+      'kiotviet',
+      'csv-import',
+      `Cập nhật ${updatedCount} mã SKU từ file KiotViet (bỏ qua ${skippedCount} dòng)`
+    );
+    return jsonResponse({
+      mode: 'apply',
+      updated_count: updatedCount,
+      skipped_count: skippedCount,
+      summary: parsed.summary,
+    });
+  }
+
+  // 5. GET /api/admin/orders/export-kiotviet
+  if (pathname === '/api/admin/orders/export-kiotviet' && method === 'GET') {
+    if (
+      !canAccessAdminModule(currentAdmin.role, 'kiotviet') &&
+      !canAccessAdminModule(currentAdmin.role, 'orders')
+    ) {
+      return jsonResponse({ error: 'Không có quyền xuất CSV đơn hàng chuẩn KiotViet.' }, 403);
+    }
+    const allOrders = await deps.loadOrders();
+    const csv = buildKiotVietOrdersCsv(allOrders);
+    const filename = `kiotviet-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    return new Response(csv, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+      },
+    });
+  }
+
+  // 6. GET /api/admin/import/haravan/runs
+  if (pathname === '/api/admin/import/haravan/runs' && method === 'GET') {
+    if (!canAccessAdminModule(currentAdmin.role, 'kiotviet')) {
+      return jsonResponse({ error: 'Không có quyền xem lịch sử đồng bộ Haravan.' }, 403);
+    }
+    const [runsRes, mapCountRow] = await Promise.all([
+      db.prepare('SELECT * FROM sync_haravan_runs ORDER BY started_at DESC LIMIT 20').all<SyncHaravanRunRecord>(),
+      db.prepare('SELECT COUNT(*) as cnt FROM haravan_kiotviet_map').first<{ cnt: number }>(),
+    ]);
+    return jsonResponse({
+      runs: runsRes.results || [],
+      mappings_count: Number(mapCountRow?.cnt || 0),
+    });
+  }
+
+  // 7. POST /api/admin/import/haravan
+  if (pathname === '/api/admin/import/haravan' && method === 'POST') {
+    if (!canAccessAdminModule(currentAdmin.role, 'kiotviet')) {
+      return jsonResponse({ error: 'Không có quyền chạy công cụ đối soát Haravan.' }, 403);
+    }
+    const body = (await parseJsonBody<{
+      action?: 'dry-run' | 'start-cutover' | 'import-batch' | 'rollback-cutover';
+      csv_text?: string;
+      json_text?: string;
+      products?: unknown[];
+      items?: HaravanParsedProduct[];
+      mode?: HaravanImportMode;
+      run_id?: string;
+      mirror_images?: boolean;
+      finalize_cutover?: boolean;
+      imported_d1_ids?: number[];
+    }>(request)) || {};
+    const action = body.action || 'dry-run';
+    const allProducts = await deps.loadProducts();
+
+    if (action === 'dry-run') {
+      let parsed: HaravanParsedProduct[] = [];
+      try {
+        parsed = parseHaravanPayload({
+          csv_text: body.csv_text,
+          json_text: body.json_text,
+          products: body.products || body.items,
+        });
+      } catch (err) {
+        return jsonResponse(
+          { error: `Không thể phân tích file Haravan: ${err instanceof Error ? err.message : String(err)}` },
+          400
+        );
+      }
+      const [savedMapRes, runsRes] = await Promise.all([
+        db.prepare('SELECT * FROM haravan_kiotviet_map').all<SavedHaravanMapEntry>(),
+        db.prepare('SELECT * FROM sync_haravan_runs ORDER BY started_at DESC LIMIT 10').all<SyncHaravanRunRecord>(),
+      ]);
+      const matches = buildHaravanDryRunRows(parsed, allProducts, savedMapRes.results || []);
+      const candidates = toMatchCandidates(allProducts).map((c) => ({
+        id: c.id,
+        title: c.title,
+        sku: c.sku,
+        handle: c.handle,
+        is_public: c.is_public,
+        price: c.price,
+      }));
+      return jsonResponse({
+        action: 'dry-run',
+        parsed_products: parsed,
+        matches,
+        candidates,
+        summary: {
+          total: matches.length,
+          matched_count: matches.filter((m) => m.matched_d1_product_id !== null).length,
+          unmatched_count: matches.filter((m) => m.matched_d1_product_id === null).length,
+          tier0_count: matches.filter((m) => m.match_method === 'manual_override' || m.match_method === 'saved_map').length,
+          tier1_count: matches.filter((m) => m.match_method === 'sku_or_slug_exact').length,
+          tier2_count: matches.filter((m) => m.match_method === 'normalized_name').length,
+          tier3_count: matches.filter((m) => m.match_method === 'token_jaccard').length,
+        },
+        runs: runsRes.results || [],
+      });
+    }
+
+    if (action === 'start-cutover') {
+      const nowIso = new Date().toISOString();
+      const runId = `hrv-run-${Date.now()}`;
+      const publicProductIds = allProducts.filter((p) => p.is_public !== 0).map((p) => p.id);
+      const allCols = deps.loadCollections ? await deps.loadCollections() : [];
+      const publicCollectionIds = allCols.filter((c) => c.is_public !== 0).map((c) => c.id);
+      const run: SyncHaravanRunRecord = {
+        id: runId,
+        started_at: nowIso,
+        finished_at: null,
+        status: 'running',
+        hidden_product_ids_json: JSON.stringify(publicProductIds),
+        hidden_category_ids_json: JSON.stringify(publicCollectionIds),
+        matched_count: 0,
+        created_count: 0,
+        images_synced_count: 0,
+        notes: `Snapshot trước one_way_cutover bởi ${currentAdmin.email}`,
+      };
+      await db
+        .prepare(
+          `INSERT INTO sync_haravan_runs
+           (id, started_at, finished_at, status, hidden_product_ids_json, hidden_category_ids_json, matched_count, created_count, images_synced_count, notes)
+           VALUES (?, ?, NULL, 'running', ?, ?, 0, 0, 0, ?)`
+        )
+        .bind(
+          run.id,
+          run.started_at,
+          run.hidden_product_ids_json,
+          run.hidden_category_ids_json,
+          run.notes
+        )
+        .run();
+      await deps.recordAudit(
+        currentAdmin,
+        'HARAVAN_START_CUTOVER',
+        'haravan',
+        runId,
+        `Chụp snapshot ${publicProductIds.length} SP & ${publicCollectionIds.length} danh mục`
+      );
+      return jsonResponse({ action: 'start-cutover', run });
+    }
+
+    if (action === 'rollback-cutover') {
+      const targetRun = body.run_id
+        ? await db.prepare('SELECT * FROM sync_haravan_runs WHERE id = ?').bind(body.run_id).first<SyncHaravanRunRecord>()
+        : await db
+            .prepare("SELECT * FROM sync_haravan_runs WHERE status != 'rolled_back' ORDER BY started_at DESC LIMIT 1")
+            .first<SyncHaravanRunRecord>();
+      if (!targetRun) {
+        return jsonResponse({ error: 'Không tìm thấy phiên cutover Haravan để Rollback.' }, 404);
+      }
+      const restoreProdIds = (JSON.parse(targetRun.hidden_product_ids_json || '[]') as number[]).filter(
+        (n) => Number.isInteger(n) && n > 0
+      );
+      const restoreColIds = (JSON.parse(targetRun.hidden_category_ids_json || '[]') as number[]).filter(
+        (n) => Number.isInteger(n) && n > 0
+      );
+      const nowIso = new Date().toISOString();
+      let restoredProducts = 0;
+      let restoredCols = 0;
+      for (const pid of restoreProdIds) {
+        const res = await db
+          .prepare('UPDATE products SET is_public = 1, updated_at = ? WHERE id = ? AND is_public = 0')
+          .bind(nowIso, pid)
+          .run();
+        if (res.meta.changes) restoredProducts += res.meta.changes;
+      }
+      for (const cid of restoreColIds) {
+        const res = await db
+          .prepare('UPDATE collections SET is_public = 1 WHERE id = ? AND is_public = 0')
+          .bind(cid)
+          .run();
+        if (res.meta.changes) restoredCols += res.meta.changes;
+      }
+      await db
+        .prepare("UPDATE sync_haravan_runs SET status = 'rolled_back', finished_at = ? WHERE id = ?")
+        .bind(nowIso, targetRun.id)
+        .run();
+      await deps.invalidateCache?.();
+      await deps.recordAudit(
+        currentAdmin,
+        'HARAVAN_ROLLBACK_CUTOVER',
+        'haravan',
+        targetRun.id,
+        `Rollback cutover: khôi phục ${restoredProducts} SP và ${restoredCols} danh mục`
+      );
+      return jsonResponse({
+        action: 'rollback-cutover',
+        restored_products_count: restoredProducts,
+        restored_collections_count: restoredCols,
+        run: { ...targetRun, status: 'rolled_back', finished_at: nowIso },
+      });
+    }
+
+    if (action === 'import-batch') {
+      const mode: HaravanImportMode =
+        body.mode === 'upsert_all' || body.mode === 'one_way_cutover' ? body.mode : 'patch_missing';
+      const batchItems = Array.isArray(body.items) ? body.items.slice(0, 5) : [];
+      const mirrorImages = body.mirror_images !== false;
+      const nowIso = new Date().toISOString();
+      const candidates = toMatchCandidates(allProducts);
+      const savedMapRes = await db.prepare('SELECT * FROM haravan_kiotviet_map').all<SavedHaravanMapEntry>();
+      const savedMapList = savedMapRes.results || [];
+
+      let matchedCount = 0;
+      let createdCount = 0;
+      let skippedCount = 0;
+      let imagesSyncedCount = 0;
+      const processedD1Ids: number[] = [];
+
+      for (const item of batchItems) {
+        const saved =
+          savedMapList.find(
+            (m) =>
+              m.haravan_product_id === item.haravan_product_id ||
+              toVietSlug(m.haravan_slug) === toVietSlug(item.handle)
+          ) || null;
+        const match = matchHaravanProductToD1(item, candidates, saved);
+        const canonicalSku = match.inherited_sku;
+        const codeKey = buildR2CodeKey(canonicalSku, item.handle);
+
+        const mirroredUrls: Array<{ src: string; r2_key: string }> = [];
+        if (mirrorImages && Array.isArray(item.images)) {
+          for (let imgIdx = 0; imgIdx < Math.min(item.images.length, 6); imgIdx++) {
+            const mirrored = await mirrorExternalImageD1(item.images[imgIdx], codeKey, imgIdx + 1);
+            if (mirrored) {
+              mirroredUrls.push({ src: mirrored.public_url, r2_key: mirrored.r2_key });
+              if (mirrored.mirrored) imagesSyncedCount++;
+            }
+          }
+        }
+
+        if (match.matched_d1_product_id !== null) {
+          const target = allProducts.find((p) => p.id === match.matched_d1_product_id);
+          if (!target) {
+            skippedCount++;
+            continue;
+          }
+          const preservedSku = getCanonicalProductSku(target);
+          if (mode === 'patch_missing') {
+            await db
+              .prepare(
+                `UPDATE products
+                 SET sku = ?, haravan_product_id = ?, haravan_handle = ?,
+                     body_html = CASE WHEN COALESCE(body_html, '') = '' THEN ? ELSE body_html END,
+                     tags = CASE WHEN COALESCE(tags, '') = '' THEN ? ELSE tags END,
+                     unit_spec = CASE WHEN COALESCE(unit_spec, '') = '' THEN ? ELSE unit_spec END,
+                     updated_at = ?
+                 WHERE id = ?`
+              )
+              .bind(
+                preservedSku,
+                item.haravan_product_id,
+                item.handle,
+                item.body_html || '',
+                item.tags || '',
+                item.unit_spec || '',
+                nowIso,
+                target.id
+              )
+              .run();
+            if (target.images.length === 0 && mirroredUrls.length > 0) {
+              for (let i = 0; i < mirroredUrls.length; i++) {
+                await db
+                  .prepare('INSERT INTO product_images (product_id, src, alt, position) VALUES (?, ?, ?, ?)')
+                  .bind(target.id, mirroredUrls[i].src, target.title, i + 1)
+                  .run();
+              }
+            }
+          } else {
+            await db
+              .prepare(
+                `UPDATE products
+                 SET sku = ?, haravan_product_id = ?, haravan_handle = ?,
+                     body_html = CASE WHEN ? != '' THEN ? ELSE body_html END,
+                     vendor = CASE WHEN ? != '' THEN ? ELSE vendor END,
+                     tags = CASE WHEN ? != '' THEN ? ELSE tags END,
+                     unit_spec = CASE WHEN ? != '' THEN ? ELSE unit_spec END,
+                     is_public = 1,
+                     updated_at = ?
+                 WHERE id = ?`
+              )
+              .bind(
+                preservedSku,
+                item.haravan_product_id,
+                item.handle,
+                item.body_html || '',
+                item.body_html || '',
+                item.vendor || '',
+                item.vendor || '',
+                item.tags || '',
+                item.tags || '',
+                item.unit_spec || '',
+                item.unit_spec || '',
+                nowIso,
+                target.id
+              )
+              .run();
+            if (item.price > 0 && target.variants[0]) {
+              await db
+                .prepare(
+                  'UPDATE product_variants SET price = ?, compare_at_price = COALESCE(?, compare_at_price) WHERE id = ?'
+                )
+                .bind(item.price, item.compare_at_price ?? null, target.variants[0].id)
+                .run();
+            }
+            if (mirroredUrls.length > 0) {
+              await db.prepare('DELETE FROM product_images WHERE product_id = ?').bind(target.id).run();
+              for (let i = 0; i < mirroredUrls.length; i++) {
+                await db
+                  .prepare('INSERT INTO product_images (product_id, src, alt, position) VALUES (?, ?, ?, ?)')
+                  .bind(target.id, mirroredUrls[i].src, target.title, i + 1)
+                  .run();
+              }
+            }
+          }
+          await db
+            .prepare(
+              `INSERT OR REPLACE INTO haravan_kiotviet_map
+               (haravan_product_id, haravan_slug, d1_product_id, sku, match_method, confidence, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              item.haravan_product_id,
+              item.handle,
+              String(target.id),
+              preservedSku,
+              match.match_method,
+              match.confidence,
+              nowIso
+            )
+            .run();
+          processedD1Ids.push(target.id);
+          matchedCount++;
+        } else if (mode === 'upsert_all' || mode === 'one_way_cutover') {
+          let safeHandle = toVietSlug(item.handle || item.title) || `haravan-${Date.now()}`;
+          const dupHandle = await db
+            .prepare('SELECT id FROM products WHERE handle = ?')
+            .bind(safeHandle)
+            .first<{ id: number }>();
+          if (dupHandle) safeHandle = `${safeHandle}-${Date.now().toString().slice(-4)}`;
+
+          const insProd = await db
+            .prepare(
+              `INSERT INTO products
+               (title, handle, body_html, vendor, product_type, tags, sku, haravan_product_id, haravan_handle, show_contact_price, is_public, unit_spec, is_new, status, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, ?, 1, 'active', ?, ?)`
+            )
+            .bind(
+              item.title,
+              safeHandle,
+              item.body_html || `<p>${item.title}</p>`,
+              item.vendor || 'Phúc Thọ',
+              item.product_type || 'Thực Phẩm Thực Dưỡng',
+              item.tags || '',
+              canonicalSku,
+              item.haravan_product_id,
+              item.handle,
+              item.unit_spec || '',
+              nowIso,
+              nowIso
+            )
+            .run();
+          const newId = Number(insProd.meta.last_row_id || 0);
+          if (newId > 0) {
+            await db
+              .prepare(
+                `INSERT INTO product_variants
+                 (product_id, title, sku, haravan_variant_id, unit_spec, price, compare_at_price, weight_grams, inventory_quantity, inventory_policy, position)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'continue', 1)`
+              )
+              .bind(
+                newId,
+                item.variants[0]?.title || 'Mặc định',
+                canonicalSku,
+                item.variants[0]?.haravan_variant_id || '',
+                item.unit_spec || '',
+                item.price || 0,
+                item.compare_at_price ?? null,
+                item.weight_grams || 500,
+                item.variants[0]?.inventory_quantity || 0
+              )
+              .run();
+            for (let i = 0; i < mirroredUrls.length; i++) {
+              await db
+                .prepare('INSERT INTO product_images (product_id, src, alt, position) VALUES (?, ?, ?, ?)')
+                .bind(newId, mirroredUrls[i].src, item.title, i + 1)
+                .run();
+            }
+            await db
+              .prepare(
+                `INSERT OR REPLACE INTO haravan_kiotviet_map
+                 (haravan_product_id, haravan_slug, d1_product_id, sku, match_method, confidence, updated_at)
+                 VALUES (?, ?, ?, ?, 'unmatched', 0, ?)`
+              )
+              .bind(item.haravan_product_id, item.handle, String(newId), canonicalSku, nowIso)
+              .run();
+            processedD1Ids.push(newId);
+            createdCount++;
+          }
+        } else {
+          skippedCount++;
+        }
+      }
+
+      let hiddenCount = 0;
+      let updatedRun: SyncHaravanRunRecord | null = null;
+      if (body.run_id) {
+        await db
+          .prepare(
+            `UPDATE sync_haravan_runs
+             SET matched_count = matched_count + ?, created_count = created_count + ?, images_synced_count = images_synced_count + ?
+             WHERE id = ?`
+          )
+          .bind(matchedCount, createdCount, imagesSyncedCount, body.run_id)
+          .run();
+
+        const runRow = await db
+          .prepare('SELECT * FROM sync_haravan_runs WHERE id = ?')
+          .bind(body.run_id)
+          .first<SyncHaravanRunRecord>();
+        if (runRow && mode === 'one_way_cutover' && body.finalize_cutover) {
+          const keepIds = new Set<number>([
+            ...processedD1Ids,
+            ...(Array.isArray(body.imported_d1_ids) ? body.imported_d1_ids.map(Number) : []),
+          ]);
+          const snapshotIds = (JSON.parse(runRow.hidden_product_ids_json || '[]') as number[]).filter(
+            (n) => Number.isInteger(n) && n > 0
+          );
+          for (const pid of snapshotIds) {
+            if (!keepIds.has(pid)) {
+              const hideRes = await db
+                .prepare('UPDATE products SET is_public = 0, updated_at = ? WHERE id = ?')
+                .bind(nowIso, pid)
+                .run();
+              if (hideRes.meta.changes) hiddenCount += hideRes.meta.changes;
+            }
+          }
+          await db
+            .prepare("UPDATE sync_haravan_runs SET status = 'completed', finished_at = ? WHERE id = ?")
+            .bind(nowIso, body.run_id)
+            .run();
+        }
+        updatedRun = await db
+          .prepare('SELECT * FROM sync_haravan_runs WHERE id = ?')
+          .bind(body.run_id)
+          .first<SyncHaravanRunRecord>();
+      }
+
+      await deps.invalidateCache?.();
+      return jsonResponse({
+        action: 'import-batch',
+        mode,
+        matched_count: matchedCount,
+        created_count: createdCount,
+        skipped_count: skippedCount,
+        images_synced_count: imagesSyncedCount,
+        hidden_count: hiddenCount,
+        processed_d1_ids: processedD1Ids,
+        run: updatedRun,
+      });
+    }
+
+    return jsonResponse({ error: 'Hành động Haravan không hợp lệ.' }, 400);
+  }
+
   return null;
 }
+

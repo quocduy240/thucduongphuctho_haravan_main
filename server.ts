@@ -588,7 +588,7 @@ async function startServer() {
   app.get('/api/products', (req: Request, res: Response) => {
     const collectionParam = typeof req.query.collection === 'string' ? req.query.collection.trim() : '';
     const searchParam = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-    const activeProducts = products.filter((p) => p.status === 'active');
+    const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
     const filtered =
       collectionParam || searchParam
         ? filterAndSortProducts(activeProducts, {
@@ -600,7 +600,7 @@ async function startServer() {
 
     res.json({
       products: filtered,
-      collections: collections.filter((c) => c.is_active !== 0),
+      collections: collections.filter((c) => c.is_active !== 0 && c.is_public !== 0),
       total: filtered.length,
     });
   });
@@ -640,7 +640,7 @@ async function startServer() {
 
   // GET /api/storefront/home
   app.get('/api/storefront/home', (_req: Request, res: Response) => {
-    const activeProducts = products.filter((p) => p.status === 'active');
+    const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
     const newProducts = activeProducts.filter((p) => p.is_new === 1).slice(0, 10);
     const bestSellers = activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
     const featuredCollections = collections
@@ -707,7 +707,8 @@ async function startServer() {
             is_active: 1,
           });
 
-    const filtered = filterAndSortProducts(products, {
+    const publicProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+    const filtered = filterAndSortProducts(publicProducts, {
       collectionHandle: handle,
       vendors,
       priceRanges,
@@ -735,7 +736,9 @@ async function startServer() {
   // GET /api/storefront/products/:handle
   app.get('/api/storefront/products/:handle', (req: Request, res: Response) => {
     const handle = String(req.params.handle || '');
-    const product = products.find((p) => p.handle === handle && p.status === 'active');
+    const product = products.find(
+      (p) => p.handle === handle && p.status === 'active' && p.is_public !== 0
+    );
     if (!product) {
       res.status(404).json({ error: 'Không tìm thấy sản phẩm.' });
       return;
@@ -746,6 +749,7 @@ async function startServer() {
       .filter(
         (p) =>
           p.status === 'active' &&
+          p.is_public !== 0 &&
           p.id !== product.id &&
           (p.collection_handles.includes(primaryCollection) || p.is_best_seller === 1)
       )
@@ -760,7 +764,9 @@ async function startServer() {
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((c) => ({
         ...c,
-        companion_product: products.find((p) => p.id === c.companion_product_id && p.status === 'active'),
+        companion_product: products.find(
+          (p) => p.id === c.companion_product_id && p.status === 'active' && p.is_public !== 0
+        ),
       }))
       .filter((c) => Boolean(c.companion_product));
 
@@ -788,7 +794,8 @@ async function startServer() {
       res.json({ results: [] });
       return;
     }
-    const results = filterAndSortProducts(products, {
+    const publicProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+    const results = filterAndSortProducts(publicProducts, {
       searchQuery: q,
       sort: 'best-selling',
     }).slice(0, 8);
@@ -801,7 +808,8 @@ async function startServer() {
 
   // 1. GET /api/v2/health-goals — 6 health_goal groups with active SKU counts
   app.get('/api/v2/health-goals', (_req: Request, res: Response) => {
-    const goals = getHealthGoalStats(products);
+    const publicProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+    const goals = getHealthGoalStats(publicProducts);
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.json({
       health_goals: goals,
@@ -826,7 +834,8 @@ async function startServer() {
         ? Math.floor(rawMaxPrep)
         : null;
 
-    const filtered = filterProductsV2(products, {
+    const publicProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+    const filtered = filterProductsV2(publicProducts, {
       goal,
       diet,
       maxPrep,
@@ -849,14 +858,15 @@ async function startServer() {
       return;
     }
 
-    const found = products.find((p) => p.handle === slug && p.status === 'active');
+    const publicProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+    const found = publicProducts.find((p) => p.handle === slug);
     if (!found) {
       res.status(404).json({ error: 'Không tìm thấy sản phẩm.' });
       return;
     }
 
     const enriched = enrichProductV2(found);
-    const smartBundle = getSmartBundleForProduct(found, products);
+    const smartBundle = getSmartBundleForProduct(found, publicProducts);
 
     res.json({
       product: enriched,
@@ -3017,9 +3027,13 @@ async function startServer() {
   // Register POS, WMS FEFO, Shipping/COD & KiotViet 2-Way Sync deterministic routes
   registerPosWmsKiotVietExpressRoutes(app, {
     getProducts: () => products,
+    getCollections: () => collections,
     getOrders: () => orders,
     getCustomers: () => customers,
     getStoreSettings: () => storeSettings,
+    storeMirroredMedia: (r2Key, bytes, contentType) => {
+      uploadedMediaStore.set(r2Key, { contentType, data: Buffer.from(bytes) });
+    },
     appendInventoryLog,
     recordAudit,
     restockOrderItemsIfNeeded,

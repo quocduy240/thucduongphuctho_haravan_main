@@ -872,6 +872,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <AdminKiotVietTab
                 adminToken={adminToken}
                 currentAdmin={adminUser}
+                onReload={reloadAll}
                 onNotify={notify}
               />
             )}

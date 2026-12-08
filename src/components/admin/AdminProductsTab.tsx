@@ -15,6 +15,16 @@ import {
   ExternalLink,
   FolderOpen,
   RefreshCw,
+  PanelLeftClose,
+  PanelLeftOpen,
+  FileJson,
+  Globe,
+  EyeOff,
+  PhoneCall,
+  Tag,
+  CheckSquare,
+  Package,
+  DollarSign,
 } from 'lucide-react';
 import type { Product, Collection, ProductVariant } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
@@ -54,6 +64,27 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   const [search, setSearch] = useState('');
   const [collectionFilter, setCollectionFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [publicFilter, setPublicFilter] = useState<'all' | 'public' | 'hidden'>('all');
+  const [priceModeFilter, setPriceModeFilter] = useState<'all' | 'priced' | 'contact'>('all');
+  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out' | 'in_stock'>('all');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [viewMode, setViewMode] = useState<'catalog' | 'pricebook'>('catalog');
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [busyProductId, setBusyProductId] = useState<number | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [exportingJson, setExportingJson] = useState(false);
+  const [pricebookDrafts, setPricebookDrafts] = useState<
+    Record<
+      number,
+      {
+        sku: string;
+        cost_price: string;
+        price: string;
+        compare_at_price: string;
+      }
+    >
+  >({});
+
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -124,8 +155,20 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
       if (collectionFilter !== 'all' && !p.collection_handles.includes(collectionFilter)) {
         return false;
       }
+      const isPub = p.is_public !== 0;
+      if (publicFilter === 'public' && !isPub) return false;
+      if (publicFilter === 'hidden' && isPub) return false;
+      const isContact = p.show_contact_price === 1;
+      if (priceModeFilter === 'contact' && !isContact) return false;
+      if (priceModeFilter === 'priced' && isContact) return false;
+
+      const totalStock = p.variants.reduce((s, v) => s + v.inventory_quantity, 0);
+      if (stockFilter === 'low' && !(totalStock > 0 && totalStock <= 5)) return false;
+      if (stockFilter === 'out' && totalStock > 0) return false;
+      if (stockFilter === 'in_stock' && totalStock <= 0) return false;
+
       if (!q) return true;
-      const skus = p.variants.map((v) => v.sku.toLowerCase()).join(' ');
+      const skus = [p.sku || '', ...p.variants.map((v) => v.sku)].join(' ').toLowerCase();
       return (
         p.title.toLowerCase().includes(q) ||
         p.handle.toLowerCase().includes(q) ||
@@ -133,7 +176,154 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
         skus.includes(q)
       );
     });
-  }, [products, search, collectionFilter, statusFilter]);
+  }, [products, search, collectionFilter, statusFilter, publicFilter, priceModeFilter, stockFilter]);
+
+  const publicCount = useMemo(() => products.filter((p) => p.is_public !== 0).length, [products]);
+  const hiddenCount = products.length - publicCount;
+  const contactPriceCount = useMemo(
+    () => products.filter((p) => p.show_contact_price === 1).length,
+    [products]
+  );
+
+  const getPricebookDraft = (p: Product) => {
+    const existing = pricebookDrafts[p.id];
+    if (existing) return existing;
+    const v = p.variants[0];
+    return {
+      sku: p.sku || v?.sku || '',
+      cost_price: String(v?.cost_price ?? p.cost_price ?? 0),
+      price: String(v?.price ?? 0),
+      compare_at_price: v?.compare_at_price ? String(v.compare_at_price) : '',
+    };
+  };
+
+  const updatePricebookDraft = (
+    p: Product,
+    field: 'sku' | 'cost_price' | 'price' | 'compare_at_price',
+    value: string
+  ) => {
+    setPricebookDrafts((prev) => ({
+      ...prev,
+      [p.id]: {
+        ...getPricebookDraft(p),
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleQuickToggle = async (
+    p: Product,
+    patch: { is_public?: number; show_contact_price?: number }
+  ) => {
+    setBusyProductId(p.id);
+    try {
+      await PhucThoApi.quickToggleAdminProduct(adminToken, p.id, patch);
+      if (patch.is_public !== undefined) {
+        onNotify(
+          patch.is_public === 1
+            ? `Đã bật Public cho "${p.title}".`
+            : `Đã ẩn "${p.title}" khỏi Storefront Web.`
+        );
+      } else if (patch.show_contact_price !== undefined) {
+        onNotify(
+          patch.show_contact_price === 1
+            ? `Đã bật hiển thị "Liên hệ tư vấn" ngoài Web cho "${p.title}" (giữ nguyên giá Backend/POS).`
+            : `Đã hiển thị lại giá bán ngoài Web cho "${p.title}".`
+        );
+      }
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi cập nhật nhanh sản phẩm.');
+    } finally {
+      setBusyProductId(null);
+    }
+  };
+
+  const handleSavePricebookRow = async (p: Product) => {
+    const draft = getPricebookDraft(p);
+    setBusyProductId(p.id);
+    try {
+      await PhucThoApi.quickToggleAdminProduct(adminToken, p.id, {
+        variant_id: p.variants[0]?.id,
+        sku: draft.sku.trim(),
+        cost_price: Math.max(0, Number(draft.cost_price) || 0),
+        price: Math.max(0, Number(draft.price) || 0),
+        compare_at_price: draft.compare_at_price.trim()
+          ? Math.max(0, Number(draft.compare_at_price) || 0)
+          : null,
+      });
+      setPricebookDrafts((prev) => {
+        const next = { ...prev };
+        delete next[p.id];
+        return next;
+      });
+      onNotify(`Đã lưu Bảng giá nhanh cho mã SKU ${draft.sku.trim() || p.sku || p.id}.`);
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể lưu dòng bảng giá.');
+    } finally {
+      setBusyProductId(null);
+    }
+  };
+
+  const toggleSelectRow = (id: number) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const allFilteredSelected =
+    filteredProducts.length > 0 && filteredProducts.every((p) => selectedIds.includes(p.id));
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const filteredSet = new Set(filteredProducts.map((p) => p.id));
+      setSelectedIds((prev) => prev.filter((id) => !filteredSet.has(id)));
+    } else {
+      const merged = new Set([...selectedIds, ...filteredProducts.map((p) => p.id)]);
+      setSelectedIds(Array.from(merged));
+    }
+  };
+
+  const handleBulkVisibility = async (payload: {
+    is_public?: number;
+    show_contact_price?: number;
+  }) => {
+    if (selectedIds.length === 0) return;
+    setBulkBusy(true);
+    try {
+      const res = await PhucThoApi.bulkUpdateAdminProductVisibility(adminToken, {
+        product_ids: selectedIds,
+        ...payload,
+      });
+      onNotify(`Đã cập nhật hàng loạt ${res.updated_count} sản phẩm.`);
+      setSelectedIds([]);
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi cập nhật hàng loạt.');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const handleExportPublicJson = async () => {
+    setExportingJson(true);
+    try {
+      const data = await PhucThoApi.exportPublicProductsJson(adminToken);
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json;charset=utf-8;',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `phuctho-public-products-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      onNotify(`Đã xuất ${data.total} sản phẩm đang Public ra tệp JSON chuẩn SKU.`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể xuất JSON sản phẩm Public.');
+    } finally {
+      setExportingJson(false);
+    }
+  };
 
   const openCreateModal = () => {
     setEditingProduct(null);
@@ -464,45 +654,78 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="bg-white border border-[#E5E2DC] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+    <div className="space-y-3.5">
+      {/* Top KiotViet-Style Command Bar */}
+      <div className="bg-white border border-[#E5E2DC] p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FAF7F2] border border-[#D8D3C8] hover:border-[#2D4A3E] text-xs font-semibold text-[#2C2A26] cursor-pointer"
+          >
+            {sidebarOpen ? (
+              <>
+                <PanelLeftClose className="w-3.5 h-3.5 text-[#2D4A3E]" />
+                <span>Ẩn bộ lọc</span>
+              </>
+            ) : (
+              <>
+                <PanelLeftOpen className="w-3.5 h-3.5 text-[#2D4A3E]" />
+                <span>Hiện bộ lọc</span>
+              </>
+            )}
+          </button>
+
+          {/* View Switcher: Danh sách hàng hóa <-> Bảng giá nhanh Pricebook */}
+          <div className="inline-flex border border-[#D8D3C8] bg-[#FAF7F2] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('catalog')}
+              className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold cursor-pointer ${
+                viewMode === 'catalog'
+                  ? 'bg-[#2D4A3E] text-white'
+                  : 'text-[#57534E] hover:text-[#2C2A26]'
+              }`}
+            >
+              <Package className="w-3.5 h-3.5" />
+              <span>Danh sách hàng hóa</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('pricebook')}
+              className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold cursor-pointer ${
+                viewMode === 'pricebook'
+                  ? 'bg-[#B8863B] text-white'
+                  : 'text-[#57534E] hover:text-[#2C2A26]'
+              }`}
+            >
+              <DollarSign className="w-3.5 h-3.5" />
+              <span>Bảng giá nhanh (Pricebook)</span>
+            </button>
+          </div>
+
+          <div className="relative flex-1 min-w-[220px] sm:w-72">
             <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tên sản phẩm, SKU, thương hiệu..."
+              placeholder="Tìm tên sản phẩm, mã SKU chuẩn, hãng..."
               className="w-full h-9 pl-9 pr-3 text-xs border border-[#D8D3C8] focus:outline-none focus:border-[#2D4A3E]"
             />
           </div>
-          <select
-            value={collectionFilter}
-            onChange={(e) => setCollectionFilter(e.target.value)}
-            className="h-9 px-2.5 text-xs border border-[#D8D3C8] bg-white focus:outline-none focus:border-[#2D4A3E]"
-          >
-            <option value="all">Tất cả danh mục ({collections.length})</option>
-            {collections.map((c) => (
-              <option key={c.handle} value={c.handle}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-2.5 text-xs border border-[#D8D3C8] bg-white focus:outline-none focus:border-[#2D4A3E]"
-          >
-            <option value="all">Mọi trạng thái</option>
-            <option value="active">Đang bán</option>
-            <option value="draft">Bản nháp</option>
-            <option value="archived">Đã ẩn</option>
-          </select>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={exportingJson}
+            onClick={handleExportPublicJson}
+            className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FAF7F2] border border-[#D8D3C8] hover:border-[#2D4A3E] text-xs font-semibold text-[#2D4A3E] cursor-pointer disabled:opacity-60"
+          >
+            <FileJson className="w-3.5 h-3.5" />
+            <span>{exportingJson ? 'Đang xuất...' : 'Xuất JSON Public'}</span>
+          </button>
           <button
             type="button"
             onClick={handleExportCsv}
@@ -527,134 +750,537 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({
         </div>
       </div>
 
-      {/* Product Table */}
-      <div className="bg-white border border-[#E5E2DC] overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-[#FAF7F2] border-b border-[#E5E2DC] text-[11px] uppercase tracking-wider text-[#57534E]">
-              <th className="py-2.5 px-4 font-bold">Sản phẩm</th>
-              <th className="py-2.5 px-3 font-bold">Biến thể / SKU</th>
-              <th className="py-2.5 px-3 font-bold text-right">Giá bán</th>
-              <th className="py-2.5 px-3 font-bold text-right">Tổng tồn</th>
-              <th className="py-2.5 px-3 font-bold">Trạng thái</th>
-              <th className="py-2.5 px-4 font-bold text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#F0ECE4] text-xs">
-            {filteredProducts.map((p) => {
-              const firstVar = p.variants[0];
-              const totalStock = p.variants.reduce((sum, v) => sum + v.inventory_quantity, 0);
-              return (
-                <tr key={p.id} className="hover:bg-[#FAF7F2]/70">
-                  <td className="py-2.5 px-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={resolveProductImageSrc(p.images[0])}
-                        alt={p.title}
-                        className="w-10 h-10 object-cover border border-[#E5E2DC] shrink-0 bg-[#FAF7F2]"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="font-semibold text-[#2C2A26] line-clamp-1">{p.title}</p>
-                          <a
-                            href={`/products/${p.handle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Xem trang sản phẩm ngoài Storefront (tab mới)"
-                            className="text-[#78716C] hover:text-[#2D4A3E] shrink-0"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                        <p className="text-[11px] text-[#78716C]">
-                          {p.vendor} · {p.collection_handles.slice(0, 2).join(', ') || 'Chưa phân nhóm'}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <p className="font-mono text-[11px] text-[#57534E]">{firstVar?.sku || '—'}</p>
-                    <p className="text-[11px] text-[#78716C]">{p.variants.length} phân loại</p>
-                  </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums">
-                    <p className="font-bold text-[#2D4A3E]">{formatVND(firstVar?.price || 0)}</p>
-                    {firstVar?.compare_at_price && firstVar.compare_at_price > firstVar.price && (
-                      <p className="text-[10px] text-[#A8A29E] line-through">
-                        {formatVND(firstVar.compare_at_price)}
-                      </p>
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 text-right tabular-nums">
-                    <span
-                      className={`font-bold ${
-                        totalStock <= 5 ? 'text-[#C2410C]' : 'text-[#2C2A26]'
-                      }`}
-                    >
-                      {totalStock}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span
-                      className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        p.status === 'active'
-                          ? 'bg-[#EAF3EE] text-[#2D4A3E]'
-                          : p.status === 'draft'
-                          ? 'bg-[#FEF3C7] text-[#92400E]'
-                          : 'bg-[#F3F4F6] text-[#6B7280]'
-                      }`}
-                    >
-                      {p.status === 'active' ? 'Đang bán' : p.status === 'draft' ? 'Nháp' : 'Ẩn'}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-4 text-right whitespace-nowrap">
+      {/* Bulk Visibility Action Bar when rows are selected */}
+      {selectedIds.length > 0 && (
+        <div className="bg-[#2D4A3E] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 font-bold">
+            <CheckSquare className="w-4 h-4 text-[#E6C98B]" />
+            <span>Đã chọn {selectedIds.length} sản phẩm</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => handleBulkVisibility({ is_public: 1 })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold cursor-pointer disabled:opacity-60"
+            >
+              <Globe className="w-3 h-3" /> Bật Public
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => handleBulkVisibility({ is_public: 0 })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#4B5563] hover:bg-[#374151] text-white font-semibold cursor-pointer disabled:opacity-60"
+            >
+              <EyeOff className="w-3 h-3" /> Ẩn khỏi Web
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => handleBulkVisibility({ show_contact_price: 1 })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#B8863B] hover:bg-[#9E702B] text-white font-semibold cursor-pointer disabled:opacity-60"
+            >
+              <PhoneCall className="w-3 h-3" /> Bật Giá Liên hệ
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => handleBulkVisibility({ show_contact_price: 0 })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white font-semibold cursor-pointer disabled:opacity-60"
+            >
+              <Tag className="w-3 h-3" /> Hiện giá bán lại
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="px-2 py-1 text-white/80 hover:text-white underline cursor-pointer"
+            >
+              Bỏ chọn
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* KiotViet 2-Column Workspace */}
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+        {/* Collapsible Left Filter Sidebar */}
+        {sidebarOpen && (
+          <aside className="w-full lg:w-64 shrink-0 space-y-3 text-xs">
+            {/* Public / Web Visibility Card */}
+            <div className="bg-white border border-[#E5E2DC] p-3.5 space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#2D4A3E] border-b border-[#F0ECE4] pb-1.5">
+                Hiển thị ngoài Web
+              </p>
+              {[
+                { key: 'all' as const, label: 'Tất cả sản phẩm', count: products.length },
+                { key: 'public' as const, label: 'Đang Public', count: publicCount },
+                { key: 'hidden' as const, label: 'Chưa Public (Ẩn)', count: hiddenCount },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setPublicFilter(opt.key)}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 text-left cursor-pointer ${
+                    publicFilter === opt.key
+                      ? 'bg-[#EAF3EE] text-[#2D4A3E] font-bold'
+                      : 'text-[#57534E] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <span className="tabular-nums text-[11px] opacity-80">{opt.count}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Price Display Mode Card */}
+            <div className="bg-white border border-[#E5E2DC] p-3.5 space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#2D4A3E] border-b border-[#F0ECE4] pb-1.5">
+                Chế độ giá Storefront
+              </p>
+              {[
+                { key: 'all' as const, label: 'Tất cả', count: products.length },
+                { key: 'priced' as const, label: 'Hiện giá bán VND', count: products.length - contactPriceCount },
+                { key: 'contact' as const, label: 'Hiện "Liên hệ" ngoài Web', count: contactPriceCount },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setPriceModeFilter(opt.key)}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 text-left cursor-pointer ${
+                    priceModeFilter === opt.key
+                      ? 'bg-[#FEF3C7] text-[#92400E] font-bold'
+                      : 'text-[#57534E] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <span className="tabular-nums text-[11px] opacity-80">{opt.count}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Category / Collection Filter */}
+            <div className="bg-white border border-[#E5E2DC] p-3.5 space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#2D4A3E] border-b border-[#F0ECE4] pb-1.5">
+                Nhóm hàng ({collections.length})
+              </p>
+              <div className="max-h-52 overflow-y-auto space-y-1 pr-0.5">
+                <button
+                  type="button"
+                  onClick={() => setCollectionFilter('all')}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 text-left cursor-pointer ${
+                    collectionFilter === 'all'
+                      ? 'bg-[#EAF3EE] text-[#2D4A3E] font-bold'
+                      : 'text-[#57534E] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  <span>Tất cả nhóm hàng</span>
+                  <span className="tabular-nums text-[11px]">{products.length}</span>
+                </button>
+                {collections.map((c) => {
+                  const cnt = products.filter((p) => p.collection_handles.includes(c.handle)).length;
+                  return (
                     <button
+                      key={c.handle}
                       type="button"
-                      onClick={() => openEditModal(p)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#D8D3C8] hover:border-[#2D4A3E] text-[#2C2A26] font-semibold mr-1.5 cursor-pointer"
+                      onClick={() => setCollectionFilter(c.handle)}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left cursor-pointer ${
+                        collectionFilter === c.handle
+                          ? 'bg-[#EAF3EE] text-[#2D4A3E] font-bold'
+                          : 'text-[#57534E] hover:bg-[#FAF7F2]'
+                      }`}
                     >
-                      <Edit3 className="w-3 h-3" />
-                      <span>Sửa</span>
+                      <span className="truncate">{c.title}</span>
+                      <span className="tabular-nums text-[11px] shrink-0">{cnt}</span>
                     </button>
-                    {confirmDeleteId === p.id ? (
-                      <span className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProduct(p.id)}
-                          className="px-2 py-1 bg-[#DC2626] text-white font-bold cursor-pointer"
-                        >
-                          Xác nhận xóa
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1 border border-[#D8D3C8] text-[#57534E] cursor-pointer"
-                        >
-                          Hủy
-                        </button>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(p.id)}
-                        className="inline-flex items-center p-1.5 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
-                        title="Xóa sản phẩm"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {filteredProducts.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-xs text-[#78716C]">
-                  Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
-                </td>
-              </tr>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Stock & Status Filter */}
+            <div className="bg-white border border-[#E5E2DC] p-3.5 space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#2D4A3E] border-b border-[#F0ECE4] pb-1.5">
+                Tồn kho &amp; Trạng thái
+              </p>
+              <select
+                value={stockFilter}
+                onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
+                className="w-full h-8 px-2 text-xs border border-[#D8D3C8] bg-white"
+              >
+                <option value="all">Mọi mức tồn kho</option>
+                <option value="in_stock">Còn hàng (&gt; 0)</option>
+                <option value="low">Sắp hết hàng (1 - 5)</option>
+                <option value="out">Hết hàng (= 0)</option>
+              </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full h-8 px-2 text-xs border border-[#D8D3C8] bg-white"
+              >
+                <option value="all">Mọi trạng thái bán</option>
+                <option value="active">Đang bán (Active)</option>
+                <option value="draft">Bản nháp (Draft)</option>
+                <option value="archived">Ngừng bán (Archived)</option>
+              </select>
+              {(collectionFilter !== 'all' ||
+                statusFilter !== 'all' ||
+                publicFilter !== 'all' ||
+                priceModeFilter !== 'all' ||
+                stockFilter !== 'all' ||
+                search.trim()) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollectionFilter('all');
+                    setStatusFilter('all');
+                    setPublicFilter('all');
+                    setPriceModeFilter('all');
+                    setStockFilter('all');
+                    setSearch('');
+                  }}
+                  className="w-full py-1.5 text-[11px] font-semibold text-[#991B1B] bg-[#FEE2E2]/60 hover:bg-[#FEE2E2] cursor-pointer"
+                >
+                  Đặt lại toàn bộ bộ lọc
+                </button>
+              )}
+            </div>
+          </aside>
+        )}
+
+        {/* Right Main Table: Catalog View OR Pricebook View */}
+        <div className="flex-1 min-w-0 bg-white border border-[#E5E2DC] overflow-x-auto">
+          <div className="px-4 py-2.5 bg-[#FAF7F2] border-b border-[#E5E2DC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534E]">
+            <span>
+              Hiển thị <strong className="text-[#2D4A3E]">{filteredProducts.length}</strong> /{' '}
+              {products.length} sản phẩm · Khóa đồng bộ duy nhất: <code className="font-mono font-bold text-[#2D4A3E]">sku</code>
+            </span>
+            {viewMode === 'pricebook' && (
+              <span className="text-[#92400E] font-semibold">
+                Chế độ Bảng giá nhanh: sửa trực tiếp SKU, Giá vốn, Giá bán, Giá gốc rồi bấm Lưu từng dòng
+              </span>
             )}
-          </tbody>
-        </table>
+          </div>
+
+          {viewMode === 'catalog' ? (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#FAF7F2] border-b border-[#E5E2DC] text-[11px] uppercase tracking-wider text-[#57534E]">
+                  <th className="py-2.5 px-3 w-9">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={toggleSelectAllFiltered}
+                      aria-label="Chọn tất cả sản phẩm đang lọc"
+                      className="accent-[#2D4A3E]"
+                    />
+                  </th>
+                  <th className="py-2.5 px-3 font-bold">Sản phẩm</th>
+                  <th className="py-2.5 px-3 font-bold">Mã SKU chuẩn</th>
+                  <th className="py-2.5 px-3 font-bold text-right">Giá bán / Vốn</th>
+                  <th className="py-2.5 px-3 font-bold text-right">Tồn</th>
+                  <th className="py-2.5 px-3 font-bold">Public / Giá Liên hệ</th>
+                  <th className="py-2.5 px-4 font-bold text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0ECE4] text-xs">
+                {filteredProducts.map((p) => {
+                  const firstVar = p.variants[0];
+                  const canonicalSku = p.sku || firstVar?.sku || '—';
+                  const totalStock = p.variants.reduce((sum, v) => sum + v.inventory_quantity, 0);
+                  const isPub = p.is_public !== 0;
+                  const isContact = p.show_contact_price === 1;
+                  const isBusy = busyProductId === p.id;
+                  const checked = selectedIds.includes(p.id);
+                  return (
+                    <tr
+                      key={p.id}
+                      className={`${checked ? 'bg-[#EAF3EE]/40' : 'hover:bg-[#FAF7F2]/70'}`}
+                    >
+                      <td className="py-2.5 px-3">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSelectRow(p.id)}
+                          aria-label={`Chọn ${p.title}`}
+                          className="accent-[#2D4A3E]"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={resolveProductImageSrc(p.images[0])}
+                            alt={p.title}
+                            className="w-10 h-10 object-cover border border-[#E5E2DC] shrink-0 bg-[#FAF7F2]"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-semibold text-[#2C2A26] line-clamp-1">{p.title}</p>
+                              <a
+                                href={`/products/${p.handle}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Xem trang sản phẩm ngoài Storefront (tab mới)"
+                                className="text-[#78716C] hover:text-[#2D4A3E] shrink-0"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                            <p className="text-[11px] text-[#78716C]">
+                              {p.vendor} · {p.collection_handles.slice(0, 2).join(', ') || 'Chưa phân nhóm'}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <p className="font-mono text-[11px] font-bold text-[#2D4A3E]">{canonicalSku}</p>
+                        <p className="text-[10.5px] text-[#78716C]">{p.variants.length} phân loại</p>
+                      </td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">
+                        <p className="font-bold text-[#2D4A3E]">{formatVND(firstVar?.price || 0)}</p>
+                        <p className="text-[10.5px] text-[#78716C]">
+                          Vốn: {formatVND(Number(firstVar?.cost_price ?? p.cost_price ?? 0))}
+                        </p>
+                      </td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">
+                        <span
+                          className={`font-bold ${
+                            totalStock <= 5 ? 'text-[#C2410C]' : 'text-[#2C2A26]'
+                          }`}
+                        >
+                          {totalStock}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <div className="flex flex-col gap-1 items-start">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleQuickToggle(p, { is_public: isPub ? 0 : 1 })}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] font-bold border cursor-pointer disabled:opacity-50 ${
+                              isPub
+                                ? 'bg-[#EAF3EE] border-[#2D4A3E]/30 text-[#2D4A3E]'
+                                : 'bg-[#F3F4F6] border-[#D1D5DB] text-[#4B5563]'
+                            }`}
+                          >
+                            {isPub ? (
+                              <>
+                                <Globe className="w-3 h-3" /> Đang Public
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="w-3 h-3" /> Chưa Public
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleQuickToggle(p, { show_contact_price: isContact ? 0 : 1 })
+                            }
+                            title="Ẩn giá ngoài Web thành nút Liên hệ tư vấn nhưng giữ nguyên giá bán & giá vốn trong Admin/POS"
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] font-semibold border cursor-pointer disabled:opacity-50 ${
+                              isContact
+                                ? 'bg-[#FEF3C7] border-[#D97706]/40 text-[#92400E]'
+                                : 'bg-white border-[#E5E2DC] text-[#78716C] hover:border-[#B8863B]'
+                            }`}
+                          >
+                            <PhoneCall className="w-3 h-3" />
+                            <span>{isContact ? 'Giá Liên hệ (Web)' : 'Hiện giá bán'}</span>
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(p)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#D8D3C8] hover:border-[#2D4A3E] text-[#2C2A26] font-semibold mr-1.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>Sửa</span>
+                        </button>
+                        {confirmDeleteId === p.id ? (
+                          <span className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProduct(p.id)}
+                              className="px-2 py-1 bg-[#DC2626] text-white font-bold cursor-pointer"
+                            >
+                              Xác nhận
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 border border-[#D8D3C8] text-[#57534E] cursor-pointer"
+                            >
+                              Hủy
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(p.id)}
+                            className="inline-flex items-center p-1.5 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+                            title="Xóa sản phẩm"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredProducts.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-xs text-[#78716C]">
+                      Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          ) : (
+            /* Pricebook Fast-Edit Table */
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#FAF7F2] border-b border-[#E5E2DC] text-[11px] uppercase tracking-wider text-[#57534E]">
+                  <th className="py-2.5 px-3 w-9">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={toggleSelectAllFiltered}
+                      className="accent-[#2D4A3E]"
+                    />
+                  </th>
+                  <th className="py-2.5 px-3 font-bold">Sản phẩm</th>
+                  <th className="py-2.5 px-2 font-bold">Mã SKU duy nhất</th>
+                  <th className="py-2.5 px-2 font-bold">Giá vốn (₫)</th>
+                  <th className="py-2.5 px-2 font-bold">Giá bán (₫)</th>
+                  <th className="py-2.5 px-2 font-bold">Giá gốc gạch ngang</th>
+                  <th className="py-2.5 px-2 font-bold">Hiển thị Web</th>
+                  <th className="py-2.5 px-3 font-bold text-right">Lưu dòng</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0ECE4] text-xs">
+                {filteredProducts.map((p) => {
+                  const draft = getPricebookDraft(p);
+                  const isDirty = Boolean(pricebookDrafts[p.id]);
+                  const isBusy = busyProductId === p.id;
+                  const isPub = p.is_public !== 0;
+                  const isContact = p.show_contact_price === 1;
+                  return (
+                    <tr
+                      key={p.id}
+                      className={`${isDirty ? 'bg-[#FEF3C7]/35' : 'hover:bg-[#FAF7F2]/70'}`}
+                    >
+                      <td className="py-2 px-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(p.id)}
+                          onChange={() => toggleSelectRow(p.id)}
+                          className="accent-[#2D4A3E]"
+                        />
+                      </td>
+                      <td className="py-2 px-3 max-w-[220px]">
+                        <p className="font-semibold text-[#2C2A26] line-clamp-1">{p.title}</p>
+                        <p className="text-[10.5px] text-[#78716C]">{p.variants[0]?.title || 'Mặc định'}</p>
+                      </td>
+                      <td className="py-2 px-2">
+                        <input
+                          type="text"
+                          value={draft.sku}
+                          onChange={(e) => updatePricebookDraft(p, 'sku', e.target.value)}
+                          className="w-28 h-8 px-2 font-mono text-[11px] border border-[#D8D3C8] bg-white focus:border-[#2D4A3E] focus:outline-none"
+                        />
+                      </td>
+                      <td className="py-2 px-2">
+                        <input
+                          type="number"
+                          min={0}
+                          value={draft.cost_price}
+                          onChange={(e) => updatePricebookDraft(p, 'cost_price', e.target.value)}
+                          className="w-24 h-8 px-2 text-right tabular-nums border border-[#D8D3C8] bg-white focus:border-[#2D4A3E] focus:outline-none"
+                        />
+                      </td>
+                      <td className="py-2 px-2">
+                        <input
+                          type="number"
+                          min={0}
+                          value={draft.price}
+                          onChange={(e) => updatePricebookDraft(p, 'price', e.target.value)}
+                          className="w-24 h-8 px-2 text-right tabular-nums font-bold text-[#2D4A3E] border border-[#D8D3C8] bg-white focus:border-[#2D4A3E] focus:outline-none"
+                        />
+                      </td>
+                      <td className="py-2 px-2">
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="Không giảm"
+                          value={draft.compare_at_price}
+                          onChange={(e) => updatePricebookDraft(p, 'compare_at_price', e.target.value)}
+                          className="w-24 h-8 px-2 text-right tabular-nums border border-[#D8D3C8] bg-white focus:border-[#2D4A3E] focus:outline-none"
+                        />
+                      </td>
+                      <td className="py-2 px-2">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleQuickToggle(p, { is_public: isPub ? 0 : 1 })}
+                            className={`px-1.5 py-1 text-[10px] font-bold border cursor-pointer ${
+                              isPub
+                                ? 'bg-[#EAF3EE] border-[#2D4A3E]/30 text-[#2D4A3E]'
+                                : 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                            }`}
+                          >
+                            {isPub ? 'Public' : 'Ẩn'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleQuickToggle(p, { show_contact_price: isContact ? 0 : 1 })
+                            }
+                            className={`px-1.5 py-1 text-[10px] font-bold border cursor-pointer ${
+                              isContact
+                                ? 'bg-[#FEF3C7] border-[#D97706]/40 text-[#92400E]'
+                                : 'bg-white border-[#D8D3C8] text-[#78716C]'
+                            }`}
+                          >
+                            {isContact ? 'Liên hệ' : 'Hiện giá'}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right">
+                        <button
+                          type="button"
+                          disabled={isBusy || !isDirty}
+                          onClick={() => handleSavePricebookRow(p)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
+                            isDirty
+                              ? 'bg-[#2D4A3E] hover:bg-[#1E332B] text-white'
+                              : 'bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                          }`}
+                        >
+                          <Save className="w-3 h-3" />
+                          <span>{isBusy ? '...' : 'Lưu'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredProducts.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="py-8 text-center text-xs text-[#78716C]">
+                      Không có sản phẩm nào phù hợp với bộ lọc.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
 
       {/* 5-Section Product Editor Modal */}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Check } from 'lucide-react';
+import { ShoppingBag, Check, Phone } from 'lucide-react';
 import type { Product } from '../types/commerce';
 import {
   formatVND,
@@ -28,9 +28,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [justAdded, setJustAdded] = useState(false);
 
   const primaryVariant = product.variants[0];
+  const isContactPrice = product.show_contact_price === 1;
   const price = primaryVariant?.price ?? 0;
   const compareAt = primaryVariant?.compare_at_price ?? null;
-  const discountPercent = calculateDiscountPercent(price, compareAt);
+  const discountPercent = isContactPrice ? 0 : calculateDiscountPercent(price, compareAt);
   const primaryImage = product.images[0];
   const resolvedSrc = resolveProductImageSrc(primaryImage);
   const imageSrc =
@@ -126,16 +127,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </h3>
 
         <div className="mt-auto pt-1 space-y-2.5">
-          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap tabular-nums">
-            <span className="text-[14.5px] sm:text-[16px] font-bold text-[var(--color-accent)]">
-              {formatVND(price)}
-            </span>
-            {compareAt && compareAt > price && (
-              <span className="text-[11px] sm:text-xs text-[var(--text-muted)]/75 line-through">
-                {formatVND(compareAt)}
+          {isContactPrice ? (
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-[14.5px] sm:text-[16px] font-bold text-[#9A5B13]">
+                Liên hệ tư vấn
               </span>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap tabular-nums">
+              <span className="text-[14.5px] sm:text-[16px] font-bold text-[var(--color-accent)]">
+                {formatVND(price)}
+              </span>
+              {compareAt && compareAt > price && (
+                <span className="text-[11px] sm:text-xs text-[var(--text-muted)]/75 line-through">
+                  {formatVND(compareAt)}
+                </span>
+              )}
+            </div>
+          )}
 
           <p
             title="Không chất bảo quản · Tư vấn Zalo 0767.518.592"
@@ -144,29 +153,42 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             Không chất bảo quản · Tư vấn Zalo 0767.518.592
           </p>
 
-          <button
-            type="button"
-            onClick={handleQuickAddClick}
-            aria-label={`Thêm ${cleanTitle} vào giỏ hàng`}
-            className={`w-full min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
-              justAdded
-                ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                : 'bg-white border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-3.5 h-3.5 shrink-0" />
-                <span>Đã thêm</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                <span className="sm:hidden">+ Thêm</span>
-                <span className="hidden sm:inline">+ Thêm vào giỏ</span>
-              </>
-            )}
-          </button>
+          {isContactPrice ? (
+            <a
+              href="https://zalo.me/0767518592"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Liên hệ tư vấn ${cleanTitle}`}
+              className="w-full min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border border-[#B8863B] bg-[#FAF7F2] text-[#8B5E1A] hover:bg-[#B8863B] hover:text-white transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <span>Liên hệ tư vấn</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleQuickAddClick}
+              aria-label={`Thêm ${cleanTitle} vào giỏ hàng`}
+              className={`w-full min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                justAdded
+                  ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                  : 'bg-white border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
+              }`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  <span>Đã thêm</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">+ Thêm</span>
+                  <span className="hidden sm:inline">+ Thêm vào giỏ</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </article>
