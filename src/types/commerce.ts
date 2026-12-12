@@ -120,11 +120,21 @@ export interface CustomerAddress {
   phone: string;
   province_code: string;
   province_name: string;
-  district_code: string;
-  district_name: string;
+  /** Chỉ có ở đơn trước nâng cấp địa chỉ 2 cấp (01/07/2025 bỏ cấp Quận/Huyện). */
+  district_code?: string;
+  district_name?: string;
   ward_code: string;
   ward_name: string;
   street_address: string;
+  /** 2 = địa chỉ hành chính mới (Tỉnh → Phường/Xã). Không có = đơn cũ 3 cấp. */
+  address_version?: 2;
+  /** Địa chỉ cũ khách quen dùng, chỉ để in kèm cho shipper. */
+  legacy_address?: {
+    text: string;
+    province_code?: string;
+    district_code?: string;
+    ward_code?: string;
+  };
   is_default?: number;
 }
 

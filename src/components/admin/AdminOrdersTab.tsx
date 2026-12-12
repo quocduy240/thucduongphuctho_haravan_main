@@ -14,6 +14,7 @@ import type { Order, StoreSettings } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
 import { PhucThoApi } from '../../services/api';
 import { AdminShippingCodPanels } from './AdminShippingCodPanels';
+import { formatShippingAddress } from '../../utils/address/shippingAddress';
 
 interface AdminOrdersTabProps {
   adminToken: string;
@@ -319,13 +320,19 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                           <div className="lg:col-span-2 bg-white border border-[#E5E2DC] p-3.5 space-y-3">
                             <div>
                               <p className="text-[11px] font-bold uppercase text-[#2D4A3E] mb-1">
-                                Địa chỉ giao hàng (3 cấp)
+                                Địa chỉ giao hàng
                               </p>
                               {o.shipping_address ? (
-                                <p className="text-xs text-[#2C2A26]">
-                                  {o.shipping_address.street_address}, {o.shipping_address.ward_name},{' '}
-                                  {o.shipping_address.district_name}, {o.shipping_address.province_name}
-                                </p>
+                                <>
+                                  <p className="text-xs text-[#2C2A26]">
+                                    {formatShippingAddress(o.shipping_address).primary}
+                                  </p>
+                                  {formatShippingAddress(o.shipping_address).legacyHint && (
+                                    <p className="text-xs text-[#1E40AF] bg-[#DBEAFE]/60 px-2.5 py-1.5 mt-1.5">
+                                      {formatShippingAddress(o.shipping_address).legacyHint}
+                                    </p>
+                                  )}
+                                </>
                               ) : (
                                 <p className="text-xs text-[#78716C]">{o.shipping_address_json}</p>
                               )}
@@ -565,12 +572,14 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                   <p className="font-bold text-sm text-[#111827]">{printOrder.customer_name}</p>
                   <p className="font-semibold">{printOrder.customer_phone}</p>
                   {printOrder.shipping_address && (
-                    <p className="mt-1">
-                      {printOrder.shipping_address.street_address},{' '}
-                      {printOrder.shipping_address.ward_name},{' '}
-                      {printOrder.shipping_address.district_name},{' '}
-                      {printOrder.shipping_address.province_name}
-                    </p>
+                    <>
+                      <p className="mt-1">{formatShippingAddress(printOrder.shipping_address).primary}</p>
+                      {formatShippingAddress(printOrder.shipping_address).legacyHint && (
+                        <p className="mt-1 font-semibold border border-dashed border-[#111827] px-1.5 py-1">
+                          {formatShippingAddress(printOrder.shipping_address).legacyHint}
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
                 <div className="text-right">
