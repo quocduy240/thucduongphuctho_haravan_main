@@ -7,6 +7,9 @@
  * - R2 Bucket (R2): thucduongphuctho-r2
  */
 
+import { normalizeShippingAddressInput } from './src/utils/address/shippingAddress';
+import type { ShippingAddressInput } from './src/utils/address/addressTypes';
+import { vnCurrentDirectory } from './src/utils/address/vnCurrentDirectory';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_ARTICLES,
@@ -2116,17 +2119,7 @@ export default {
           customer_name?: string;
           customer_phone?: string;
           customer_email?: string;
-          shipping_address?: {
-            recipient_name?: string;
-            phone?: string;
-            province_code?: string;
-            province_name?: string;
-            district_code?: string;
-            district_name?: string;
-            ward_code?: string;
-            ward_name?: string;
-            street_address?: string;
-          };
+          shipping_address?: ShippingAddressInput;
           payment_method?: string;
           promo_code?: string | null;
           customer_note?: string;
@@ -2158,20 +2151,14 @@ export default {
         ) {
           return jsonResponse({ error: 'Vui lòng nhập số điện thoại hợp lệ (9-15 chữ số).' }, 400);
         }
-        if (
-          !shipping_address ||
-          !shipping_address.province_code ||
-          !shipping_address.district_code ||
-          !shipping_address.ward_code ||
-          !shipping_address.street_address?.trim()
-        ) {
-          return jsonResponse(
-            {
-              error: 'Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã và địa chỉ số nhà, tên đường.',
-            },
-            400
-          );
+        const addressCheck = normalizeShippingAddressInput(shipping_address, vnCurrentDirectory, {
+          recipientName: customer_name.trim(),
+          phone: customer_phone.trim(),
+        });
+        if (!addressCheck.ok) {
+          return jsonResponse({ error: addressCheck.error }, 400);
         }
+        const normalizedAddress = addressCheck.value;
         if (!Array.isArray(items) || items.length === 0) {
           return jsonResponse({ error: 'Giỏ hàng đang trống, không thể tạo đơn hàng.' }, 400);
         }
@@ -2236,14 +2223,14 @@ export default {
 
         const calc = calculateOrderTotals({
           subtotal,
-          provinceCode: String(shipping_address.province_code),
+          provinceCode: normalizedAddress.province_code,
           promo,
         });
 
         const validPayment: PaymentMethod =
           payment_method === 'BANK_TRANSFER_VIETQR' ? 'BANK_TRANSFER_VIETQR' : 'COD';
         const orderCode = `PT2026${randomDigits(4)}${Date.now().toString().slice(-2)}`;
-        const shippingJson = JSON.stringify(shipping_address);
+        const shippingJson = JSON.stringify(normalizedAddress);
 
         const orderInsert = await env.DB.prepare(
           `INSERT INTO orders (
@@ -2322,7 +2309,7 @@ export default {
           customer_phone: customer_phone.trim(),
           customer_email: typeof customer_email === 'string' ? customer_email.trim() : '',
           shipping_address_json: shippingJson,
-          shipping_address: shipping_address as Order['shipping_address'],
+          shipping_address: normalizedAddress,
           subtotal_price: calc.subtotal,
           discount_amount: calc.discountAmount,
           shipping_fee: calc.shippingFee,

@@ -21,6 +21,7 @@ import { resolveProductImageSrc } from '../data/catalog';
 import { ARTICLE_SHOPPABLE_HANDLES, enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';
+import { formatShippingAddress } from '../utils/address/shippingAddress';
 
 interface BlogPageProps {
   articles: Article[];
@@ -734,10 +735,14 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings, 
                 <p className="font-bold text-[var(--color-primary)]">Thông tin người nhận</p>
                 <p className="font-semibold">{foundOrder.customer_name} · {foundOrder.customer_phone}</p>
                 {foundOrder.shipping_address && (
-                  <p className="text-[#5C646D]">
-                    {foundOrder.shipping_address.street_address}, {foundOrder.shipping_address.ward_name},{' '}
-                    {foundOrder.shipping_address.district_name}, {foundOrder.shipping_address.province_name}
-                  </p>
+                  <>
+                    <p className="text-[#5C646D]">{formatShippingAddress(foundOrder.shipping_address).primary}</p>
+                    {formatShippingAddress(foundOrder.shipping_address).legacyHint && (
+                      <p className="text-[#5C646D] italic">
+                        {formatShippingAddress(foundOrder.shipping_address).legacyHint}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
               <div className="space-y-1">

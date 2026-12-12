@@ -22,7 +22,9 @@ import type {
   Product,
   Promotion,
 } from '../types/commerce';
-import { VN_PROVINCES } from '../data/vnLocations';
+import type { AddressDirectory, LegacyAddressNote } from '../utils/address/addressTypes';
+import { filterUnits } from '../utils/address/shippingAddress';
+import { LegacyAddressHelper } from '../components/LegacyAddressHelper';
 import {
   formatVND,
   calculateOrderTotals,
@@ -320,9 +322,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
   const [customerEmail, setCustomerEmail] = useState(customer?.email || '');
 
+  // Địa chỉ mới 2 cấp (Tỉnh → Phường/Xã), áp dụng từ 01/07/2025.
+  const [addressDirectory, setAddressDirectory] = useState<AddressDirectory | null>(null);
+  const [addressLoadError, setAddressLoadError] = useState<string | null>(null);
   const [provinceCode, setProvinceCode] = useState('79');
-  const [districtCode, setDistrictCode] = useState('785');
-  const [wardCode, setWardCode] = useState('27595');
+  const [wardCode, setWardCode] = useState('');
+  const [wardQuery, setWardQuery] = useState('');
+  const [legacyAddress, setLegacyAddress] = useState<LegacyAddressNote | null>(null);
   const [streetAddress, setStreetAddress] = useState('');
   const [customerNote, setCustomerNote] = useState('');
 
@@ -338,23 +344,34 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [copiedReorderLink, setCopiedReorderLink] = useState(false);
 
-  const activeProvince = useMemo(
-    () => VN_PROVINCES.find((p) => p.code === provinceCode) || VN_PROVINCES[0],
-    [provinceCode]
-  );
+  // Danh mục 34 tỉnh / 3.321 phường-xã chỉ tải khi vào trang thanh toán.
+  useEffect(() => {
+    let alive = true;
+    import('../utils/address/vnCurrentDirectory')
+      .then((m) => {
+        if (alive) setAddressDirectory(m.vnCurrentDirectory);
+      })
+      .catch(() => {
+        if (alive) setAddressLoadError('Không tải được danh mục địa chỉ. Vui lòng tải lại trang.');
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-  const activeDistrict = useMemo(
-    () =>
-      activeProvince.districts.find((d) => d.code === districtCode) ||
-      activeProvince.districts[0],
-    [activeProvince, districtCode]
+  const provinceOptions = useMemo(() => addressDirectory?.getProvinces() ?? [], [addressDirectory]);
+  const wardOptions = useMemo(
+    () => addressDirectory?.getWardsByProvince(provinceCode) ?? [],
+    [addressDirectory, provinceCode]
   );
-
-  const activeWard = useMemo(
-    () =>
-      activeDistrict.wards.find((w) => w.code === wardCode) || activeDistrict.wards[0],
-    [activeDistrict, wardCode]
-  );
+  const filteredWardOptions = useMemo(() => {
+    const filtered = filterUnits(wardOptions, wardQuery);
+    // Luôn giữ phường/xã đang chọn trong danh sách để <select> không bị trống.
+    const selected = wardOptions.find((w) => w.code === wardCode);
+    return selected && !filtered.includes(selected) ? [selected, ...filtered] : filtered;
+  }, [wardOptions, wardQuery, wardCode]);
+  const selectedProvince = provinceOptions.find((p) => p.code === provinceCode) ?? null;
+  const activeWard = wardOptions.find((w) => w.code === wardCode) ?? null;
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -389,21 +406,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   const handleProvinceChange = (newProvCode: string) => {
     setProvinceCode(newProvCode);
-    const prov = VN_PROVINCES.find((p) => p.code === newProvCode);
-    if (prov && prov.districts[0]) {
-      setDistrictCode(prov.districts[0].code);
-      if (prov.districts[0].wards[0]) {
-        setWardCode(prov.districts[0].wards[0].code);
-      }
-    }
+    setWardCode('');
+    setWardQuery('');
   };
 
-  const handleDistrictChange = (newDistCode: string) => {
-    setDistrictCode(newDistCode);
-    const dist = activeProvince.districts.find((d) => d.code === newDistCode);
-    if (dist && dist.wards[0]) {
-      setWardCode(dist.wards[0].code);
-    }
+  /** Áp dụng gợi ý từ địa chỉ cũ (có thể đổi cả tỉnh, ví dụ Bình Dương cũ → TP.HCM). */
+  const handleApplyNewAddress = (newProvCode: string, newWardCode: string) => {
+    setProvinceCode(newProvCode);
+    setWardCode(newWardCode);
+    setWardQuery('');
   };
 
   const handleApplyPromoCode = (codeToApply?: string) => {
@@ -440,6 +451,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+    const activeProvince = selectedProvince;
+    if (!activeProvince || !activeWard) {
+      setSubmitError('Vui lòng chọn Tỉnh/Thành phố và Phường/Xã theo địa chỉ mới.');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await PhucThoApi.createOrder({
@@ -447,15 +463,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         customer_phone: customerPhone,
         customer_email: customerEmail,
         shipping_address: {
+          address_version: 2,
           recipient_name: customerName,
           phone: customerPhone,
           province_code: activeProvince.code,
           province_name: activeProvince.name,
-          district_code: activeDistrict.code,
-          district_name: activeDistrict.name,
           ward_code: activeWard.code,
           ward_name: activeWard.name,
           street_address: streetAddress,
+          ...(legacyAddress ? { legacy_address: legacyAddress } : {}),
         },
         payment_method: paymentMethod,
         promo_code: appliedPromo?.code || null,
@@ -829,7 +845,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <p className="text-[11px] leading-relaxed text-[#6B6457] bg-[#F7F5F0] px-3 py-2">
+                  Địa chỉ theo đơn vị hành chính mới (từ 01/07/2025): 34 tỉnh/thành, không còn cấp Quận/Huyện.
+                  Nếu bạn chỉ nhớ địa chỉ cũ, dùng mục &quot;Bạn quen dùng địa chỉ cũ?&quot; bên dưới để được gợi ý.
+                </p>
+
+                {addressLoadError && <p className="text-xs text-[#9A3412]">{addressLoadError}</p>}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label
                       htmlFor="checkout-province"
@@ -839,34 +862,16 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </label>
                     <select
                       id="checkout-province"
+                      required
                       value={provinceCode}
+                      disabled={!addressDirectory}
                       onChange={(e) => handleProvinceChange(e.target.value)}
                       className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
                     >
-                      {VN_PROVINCES.map((prov) => (
+                      {!addressDirectory && <option value={provinceCode}>Đang tải danh mục…</option>}
+                      {provinceOptions.map((prov) => (
                         <option key={prov.code} value={prov.code}>
                           {prov.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="checkout-district"
-                      className="block text-xs font-semibold text-[#22252A] mb-1"
-                    >
-                      Quận / Huyện *
-                    </label>
-                    <select
-                      id="checkout-district"
-                      value={activeDistrict.code}
-                      onChange={(e) => handleDistrictChange(e.target.value)}
-                      className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
-                    >
-                      {activeProvince.districts.map((dist) => (
-                        <option key={dist.code} value={dist.code}>
-                          {dist.name}
                         </option>
                       ))}
                     </select>
@@ -877,15 +882,33 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       htmlFor="checkout-ward"
                       className="block text-xs font-semibold text-[#22252A] mb-1"
                     >
-                      Phường / Xã *
+                      Phường / Xã / Đặc khu *
                     </label>
+                    <input
+                      id="checkout-ward-search"
+                      type="search"
+                      value={wardQuery}
+                      disabled={!addressDirectory}
+                      onChange={(e) => setWardQuery(e.target.value)}
+                      placeholder="Gõ để tìm nhanh, không cần dấu (vd: ben thanh)"
+                      aria-label="Tìm phường, xã"
+                      aria-controls="checkout-ward"
+                      className="w-full h-9 px-3 mb-1.5 text-xs border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                    />
                     <select
                       id="checkout-ward"
-                      value={activeWard.code}
+                      required
+                      value={wardCode}
+                      disabled={!addressDirectory}
                       onChange={(e) => setWardCode(e.target.value)}
                       className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
                     >
-                      {activeDistrict.wards.map((ward) => (
+                      <option value="">
+                        {wardQuery && filteredWardOptions.length === 0
+                          ? 'Không thấy phường/xã phù hợp'
+                          : `— Chọn phường/xã (${filteredWardOptions.length}) —`}
+                      </option>
+                      {filteredWardOptions.map((ward) => (
                         <option key={ward.code} value={ward.code}>
                           {ward.name}
                         </option>
@@ -893,6 +916,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </select>
                   </div>
                 </div>
+
+                <LegacyAddressHelper
+                  currentWardCode={wardCode}
+                  onApplyNewAddress={handleApplyNewAddress}
+                  onNoteChange={setLegacyAddress}
+                />
 
                 <div>
                   <label
@@ -1076,7 +1105,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#5C646D]">
-                      Phí vận chuyển ({activeProvince.name}):
+                      Phí vận chuyển{selectedProvince ? ` (${selectedProvince.name})` : ''}:
                     </span>
                     <span className="font-semibold text-[var(--color-primary)]">
                       {calcTotals.shippingFee === 0

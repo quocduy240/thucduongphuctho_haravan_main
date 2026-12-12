@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
+import { normalizeShippingAddressInput } from './src/utils/address/shippingAddress';
+import { vnCurrentDirectory } from './src/utils/address/vnCurrentDirectory';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_PROMOTIONS,
@@ -1165,18 +1167,15 @@ async function startServer() {
       res.status(400).json({ error: 'Vui lòng nhập số điện thoại hợp lệ (9-15 chữ số).' });
       return;
     }
-    if (
-      !shipping_address ||
-      !shipping_address.province_code ||
-      !shipping_address.district_code ||
-      !shipping_address.ward_code ||
-      !shipping_address.street_address?.trim()
-    ) {
-      res.status(400).json({
-        error: 'Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã và địa chỉ số nhà, tên đường.',
-      });
+    const addressCheck = normalizeShippingAddressInput(shipping_address, vnCurrentDirectory, {
+      recipientName: customer_name.trim(),
+      phone: customer_phone.trim(),
+    });
+    if (!addressCheck.ok) {
+      res.status(400).json({ error: addressCheck.error });
       return;
     }
+    const normalizedAddress = addressCheck.value;
     if (!Array.isArray(items) || items.length === 0) {
       res.status(400).json({ error: 'Giỏ hàng đang trống, không thể tạo đơn hàng.' });
       return;
@@ -1270,7 +1269,7 @@ async function startServer() {
 
     const calc = calculateOrderTotals({
       subtotal,
-      provinceCode: String(shipping_address.province_code),
+      provinceCode: normalizedAddress.province_code,
       promo,
     });
 
@@ -1288,8 +1287,8 @@ async function startServer() {
       customer_name: customer_name.trim(),
       customer_phone: customer_phone.trim(),
       customer_email: typeof customer_email === 'string' ? customer_email.trim() : '',
-      shipping_address_json: JSON.stringify(shipping_address),
-      shipping_address,
+      shipping_address_json: JSON.stringify(normalizedAddress),
+      shipping_address: normalizedAddress,
       subtotal_price: calc.subtotal,
       discount_amount: calc.discountAmount,
       shipping_fee: calc.shippingFee,
