@@ -6,6 +6,9 @@ import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
+  pricePerKg,
+  SHIPPING_FEE_HCM,
+  SHIPPING_FEE_PROVINCE,
 } from './commerceRules';
 import type { Product, Promotion } from '../types/commerce';
 
@@ -126,6 +129,16 @@ test('calculateDiscountPercent matches exact spec badges (-4% and -67%)', () => 
   assert.equal(calculateDiscountPercent(2400000, 2500000), 4);
   assert.equal(calculateDiscountPercent(46000, 140000), 67);
   assert.equal(calculateDiscountPercent(98000, null), 0);
+});
+
+test('pricePerKg calculates rounded VND per kg and returns null for invalid inputs', () => {
+  assert.equal(pricePerKg(98000, 2000), 49000);
+  assert.equal(pricePerKg(46000, 200), 230000);
+  assert.equal(pricePerKg(98000, 0), null);
+  assert.equal(pricePerKg(98000, -500), null);
+  assert.equal(pricePerKg(0, 1000), null);
+  assert.equal(SHIPPING_FEE_HCM, 20000);
+  assert.equal(SHIPPING_FEE_PROVINCE, 30000);
 });
 
 test('filterAndSortProducts filters by collection, price range, weight, and accent-insensitive query', () => {

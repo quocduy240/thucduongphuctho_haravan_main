@@ -815,7 +815,7 @@ Người bị trào ngược dạ dày thực quản (GERD) không nên ăn quá
 
 Khác với phản ứng viêm cấp khi bị trầy xước, viêm mạn tính âm thầm diễn tiến lặng lẽ qua nhiều năm do stress, ít vận động và chế độ ăn dư đường – dầu chiên đi chiên lại. Xây dựng một thực đơn giàu polyphenol thực vật là chiến lược bền vững nhất.
 
-Chỉ cần 3 phút với [Canh rong biển 1,2,3 Ngon 55g](/products/1071825815) sấy thăng hoa không bột ngọt, bạn đã bổ sung ngay chất xơ hòa tan và khoáng chất tự nhiên từ đại dương cho bữa trưa bận rộn.
+Chỉ cần 3 phút với [Canh rong biển 1,2,3 Ngon 55g](/products/canh-rong-bien-1-2-3-ngon-55g) sấy thăng hoa không bột ngọt, bạn đã bổ sung ngay chất xơ hòa tan và khoáng chất tự nhiên từ đại dương cho bữa trưa bận rộn.
 
 ## 2. Bằng chứng Y học hiện đại về Fucoidan & Arctium lappa (Ngưu báng)
 
@@ -833,7 +833,7 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
 
 **Lưu ý phản biện quan trọng:** Rong biển chứa hàm lượng I-ốt tự nhiên cao. Người bình thường hoặc suy giáp thiếu i-ốt dùng rất tốt (2–4 bữa canh/tuần), nhưng người đang bị **cường giáp (Basedow) hoặc đang điều trị I-131** cần hạn chế rong biển và hỏi ý kiến bác sĩ nội tiết.
 
-[[PRODUCT_EMBED:1071825815,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc,chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi|title="Combo Kháng viêm & Dưỡng sinh mỗi ngày tại Phúc Thọ"]]
+[[PRODUCT_EMBED:canh-rong-bien-1-2-3-ngon-55g,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc,chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi|title="Combo Kháng viêm & Dưỡng sinh mỗi ngày tại Phúc Thọ"]]
 
 ## 4. Cách kết hợp đơn giản mỗi ngày
 
@@ -845,14 +845,14 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
     published_at: '2026-04-10T08:00:00Z',
     is_published: 1,
     product_links: [
-      { product_handle: '1071825815', embed_position: 'mid_article', custom_badge: 'Sấy thăng hoa 55g', sort_order: 1 },
+      { product_handle: 'canh-rong-bien-1-2-3-ngon-55g', embed_position: 'mid_article', custom_badge: 'Sấy thăng hoa 55g', sort_order: 1 },
       { product_handle: 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc', embed_position: 'mid_article', custom_badge: '5 loại rau củ', sort_order: 2 },
       { product_handle: 'chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi', embed_position: 'end_combo', custom_badge: 'Hòa tan 60 gói', sort_order: 3 },
     ],
     combo_cta: {
       title: 'Combo Kháng viêm & Dưỡng sinh mỗi ngày',
       subtitle: 'Canh rong biển sấy thăng hoa 55g + Trà rau củ Canh Dưỡng Sinh hỗ trợ thanh lọc tự nhiên.',
-      product_handles: ['1071825815', 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc'],
+      product_handles: ['canh-rong-bien-1-2-3-ngon-55g', 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc'],
       collection_href: '/collections/all?goal=thanh-loc-duong-sinh',
     },
     references: [
@@ -1281,7 +1281,7 @@ Tổ chức Y tế Thế giới (WHO) nhấn mạnh 4 vi chất thiết yếu m�
 
 Nhịp sống đô thị khiến rất nhiều nhân viên văn phòng phải chọn giữa việc nhịn đói tới trưa (gây hại dạ dày và tụt năng lượng) hoặc ăn nhanh một gói mì chiên dầu nhiều muối và bột ngọt.
 
-Công nghệ **sấy thăng hoa (Freeze-Drying / Lyophilization)** ứng dụng trong [Canh rong biển 1,2,3 Ngon 55g](/products/1071825815) cùng các dòng bún, cháo gạo lứt không chiên đã phá vỡ định kiến "đồ ăn liền là không lành mạnh".
+Công nghệ **sấy thăng hoa (Freeze-Drying / Lyophilization)** ứng dụng trong [Canh rong biển 1,2,3 Ngon 55g](/products/canh-rong-bien-1-2-3-ngon-55g) cùng các dòng bún, cháo gạo lứt không chiên đã phá vỡ định kiến "đồ ăn liền là không lành mạnh".
 
 ## 2. So sánh khoa học: Sấy thăng hoa vs Chiên dầu công nghiệp
 
@@ -1300,7 +1300,7 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
 
 Để bữa sáng 3 phút thêm trọn vẹn dinh dưỡng, bạn có thể rắc thêm 1 muỗng cà phê mè đen rang hoặc dùng kèm 1 gói ngũ cốc TAMI Không Đường.
 
-[[PRODUCT_EMBED:1071825815,bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc,chao-gao-lut-rong-bien-45gr|title="Combo Văn phòng 3 Phút Lành mạnh — Không chiên dầu"]]
+[[PRODUCT_EMBED:canh-rong-bien-1-2-3-ngon-55g,bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc,chao-gao-lut-rong-bien-45gr|title="Combo Văn phòng 3 Phút Lành mạnh — Không chiên dầu"]]
 
 ## 4. Gợi ý xoay vòng bữa sáng 3 phút cả tuần
 
@@ -1312,14 +1312,14 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
     published_at: '2026-04-16T08:00:00Z',
     is_published: 1,
     product_links: [
-      { product_handle: '1071825815', embed_position: 'mid_article', custom_badge: 'Sấy thăng hoa', sort_order: 1 },
+      { product_handle: 'canh-rong-bien-1-2-3-ngon-55g', embed_position: 'mid_article', custom_badge: 'Sấy thăng hoa', sort_order: 1 },
       { product_handle: 'bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc', embed_position: 'mid_article', custom_badge: 'Không chiên 23k', sort_order: 2 },
       { product_handle: 'chao-gao-lut-rong-bien-45gr', embed_position: 'end_combo', custom_badge: 'Chỉ 15.000₫', sort_order: 3 },
     ],
     combo_cta: {
       title: 'Combo Văn phòng 3 Phút Lành mạnh',
       subtitle: 'Canh rong biển sấy thăng hoa + Bún gạo lứt ăn liền + Cháo gạo lứt rong biển sẵn sàng tại bàn làm việc.',
-      product_handles: ['1071825815', 'bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc', 'chao-gao-lut-rong-bien-45gr'],
+      product_handles: ['canh-rong-bien-1-2-3-ngon-55g', 'bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc', 'chao-gao-lut-rong-bien-45gr'],
       collection_href: '/collections/all?goal=bua-sang-nhanh-3-phut',
     },
     references: [
@@ -1597,7 +1597,7 @@ Bạn không cần nghỉ làm hay chuẩn bị hàng chục món cầu kỳ đ�
 
 Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với lượng chất xơ tự nhiên, cảm giác đầy bụng sau ăn giảm rõ rệt và năng lượng buổi chiều ổn định hơn hẳn.
 
-[[PRODUCT_EMBED:gao-lut-st25-export-tui-2kg,bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi,bot-nem-nguu-bang-450g,1071825815,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc|title="Trọn Bộ Giỏ Hàng 7 Ngày Thực Dưỡng Hiện Đại Phúc Thọ"]]
+[[PRODUCT_EMBED:gao-lut-st25-export-tui-2kg,bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi,bot-nem-nguu-bang-450g,canh-rong-bien-1-2-3-ngon-55g,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc|title="Trọn Bộ Giỏ Hàng 7 Ngày Thực Dưỡng Hiện Đại Phúc Thọ"]]
 
 ## 4. Checklist 3 thói quen vàng song hành 7 ngày
 
@@ -1612,7 +1612,7 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
       { product_handle: 'gao-lut-st25-export-tui-2kg', embed_position: 'mid_article', custom_badge: 'Nền tảng 7 ngày', sort_order: 1 },
       { product_handle: 'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi', embed_position: 'mid_article', custom_badge: 'Bữa sáng 0 đường', sort_order: 2 },
       { product_handle: 'bot-nem-nguu-bang-450g', embed_position: 'mid_article', custom_badge: 'Không bột ngọt', sort_order: 3 },
-      { product_handle: '1071825815', embed_position: 'end_combo', custom_badge: 'Canh 3 phút', sort_order: 4 },
+      { product_handle: 'canh-rong-bien-1-2-3-ngon-55g', embed_position: 'end_combo', custom_badge: 'Canh 3 phút', sort_order: 4 },
       { product_handle: 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc', embed_position: 'end_combo', custom_badge: 'Thanh lọc Ngũ Hành', sort_order: 5 },
     ],
     combo_cta: {
@@ -1622,7 +1622,7 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
         'gao-lut-st25-export-tui-2kg',
         'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi',
         'bot-nem-nguu-bang-450g',
-        '1071825815',
+        'canh-rong-bien-1-2-3-ngon-55g',
       ],
       collection_href: '/collections/combo-lieu-trinh',
     },

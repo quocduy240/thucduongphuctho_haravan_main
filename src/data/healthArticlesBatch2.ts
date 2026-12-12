@@ -427,7 +427,7 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
     is_published: 1,
     product_links: [
       {
-        product_handle: '1071825815',
+        product_handle: 'canh-rong-bien-1-2-3-ngon-55g',
         embed_position: 'mid_article',
         custom_badge: 'Canh rong biển phối ngưu báng cân bằng',
         sort_order: 1,
@@ -456,7 +456,7 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
       subtitle:
         'Canh Rong Biển 1,2,3 Ngon + Đậu Lăng Đỏ Hữu Cơ C’Lavie + Gạo Lứt ST25 Export — dễ phối khẩu phần khoáng chất hài hòa.',
       product_handles: [
-        '1071825815',
+        'canh-rong-bien-1-2-3-ngon-55g',
         'dau-lang-do-huu-co-c-lavie-200g',
         'gao-lut-st25-export-tui-2kg',
       ],

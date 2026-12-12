@@ -1182,7 +1182,7 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
         sort_order: 1,
       },
       {
-        product_handle: '1071825815',
+        product_handle: 'canh-rong-bien-1-2-3-ngon-55g',
         embed_position: 'end_combo',
         custom_badge: 'Canh rong biển thanh nhẹ trước bữa',
         sort_order: 2,
@@ -1206,7 +1206,7 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
         'Trà Rau Củ Túi Lọc, Canh Rong Biển 1,2,3 Ngon và Bột Sắn Dây giúp duy trì đủ nước ấm dễ dàng cho người ăn thực dưỡng.',
       product_handles: [
         'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc',
-        '1071825815',
+        'canh-rong-bien-1-2-3-ngon-55g',
         'bot-san-day-460gr',
       ],
       collection_href: '/collections/canh-duong-sinh-va-tra',

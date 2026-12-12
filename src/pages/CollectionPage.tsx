@@ -117,6 +117,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
   const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<SortOptionKey>('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [descExpanded, setDescExpanded] = useState(false);
 
   // Sync filters whenever route or query params change
   useEffect(() => {
@@ -129,7 +131,23 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     setSelectedPrices([]);
     setSelectedVendor('');
     setSelectedWeight('');
+    setDescExpanded(false);
   }, [collectionHandle, goalParam, dietParam, maxPrepParam, needParam]);
+
+  // Reset pagination whenever filters, sort, or route change
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [
+    collectionHandle,
+    searchQueryParam,
+    selectedGoal,
+    selectedDiet,
+    maxPrepMinutes,
+    selectedPrices,
+    selectedVendor,
+    selectedWeight,
+    sortOption,
+  ]);
 
   const activeCollection = collections.find((c) => c.handle === collectionHandle) || null;
   const activeGoalDef = selectedGoal ? V2_HEALTH_GOAL_BY_SLUG.get(selectedGoal) || null : null;
@@ -259,6 +277,19 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     Boolean(selectedWeight) ||
     maxPrepMinutes !== null ||
     selectedPrices.length > 0;
+
+  const activeDrawerFilterCount =
+    (selectedDiet ? 1 : 0) +
+    (selectedVendor ? 1 : 0) +
+    (selectedWeight ? 1 : 0) +
+    (maxPrepMinutes !== null ? 1 : 0) +
+    selectedPrices.length +
+    (sortOption !== 'featured' ? 1 : 0);
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
 
   const pageTitle = searchQueryParam
     ? `Kết quả tìm kiếm: “${searchQueryParam}”`
@@ -546,14 +577,25 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       </div>
 
       {/* Collection Header + Priority Health-Goal & Diet Quick-Filter Bar */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-7 pb-6 border-b border-[var(--border-subtle)] space-y-5">
-        <div className="max-w-3xl space-y-2">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-5 sm:pt-7 pb-4 sm:pb-6 border-b border-[var(--border-subtle)] space-y-4 sm:space-y-5">
+        <div className="max-w-3xl space-y-1.5 sm:space-y-2">
           <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] leading-snug">
             {pageTitle}
           </h1>
-          <p className="text-[14.5px] text-[var(--text-muted)] leading-relaxed">
+          <p
+            className={`text-[14.5px] text-[var(--text-muted)] leading-relaxed ${
+              descExpanded ? '' : 'line-clamp-1 sm:line-clamp-none'
+            }`}
+          >
             {pageDescription}
           </p>
+          <button
+            type="button"
+            onClick={() => setDescExpanded((prev) => !prev)}
+            className="sm:hidden text-xs font-semibold text-[var(--color-primary)] underline underline-offset-2 cursor-pointer"
+          >
+            {descExpanded ? 'Thu gọn' : 'Xem thêm'}
+          </button>
         </div>
 
         {/* Step 1.2: Health Goal Landing Hub (Flagship Guide + 30-day Combo) */}
@@ -670,8 +712,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
           </section>
         )}
 
-        {/* 6 Health Goals Quick Bar (Mobile-first scrollable / desktop wrap) */}
-        <div className="space-y-2.5">
+        {/* Desktop Health Goals + Diet Tag Quick Bar (hidden on mobile; mobile uses sticky compact bar below) */}
+        <div className="hidden lg:block space-y-2.5">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -740,6 +782,56 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         </div>
       </div>
 
+      {/* Mobile Sticky 1-Row Goal Chips + Filter & Sort Drawer Trigger (<1024px) */}
+      <div className="lg:hidden sticky top-0 z-30 bg-[var(--bg-page)]/95 backdrop-blur border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-3 py-2 flex items-center gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap flex-1 min-w-0 py-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedGoal('')}
+              className={`tap-44 px-3 text-xs font-semibold border shrink-0 transition-colors cursor-pointer ${
+                !selectedGoal
+                  ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                  : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)]'
+              }`}
+            >
+              Tất cả
+            </button>
+            {V2_HEALTH_GOALS.map((goal) => {
+              const active = selectedGoal === goal.slug;
+              return (
+                <button
+                  key={goal.slug}
+                  type="button"
+                  onClick={() => setSelectedGoal(active ? '' : goal.slug)}
+                  className={`tap-44 px-3 text-xs font-semibold border shrink-0 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)]'
+                  }`}
+                >
+                  {goal.shortName}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen(true)}
+            className="tap-44 px-3 border border-[var(--color-primary)] bg-white text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span>Lọc &amp; sắp xếp</span>
+            {activeDrawerFilterCount > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent)] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+                {activeDrawerFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-7">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Desktop Sidebar */}
@@ -747,24 +839,28 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
           {/* Main Product Listing */}
           <div className="lg:col-span-9">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-[var(--border-subtle)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 border border-[var(--color-primary)] bg-white text-xs font-semibold text-[var(--color-primary)] cursor-pointer"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span>Bộ lọc thể trạng</span>
-                </button>
                 <p className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
-                  Hiển thị{' '}
-                  <strong className="text-[var(--color-primary)]">{filteredProducts.length}</strong>{' '}
+                  Đang xem{' '}
+                  <strong className="text-[var(--color-primary)]">
+                    {visibleProducts.length}/{filteredProducts.length}
+                  </strong>{' '}
                   sản phẩm phù hợp
                 </p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="lg:hidden text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Đặt lại</span>
+                  </button>
+                )}
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="hidden lg:flex items-center gap-2.5">
                 <label
                   htmlFor="collection-sort"
                   className="text-xs font-medium text-[var(--text-muted)]"
@@ -803,40 +899,124 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-                {filteredProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onNavigate={onNavigate}
-                    onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+                  {visibleProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onNavigate={onNavigate}
+                      onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
+                    />
+                  ))}
+                </div>
+
+                {/* Load-more Pagination */}
+                <div className="mt-8 flex flex-col items-center gap-3">
+                  <p className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
+                    Đang xem{' '}
+                    <strong className="text-[var(--color-primary)]">
+                      {visibleProducts.length}/{filteredProducts.length}
+                    </strong>{' '}
+                    sản phẩm
+                  </p>
+                  {visibleCount < filteredProducts.length && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + 12)}
+                      className="tap-44 px-6 py-2.5 bg-white hover:bg-[var(--color-primary)] text-[var(--color-primary)] hover:text-white border border-[var(--color-primary)] text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    >
+                      Xem thêm 12 sản phẩm
+                    </button>
+                  )}
+                </div>
+              </>
             )}
+
+            {/* Full Collection Description at Bottom for SEO & Reader Context */}
+            <div className="mt-10 pt-6 border-t border-[var(--border-subtle)] space-y-1.5">
+              <h2 className="font-serif-display text-base font-bold text-[var(--color-primary)]">
+                Về danh mục {pageTitle}
+              </h2>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">{pageDescription}</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile Bottom Sheet Filter & Sort Drawer (<1024px) */}
       {mobileFilterOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lọc và sắp xếp sản phẩm"
+          className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
+        >
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFilterOpen(false)} />
-          <div className="relative w-[310px] max-w-[88vw] bg-white h-full overflow-y-auto p-4 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+          <div className="relative bg-white rounded-t-2xl max-h-[82vh] flex flex-col overflow-hidden shadow-2xl border-t border-[var(--border-subtle)]">
+            <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
               <span className="font-serif-display text-base font-bold text-[var(--color-primary)]">
-                Lọc theo mục tiêu sức khỏe
+                Lọc &amp; sắp xếp
               </span>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+                className="tap-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
                 aria-label="Đóng bộ lọc"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            {renderFilterSidebar()}
+
+            <div className="p-4 overflow-y-auto space-y-5 flex-1">
+              {/* Sort Options inside Mobile Drawer */}
+              <div className="border border-[var(--border-subtle)] bg-white">
+                <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                  Sắp xếp theo
+                </div>
+                <div className="p-2.5 space-y-1">
+                  {SORT_OPTIONS.map((opt) => {
+                    const active = sortOption === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setSortOption(opt.key)}
+                        className={`tap-44 w-full px-3 text-left text-[13.5px] flex items-center justify-between border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[var(--bg-surface)] border-[var(--color-primary)] font-bold text-[var(--color-primary)]'
+                            : 'bg-white border-transparent text-[var(--text-main)] hover:bg-[var(--bg-page)]'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <span className="text-xs">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {renderFilterSidebar()}
+            </div>
+
+            <div className="p-3 bg-white border-t border-[var(--border-subtle)] flex items-center gap-2.5 shrink-0">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="tap-44 px-4 border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-main)] cursor-pointer"
+                >
+                  Đặt lại
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="tap-44 flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Xem {filteredProducts.length} sản phẩm
+              </button>
+            </div>
           </div>
         </div>
       )}

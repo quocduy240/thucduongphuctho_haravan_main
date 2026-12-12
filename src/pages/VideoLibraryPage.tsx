@@ -34,8 +34,8 @@ import {
 import { resolveProductImageSrc } from '../data/catalogMedia';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { trackProductInteraction } from '../utils/reviewPersonalization';
-
-const FREESHIP_THRESHOLD = 500000;
+import { getFreeshipThreshold } from '../utils/rewardText';
+import type { StoreSettings } from '../types/commerce';
 
 const QUICK_SYMPTOM_TAGS: Array<{
   tag: string;
@@ -64,6 +64,7 @@ interface VideoLibraryPageProps {
   initialStartSeconds?: number;
   allProducts: Product[];
   cartSubtotal?: number;
+  settings?: StoreSettings | null;
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
@@ -86,6 +87,7 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
   initialStartSeconds = 0,
   allProducts,
   cartSubtotal = 0,
+  settings,
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
@@ -208,13 +210,15 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
 
   const comboDiscountedTotal = Math.round(comboTotal * 0.92);
 
-  // Freeship 500,000 VND Progress Calculation & 1-Tap Upsell Suggestion
+  // Dynamic Freeship Progress Calculation & 1-Tap Upsell Suggestion
+  const freeshipThreshold = getFreeshipThreshold(settings);
   const projectedWithCombo = Math.max(cartSubtotal, 0) + comboDiscountedTotal;
-  const freeshipRemaining = Math.max(0, FREESHIP_THRESHOLD - projectedWithCombo);
-  const freeshipProgressPct = Math.min(
-    100,
-    Math.round((projectedWithCombo / FREESHIP_THRESHOLD) * 100)
-  );
+  const freeshipRemaining =
+    freeshipThreshold !== null ? Math.max(0, freeshipThreshold - projectedWithCombo) : 0;
+  const freeshipProgressPct =
+    freeshipThreshold !== null && freeshipThreshold > 0
+      ? Math.min(100, Math.round((projectedWithCombo / freeshipThreshold) * 100))
+      : 100;
 
   const upsellProduct = useMemo(() => {
     const currentHandles = new Set(resolvedShelfProducts.map((x) => x.product.handle));
@@ -979,7 +983,7 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
                 </button>
               </div>
 
-              {/* TAB A: Contextual Product Shelf + Freeship 500K Progress + Combo COMBO8 */}
+              {/* TAB A: Contextual Product Shelf + Dynamic Freeship Progress + Combo COMBO8 */}
               {rightDockTab === 'products' ? (
                 <div>
                   <div className="px-4 py-3 bg-[#FAF7F2] border-b border-[#EFEADF]">
@@ -1066,24 +1070,25 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
                     })}
                   </div>
 
-                  {/* 6. Freeship 500,000 VND Progress Bar + 1-Tap Upsell + Combo COMBO8 CTA */}
+                  {/* 6. Dynamic Freeship Progress Bar + 1-Tap Upsell + Combo COMBO8 CTA */}
                   {resolvedShelfProducts.length > 0 && (
                     <div className="p-3.5 bg-[#FAF7F2] border-t border-[#E5DEC9] space-y-3">
                       {/* Dynamic Freeship Progress Bar */}
-                      <div className="bg-white border border-[#E6DEC9] p-2.5 space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-bold text-[#1B4332] inline-flex items-center gap-1">
-                            <Truck className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                            {freeshipRemaining === 0
-                              ? 'Đã mở khóa Freeship 500.000₫!'
-                              : `Tiến trình Freeship (${freeshipProgressPct}%)`}
-                          </span>
-                          {freeshipRemaining > 0 && (
-                            <span className="font-bold text-[#D97706] tabular-nums">
-                              Thiếu {formatVND(freeshipRemaining)}
+                      {freeshipThreshold !== null && freeshipThreshold > 0 && (
+                        <div className="bg-white border border-[#E6DEC9] p-2.5 space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-bold text-[#1B4332] inline-flex items-center gap-1">
+                              <Truck className="w-3.5 h-3.5 text-[#2D6A4F]" />
+                              {freeshipRemaining === 0
+                                ? `Đã mở khóa Freeship ${formatVND(freeshipThreshold)}!`
+                                : `Tiến trình Freeship (${freeshipProgressPct}%)`}
                             </span>
-                          )}
-                        </div>
+                            {freeshipRemaining > 0 && (
+                              <span className="font-bold text-[#D97706] tabular-nums">
+                                Thiếu {formatVND(freeshipRemaining)}
+                              </span>
+                            )}
+                          </div>
                         <div className="w-full h-1.5 bg-[#ECE5D5] overflow-hidden">
                           <div
                             className={`h-full transition-all duration-300 ${
@@ -1113,7 +1118,8 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
                             </button>
                           </div>
                         )}
-                      </div>
+                        </div>
+                      )}
 
                       <div className="flex items-baseline justify-between gap-2 text-xs">
                         <span className="font-semibold text-[#2C2A26]">

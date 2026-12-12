@@ -16,8 +16,10 @@ import {
   Phone,
   RotateCcw,
 } from 'lucide-react';
+import type { StoreSettings } from '../types/commerce';
 import type { HealthArticleRecord } from '../data/healthArticles20';
 import { track } from '../utils/analytics';
+import { buildRewardsSummaryLine } from '../utils/rewardText';
 
 // ============================================================================
 // Contextual Zalo Deep-Link Helper
@@ -721,6 +723,7 @@ export const ArticleTrustStrip: React.FC<ArticleTrustStripProps> = ({
 
 interface FiveNoLegalModalProps {
   isOpen: boolean;
+  settings?: StoreSettings | null;
   onClose: () => void;
 }
 
@@ -732,8 +735,13 @@ const FIVE_NO_STANDARDS = [
   'Không nguyên liệu biến đổi gen (Non-GMO) — Tuyển chọn vùng trồng hữu cơ rõ nguồn gốc.',
 ];
 
-export const FiveNoLegalModal: React.FC<FiveNoLegalModalProps> = ({ isOpen, onClose }) => {
+export const FiveNoLegalModal: React.FC<FiveNoLegalModalProps> = ({
+  isOpen,
+  settings,
+  onClose,
+}) => {
   if (!isOpen) return null;
+  const rewardSummary = buildRewardsSummaryLine(settings, 'full');
 
   return (
     <div
@@ -792,8 +800,8 @@ export const FiveNoLegalModal: React.FC<FiveNoLegalModalProps> = ({ isOpen, onCl
               <Truck className="w-4 h-4 shrink-0 mt-0.5 text-[#B8863B]" />
               <span>
                 <strong>Chính sách đồng kiểm 100%:</strong> Quý khách được mở kiểm tra đúng hạn sử
-                dụng, đúng quy cách nguyên vẹn trước khi thanh toán. Tặng Trà Lá Sen từ 350.000₫ ·
-                Freeship từ 500.000₫.
+                dụng, đúng quy cách nguyên vẹn trước khi thanh toán.
+                {rewardSummary ? ` ${rewardSummary}.` : ''}
               </span>
             </p>
           </div>

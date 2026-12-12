@@ -31,7 +31,9 @@ import type {
   AdminUser,
   OmniThreadChannel,
 } from './types/commerce';
-import { formatProductTitle } from './utils/commerceRules';
+import { formatProductTitle, formatVND } from './utils/commerceRules';
+import { getFreeshipThreshold } from './utils/rewardText';
+import { LEGACY_PRODUCT_REDIRECTS } from './utils/legacyRedirects';
 import { updatePageSeo } from './utils/seo';
 import {
   trackProductInteraction,
@@ -367,6 +369,14 @@ export default function App() {
   const [pathname, queryString] = currentRoute.split('?');
   const searchParams = useMemo(() => new URLSearchParams(queryString || ''), [queryString]);
   const isAdminRoute = pathname.startsWith('/admin');
+  const isCheckoutRoute = pathname === '/checkout';
+
+  useEffect(() => {
+    document.body.classList.toggle('is-admin', isAdminRoute);
+    return () => {
+      document.body.classList.remove('is-admin');
+    };
+  }, [isAdminRoute]);
   const isThemeSchedulerRoute = pathname === '/admin/theme-scheduler';
   const isOmnichannelSettingsRoute = pathname === '/admin/omnichannel-settings';
   const isPdpRoute = pathname.startsWith('/products/');
@@ -480,9 +490,14 @@ export default function App() {
       const prod = allProducts.find((p) => p.handle === handle) || null;
       if (prod) {
         const cleanName = formatProductTitle(prod.title);
+        const freeshipThreshold = getFreeshipThreshold(settings);
+        const freeshipCopy =
+          freeshipThreshold !== null && freeshipThreshold > 0
+            ? `, miễn phí vận chuyển đơn từ ${formatVND(freeshipThreshold)}`
+            : '';
         updatePageSeo({
           title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
-          description: `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫, tư vấn thực dưỡng 1-1.`,
+          description: `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc${freeshipCopy}, tư vấn thực dưỡng 1-1.`,
           canonicalPath: `/products/${prod.handle}`,
           ogType: 'product',
           ogImage: resolveProductImageSrc(prod.images[0]),
@@ -580,6 +595,7 @@ export default function App() {
     healthArticleSlug,
     allProducts,
     collections,
+    settings,
   ]);
 
   const renderMainContent = () => {
@@ -625,12 +641,14 @@ export default function App() {
     }
 
     if (pathname.startsWith('/products/')) {
-      const handle = pathname.replace('/products/', '');
+      const rawHandle = pathname.replace('/products/', '').replace(/\/+$/, '');
+      const handle = LEGACY_PRODUCT_REDIRECTS[rawHandle.toLowerCase()] || rawHandle;
       return (
         <ProductDetailPage
           productHandle={handle}
           allProducts={allProducts}
           cartSubtotal={cartSubtotal}
+          settings={settings}
           adminToken={adminToken}
           adminUser={adminUser}
           onOpenAdminDrawer={handleOpenOmniDrawer}
@@ -668,6 +686,7 @@ export default function App() {
           settings={settings}
           suggestedPromoCode={effectivePromo}
           onNavigate={navigate}
+          onQuickAddProduct={handleRequestAddToCart}
           onOrderSuccess={() => {
             setCart([]);
             persistSuggestedPromo(null);
@@ -688,6 +707,7 @@ export default function App() {
           <HealthArticleDetailPage
             slug={healthArticleSlug}
             allProducts={allProducts}
+            settings={settings}
             onNavigate={navigate}
             onRequestAddToCart={handleRequestAddToCart}
             onBatchAddToCart={handleBatchAddToCart}
@@ -720,6 +740,7 @@ export default function App() {
           initialStartSeconds={tParam}
           allProducts={allProducts}
           cartSubtotal={cartSubtotal}
+          settings={settings}
           onNavigate={navigate}
           onRequestAddToCart={handleRequestAddToCart}
           onBatchAddToCart={handleBatchAddToCart}
@@ -793,6 +814,7 @@ export default function App() {
 
       {!isAdminRoute && (
         <Header
+          variant={isCheckoutRoute ? 'checkout' : 'default'}
           settings={settings}
           collections={collections}
           allProducts={allProducts}
@@ -800,13 +822,15 @@ export default function App() {
           customer={customer}
           currentPath={pathname}
           themeBadge={
-            <ThemeBadgePicker
-              effectiveThemeId={dynamicTheme.effectiveThemeId}
-              allowUserOverride={dynamicTheme.serverState.allow_user_override}
-              userOverride={dynamicTheme.userOverride}
-              onSelectOverride={dynamicTheme.setUserOverride}
-              variant="topbar"
-            />
+            dynamicTheme.serverState.allow_user_override ? (
+              <ThemeBadgePicker
+                effectiveThemeId={dynamicTheme.effectiveThemeId}
+                allowUserOverride={dynamicTheme.serverState.allow_user_override}
+                userOverride={dynamicTheme.userOverride}
+                onSelectOverride={dynamicTheme.setUserOverride}
+                variant="topbar"
+              />
+            ) : undefined
           }
           onNavigate={navigate}
           onOpenCartDrawer={() => setCartDrawerOpen(true)}
@@ -848,63 +872,70 @@ export default function App() {
 
       {!isAdminRoute && (
         <>
-          <Footer
-            settings={settings}
-            pages={pages}
-            collections={collections}
-            themeBadge={
-              <ThemeBadgePicker
-                effectiveThemeId={dynamicTheme.effectiveThemeId}
-                allowUserOverride={dynamicTheme.serverState.allow_user_override}
-                userOverride={dynamicTheme.userOverride}
-                onSelectOverride={dynamicTheme.setUserOverride}
-                variant="footer"
+          {!isCheckoutRoute && (
+            <>
+              <Footer
+                settings={settings}
+                pages={pages}
+                collections={collections}
+                themeBadge={
+                  dynamicTheme.serverState.allow_user_override ? (
+                    <ThemeBadgePicker
+                      effectiveThemeId={dynamicTheme.effectiveThemeId}
+                      allowUserOverride={dynamicTheme.serverState.allow_user_override}
+                      userOverride={dynamicTheme.userOverride}
+                      onSelectOverride={dynamicTheme.setUserOverride}
+                      variant="footer"
+                    />
+                  ) : undefined
+                }
+                onNavigate={navigate}
               />
-            }
-            onNavigate={navigate}
-          />
-          <OmniConsultationDock
-            settings={settings}
-            zaloUrlOverride={
-              healthArticleSlug
-                ? buildContextualZaloUrl(
-                    findArticleMetaBySlug(healthArticleSlug)?.title ||
-                      'Thực đơn thực dưỡng Phúc Thọ'
-                  )
-                : undefined
-            }
-            adminToken={adminToken}
-            adminUser={adminUser}
-            adminUnreadCount={omniUnreadCount}
-            onAdminUnreadUpdate={setOmniUnreadCount}
-            onOpenAdminDrawer={() => handleOpenOmniDrawer('all')}
-          />
-          {adminToken && adminUser && (
-            <Suspense fallback={null}>
-              <OmniAdminDrawer
-                isOpen={omniDrawerOpen}
-                initialChannel={omniDrawerChannel}
+              <OmniConsultationDock
+                settings={settings}
+                zaloUrlOverride={
+                  healthArticleSlug
+                    ? buildContextualZaloUrl(
+                        findArticleMetaBySlug(healthArticleSlug)?.title ||
+                          'Thực đơn thực dưỡng Phúc Thọ'
+                      )
+                    : undefined
+                }
                 adminToken={adminToken}
                 adminUser={adminUser}
-                onClose={() => setOmniDrawerOpen(false)}
-                onNavigateAdminSettings={() => {
-                  setOmniDrawerOpen(false);
-                  navigate('/admin/omnichannel-settings');
-                }}
-                onUnreadCountChange={setOmniUnreadCount}
+                adminUnreadCount={omniUnreadCount}
+                onAdminUnreadUpdate={setOmniUnreadCount}
+                onOpenAdminDrawer={() => handleOpenOmniDrawer('all')}
               />
-            </Suspense>
+              {adminToken && adminUser && (
+                <Suspense fallback={null}>
+                  <OmniAdminDrawer
+                    isOpen={omniDrawerOpen}
+                    initialChannel={omniDrawerChannel}
+                    adminToken={adminToken}
+                    adminUser={adminUser}
+                    onClose={() => setOmniDrawerOpen(false)}
+                    onNavigateAdminSettings={() => {
+                      setOmniDrawerOpen(false);
+                      navigate('/admin/omnichannel-settings');
+                    }}
+                    onUnreadCountChange={setOmniUnreadCount}
+                  />
+                </Suspense>
+              )}
+              <MobileBottomBar
+                currentPath={pathname}
+                cartCount={totalCartCount}
+                collections={collections}
+                settings={settings}
+                hidden={isPdpRoute || isArticleDetailRoute}
+                onNavigate={navigate}
+                onOpenCartDrawer={() => setCartDrawerOpen(true)}
+              />
+            </>
           )}
-          <MobileBottomBar
-            currentPath={pathname}
-            cartCount={totalCartCount}
-            collections={collections}
-            settings={settings}
-            hidden={isPdpRoute || isArticleDetailRoute}
-            onNavigate={navigate}
-            onOpenCartDrawer={() => setCartDrawerOpen(true)}
-          />
           <ConsentBanner
+            currentPath={pathname}
             onConsentChange={(choice) => {
               if (choice === 'granted') {
                 initAnalytics(settings.tracking);

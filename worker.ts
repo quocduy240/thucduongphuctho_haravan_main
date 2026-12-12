@@ -42,6 +42,7 @@ import {
 } from './src/data/adminUsers';
 import { INITIAL_ADMIN_USERS } from './src/server-only/adminSeeds';
 import { isVerifiedPurchase } from './src/utils/reviewVerification';
+import { resolveLegacyProductRedirect } from './src/utils/legacyRedirects';
 import {
   checkRateLimit,
   createKvRateLimitStore,
@@ -4150,6 +4151,12 @@ export default {
             messenger_url: body.messenger_url?.trim() || current.messenger_url,
             copyright_text: body.copyright_text?.trim() || current.copyright_text,
             freeship_threshold: nextFreeshipThreshold,
+            delivery_estimate_text:
+              body.delivery_estimate_text !== undefined
+                ? typeof body.delivery_estimate_text === 'string'
+                  ? body.delivery_estimate_text.trim().slice(0, 120)
+                  : ''
+                : current.delivery_estimate_text,
             bank_config: body.bank_config
               ? normalizeBankConfig(body.bank_config)
               : current.bank_config,
@@ -5244,6 +5251,19 @@ export default {
             'Cache-Control': 'public, max-age=3600',
           },
         });
+      }
+
+      if (method === 'GET' || method === 'HEAD') {
+        const legacyRedirect = resolveLegacyProductRedirect(pathname, url.search);
+        if (legacyRedirect) {
+          return new Response(null, {
+            status: 301,
+            headers: {
+              Location: legacyRedirect,
+              'Cache-Control': 'public, max-age=86400',
+            },
+          });
+        }
       }
 
       const isEdgeSeoRoute =

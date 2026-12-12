@@ -1081,7 +1081,7 @@ Học thuyết *Thiên nhân hợp nhất* (PMC9009849) chỉ rõ cách điều 
         sort_order: 4,
       },
       {
-        product_handle: '1071825815',
+        product_handle: 'canh-rong-bien-1-2-3-ngon-55g',
         embed_position: 'end_combo',
         custom_badge: 'Canh rong biển khoáng chất tự nhiên',
         sort_order: 5,
@@ -1416,7 +1416,7 @@ Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), t
         sort_order: 3,
       },
       {
-        product_handle: '1071825815',
+        product_handle: 'canh-rong-bien-1-2-3-ngon-55g',
         embed_position: 'end_combo',
         custom_badge: 'Tảo biển + nấm đông cô + ngưu báng',
         sort_order: 4,
@@ -1435,7 +1435,7 @@ Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), t
       product_handles: [
         'bot-nem-rau-cu-tu-nhien-450g-my-goi',
         'bot-nem-nguu-bang-450g',
-        '1071825815',
+        'canh-rong-bien-1-2-3-ngon-55g',
       ],
       collection_href: '/collections/gia-vi-thuc-duong',
     },

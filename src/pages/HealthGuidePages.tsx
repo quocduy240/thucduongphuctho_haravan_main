@@ -16,7 +16,7 @@ import {
   ShoppingBag,
   X,
 } from 'lucide-react';
-import type { Product } from '../types/commerce';
+import type { Product, StoreSettings } from '../types/commerce';
 import {
   HEALTH_ARTICLES_20,
   HEALTH_CLUSTERS,
@@ -44,6 +44,7 @@ import {
 import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
 import { formatVND } from '../utils/commerceRules';
 import { updatePageSeo } from '../utils/seo';
+import { track } from '../utils/analytics';
 
 const DISEASE_QUICK_CHIPS = [
   'Tiểu đường',
@@ -128,9 +129,14 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
   const [onlyNewBatch, setOnlyNewBatch] = useState<boolean>(initialBatchNew);
   const [sortOrder, setSortOrder] = useState<'newest' | 'classic'>('newest');
   const [searchText, setSearchText] = useState(initialQuery);
+  const [visibleCount, setVisibleCount] = useState(12);
   const [articles, setArticles] = useState<HealthArticleRecord[]>(() =>
     filterHealthArticles(HEALTH_ARTICLES_20, { clusterId: initialClusterId, q: initialQuery })
   );
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [selectedCluster, onlyNewBatch, searchText, sortOrder]);
 
   useEffect(() => {
     setSelectedCluster(initialClusterId);
@@ -181,6 +187,11 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
     }
     return copy;
   }, [articles, onlyNewBatch, selectedCluster, sortOrder]);
+
+  const visibleArticles = useMemo(
+    () => displayedArticles.slice(0, visibleCount),
+    [displayedArticles, visibleCount]
+  );
 
   const activeClusterMeta = HEALTH_CLUSTERS.find((c) => c.id === selectedCluster) || null;
 
@@ -459,7 +470,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               </div>
             )}
             <span className="text-xs font-bold text-[#2D5A27] bg-[#F9F6F0] px-3 py-1.5 border border-[#E5DEC9] tabular-nums">
-              Hiển thị {displayedArticles.length} / {HEALTH_ARTICLES_20.length} bài viết
+              Đang xem {visibleArticles.length}/{displayedArticles.length} bài
             </span>
           </div>
         </div>
@@ -477,27 +488,25 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                 setOnlyNewBatch(false);
                 setSearchText('');
               }}
-              className="px-5 py-2.5 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="tap-44 px-5 py-2.5 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               Xem lại toàn bộ {HEALTH_ARTICLES_20.length} bài viết
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedArticles.map((article) => (
-              <article
-                key={article.id}
-                className="group bg-white border border-[#E5DEC9] hover:border-[#2D5A27] transition-colors flex flex-col justify-between overflow-hidden"
-              >
-                <div>
-                  <a
-                    href={`/cam-nang-suc-khoe/${article.slug}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
-                    }}
-                    className="block relative aspect-[16/9] overflow-hidden bg-[#F9F6F0]"
-                  >
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {visibleArticles.map((article) => (
+                <a
+                  key={article.id}
+                  href={`/cam-nang-suc-khoe/${article.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
+                  }}
+                  className="group bg-white border border-[#E5DEC9] hover:border-[#2D5A27] transition-colors flex flex-col overflow-hidden"
+                >
+                  <div className="relative aspect-[16/9] overflow-hidden bg-[#F9F6F0]">
                     <img
                       src={resolveArticleImageSrc(article.cover_image_url)}
                       alt={article.cover_image_alt}
@@ -510,64 +519,44 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
-                      Bài {String(article.id).padStart(2, '0')} · {article.cluster_name}
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#2D5A27]/95 text-white text-[11px] font-bold uppercase tracking-wider max-w-[85%] truncate">
+                      {article.cluster_name}
                     </span>
-                    {article.id >= 21 && (
-                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#C89B3C] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                        Mới
-                      </span>
-                    )}
-                  </a>
+                  </div>
 
-                  <div className="p-5 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#5C646D]">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
-                        {article.reading_minutes} phút đọc
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#9A7221]">
-                        <ShoppingBag className="w-3.5 h-3.5 text-[#C89B3C]" />
-                        {article.product_links.length} sản phẩm gợi ý
-                      </span>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <h3 className="font-editorial text-[16px] sm:text-[17px] font-bold text-[#1F2937] group-hover:text-[#2D5A27] leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+                      <p className="text-[13.5px] text-[#4B5563] leading-relaxed line-clamp-2">
+                        {article.meta_description}
+                      </p>
                     </div>
 
-                    <h3 className="font-editorial text-[16px] sm:text-[17px] font-bold text-[#1F2937] group-hover:text-[#2D5A27] leading-snug">
-                      <a
-                        href={`/cam-nang-suc-khoe/${article.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
-                        }}
-                      >
-                        {article.title}
-                      </a>
-                    </h3>
-
-                    <p className="text-[13.5px] text-[#4B5563] leading-relaxed line-clamp-3">
-                      {article.meta_description}
-                    </p>
+                    <div className="pt-2 border-t border-[#F3EFE6] flex items-center gap-1.5 text-xs text-[#5C646D]">
+                      <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
+                      <span>{article.reading_minutes} phút đọc</span>
+                    </div>
                   </div>
-                </div>
+                </a>
+              ))}
+            </div>
 
-                <div className="px-5 pb-5 pt-2 border-t border-[#F3EFE6] flex items-center justify-between">
-                  <a
-                    href={`/cam-nang-suc-khoe/${article.slug}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/cam-nang-suc-khoe/${article.slug}`);
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2D5A27] hover:text-[#9A7221]"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Đọc bài &amp; xem sản phẩm</span>
-                  </a>
-                  <span className="text-[11px] text-[#6B7280] tabular-nums">
-                    {formatViDate(article.published_at)}
-                  </span>
-                </div>
-              </article>
-            ))}
+            <div className="flex flex-col items-center gap-3 pt-2">
+              <p className="text-xs sm:text-sm text-[#5C646D] tabular-nums">
+                Đang xem <strong className="text-[#1F2937]">{visibleArticles.length}/{displayedArticles.length}</strong> bài
+              </p>
+              {visibleCount < displayedArticles.length && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 12)}
+                  className="tap-44 px-6 py-2.5 bg-white border border-[#2D5A27] text-[#2D5A27] hover:bg-[#2D5A27] hover:text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  Xem thêm 12 bài
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -583,6 +572,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
 interface HealthArticleDetailPageProps {
   slug: string;
   allProducts: Product[];
+  settings?: StoreSettings | null;
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
@@ -592,6 +582,7 @@ interface HealthArticleDetailPageProps {
 export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = ({
   slug,
   allProducts,
+  settings,
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
@@ -605,21 +596,65 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
   const [refsOpen, setRefsOpen] = useState(false);
   const [fiveNoOpen, setFiveNoOpen] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
-  const [desktopStickyClosed, setDesktopStickyClosed] = useState(false);
+  const [bottomCtaVisible, setBottomCtaVisible] = useState(false);
+  const [stickyDismissed, setStickyDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(`pt_sticky_bundle_dismissed_${slug}`) === '1';
+    } catch {
+      return false;
+    }
+  });
   const articleContentRef = useRef<HTMLElement | null>(null);
+  const bottomCtaRef = useRef<HTMLDivElement | null>(null);
 
-  // Show Sticky Conversion Bar once reader scrolls past 25% of article (below TOC)
+  useEffect(() => {
+    try {
+      setStickyDismissed(
+        window.sessionStorage.getItem(`pt_sticky_bundle_dismissed_${slug}`) === '1'
+      );
+    } catch {
+      setStickyDismissed(false);
+    }
+  }, [slug]);
+
+  // Show Sticky Conversion Bar once reader scrolls past 30% of article height
   useEffect(() => {
     const onScroll = () => {
+      const container = articleContentRef.current;
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const scrolledPast = Math.max(0, -rect.top);
+        const totalHeight = Math.max(1, container.offsetHeight);
+        setShowStickyBar(scrolledPast / totalHeight >= 0.3);
+        return;
+      }
       const docEl = document.documentElement;
       const scrollable = Math.max(1, docEl.scrollHeight - window.innerHeight);
       const ratio = window.scrollY / scrollable;
-      setShowStickyBar(ratio >= 0.22 || window.scrollY > 420);
+      setShowStickyBar(ratio >= 0.3);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, [slug]);
+
+  // Hide Sticky Bundle Bar automatically when bottom ConsultationCTA / bundle section enters viewport
+  useEffect(() => {
+    const target = bottomCtaRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setBottomCtaVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isIntersecting = entries.some((entry) => entry.isIntersecting);
+        setBottomCtaVisible(isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [slug, article?.id]);
 
   // Auto-append clean brand attribution when readers copy >= 40 chars from article content
   useEffect(() => {
@@ -900,6 +935,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         <MarkdownArticleRenderer
           article={article}
           allProducts={allProducts}
+          settings={settings}
           onAddToCart={onRequestAddToCart}
           onBatchAddToCart={onBatchAddToCart}
           onBuyComboCheckout={onBuyComboCheckout}
@@ -913,16 +949,19 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         {/* 6. Medical Disclaimer (Always clearly visible) */}
         <MedicalDisclaimer text={article.medical_disclaimer} />
 
-        {/* 7. Touchpoint 2: End-of-Article <ConsultationCTA /> with 350K/500K Progress & Add-ons */}
-        <ConsultationCTA
-          comboCta={article.combo_cta}
-          articleTitle={article.title}
-          allProducts={allProducts}
-          onAddSingleProduct={onRequestAddToCart}
-          onBatchAddToCart={onBatchAddToCart}
-          onBuyComboCheckout={onBuyComboCheckout}
-          onNavigate={onNavigate}
-        />
+        {/* 7. Touchpoint 2: End-of-Article <ConsultationCTA /> with Dynamic Settings Thresholds */}
+        <div ref={bottomCtaRef}>
+          <ConsultationCTA
+            comboCta={article.combo_cta}
+            articleTitle={article.title}
+            allProducts={allProducts}
+            settings={settings}
+            onAddSingleProduct={onRequestAddToCart}
+            onBatchAddToCart={onBatchAddToCart}
+            onBuyComboCheckout={onBuyComboCheckout}
+            onNavigate={onNavigate}
+          />
+        </div>
 
         {/* E-E-A-T Reviewer Profile Box */}
         <EditorialAuthorBox article={article} onNavigate={onNavigate} />
@@ -1071,109 +1110,119 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         </section>
       )}
 
-      {/* Desktop Right-Margin Floating Conversion Card (Appears after 25% scroll, zero overlap with 780px column or FloatingWidgets) */}
-      {showStickyBar && !desktopStickyClosed && stickyComboProducts.length > 0 && (
-        <aside
-          aria-label="Mua nhanh Combo theo bài viết"
-          className="hidden xl:block fixed right-6 bottom-24 z-30 w-[244px] bg-[#FAF7F2] border-2 border-[#C89B3C] shadow-xl p-4 space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#B8863B]">
-              COMBO8 · Giảm 8%
-            </p>
-            <button
-              type="button"
-              onClick={() => setDesktopStickyClosed(true)}
-              aria-label="Ẩn hộp gợi ý nhanh"
-              className="text-[#6B7280] hover:text-[#2D4A3E] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <p className="font-editorial text-xs font-bold text-[#2D4A3E] leading-snug line-clamp-2">
-            {article.combo_cta.title} ({stickyComboProducts.length} món)
-          </p>
-          <p className="text-sm font-bold text-[#C85A32] tabular-nums">
-            {formatVND(stickyComboDiscounted)}{' '}
-            {stickyComboProducts.length >= 2 && (
-              <span className="text-[11px] font-normal text-[#6B7280] line-through">
-                {formatVND(stickyComboOriginal)}
-              </span>
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={() =>
-              onBatchAddToCart(
-                stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
-                stickyComboProducts.length >= 2
-              )
-            }
-            className="w-full min-h-[38px] px-3 bg-[#2D4A3E] hover:bg-[#1E362C] text-white text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-[#F5D98E]" />
-            <span>+ Thêm bộ ({stickyComboProducts.length} món)</span>
-          </button>
-          <a
-            href={contextualZaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full min-h-[34px] px-3 bg-white border border-[#2D4A3E]/30 hover:border-[#2D4A3E] text-[#2D4A3E] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>Tư vấn Zalo 1-1</span>
-          </a>
-        </aside>
-      )}
+      {/* Floating Article Bundle Bar — appears past 30% scroll, hides when bottom CTA visible or dismissed per article */}
+      {showStickyBar && !bottomCtaVisible && !stickyDismissed && stickyComboProducts.length > 0 && (() => {
+        const handleDismissSticky = () => {
+          setStickyDismissed(true);
+          try {
+            window.sessionStorage.setItem(`pt_sticky_bundle_dismissed_${article.slug}`, '1');
+          } catch {
+            // Ignore sessionStorage errors
+          }
+        };
+        const handleStickyAddBundle = () => {
+          onBatchAddToCart(
+            stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
+            stickyComboProducts.length >= 2
+          );
+          track('add_to_cart', {
+            source: 'article_sticky_bundle',
+            article_slug: article.slug,
+            currency: 'VND',
+            value: stickyComboDiscounted,
+            items: stickyComboProducts.map((p) => ({
+              item_id: p.handle,
+              item_name: p.title,
+              price: p.variants[0]?.price || 0,
+              quantity: 1,
+            })),
+          });
+        };
 
-      {/* Mobile Sticky Conversion Bar — Appears after 25% scroll (never covers FloatingWidgets at bottom-20) */}
-      {showStickyBar && (
-        <div
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF7F2] border-t-2 border-[#C89B3C] px-3 py-2 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
-          style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}
-        >
-          <div className="min-w-0 flex-1 pr-1">
-            <p className="text-[11px] font-bold text-[#2D4A3E] truncate">
-              {article.id === 6
-                ? `Combo Đường Huyết (${stickyComboProducts.length} món)`
-                : `${article.combo_cta.title}`}
-            </p>
-            <p className="text-xs font-bold text-[#C85A32] tabular-nums">
-              {stickyComboDiscounted > 0 ? formatVND(stickyComboDiscounted) : 'Tư vấn 1-1'}
-              {stickyComboProducts.length >= 2 && (
-                <span className="ml-1 text-[10px] font-semibold text-[#2D4A3E]">(COMBO8)</span>
-              )}
-            </p>
-          </div>
-          {stickyComboProducts.length > 0 && (
-            <button
-              type="button"
-              onClick={() =>
-                onBatchAddToCart(
-                  stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
-                  stickyComboProducts.length >= 2
-                )
-              }
-              className="min-h-[40px] px-3 bg-[#2D4A3E] text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer"
+        return (
+          <>
+            {/* Desktop Floating Card (320px bottom-right) */}
+            <aside
+              aria-label="Bộ nguyên liệu cho bài viết"
+              className="hidden md:block fixed bottom-5 right-5 z-40 w-[320px] bg-[#FAF7F2] border-2 border-[#C89B3C] shadow-xl p-4 space-y-2.5"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-[#F5D98E]" />
-              <span>Thêm giỏ</span>
-            </button>
-          )}
-          <a
-            href={contextualZaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[40px] px-3 bg-white border border-[#2D4A3E] text-[#2D4A3E] text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>Zalo</span>
-          </a>
-        </div>
-      )}
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-bold text-[#1E4D3B] leading-snug">
+                  Bộ nguyên liệu cho bài này ·{' '}
+                  <span className="text-[#C85A32] tabular-nums">
+                    {formatVND(stickyComboDiscounted)}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={handleDismissSticky}
+                  aria-label="Đóng thanh mua nguyên liệu"
+                  className="p-1 text-[#6B7280] hover:text-[#1E4D3B] cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-[#4B5563] line-clamp-1">
+                {article.combo_cta.title} ({stickyComboProducts.length} món)
+                {stickyComboProducts.length >= 2 && (
+                  <span className="ml-1.5 text-[#6B7280] line-through tabular-nums">
+                    {formatVND(stickyComboOriginal)}
+                  </span>
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={handleStickyAddBundle}
+                className="tap-44 w-full px-3 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#F5D98E]" />
+                <span>Thêm vào giỏ</span>
+              </button>
+            </aside>
+
+            {/* Mobile Fixed Bottom Bar (64px) */}
+            <div
+              className="md:hidden fixed bottom-0 inset-x-0 z-40 h-[64px] bg-[#FAF7F2] border-t-2 border-[#C89B3C] px-3 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
+              style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-bold text-[#1E4D3B] truncate">
+                  Bộ nguyên liệu cho bài này
+                </p>
+                <p className="text-[13px] font-bold text-[#C85A32] tabular-nums truncate">
+                  {formatVND(stickyComboDiscounted)}
+                  <span className="ml-1 text-xs font-normal text-[#4B5563]">
+                    ({stickyComboProducts.length} món)
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleStickyAddBundle}
+                className="tap-44 px-3.5 bg-[#1E4D3B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#F5D98E]" />
+                <span>Thêm vào giỏ</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDismissSticky}
+                aria-label="Đóng thanh mua nguyên liệu"
+                className="tap-44 inline-flex items-center justify-center text-[#5C646D] hover:text-[#1E4D3B] shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </>
+        );
+      })()}
 
       {/* Non-navigating 5-Không & Legal Transparency Modal */}
-      <FiveNoLegalModal isOpen={fiveNoOpen} onClose={() => setFiveNoOpen(false)} />
+      <FiveNoLegalModal
+        isOpen={fiveNoOpen}
+        settings={settings}
+        onClose={() => setFiveNoOpen(false)}
+      />
     </div>
   );
 };

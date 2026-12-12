@@ -41,6 +41,63 @@ export interface DynamicFilterOptions {
 const ORDERED_WEIGHTS = ['100gr', '200gr', '450gr', '500gr', '900gr', '1kg', '2kg'];
 const ORDERED_VOLUMES = ['250ml', '500ml', '1000ml'];
 
+export const SHIPPING_FEE_HCM = 20000;
+export const SHIPPING_FEE_PROVINCE = 30000;
+
+/**
+ * Computes rounded VND price per 1 kilogram (1000g), or null if price/grams are invalid or <= 0.
+ */
+export function pricePerKg(price: number, grams: number): number | null {
+  if (!Number.isFinite(price) || !Number.isFinite(grams) || price <= 0 || grams <= 0) {
+    return null;
+  }
+  return Math.round((price * 1000) / grams);
+}
+
+/**
+ * Extracts gram weight from a product variant (or fallback text like "Túi 2kg", "500g", "450gr").
+ */
+export function extractWeightGrams(
+  variant?: { weight_grams?: number; title?: string; option1_value?: string } | null,
+  fallbackTitle?: string
+): number {
+  if (variant && typeof variant.weight_grams === 'number' && variant.weight_grams > 0) {
+    return variant.weight_grams;
+  }
+  const text = `${variant?.title || ''} ${variant?.option1_value || ''} ${fallbackTitle || ''}`.toLowerCase();
+  const kgMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/);
+  if (kgMatch) {
+    const val = Number(kgMatch[1].replace(',', '.'));
+    if (Number.isFinite(val) && val > 0) return Math.round(val * 1000);
+  }
+  const gMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:gr|gam|g)\b/);
+  if (gMatch) {
+    const val = Number(gMatch[1].replace(',', '.'));
+    if (Number.isFinite(val) && val > 0) return Math.round(val);
+  }
+  return 0;
+}
+
+/**
+ * True when a product belongs to a dry bulk/grain/bean/seed/powder category where price-per-kg helps shoppers compare value.
+ */
+export function isWeightPricedProduct(
+  product: Pick<Product, 'title' | 'product_type' | 'collection_handles'>
+): boolean {
+  const handles = product.collection_handles || [];
+  if (
+    handles.includes('gao-sach-huu-co') ||
+    handles.includes('ngu-coc-dau-hat-sach-huu-co')
+  ) {
+    return true;
+  }
+  const norm = normalizeVietnamese(`${product.title} ${product.product_type}`);
+  if (/\b\d+\s*ml\b|\blit\b|\bchai\b|\bgoi\s*tra\b|\btui\s*loc\b/.test(norm)) {
+    return false;
+  }
+  return /\b(gao|dau|hat|ngu coc|bot|yen mach|me|vung|quinoa|diem mach|ke)\b/.test(norm);
+}
+
 /**
  * Formats an integer VND price to Vietnamese dot-separated notation, e.g., 110000 -> "110.000₫"
  */
@@ -611,7 +668,11 @@ export function calculateOrderTotals(input: OrderCalculationInput): OrderCalcula
     ? rewardsEval.hasFreeship
     : subtotal >= effectiveFreeshipThreshold;
 
-  let shippingFee = freeShippingFromRewards ? 0 : isHCM ? 20000 : 30000;
+  let shippingFee = freeShippingFromRewards
+    ? 0
+    : isHCM
+      ? SHIPPING_FEE_HCM
+      : SHIPPING_FEE_PROVINCE;
   let discountAmount = 0;
   let appliedPromoCode: string | null = null;
   let promoError: string | null = null;

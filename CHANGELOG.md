@@ -148,3 +148,34 @@ Các chunk đã được tách tải lười (lazy-load):
 - [x] B5.1 tracking settings · [x] B5.2 analytics + 6 sự kiện · [x] B5.3 consent · [x] B5.4 trang chủ 9 khối · [x] B5.5 cỡ chữ/vùng chạm
 - [x] B6.1 thang quà + test · [x] B6.2 HSD lô
 - [x] B7 lint/test/build pass · kịch bản kiểm thử live · CHANGELOG
+
+---
+
+## v3 — Nâng cấp giao diện
+
+Ngày hoàn thành: 12/12/2026  
+Phạm vi: Hoàn thành đủ 12 hạng mục (**Việc 1 → Việc 12**) theo kế hoạch `KE_HOACH_NANG_CAP_GIAO_DIEN_v3_thucduongphuctho.md`, giữ nguyên toàn bộ nguyên tắc bất biến (parity `worker.ts` & `server.ts`, worker thuần Web Standard, không thêm dependency, không viết cứng ngưỡng quà/freeship).
+
+### Tóm tắt 12 hạng mục đã triển khai
+1. **Việc 1 — Sửa lỗi trắng trang sản phẩm (#310) & bộ kiểm tra hook tự động:** Đưa toàn bộ `useState`/`useMemo`/`useEffect` trong `src/pages/ProductDetailPage.tsx` lên trước nhánh `early return`; bổ sung script `scripts/check-hooks-order.ts` và tích hợp trực tiếp vào `npm run lint`.
+2. **Việc 2 — Checkout không xao nhãng:** Thêm `variant="checkout"` tối giản cho `Header.tsx`, ẩn Footer/nút nổi/thanh đáy mobile trên `/checkout`; bổ sung tóm tắt đơn thu gọn phía trên trên mobile và thanh cố định dưới đáy 72px `"Đặt hàng · {tổng tiền}"` trong `src/pages/CartAndCheckoutPages.tsx`.
+3. **Việc 3 — Trang sản phẩm mobile ưu tiên quyết định mua:** Bổ sung `SHIPPING_FEE_HCM`, `SHIPPING_FEE_PROVINCE`, `extractWeightGrams`, `isWeightPricedProduct`, `pricePerKg` trong `src/utils/commerceRules.ts` (+ unit test); ảnh PDP mobile chuyển sang tỉ lệ `4:3`, hiển thị giá quy đổi `≈ X₫/kg` và hộp cam kết 3 dòng có liên kết `/pages/chinh-sach-doi-tra`.
+4. **Việc 4 — Gọn banner đồng ý cookie trên mobile:** Nén `src/components/ConsentBanner.tsx` còn 1 thanh mảnh `max-h-[64px]` đặt cao hơn thanh điều hướng/thanh mua đáy (`bottom-[64px]` / `bottom-[72px]`) trên màn hình `< 768px`, không che nút mua.
+5. **Việc 5 — Chuẩn vùng chạm 44px & cỡ chữ dễ đọc trên mobile:** Thêm class `.tap-44` và sàn cỡ chữ mobile (áp dụng cho storefront `body:not(.is-admin)`) trong `src/index.css`; tăng tương phản chữ trên ảnh hero bằng lớp phủ gradient.
+6. **Việc 6 — Tinh gọn Header & Màn hình đầu tiên Trang chủ:** Ẩn huy hiệu giao diện phụ & hotline thứ 2 trên mobile; rút gọn ảnh hero mobile còn `max-h-[45vh]` kèm 3 gạch đầu dòng giá trị cốt lõi và CTA cuộn mượt xuống khối **Bán chạy tuần này** đặt ngay dưới hero; nén khối Mục tiêu sức khỏe & Danh mục cốt lõi trên mobile.
+7. **Việc 7 — Thẻ sản phẩm dễ so sánh & Lọc mượt trên danh mục:** `ProductCard.tsx` hiển thị tối đa 2 nhãn chế độ ăn (`V2_DIET_TAGS`) và giá quy đổi `≈ X₫/kg`; `CollectionPage.tsx` thêm mô tả thu gọn trên mobile, dải chip mục tiêu sticky đầu trang, ngăn kéo `"Lọc & sắp xếp"` từ dưới lên và phân trang `"Xem thêm 12 sản phẩm"`.
+8. **Việc 8 — Đồng bộ 100% mốc quà & Freeship theo `settings`:** Tạo `src/utils/rewardText.ts` (+ 5 unit test) và loại bỏ toàn bộ mốc viết cứng `500000`/`350000`/`500K`/`350K` khỏi giao diện bán hàng, đọc hoàn toàn qua `evaluateCartRewards`.
+9. **Việc 9 — Rà soát giá gạch, chuẩn hóa handle & chuyển hướng 301:** Tạo `migrations/0029_ui_v3_data_fixes.sql` (gỡ `compare_at_price = NULL` trên SP #50 `Canh rong biển 1,2,3 Ngon 55g` và đổi handle `1071825815` → `canh-rong-bien-1-2-3-ngon-55g` đồng bộ trên `products`, `article_products`, `health_articles`); tạo `src/utils/legacyRedirects.ts` (+ 4 unit test) và gắn chuyển hướng HTTP `301` giữ nguyên query string đồng bộ trên `worker.ts`, `server.ts` và fallback canonical trong `App.tsx`; tái tạo `src/data/healthArticlesMeta.generated.json`.
+10. **Việc 10 — Cẩm nang 60 bài phân trang 12 bài & thanh combo dính cuối bài viết:** `HealthGuidePages.tsx` phân trang 12 bài/lần với bộ đếm `"Đang xem X/Y bài"`, tinh gọn thẻ bài viết để bấm toàn thẻ; nâng cấp thanh combo dính trong `HealthArticleDetailPage` (chỉ hiện sau 30% chiều dài bài, tự ẩn khi gặp khối tư vấn cuối bài qua `IntersectionObserver`, lưu nút đóng `X` theo slug vào `sessionStorage`, ẩn khi bài chưa gắn sản phẩm và đo sự kiện `add_to_cart` với `source: 'article_sticky_bundle'`).
+11. **Việc 11 — Footer Zalo thực đơn 7 ngày, thời gian giao dự kiến & Trang Cảm ơn giữ chân:** Thay form email ở `Footer.tsx` bằng nút CTA `"Nhận thực đơn 7 ngày qua Zalo"` (`generate_lead`); nối trường `delivery_estimate_text` (tối đa 120 ký tự) xuyên suốt Admin Settings, `worker.ts` và `server.ts`; nâng cấp trang Cảm ơn trong `CartAndCheckoutPages.tsx` với dòng `"Giao dự kiến"`, CTA `"Theo dõi đơn qua Zalo"` điền sẵn mã đơn, nút `"Sao chép link mua lại 1 chạm"` và khối `"Lần sau mua kèm"` gợi ý 3 sản phẩm cùng mục tiêu sức khỏe.
+12. **Việc 12 — Gọn trang sản phẩm trên mobile, Smart Bundle chọn 1 món & nút Zalo dính:** Các khối phụ (`Tiêu chuẩn 5 Không`, `Tính chất âm–dương`, `Kiến Thức Khoa Học & Cách Dùng Hiệu Quả`) mặc định mở trên desktop và thu gọn trên mobile; `Smart Bundle` mặc định chỉ tick 1 món kèm tiến độ freeship/quà động; gộp Đánh giá & Hỏi đáp thành một khối thống nhất (ẩn sẵn cả 2 form, có 2 nút chính `"Viết đánh giá"` và `"Hỏi nhanh qua Zalo"` + link phụ `"Đặt câu hỏi trên web"`); thêm nút tròn Zalo 44×44 bên trái thanh mua dính trên mobile (`generate_lead`, `context: 'pdp_sticky'`).
+
+---
+
+## Cần chủ shop quyết định
+
+1. **Giá gạch của sản phẩm #50 (`Canh rong biển 1,2,3 Ngon 55g`):** Khi rà soát toàn bộ 54 sản phẩm trong `src/data/products-catalog.json`, chỉ có duy nhất sản phẩm #50 có handle toàn số (`1071825815`) và giá gạch `compare_at_price = 140.000₫` cao hơn `2 × 46.000₫` (các sản phẩm khác đều không bị lệch quá 2 lần). Code và `migrations/0029_ui_v3_data_fixes.sql` đã tạm đưa `compare_at_price = NULL` để tránh hiển thị mức giảm bất thường; chủ shop vui lòng xác nhận giá niêm yết thực tế để cập nhật lại trong Admin nếu cần.
+2. **Đường dẫn ảnh R2 của sản phẩm #50:** Khi đổi handle `1071825815` → `canh-rong-bien-1-2-3-ngon-55g`, hệ thống giữ nguyên đường dẫn ảnh cũ (`products/1071825815/01.webp..03.webp`) nhằm không làm gãy ảnh đang lưu sẵn trên R2 và `public/media/`. Nếu sau này chủ shop muốn đổi tên thư mục ảnh trên R2 cho trùng handle mới, cần upload bản sao trước rồi mới cập nhật cột `images_json`.
+3. **Chạy migration `0029` và xóa cache KV sau deploy:** Sau khi chạy `migrations/0029_ui_v3_data_fixes.sql` lên Cloudflare D1 production (`npm run cf:migrate:remote`), cần xóa các khóa KV `seo:product:1071825815` và `cache:sitemap:v1` để Edge SEO và Sitemap đồng bộ đường dẫn mới ngay lập tức.
+4. **Cấu hình thời gian giao hàng dự kiến:** Chủ shop vào **Admin → Cài đặt → Thông tin cửa hàng & Freeship** để điền nội dung **Thời gian giao hàng dự kiến** (ví dụ: `"TP.HCM 1–2 ngày · Tỉnh khác 2–4 ngày"`, tối đa 120 ký tự); hệ thống sẽ tự động hiển thị trên trang sản phẩm và trang cảm ơn sau đặt hàng.
+

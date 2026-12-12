@@ -13,6 +13,9 @@ import {
   Copy,
   Check,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  MessageCircle,
 } from 'lucide-react';
 import type {
   CartItem,
@@ -33,9 +36,11 @@ import {
 } from '../utils/commerceRules';
 import { getEffectiveCartRewards } from '../utils/cartRewards';
 import { FALLBACK_PRODUCT_IMAGE } from '../data/catalogMedia';
-import { computeReorderSchedule, evaluateCartV2 } from '../data/v2Catalog';
+import { computeReorderSchedule, evaluateCartV2, enrichProductV2 } from '../data/v2Catalog';
 import { track } from '../utils/analytics';
+import { getFreeshipThreshold, getGiftReward } from '../utils/rewardText';
 import { PhucThoApi } from '../services/api';
+import { ProductCard } from '../components/ProductCard';
 
 interface CartPageProps {
   cart: CartItem[];
@@ -104,7 +109,7 @@ export const CartPage: React.FC<CartPageProps> = ({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8 space-y-4">
-              {/* Dual Milestone Progress Bar (350K Trà Lá Sen / 500K Freeship) + 2 Small-Ticket Upsells */}
+              {/* Dynamic Multi-Tier Milestone Progress Bar + 2 Small-Ticket Upsells */}
               <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 text-xs">
                 <div className="flex items-center gap-2.5">
                   {evaluation.freeship_unlocked ? (
@@ -148,22 +153,32 @@ export const CartPage: React.FC<CartPageProps> = ({
                       </span>
                     ))
                   ) : (
-                    <>
-                      <span
-                        className={
-                          evaluation.gift_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
-                        }
-                      >
-                        350.000₫: Tặng {evaluation.gift_name}
-                      </span>
-                      <span
-                        className={
-                          evaluation.freeship_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
-                        }
-                      >
-                        500.000₫: Miễn phí vận chuyển
-                      </span>
-                    </>
+                    (() => {
+                      const gift = getGiftReward(settings);
+                      const freeship = getFreeshipThreshold(settings);
+                      return (
+                        <>
+                          {gift && (
+                            <span
+                              className={
+                                evaluation.gift_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                              }
+                            >
+                              {formatVND(gift.threshold)}: {gift.label}
+                            </span>
+                          )}
+                          {freeship !== null && freeship > 0 && (
+                            <span
+                              className={
+                                evaluation.freeship_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                              }
+                            >
+                              {formatVND(freeship)}: Miễn phí vận chuyển
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()
                   )}
                 </div>
 
@@ -245,22 +260,24 @@ export const CartPage: React.FC<CartPageProps> = ({
                         <span className="text-sm font-bold text-[var(--color-accent)] tabular-nums">
                           {formatVND(item.price * item.quantity)}
                         </span>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                           <div className="inline-flex items-center border border-[var(--border-subtle)]">
                             <button
                               type="button"
+                              aria-label="Giảm số lượng"
                               onClick={() => onUpdateQty(item.variant_id, item.quantity - 1)}
-                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
+                              className="tap-44 flex items-center justify-center text-sm font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
                               -
                             </button>
-                            <span className="px-2.5 text-xs font-bold tabular-nums">
+                            <span className="px-2.5 text-sm font-bold tabular-nums">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
+                              aria-label="Tăng số lượng"
                               onClick={() => onUpdateQty(item.variant_id, item.quantity + 1)}
-                              className="w-7 h-7 text-xs font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
+                              className="tap-44 flex items-center justify-center text-sm font-bold text-[#22252A] hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
                               +
                             </button>
@@ -269,7 +286,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             type="button"
                             onClick={() => onRemoveItem(item.variant_id)}
                             aria-label={`Xóa ${item.title}`}
-                            className="p-1.5 text-[#8A9199] hover:text-[var(--color-accent)] cursor-pointer"
+                            className="tap-44 flex items-center justify-center text-[#8A9199] hover:text-[var(--color-accent)] cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -331,6 +348,7 @@ interface CheckoutPageProps {
   settings?: StoreSettings | null;
   suggestedPromoCode?: string | null;
   onNavigate: (path: string) => void;
+  onQuickAddProduct?: (product: Product, quantity: number, variantId?: number) => void;
   onOrderSuccess: (order: Order) => void;
 }
 
@@ -342,6 +360,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   settings,
   suggestedPromoCode,
   onNavigate,
+  onQuickAddProduct,
   onOrderSuccess,
 }) => {
   const [customerName, setCustomerName] = useState(customer?.full_name || '');
@@ -369,6 +388,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [copiedReorderLink, setCopiedReorderLink] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   // Danh mục 34 tỉnh / 3.321 phường-xã chỉ tải khi vào trang thanh toán.
   useEffect(() => {
@@ -563,6 +583,37 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     }
   };
 
+  // Suggest 3 products sharing health_goals with ordered items (excluding purchased items)
+  const thankYouSuggestions = useMemo(() => {
+    if (!completedOrder) return [];
+    const purchasedIds = new Set<number>(
+      completedOrder.items
+        .map((i) => i.product_id)
+        .filter((id): id is number => typeof id === 'number' && id > 0)
+    );
+    const goalSet = new Set<string>();
+    for (const item of completedOrder.items) {
+      const matched = allProducts.find((p) => p.id === item.product_id);
+      if (matched) {
+        for (const g of enrichProductV2(matched).v2.health_goals) {
+          goalSet.add(g.slug);
+        }
+      }
+    }
+    const candidates = allProducts
+      .filter((p) => p.status === 'active' && p.is_public !== 0 && !purchasedIds.has(p.id))
+      .map((p) => {
+        const goals = enrichProductV2(p).v2.health_goals;
+        const sharedCount = goals.filter((g) => goalSet.has(g.slug)).length;
+        return { product: p, sharedCount };
+      })
+      .sort((a, b) => {
+        if (b.sharedCount !== a.sharedCount) return b.sharedCount - a.sharedCount;
+        return (b.product.is_best_seller || 0) - (a.product.is_best_seller || 0);
+      });
+    return candidates.slice(0, 3).map((c) => c.product);
+  }, [completedOrder, allProducts]);
+
   if (completedOrder) {
     const reorderSchedule = computeReorderSchedule(
       completedOrder.items,
@@ -571,6 +622,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     );
     const reorderPath = `/?reorder=${encodeURIComponent(completedOrder.order_code)}`;
     const reorderFullUrl = `${window.location.origin}${reorderPath}`;
+    const deliveryEstimateText = settings?.delivery_estimate_text?.trim() || '';
+    const zaloBase = (settings?.zalo_url || 'https://zalo.me/0767518592').trim();
+    const zaloSep = zaloBase.includes('?') ? '&' : '?';
+    const zaloTrackOrderUrl = `${zaloBase}${zaloSep}text=${encodeURIComponent(
+      `Tôi vừa đặt đơn ${completedOrder.order_code}, nhờ Phúc Thọ cập nhật giúp`
+    )}`;
 
     const handleCopyReorder = async () => {
       try {
@@ -583,18 +640,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     };
 
     return (
-      <div className="max-w-[900px] mx-auto px-4 md:px-6 py-12">
+      <div className="max-w-[960px] mx-auto px-4 md:px-6 py-10 sm:py-12 space-y-8">
         <div className="border border-[var(--color-primary)] bg-white p-6 md:p-8 shadow-sm space-y-6">
           <div className="flex items-start gap-4">
             <CheckCircle2 className="w-10 h-10 text-[var(--color-primary)] shrink-0" />
-            <div>
+            <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
                 Đặt hàng thành công
               </p>
               <h1 className="font-serif-display text-2xl font-bold text-[var(--color-primary)]">
                 Mã đơn hàng: {completedOrder.order_code}
               </h1>
-              <p className="text-sm text-[#22252A] mt-1">
+              {deliveryEstimateText && (
+                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E4D3B] bg-[#F2F7F4] border border-[#CFE0D6] px-3 py-1">
+                  <Truck className="w-4 h-4 shrink-0" />
+                  <span>Giao dự kiến: {deliveryEstimateText}</span>
+                </p>
+              )}
+              <p className="text-sm text-[#22252A] pt-0.5">
                 Cảm ơn Quý khách <strong>{completedOrder.customer_name}</strong> đã tin tưởng lựa
                 chọn Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ!
               </p>
@@ -683,51 +746,55 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             )}
 
-          {/* Retention v2: 21-30 Day Smart Reorder Schedule & 1-Tap Reorder Link */}
+          {/* Primary Post-Purchase Actions: Theo dõi đơn qua Zalo + Sao chép link mua lại 1 chạm ngay sau khối thanh toán */}
           <div className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
-            <div className="flex items-start gap-3">
-              <CalendarClock className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
-              <div className="space-y-1 text-sm">
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                  Lịch nhắc tái đặt thông minh (Chu kỳ {reorderSchedule.reorder_cycle_days} ngày)
-                </p>
-                <p className="text-[#22252A]">
-                  Với mục tiêu <strong>{reorderSchedule.recommended_goal_name}</strong>, ngày gợi ý
-                  tái đặt tiếp theo là{' '}
-                  <strong className="text-[var(--color-primary)]">
-                    {reorderSchedule.next_reorder_display}
-                  </strong>
-                  . Quý khách có thể lưu đường dẫn mua lại 1 chạm bên dưới để gửi qua Zalo OA hoặc
-                  Email.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={zaloTrackOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  track('generate_lead', { channel: 'zalo', context: 'thank_you_track' })
+                }
+                className="tap-44 px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Theo dõi đơn qua Zalo</span>
+              </a>
               <button
                 type="button"
                 onClick={handleCopyReorder}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                className="tap-44 inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
               >
                 {copiedReorderLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4" />
                     <span>Đã sao chép link mua lại 1 chạm</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Sao chép link mua lại 1 chạm (Zalo / Email)</span>
+                    <Copy className="w-4 h-4" />
+                    <span>Sao chép link mua lại 1 chạm</span>
                   </>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate(reorderPath)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold transition-colors cursor-pointer"
+                className="tap-44 inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-[var(--border-subtle)] text-[#22252A] hover:border-[var(--color-primary)] text-xs font-semibold transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Thử khôi phục giỏ 1 chạm</span>
               </button>
+            </div>
+
+            <div className="flex items-start gap-2.5 pt-2 border-t border-[#E5E0D5]">
+              <CalendarClock className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
+              <p className="text-xs sm:text-sm text-[#4B5563]">
+                Lịch nhắc tái đặt thông minh (chu kỳ {reorderSchedule.reorder_cycle_days} ngày) cho
+                mục tiêu <strong>{reorderSchedule.recommended_goal_name}</strong>: gợi ý tái đặt
+                vào <strong className="text-[var(--color-primary)]">{reorderSchedule.next_reorder_display}</strong>.
+              </p>
             </div>
           </div>
 
@@ -778,30 +845,56 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 )
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('/tra-cuu-don-hang')}
-                className="px-4 py-2.5 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase cursor-pointer"
+                className="tap-44 px-4 py-2.5 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase cursor-pointer"
               >
-                Theo dõi đơn hàng
+                Tra cứu đơn trên web
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase cursor-pointer"
+                className="tap-44 px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase cursor-pointer"
               >
                 Về trang chủ
               </button>
             </div>
           </div>
         </div>
+
+        {/* Lần sau mua kèm: 3 sản phẩm cùng mục tiêu sức khỏe */}
+        {thankYouSuggestions.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h2 className="font-serif-display text-xl font-bold text-[var(--color-primary)]">
+                Lần sau mua kèm
+              </h2>
+              <span className="text-xs text-[#5C646D]">
+                Cùng mục tiêu sức khỏe với đơn hàng của bạn
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {thankYouSuggestions.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onNavigate={onNavigate}
+                  onQuickAdd={(prod) => onQuickAddProduct?.(prod, 1)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     );
   }
 
+  const totalCartQty = cart.reduce((s, i) => s + i.quantity, 0);
+
   return (
-    <div className="w-full bg-[var(--bg-page)] pb-14 pt-themed">
+    <div className="w-full bg-[var(--bg-page)] pb-24 lg:pb-14 pt-themed">
       <div className="w-full bg-[var(--bg-surface)] py-3 border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2">
           <a
@@ -830,8 +923,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8">
-        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] mb-6">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-6 sm:pt-8">
+        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-[var(--color-primary)] mb-5 sm:mb-6">
           Thông tin giao hàng &amp; Thanh toán
         </h1>
 
@@ -849,14 +942,91 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </button>
           </div>
         ) : (
-          <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Left 7 Cols: 3-Level VN Shipping Address & Payment Method */}
-            <div className="lg:col-span-7 space-y-6">
-              {submitError && (
-                <div className="p-3.5 bg-[var(--color-accent)]/10 border border-[#C85A32] text-[var(--color-accent)] text-xs font-bold">
-                  {submitError}
+          <>
+            {/* Mobile Collapsible Order Summary at top */}
+            <div className="lg:hidden mb-5 border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <button
+                type="button"
+                aria-expanded={mobileSummaryOpen}
+                onClick={() => setMobileSummaryOpen((prev) => !prev)}
+                className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer"
+              >
+                <span className="text-sm font-bold text-[var(--color-primary)] tabular-nums">
+                  Đơn hàng ({totalCartQty} sản phẩm) ·{' '}
+                  <span className="text-[var(--color-accent)]">
+                    {formatVND(calcTotals.totalPrice)}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] shrink-0">
+                  <span>{mobileSummaryOpen ? 'Thu gọn' : 'Chi tiết'}</span>
+                  {mobileSummaryOpen ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </span>
+              </button>
+
+              {mobileSummaryOpen && (
+                <div className="px-4 pb-4 border-t border-[var(--border-subtle)] divide-y divide-[#E5E0D5]">
+                  {cart.map((item) => (
+                    <div key={item.variant_id} className="py-2.5 flex items-center gap-3">
+                      <img
+                        src={item.image_src || FALLBACK_PRODUCT_IMAGE}
+                        alt={formatProductTitle(item.title)}
+                        className="w-11 h-11 object-contain bg-white border border-[var(--border-subtle)] p-0.5 shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-[#22252A] truncate">
+                          {formatProductTitle(item.title)}
+                        </p>
+                        <p className="text-[11px] text-[#5C646D]">
+                          SL: {item.quantity} × {formatVND(item.price)}
+                        </p>
+                      </div>
+                      <span className="text-xs font-bold text-[var(--color-primary)] tabular-nums shrink-0">
+                        {formatVND(item.price * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="pt-2.5 space-y-1 text-xs tabular-nums">
+                    <div className="flex justify-between text-[#5C646D]">
+                      <span>Tạm tính:</span>
+                      <span className="font-semibold text-[#22252A]">
+                        {formatVND(calcTotals.subtotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#5C646D]">
+                      <span>Phí vận chuyển:</span>
+                      <span className="font-semibold text-[var(--color-primary)]">
+                        {calcTotals.shippingFee === 0
+                          ? 'Miễn phí (0₫)'
+                          : formatVND(calcTotals.shippingFee)}
+                      </span>
+                    </div>
+                    {calcTotals.discountAmount > 0 && (
+                      <div className="flex justify-between text-[var(--color-primary)]">
+                        <span>Giảm giá:</span>
+                        <span className="font-bold">-{formatVND(calcTotals.discountAmount)}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
+            </div>
+
+            <form
+              id="checkout-form"
+              onSubmit={handlePlaceOrder}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
+              {/* Left 7 Cols: 2-Level VN Shipping Address & Payment Method */}
+              <div className="lg:col-span-7 space-y-6">
+                {submitError && (
+                  <div className="p-3.5 bg-[var(--color-accent)]/10 border border-[#C85A32] text-[var(--color-accent)] text-xs font-bold">
+                    {submitError}
+                  </div>
+                )}
 
               <div className="border border-[var(--border-subtle)] p-5 space-y-4">
                 <h2 className="text-sm font-bold uppercase text-[var(--color-primary)] border-b border-[#EFECE4] pb-2.5">
@@ -1242,6 +1412,30 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             </div>
           </form>
+
+          {/* Mobile Sticky Bottom Total Bar (72px) */}
+          <div
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[72px] bg-white border-t border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            <div className="min-w-0">
+              <span className="block text-xs text-[var(--text-muted)] leading-tight">
+                Tổng cộng
+              </span>
+              <span className="block text-[20px] font-bold text-[var(--color-accent)] tabular-nums leading-tight">
+                {formatVND(calcTotals.totalPrice)}
+              </span>
+            </div>
+            <button
+              type="submit"
+              form="checkout-form"
+              disabled={submitting}
+              className="min-h-[46px] px-6 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] disabled:opacity-60 text-white text-sm font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+            >
+              {submitting ? 'Đang gửi...' : 'Đặt hàng'}
+            </button>
+          </div>
+          </>
         )}
       </div>
     </div>

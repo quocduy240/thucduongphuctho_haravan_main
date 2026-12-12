@@ -15,7 +15,7 @@ import {
   Truck,
   Plus,
 } from 'lucide-react';
-import type { Product } from '../types/commerce';
+import type { Product, StoreSettings } from '../types/commerce';
 import type {
   ArticleComboCta,
   ArticleProductLink,
@@ -26,6 +26,12 @@ import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { resolveProductImageSrc } from '../data/catalogMedia';
 import { enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND, normalizeVietnamese } from '../utils/commerceRules';
+import {
+  buildRewardsSummaryLine,
+  formatShortK,
+  getFreeshipThreshold,
+  getGiftReward,
+} from '../utils/rewardText';
 import { PhucThoApi } from '../services/api';
 import {
   PhucThoWatermarkSeal,
@@ -467,19 +473,18 @@ interface ConsultationCTAProps {
   comboCta: ArticleComboCta;
   articleTitle?: string;
   allProducts: Product[];
+  settings?: StoreSettings | null;
   onAddSingleProduct?: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
   onBuyComboCheckout?: (items: { product: Product; quantity: number }[]) => void;
   onNavigate: (path: string) => void;
 }
 
-const GIFT_THRESHOLD = 350000;
-const FREESHIP_THRESHOLD = 500000;
-
 export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
   comboCta,
   articleTitle,
   allProducts,
+  settings,
   onAddSingleProduct,
   onBatchAddToCart,
   onBuyComboCheckout,
@@ -500,7 +505,7 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
     [comboCta.product_handles, byHandle]
   );
 
-  // 2 High-Converting 1-Click Add-ons to bridge the 496K → 500K Freeship gap
+  // 2 High-Converting 1-Click Add-ons to bridge any remaining Freeship gap
   const quickAddons = useMemo(() => {
     const preferred = [
       {
@@ -512,7 +517,7 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
         pitch: 'Bổ sung đủ đạm thực vật dùng trọn tháng',
       },
       {
-        handle: '1071825815',
+        handle: 'canh-rong-bien-1-2-3-ngon-55g',
         pitch: 'Canh rong biển thanh nhẹ 3 phút',
       },
     ];
@@ -543,11 +548,22 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
   const effectiveOriginal = comboOriginalPrice + addonAddedValue;
   const effectiveAfterCombo8 = comboDiscountedPrice + addonAddedValue;
 
-  const giftUnlocked = effectiveOriginal >= GIFT_THRESHOLD;
-  const freeshipUnlockedOriginal = effectiveOriginal >= FREESHIP_THRESHOLD;
-  const remainingOriginalFreeship = Math.max(0, FREESHIP_THRESHOLD - effectiveOriginal);
-  const remainingAfterCombo8Freeship = Math.max(0, FREESHIP_THRESHOLD - effectiveAfterCombo8);
-  const progressPct = Math.min(100, Math.round((effectiveOriginal / FREESHIP_THRESHOLD) * 100));
+  const giftReward = getGiftReward(settings);
+  const freeshipThreshold = getFreeshipThreshold(settings);
+  const giftThreshold = giftReward?.threshold ?? null;
+  const giftUnlocked = giftThreshold !== null && effectiveOriginal >= giftThreshold;
+  const freeshipUnlockedOriginal =
+    freeshipThreshold !== null && effectiveOriginal >= freeshipThreshold;
+  const remainingOriginalFreeship =
+    freeshipThreshold !== null ? Math.max(0, freeshipThreshold - effectiveOriginal) : 0;
+  const remainingAfterCombo8Freeship =
+    freeshipThreshold !== null ? Math.max(0, freeshipThreshold - effectiveAfterCombo8) : 0;
+  const progressDenominator = freeshipThreshold ?? giftThreshold ?? 1;
+  const progressPct = Math.min(100, Math.round((effectiveOriginal / progressDenominator) * 100));
+  const giftMarkerPct =
+    giftThreshold !== null && progressDenominator > 0 && giftThreshold < progressDenominator
+      ? Math.min(92, Math.max(8, Math.round((giftThreshold / progressDenominator) * 100)))
+      : null;
 
   const contextualZalo = buildContextualZaloUrl(articleTitle || comboCta.title);
 
@@ -567,7 +583,10 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
     >
       <div className="space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5D98E]">
-          Combo Liệu Trình &amp; Tối Ưu Freeship 500K
+          Combo Liệu Trình
+          {freeshipThreshold !== null && freeshipThreshold > 0
+            ? ` & Tối Ưu Freeship ${formatShortK(freeshipThreshold)}`
+            : ''}
         </p>
         <h3 className="font-editorial text-xl sm:text-2xl font-bold leading-snug">
           {comboCta.title}
@@ -575,26 +594,30 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
         <p className="text-[14.5px] text-white/90 leading-relaxed">{comboCta.subtitle}</p>
       </div>
 
-      {/* Dual-Milestone Progress Bar (350K Trà Lá Sen & 500K Freeship) */}
-      {comboOriginalPrice > 0 && (
+      {/* Dynamic Multi-Milestone Progress Bar driven by StoreSettings */}
+      {comboOriginalPrice > 0 && (giftReward || freeshipThreshold !== null) && (
         <div className="bg-white/10 border border-white/20 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
-            <div className="flex items-center gap-2 font-semibold">
-              <Gift className="w-4 h-4 text-[#F5D98E] shrink-0" />
-              <span>
-                {giftUnlocked
-                  ? '✓ Đã mở khóa Quà tặng Trà Lá Sen (từ 350.000₫)'
-                  : `Thêm ${formatVND(GIFT_THRESHOLD - effectiveOriginal)} để nhận Quà tặng Trà Lá Sen`}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 font-bold text-[#F5D98E] tabular-nums">
-              <Truck className="w-4 h-4 shrink-0" />
-              <span>
-                {freeshipUnlockedOriginal
-                  ? '✓ Đã đạt mốc Freeship 500K!'
-                  : `Chỉ còn thiếu ${formatVND(remainingOriginalFreeship)} để Freeship`}
-              </span>
-            </div>
+            {giftReward && giftThreshold !== null && (
+              <div className="flex items-center gap-2 font-semibold">
+                <Gift className="w-4 h-4 text-[#F5D98E] shrink-0" />
+                <span>
+                  {giftUnlocked
+                    ? `✓ Đã mở khóa ${giftReward.label} (từ ${formatVND(giftThreshold)})`
+                    : `Thêm ${formatVND(giftThreshold - effectiveOriginal)} để nhận ${giftReward.label}`}
+                </span>
+              </div>
+            )}
+            {freeshipThreshold !== null && freeshipThreshold > 0 && (
+              <div className="flex items-center gap-1.5 font-bold text-[#F5D98E] tabular-nums">
+                <Truck className="w-4 h-4 shrink-0" />
+                <span>
+                  {freeshipUnlockedOriginal
+                    ? `✓ Đã đạt mốc Freeship ${formatShortK(freeshipThreshold)}!`
+                    : `Chỉ còn thiếu ${formatVND(remainingOriginalFreeship)} để Freeship`}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -603,22 +626,28 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
                 className="h-full bg-[#C89B3C] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
-              <span
-                className="absolute top-0 bottom-0 w-0.5 bg-white/90"
-                style={{ left: '70%' }}
-                aria-hidden="true"
-              />
+              {giftMarkerPct !== null && (
+                <span
+                  className="absolute top-0 bottom-0 w-0.5 bg-white/90"
+                  style={{ left: `${giftMarkerPct}%` }}
+                  aria-hidden="true"
+                />
+              )}
             </div>
             <div className="flex items-center justify-between text-[11px] text-white/80 tabular-nums">
               <span>Giá bộ: {formatVND(effectiveOriginal)}</span>
-              <span className={giftUnlocked ? 'text-[#F5D98E] font-bold' : ''}>
-                350K · Trà Lá Sen
-              </span>
-              <span className={freeshipUnlockedOriginal ? 'text-[#F5D98E] font-bold' : ''}>
-                500K · Freeship
-              </span>
+              {giftReward && giftThreshold !== null && (
+                <span className={giftUnlocked ? 'text-[#F5D98E] font-bold' : ''}>
+                  {formatShortK(giftThreshold)} · {giftReward.label}
+                </span>
+              )}
+              {freeshipThreshold !== null && freeshipThreshold > 0 && (
+                <span className={freeshipUnlockedOriginal ? 'text-[#F5D98E] font-bold' : ''}>
+                  {formatShortK(freeshipThreshold)} · Freeship
+                </span>
+              )}
             </div>
-            {qualifiesCombo8 && remainingAfterCombo8Freeship > 0 && (
+            {qualifiesCombo8 && freeshipThreshold !== null && remainingAfterCombo8Freeship > 0 && (
               <p className="text-[11.5px] text-white/85">
                 Sau khi giảm thêm 8% mã <strong className="text-[#F5D98E]">COMBO8</strong> (còn{' '}
                 <strong className="tabular-nums">{formatVND(effectiveAfterCombo8)}</strong>): thêm{' '}
@@ -631,10 +660,10 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
           </div>
 
           {/* 1-Click Add-on Cards to reach Freeship effortlessly */}
-          {quickAddons.length > 0 && (
+          {quickAddons.length > 0 && freeshipThreshold !== null && freeshipThreshold > 0 && (
             <div className="pt-2 border-t border-white/15 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#F5D98E]">
-                Gợi ý thêm nhanh 1-click để đạt Freeship 500K:
+                Gợi ý thêm nhanh 1-click để đạt Freeship {formatShortK(freeshipThreshold)}:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {quickAddons.map(({ product: addon, pitch }) => {
@@ -1236,18 +1265,22 @@ const KitchenCombo8Box: React.FC<{
 const FreeshipBundleBox: React.FC<{
   goal: string;
   products: Product[];
+  settings?: StoreSettings | null;
   onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onNavigate: (path: string) => void;
-}> = ({ goal, products, onBatchAddToCart, onAddToCart, onNavigate }) => {
+}> = ({ goal, products, settings, onBatchAddToCart, onAddToCart, onNavigate }) => {
   const [addedIds, setAddedIds] = useState<number[]>([]);
   const [addedPair, setAddedPair] = useState(false);
   if (products.length === 0) return null;
 
+  const giftReward = getGiftReward(settings);
+  const freeshipThreshold = getFreeshipThreshold(settings);
   const pairTotal = products.reduce((sum, p) => sum + (p.variants[0]?.price || 0), 0);
-  const progressPct = Math.min(100, Math.round((pairTotal / 500000) * 100));
-  const unlockedGift = pairTotal >= 350000;
-  const unlockedFreeship = pairTotal >= 500000;
+  const denominator = freeshipThreshold ?? giftReward?.threshold ?? 1;
+  const progressPct = Math.min(100, Math.round((pairTotal / denominator) * 100));
+  const unlockedGift = giftReward !== null && pairTotal >= giftReward.threshold;
+  const unlockedFreeship = freeshipThreshold !== null && pairTotal >= freeshipThreshold;
 
   const handleAddPair = () => {
     if (onBatchAddToCart) {
@@ -1276,26 +1309,30 @@ const FreeshipBundleBox: React.FC<{
           <p className="font-editorial text-base font-bold text-[#2D5A27]">{goal}</p>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-bold">
-          <span
-            className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
-              unlockedGift
-                ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
-                : 'bg-white text-[#6B7280] border-[#DCE4DC]'
-            }`}
-          >
-            <Gift className="w-3 h-3" />
-            <span>Quà 350K</span>
-          </span>
-          <span
-            className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
-              unlockedFreeship
-                ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
-                : 'bg-white text-[#6B7280] border-[#DCE4DC]'
-            }`}
-          >
-            <Truck className="w-3 h-3" />
-            <span>Freeship 500K</span>
-          </span>
+          {giftReward && (
+            <span
+              className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
+                unlockedGift
+                  ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
+                  : 'bg-white text-[#6B7280] border-[#DCE4DC]'
+              }`}
+            >
+              <Gift className="w-3 h-3" />
+              <span>Quà {formatShortK(giftReward.threshold)}</span>
+            </span>
+          )}
+          {freeshipThreshold !== null && freeshipThreshold > 0 && (
+            <span
+              className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
+                unlockedFreeship
+                  ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
+                  : 'bg-white text-[#6B7280] border-[#DCE4DC]'
+              }`}
+            >
+              <Truck className="w-3 h-3" />
+              <span>Freeship {formatShortK(freeshipThreshold)}</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -1307,12 +1344,16 @@ const FreeshipBundleBox: React.FC<{
           />
         </div>
         <div className="flex items-center justify-between text-[11px] text-[#5C646D] tabular-nums">
-          <span>Tổng cặp gợi ý: <strong className="text-[#2D5A27]">{formatVND(pairTotal)}</strong></span>
           <span>
-            {unlockedFreeship
-              ? 'Đủ điều kiện Freeship 500K + Tặng Trà Lá Sen!'
-              : `Thêm ${formatVND(500000 - pairTotal)} nữa để Freeship toàn quốc`}
+            Tổng cặp gợi ý: <strong className="text-[#2D5A27]">{formatVND(pairTotal)}</strong>
           </span>
+          {freeshipThreshold !== null && freeshipThreshold > 0 && (
+            <span>
+              {unlockedFreeship
+                ? `Đủ điều kiện Freeship ${formatShortK(freeshipThreshold)}${giftReward ? ` + ${giftReward.label}` : ''}!`
+                : `Thêm ${formatVND(freeshipThreshold - pairTotal)} nữa để Freeship toàn quốc`}
+            </span>
+          )}
         </div>
       </div>
 
@@ -1391,6 +1432,7 @@ const FreeshipBundleBox: React.FC<{
 interface MarkdownArticleRendererProps {
   article: HealthArticleRecord;
   allProducts: Product[];
+  settings?: StoreSettings | null;
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
   onBuyComboCheckout?: (items: { product: Product; quantity: number }[]) => void;
@@ -1401,6 +1443,7 @@ interface MarkdownArticleRendererProps {
 export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = ({
   article,
   allProducts,
+  settings,
   onAddToCart,
   onBatchAddToCart,
   onBuyComboCheckout,
@@ -1513,7 +1556,10 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
         parsed.push({
           type: 'freeship_bundle',
           productNames,
-          goal: attrs.goal || 'Mở khóa quà Trà Lá Sen (350K) & Freeship (500K)',
+          goal:
+            attrs.goal ||
+            buildRewardsSummaryLine(settings, 'short') ||
+            'Gợi ý nâng giỏ tiết kiệm phí vận chuyển',
         });
         i += 1;
         continue;
@@ -1915,6 +1961,7 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
                   <FreeshipBundleBox
                     goal={block.goal}
                     products={resolved}
+                    settings={settings}
                     onBatchAddToCart={onBatchAddToCart}
                     onAddToCart={onAddToCart}
                     onNavigate={onNavigate}

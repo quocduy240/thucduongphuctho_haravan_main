@@ -345,3 +345,25 @@ section {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-primary);
 }
+
+/* Accessible 44x44px minimum touch target */
+.tap-44 {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Mobile storefront readability floor (base >= 15px, labels >= 13px; admin unaffected) */
+@media (max-width: 767px) {
+  body:not(.is-admin) {
+    font-size: 15px;
+  }
+  body:not(.is-admin) main .text-xs,
+  body:not(.is-admin) footer .text-xs,
+  body:not(.is-admin) main .text-\[11px\],
+  body:not(.is-admin) footer .text-\[11px\],
+  body:not(.is-admin) main .text-\[10\.5px\],
+  body:not(.is-admin) main .text-\[10px\] {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+}

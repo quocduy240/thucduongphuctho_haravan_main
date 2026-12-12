@@ -760,6 +760,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
   const [address, setAddress] = useState(settings?.address || '');
   const [email, setEmail] = useState(settings?.email || '');
   const [freeship, setFreeship] = useState(String(settings?.freeship_threshold ?? 500000));
+  const [deliveryEstimateText, setDeliveryEstimateText] = useState(
+    settings?.delivery_estimate_text || ''
+  );
   const [copyright, setCopyright] = useState(
     settings?.copyright_text || 'Copyright © 2026 Thực Dưỡng Hiện Đại Phúc Thọ. Bảo lưu mọi quyền.'
   );
@@ -796,6 +799,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
     setMetaPixelId(settings.tracking?.meta_pixel_id || '');
     setTiktokPixelId(settings.tracking?.tiktok_pixel_id || '');
     setClarityId(settings.tracking?.clarity_id || '');
+    setDeliveryEstimateText(settings.delivery_estimate_text || '');
     if (settings.cart_rewards && settings.cart_rewards.length > 0) {
       setCartRewards(settings.cart_rewards);
     }
@@ -836,6 +840,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         email,
         copyright_text: copyright,
         freeship_threshold: Number(freeship) || 500000,
+        delivery_estimate_text: deliveryEstimateText.trim().slice(0, 120),
         bank_config: {
           bank_id: bankShort,
           bank_bin: bankBin,
@@ -1004,6 +1009,19 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             <div className="md:col-span-2">
               <label className="block font-semibold text-[#57534E] mb-1">Thanh thông báo đầu trang (Topbar)</label>
               <input type="text" value={topbarText} onChange={(e) => setTopbarText(e.target.value)} className="w-full h-9 px-3 border border-[#D8D3C8]" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block font-semibold text-[#57534E] mb-1">
+                Thời gian giao hàng dự kiến (hiển thị trên trang sản phẩm &amp; trang cảm ơn, tối đa 120 ký tự)
+              </label>
+              <input
+                type="text"
+                maxLength={120}
+                value={deliveryEstimateText}
+                onChange={(e) => setDeliveryEstimateText(e.target.value)}
+                placeholder="TP.HCM 1–2 ngày · Tỉnh khác 2–4 ngày"
+                className="w-full h-9 px-3 border border-[#D8D3C8]"
+              />
             </div>
             <div className="md:col-span-2">
               <label className="block font-semibold text-[#57534E] mb-1">Dòng bản quyền chân trang (Footer Copyright)</label>

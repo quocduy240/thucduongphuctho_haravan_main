@@ -677,6 +677,7 @@ export interface StoreSettings {
   zalo_url: string;
   messenger_url: string;
   freeship_threshold?: number;
+  delivery_estimate_text?: string;
   tracking?: StoreTrackingSettings;
   cart_rewards?: CartReward[];
   bank_config?: BankConfig;

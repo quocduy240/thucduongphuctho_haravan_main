@@ -16,6 +16,7 @@ import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import { FALLBACK_PRODUCT_IMAGE } from '../data/catalogMedia';
 import { evaluateCartV2, type CartEvaluationV2 } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
+import { formatShortK, getFreeshipThreshold, getGiftReward } from '../utils/rewardText';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -116,7 +117,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng giỏ hàng"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+            className="tap-44 flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -128,7 +129,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             const tiers = evaluation.tiers || [];
             const unlockedCount = tiers.filter((t) => t.unlocked).length;
             const allUnlocked = tiers.length > 0 ? unlockedCount === tiers.length : evaluation.freeship_unlocked;
-            const maxThreshold = tiers.length > 0 ? tiers[tiers.length - 1].threshold : 500000;
+            const fallbackFreeship = getFreeshipThreshold(settings);
+            const fallbackGift = getGiftReward(settings);
+            const maxThreshold =
+              tiers.length > 0
+                ? tiers[tiers.length - 1].threshold
+                : fallbackFreeship ?? fallbackGift?.threshold ?? 1;
 
             return (
               <>
@@ -202,12 +208,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       ))
                     ) : (
                       <>
-                        <span className={evaluation.gift_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
-                          350K · Quà Trà Lá Sen
-                        </span>
-                        <span className={evaluation.freeship_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
-                          500K · Freeship
-                        </span>
+                        {fallbackGift && (
+                          <span className={evaluation.gift_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
+                            {formatShortK(fallbackGift.threshold)} · {fallbackGift.label}
+                          </span>
+                        )}
+                        {fallbackFreeship !== null && fallbackFreeship > 0 && (
+                          <span className={evaluation.freeship_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
+                            {formatShortK(fallbackFreeship)} · Freeship
+                          </span>
+                        )}
                       </>
                     )}
                   </div>
@@ -265,7 +275,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           type="button"
                           aria-label="Giảm số lượng"
                           onClick={() => onUpdateQty(item.variant_id, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                          className="tap-44 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -276,7 +286,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           type="button"
                           aria-label="Tăng số lượng"
                           onClick={() => onUpdateQty(item.variant_id, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                          className="tap-44 flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--bg-surface)] cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -290,7 +300,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="button"
                         aria-label={`Xóa ${item.title}`}
                         onClick={() => onRemoveItem(item.variant_id)}
-                        className="p-1.5 text-[var(--text-muted)] hover:text-[var(--color-accent)] cursor-pointer"
+                        className="tap-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-accent)] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -334,7 +344,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleUpsellAdd(upsell.product_id, upsell.variant_id)}
-                      className="min-h-[36px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold whitespace-nowrap cursor-pointer shrink-0"
+                      className="tap-44 px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold whitespace-nowrap cursor-pointer shrink-0"
                     >
                       + Thêm
                     </button>

@@ -31,32 +31,17 @@ export const Footer: React.FC<FooterProps> = ({
   themeBadge,
   onNavigate,
 }) => {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'done'>('idle');
-
   const navCollections = useMemo(() => cleanNavCollections(collections), [collections]);
   const policyPages = useMemo(
     () => pages.filter((p) => p.is_published === 1 && p.handle !== 've-chung-toi'),
     [pages]
   );
 
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setNewsletterStatus('submitting');
-    try {
-      await PhucThoApi.submitLead({
-        lead_type: 'NEWSLETTER',
-        email: newsletterEmail.trim(),
-        interests: ['Thực đơn thực dưỡng 7 ngày', 'Cẩm nang sức khỏe', 'Ưu đãi thành viên'],
-      });
-      track('generate_lead', { lead_source: 'footer_newsletter' });
-      setNewsletterStatus('done');
-      setNewsletterEmail('');
-    } catch {
-      setNewsletterStatus('idle');
-    }
-  };
+  const menu7ZaloUrl = useMemo(() => {
+    const base = (settings.zalo_url || 'https://zalo.me/0767518592').trim();
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}text=${encodeURIComponent('Tôi muốn nhận thực đơn thực dưỡng 7 ngày')}`;
+  }, [settings.zalo_url]);
 
   return (
     <footer className="w-full mt-14">
@@ -68,36 +53,23 @@ export const Footer: React.FC<FooterProps> = ({
               Tặng thực đơn thực dưỡng 7 ngày
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              Kèm bí quyết nấu gạo lứt mềm dẻo và phối gia vị lành gửi qua email.
+              Kèm bí quyết nấu gạo lứt mềm dẻo và phối gia vị lành gửi trực tiếp qua Zalo.
             </p>
           </div>
 
           <div className="lg:col-span-4">
-            {newsletterStatus === 'done' ? (
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)] bg-white border border-[var(--color-primary)]/30 px-4 py-3">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Đã đăng ký thành công! Phúc Thọ sẽ gửi thực đơn qua email của bạn.</span>
-              </div>
-            ) : (
-              <form onSubmit={handleNewsletterSubmit} className="flex w-full">
-                <input
-                  type="email"
-                  required
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="Nhập email của bạn..."
-                  aria-label="Email nhận thực đơn thực dưỡng"
-                  className="flex-1 h-11 px-3.5 text-sm bg-white border border-[var(--border-subtle)] text-[var(--text-main)] focus:outline-none focus:border-[var(--color-primary)]"
-                />
-                <button
-                  type="submit"
-                  disabled={newsletterStatus === 'submitting'}
-                  className="h-11 px-5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  ĐĂNG KÝ
-                </button>
-              </form>
-            )}
+            <a
+              href={menu7ZaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                track('generate_lead', { channel: 'zalo', context: 'footer_menu7' })
+              }
+              className="tap-44 w-full sm:w-auto px-5 py-3 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>Nhận thực đơn 7 ngày qua Zalo</span>
+            </a>
           </div>
 
           <div className="lg:col-span-3 flex items-center lg:justify-end gap-3">
@@ -318,7 +290,7 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="font-serif-display text-[15px] font-bold text-white">
               Hỗ Trợ Khách Hàng
             </h4>
-            <ul className="space-y-2 text-[13px] text-white/85">
+            <ul className="space-y-0.5 text-[13px] text-white/85">
               <li>
                 <a
                   href="/tra-cuu-don-hang"
@@ -326,7 +298,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onNavigate('/tra-cuu-don-hang');
                   }}
-                  className="hover:text-[#F4D9B8] transition-colors"
+                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                 >
                   Kiểm tra đơn hàng
                 </a>
@@ -339,7 +311,7 @@ export const Footer: React.FC<FooterProps> = ({
                       e.preventDefault();
                       onNavigate(`/pages/${p.handle}`);
                     }}
-                    className="hover:text-[#F4D9B8] transition-colors"
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
                     {p.title}
                   </a>
@@ -352,7 +324,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onNavigate('/lien-he');
                   }}
-                  className="hover:text-[#F4D9B8] transition-colors"
+                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                 >
                   Liên hệ tư vấn
                 </a>
@@ -365,7 +337,7 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="font-serif-display text-[15px] font-bold text-white">
               Danh Mục Sản Phẩm
             </h4>
-            <ul className="space-y-2 text-[13px] text-white/85">
+            <ul className="space-y-0.5 text-[13px] text-white/85">
               {navCollections.map((col) => (
                 <li key={col.id}>
                   <a
@@ -374,7 +346,7 @@ export const Footer: React.FC<FooterProps> = ({
                       e.preventDefault();
                       onNavigate(`/collections/${col.handle}`);
                     }}
-                    className="hover:text-[#F4D9B8] transition-colors"
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
                     {col.title}
                   </a>
@@ -387,7 +359,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onNavigate('/collections/combo-lieu-trinh');
                   }}
-                  className="hover:text-[#F4D9B8] transition-colors"
+                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                 >
                   Combo Liệu Trình Tiết Kiệm
                 </a>
@@ -399,9 +371,9 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onNavigate('/cam-nang-suc-khoe');
                   }}
-                  className="hover:text-[#F4D9B8] transition-colors"
+                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                 >
-                  Cẩm Nang Sức Khỏe (50 bài)
+                  Cẩm Nang Sức Khỏe (60 bài)
                 </a>
               </li>
               <li>
@@ -411,9 +383,9 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onNavigate('/cam-nang-suc-khoe?batch=new');
                   }}
-                  className="hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
+                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
                 >
-                  30 Bài Thực Dưỡng Mới (Bài 21–50)
+                  40 Bài Thực Dưỡng Mới (Bài 21–60)
                 </a>
               </li>
             </ul>

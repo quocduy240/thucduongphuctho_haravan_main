@@ -5,8 +5,12 @@ import {
   formatVND,
   calculateDiscountPercent,
   formatProductTitle,
+  pricePerKg,
+  extractWeightGrams,
+  isWeightPricedProduct,
 } from '../utils/commerceRules';
 import { resolveProductImageSrc } from '../data/catalogMedia';
+import { enrichProductV2, V2_DIET_TAG_LABEL_BY_SLUG } from '../data/v2Catalog';
 import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
@@ -44,6 +48,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const subtitleText = subtitleParts.slice(0, 2).join(' · ') || 'Thực dưỡng Phúc Thọ';
   const isOrganicTitle = /hữu cơ|organic|tự nhiên/i.test(`${product.title} ${product.tags || ''}`);
   const authenticBadgeLabel = isOrganicTitle ? '100% Thiên Nhiên' : 'Chính hãng Phúc Thọ';
+  const dietTagLabels = enrichProductV2(product)
+    .v2.diet_tags.slice(0, 2)
+    .map((slug) => V2_DIET_TAG_LABEL_BY_SLUG.get(slug as never))
+    .filter((label): label is string => Boolean(label));
+  const unitPricePerKg =
+    !isContactPrice && isWeightPricedProduct(product)
+      ? pricePerKg(price, extractWeightGrams(primaryVariant, product.title))
+      : null;
 
   const handleQuickAddClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -135,24 +147,37 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             </div>
           ) : (
-            <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap tabular-nums">
-              <span className="text-[17px] sm:text-lg font-bold text-[var(--color-accent)]">
-                {formatVND(price)}
-              </span>
-              {compareAt && compareAt > price && (
-                <span className="text-xs text-[var(--text-muted)]/75 line-through">
-                  {formatVND(compareAt)}
+            <div className="space-y-0.5 tabular-nums">
+              <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-[17px] sm:text-lg font-bold text-[var(--color-accent)]">
+                  {formatVND(price)}
                 </span>
+                {compareAt && compareAt > price && (
+                  <span className="text-xs text-[var(--text-muted)]/75 line-through">
+                    {formatVND(compareAt)}
+                  </span>
+                )}
+              </div>
+              {unitPricePerKg !== null && (
+                <p className="text-[12px] text-[var(--text-muted)] font-medium leading-tight">
+                  ≈ {formatVND(unitPricePerKg)}/kg
+                </p>
               )}
             </div>
           )}
 
-          <p
-            title="Không chất bảo quản · Tư vấn Zalo 0767.518.592"
-            className="text-[10.5px] sm:text-[11px] text-[#2D4A3E]/85 font-medium truncate leading-tight"
-          >
-            Không chất bảo quản · Tư vấn Zalo 0767.518.592
-          </p>
+          {dietTagLabels.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              {dietTagLabels.map((label) => (
+                <span
+                  key={label}
+                  className="px-1.5 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-medium text-[#2D4A3E] leading-tight"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
 
           {isContactPrice ? (
             <a
@@ -160,7 +185,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Liên hệ tư vấn ${cleanTitle}`}
-              className="w-full min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border border-[#B8863B] bg-[#FAF7F2] text-[#8B5E1A] hover:bg-[#B8863B] hover:text-white transition-colors"
+              className="tap-44 w-full sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border border-[#B8863B] bg-[#FAF7F2] text-[#8B5E1A] hover:bg-[#B8863B] hover:text-white transition-colors"
             >
               <Phone className="w-3.5 h-3.5 shrink-0" />
               <span>Liên hệ tư vấn</span>
@@ -170,7 +195,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="button"
               onClick={handleQuickAddClick}
               aria-label={`Thêm ${cleanTitle} vào giỏ hàng`}
-              className={`w-full min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+              className={`tap-44 w-full sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                 justAdded
                   ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
                   : 'bg-white border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'

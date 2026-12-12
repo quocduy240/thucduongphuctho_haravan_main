@@ -142,7 +142,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           <button
             type="button"
             onClick={() => handleGo('/')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`tap-44 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
               isHome ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--text-muted)]'
             }`}
           >
@@ -153,7 +153,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           <button
             type="button"
             onClick={() => setCategorySheetOpen((prev) => !prev)}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`tap-44 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
               isCollections || categorySheetOpen
                 ? 'text-[var(--color-primary)] font-bold'
                 : 'text-[var(--text-muted)]'
@@ -168,7 +168,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track('generate_lead', { lead_source: 'mobile_bottom_zalo' })}
-            className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--color-primary)] transition-colors"
+            className="tap-44 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--color-primary)] transition-colors"
           >
             <MessageCircle className="w-5 h-5 text-[var(--color-accent)]" />
             <span>Chat Zalo</span>
@@ -180,7 +180,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
               setCategorySheetOpen(false);
               onOpenCartDrawer();
             }}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
+            className={`tap-44 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
               isCart ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--text-muted)]'
             }`}
           >

@@ -3230,7 +3230,7 @@
     {
       "id": 50,
       "title": "Canh rong biển 1,2,3 Ngon 55g",
-      "handle": "1071825815",
+      "handle": "canh-rong-bien-1-2-3-ngon-55g",
       "body_html": "<div>Canh Rong Biển là món ăn tiện lợi, giàu dưỡng chất và rất tốt cho sức khỏe. Với thành phần chính là rong biển chứa hàm lượng cao sắt, khoáng chất và các nguyên tố vi lượng, sản phẩm giúp bổ sung vitamin và khoáng chất thiết yếu vào chế độ ăn uống hằng ngày. Không chỉ tốt cho hệ tiêu hóa và sức khỏe tim mạch, canh rong biển còn là lựa chọn lý tưởng cho người ăn uống lành mạnh nhờ ít calo và dễ tiêu. Sản phẩm được đóng thành từng gói nhỏ, tiện mang theo và dễ sử dụng – chỉ cần cho nước sôi vào, đợi 3 phút là bạn đã có ngay một chén canh thơm ngon, nóng hổi, thanh ngọt, rất hợp dùng cùng cơm trắng. Canh Rong Biển là người bạn đồng hành lý tưởng trong những ngày bận rộn, giúp giải nhiệt, bổ sung năng lượng và chăm sóc sức khỏe một cách nhẹ nhàng, tự nhiên.</div><div><table><tbody><tr><td>Thành phần dinh dưỡng</td><td><p>Rong biển (43%), lúa mạch (26%), hành (6%), mè (4%), gia vị (củ ngưu bàng, cà rốt, nấm đông cô, đường, muối, tiêu, miso)</p></td></tr><tr><td>Ưu điểm sản phẩm:</td><td><ul><li>Nguyên liệu hoàn toàn từ thiên nhiên và được sấy bằng phương pháp thăng hoa</li><li>Không sử dụng chất bảo quản</li><li>Không sử dụng bột ngọt công nghiệp</li><li>Không hương liệu, phẩm màu công nghiệp</li></ul></td></tr><tr><td>Đối tượng sử dụng:&nbsp;</td><td><p>Sản phẩm phù hợp cho mọi thành viên trong gia đình, từ người lớn tuổi cho đến trẻ nhỏ.</p></td></tr><tr><td>Hướng dẫn sử dụng</td><td><ul><li>Bước 1: Cho gói canh vào chén</li><li>Bước 2: Cho nước sôi vào đủ 140ml</li><li>Bước 3: Trộn đều, chờ 3 phút là dùng được ngay.</li></ul></td></tr><tr><td>Hướng dẫn bảo quản</td><td><p>Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.</p></td></tr><tr><td>Ngày sản xuất</td><td><p>Xem trên bao bì</p></td></tr><tr><td>Hạn sử dụng</td><td><p>12 tháng kể từ ngày sản xuất</p><p style=\"text-align: center\"></p><p>&nbsp;</p></td></tr></tbody></table></div>",
       "vendor": "TÂM MINH FOODS",
       "product_type": "Thực Phẩm Dinh Dưỡng Ăn Liền",
@@ -3255,7 +3255,7 @@
           "title": "55g",
           "sku": "PT-050-1",
           "price": 46000,
-          "compare_at_price": 140000,
+          "compare_at_price": null,
           "weight_grams": 55,
           "volume_ml": 0,
           "option1_label": "Khối lượng",

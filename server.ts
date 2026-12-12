@@ -52,6 +52,7 @@ import {
 } from './src/utils/rateLimit';
 import { validateTrackingSettings } from './src/utils/analytics';
 import { getEffectiveCartRewards, validateCartRewards } from './src/utils/cartRewards';
+import { resolveLegacyProductRedirect } from './src/utils/legacyRedirects';
 import {
   filterAndSortProducts,
   validateProductPromoRequirement,
@@ -3270,6 +3271,12 @@ async function startServer() {
     if (b.freeship_threshold !== undefined) {
       storeSettings.freeship_threshold = Math.max(0, Math.round(Number(b.freeship_threshold) || 500000));
     }
+    if (b.delivery_estimate_text !== undefined) {
+      storeSettings.delivery_estimate_text =
+        typeof b.delivery_estimate_text === 'string'
+          ? b.delivery_estimate_text.trim().slice(0, 120)
+          : '';
+    }
     if (b.bank_config && typeof b.bank_config === 'object') {
       storeSettings.bank_config = normalizeBankConfig(b.bank_config);
     }
@@ -3610,8 +3617,21 @@ async function startServer() {
   };
 
   // ==========================================================================
-  // 5. VITE DEV MIDDLEWARE OR PRODUCTION STATIC ASSETS
+  // 5. LEGACY 301 REDIRECTS + VITE DEV MIDDLEWARE OR PRODUCTION STATIC ASSETS
   // ==========================================================================
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const qIdx = req.originalUrl.indexOf('?');
+      const search = qIdx >= 0 ? req.originalUrl.slice(qIdx) : '';
+      const legacyRedirect = resolveLegacyProductRedirect(req.path, search);
+      if (legacyRedirect) {
+        res.redirect(301, legacyRedirect);
+        return;
+      }
+    }
+    next();
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },

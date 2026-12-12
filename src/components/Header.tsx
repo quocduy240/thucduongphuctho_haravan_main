@@ -12,6 +12,7 @@ import {
   PackageSearch,
   Leaf,
   ArrowRight,
+  Lock,
 } from 'lucide-react';
 import type { StoreSettings, Collection, CartItem, Customer, Product } from '../types/commerce';
 import {
@@ -24,8 +25,10 @@ import { resolveProductImageSrc } from '../data/catalogMedia';
 import { getHealthGoalStats } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
 import { track } from '../utils/analytics';
+import { getFreeshipThreshold } from '../utils/rewardText';
 
 interface HeaderProps {
+  variant?: 'default' | 'checkout';
   settings: StoreSettings;
   collections: Collection[];
   allProducts: Product[];
@@ -40,6 +43,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  variant = 'default',
   settings,
   collections,
   allProducts,
@@ -76,6 +80,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   const navCollections = useMemo(() => cleanNavCollections(collections), [collections]);
   const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
+  const primaryHotlineDisplay = useMemo(() => {
+    const first = (settings.hotlines || '').split(/\s*[-–|/]\s*/)[0]?.trim();
+    return first || settings.primary_phone;
+  }, [settings.hotlines, settings.primary_phone]);
 
   const liveSearchSuggestions = useMemo(() => {
     const q = normalizeVietnamese(searchQuery);
@@ -188,6 +196,45 @@ export const Header: React.FC<HeaderProps> = ({
     return currentPath.startsWith(prefix);
   };
 
+  if (variant === 'checkout') {
+    return (
+      <header className="w-full bg-white sticky top-0 z-40 border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 h-[56px] flex items-center justify-between gap-3">
+          <a
+            href="/cart"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('/cart');
+            }}
+            aria-label="Quay lại giỏ hàng Phúc Thọ"
+            className="flex items-center gap-2 shrink-0 group min-h-[44px]"
+          >
+            <span className="w-7 h-7 sm:w-8 sm:h-8 bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
+              <Leaf className="w-4 h-4" />
+            </span>
+            <span className="font-serif-display text-[17px] sm:text-[20px] font-bold tracking-wide text-[var(--color-primary)]">
+              PHÚC THỌ
+            </span>
+          </a>
+
+          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--color-primary)]">
+            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">Thanh toán an toàn</span>
+          </div>
+
+          <a
+            href={`tel:${settings.primary_phone}`}
+            onClick={() => track('generate_lead', { lead_source: 'checkout_header_hotline' })}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] min-h-[44px] whitespace-nowrap shrink-0"
+          >
+            <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+            <span>Cần hỗ trợ?</span>
+          </a>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="w-full bg-white sticky top-0 z-40 shadow-[0_1px_0_var(--border-subtle)]">
       {/* Khối 1A: Announcement Top Bar — Dynamic Primary Theme + Optional Theme Picker (ZERO /admin links) */}
@@ -202,19 +249,28 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => track('generate_lead', { lead_source: 'header_topbar_hotline' })}
                 className="font-semibold text-white hover:underline tabular-nums"
               >
-                {settings.hotlines}
+                <span className="sm:hidden">{primaryHotlineDisplay}</span>
+                <span className="hidden sm:inline">{settings.hotlines}</span>
               </a>
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 md:gap-4 shrink-0 text-white/90">
-            <span className="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Truck className="w-3.5 h-3.5 text-[#E8C9A6]" aria-hidden="true" />
-              <span>Miễn phí vận chuyển cho đơn từ 500.000₫</span>
-            </span>
-            <span className="hidden lg:inline text-white/35" aria-hidden="true">
-              |
-            </span>
+            {(() => {
+              const freeshipThreshold = getFreeshipThreshold(settings);
+              if (freeshipThreshold === null || freeshipThreshold <= 0) return null;
+              return (
+                <>
+                  <span className="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Truck className="w-3.5 h-3.5 text-[#E8C9A6]" aria-hidden="true" />
+                    <span>Miễn phí vận chuyển cho đơn từ {formatVND(freeshipThreshold)}</span>
+                  </span>
+                  <span className="hidden lg:inline text-white/35" aria-hidden="true">
+                    |
+                  </span>
+                </>
+              );
+            })()}
             <a
               href="/tra-cuu-don-hang"
               onClick={(e) => {
@@ -227,12 +283,12 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Kiểm tra đơn hàng</span>
             </a>
             {themeBadge && (
-              <>
-                <span className="hidden md:inline text-white/35" aria-hidden="true">
+              <span className="hidden md:inline-flex items-center gap-2.5">
+                <span className="text-white/35" aria-hidden="true">
                   |
                 </span>
                 {themeBadge}
-              </>
+              </span>
             )}
           </div>
         </div>

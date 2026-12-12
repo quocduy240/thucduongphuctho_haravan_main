@@ -251,6 +251,7 @@ export function enrichProductV2(product: Product): EnrichedProductV2 {
     collections.has('thuc-pham-dinh-duong-an-lien') ||
     handle.includes('chao-') ||
     handle.includes('an-lien') ||
+    handle.includes('canh-rong-bien-1-2-3-ngon-55g') ||
     handle.includes('1071825815') ||
     titleNorm.includes('canh rong bien') ||
     titleNorm.includes('an lien');
@@ -512,7 +513,7 @@ export function enrichProductV2(product: Product): EnrichedProductV2 {
         detail: 'Mở nắp, trộn đều và thưởng thức ngay. Có thể rắc thêm ít mè rang cho dậy vị béo bùi.',
       },
     ];
-  } else if (handle.includes('1071825815') || titleLower.includes('canh rong biển')) {
+  } else if (handle.includes('canh-rong-bien-1-2-3-ngon-55g') || handle.includes('1071825815') || titleLower.includes('canh rong biển')) {
     prep_minutes = 3;
     prep_steps = [
       {
@@ -690,7 +691,7 @@ export function enrichProductV2(product: Product): EnrichedProductV2 {
   if (handle === 'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi') {
     clean_ingredients =
       'Gạo lứt nảy mầm, đậu đỏ nảy mầm, đậu gà nảy mầm, đậu đen xanh lòng, hạt bí, đậu lăng, yến mạch, óc chó, hạnh nhân. (100% không thêm đường, không chất tạo ngọt).';
-  } else if (handle === '1071825815') {
+  } else if (handle === 'canh-rong-bien-1-2-3-ngon-55g' || handle === '1071825815') {
     clean_ingredients =
       'Rong biển khô tự nhiên, đậu phụ sấy, nấm hương, hành lá, cà rốt sấy thăng hoa, gia vị thực vật vừa đủ (khối lượng tịnh 55g).';
   } else if (handle === 'bot-ngu-coc-tami-900-g-18-g-x-50-goi') {
@@ -986,7 +987,7 @@ const PREFERRED_UPSELL_HANDLES: Array<{ handle: string; tagline: string }> = [
   { handle: 'bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc', tagline: 'Ăn liền 3 phút' },
   { handle: 'chao-yen-mach-tam-minh-goi-50g', tagline: 'Nhẹ bụng · Giàu xơ' },
   { handle: 'bot-nem-nguu-bang-200-g', tagline: 'Gia vị sạch 5 Không' },
-  { handle: '1071825815', tagline: 'Canh rong biển 55g' },
+  { handle: 'canh-rong-bien-1-2-3-ngon-55g', tagline: 'Canh rong biển 55g' },
 ];
 
 /**

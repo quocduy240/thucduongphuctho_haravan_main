@@ -638,7 +638,7 @@ export const VIDEO_LIBRARY_12: VideoLibraryRecord[] = [
         seconds: 820,
         label: '95% Serotonin sinh ra tại ruột chuyển hóa thành Melatonin giúp ngủ sâu',
         keywords: ['serotonin', 'melatonin', 'giấc ngủ', 'mất ngủ', 'đẹp da'],
-        matchedProductHandle: '1071825815',
+        matchedProductHandle: 'canh-rong-bien-1-2-3-ngon-55g',
       },
       {
         time: '21:15',
@@ -654,7 +654,7 @@ export const VIDEO_LIBRARY_12: VideoLibraryRecord[] = [
         role: 'Giàu chất xơ prebiotic từ ngũ cốc và rau xanh giúp nuôi dưỡng hệ lợi khuẩn đường ruột.',
       },
       {
-        handle: '1071825815',
+        handle: 'canh-rong-bien-1-2-3-ngon-55g',
         role: 'Canh rong biển 1,2,3 Ngon giàu khoáng chất biển và chất xơ hòa tan hỗ trợ nhuận tràng.',
       },
       {
@@ -730,7 +730,7 @@ export const VIDEO_LIBRARY_12: VideoLibraryRecord[] = [
         seconds: 770,
         label: 'Cách chất xơ hòa tan "khóa" dịch mật cũ và ngăn kết tủa sỏi mật',
         keywords: ['chất xơ', 'chất xơ hòa tan', 'tái hấp thu mật', 'cholesterol'],
-        matchedProductHandle: '1071825815',
+        matchedProductHandle: 'canh-rong-bien-1-2-3-ngon-55g',
       },
       {
         time: '18:30',
@@ -750,7 +750,7 @@ export const VIDEO_LIBRARY_12: VideoLibraryRecord[] = [
         role: 'Giàu chất xơ hòa tan (pectin/beta-glucan) hỗ trợ đào thải cholesterol thừa qua đường tiêu hóa.',
       },
       {
-        handle: '1071825815',
+        handle: 'canh-rong-bien-1-2-3-ngon-55g',
         role: 'Rong biển giàu Alginate tự nhiên kết dính kim loại nặng và dịch mật dư thừa.',
       },
       {
