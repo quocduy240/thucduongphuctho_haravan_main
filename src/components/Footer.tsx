@@ -10,6 +10,7 @@ import {
   ArrowUp,
   Headphones,
   Leaf,
+  ChevronDown,
 } from 'lucide-react';
 import type { StoreSettings, StaticPage, Collection } from '../types/commerce';
 import { cleanNavCollections } from '../utils/commerceRules';
@@ -44,16 +45,16 @@ export const Footer: React.FC<FooterProps> = ({
   }, [settings.zalo_url]);
 
   return (
-    <footer className="w-full mt-14">
-      {/* Khối 10A: Newsletter Bar on dynamic themed surface */}
+    <footer className="w-full mt-8 md:mt-14">
+      {/* Khối 10A: Zalo 7-day menu CTA Bar */}
       <div className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-t border-b border-[var(--border-subtle)] pt-themed">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-5 space-y-1">
-            <h3 className="font-serif-display text-lg md:text-xl font-bold text-[var(--color-primary)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-4 md:py-7 grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-5 items-center">
+          <div className="lg:col-span-5 space-y-0.5">
+            <h3 className="font-serif-display text-base md:text-xl font-bold text-[var(--color-primary)]">
               Tặng thực đơn thực dưỡng 7 ngày
             </h3>
-            <p className="text-xs text-[var(--text-muted)]">
-              Kèm bí quyết nấu gạo lứt mềm dẻo và phối gia vị lành gửi trực tiếp qua Zalo.
+            <p className="text-[13px] text-[var(--text-muted)]">
+              Kèm bí quyết nấu gạo lứt mềm dẻo gửi trực tiếp qua Zalo.
             </p>
           </div>
 
@@ -65,14 +66,14 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() =>
                 track('generate_lead', { channel: 'zalo', context: 'footer_menu7' })
               }
-              className="tap-44 w-full sm:w-auto px-5 py-3 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+              className="tap-44 w-full sm:w-auto px-5 py-2.5 md:py-3 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4 shrink-0" />
               <span>Nhận thực đơn 7 ngày qua Zalo</span>
             </a>
           </div>
 
-          <div className="lg:col-span-3 flex items-center lg:justify-end gap-3">
+          <div className="hidden md:flex lg:col-span-3 items-center lg:justify-end gap-3">
             <span className="w-10 h-10 bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
               <Phone className="w-4 h-4" />
             </span>
@@ -92,30 +93,113 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      {/* Khối 10B: 4-Column Main Footer (Dynamic Primary Token) — ZERO /admin, ZERO Google+ */}
+      {/* Khối 10B: Main Footer — Collapsible <details> below 768px, 4-Column Grid on desktop */}
       <div className="w-full bg-[var(--color-primary)] text-[#E6ECE8] pt-themed">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
-          {/* Column 1: Giới thiệu + GPKD + Bộ Công Thương + Modern Socials */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 bg-white text-[var(--color-primary)] flex items-center justify-center shrink-0">
-                <Leaf className="w-4 h-4" />
-              </span>
-              <span className="font-serif-display text-xl font-bold text-white tracking-wide">
-                PHÚC THỌ
-              </span>
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-5 md:py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 md:gap-8">
+          {/* Column 1: Compact Business & Legal Info Block (13px) + BCT Badge + Socials */}
+          <div className="lg:col-span-4 space-y-2.5 md:space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 md:w-8 md:h-8 bg-white text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4" />
+                </span>
+                <span className="font-serif-display text-lg md:text-xl font-bold text-white tracking-wide">
+                  PHÚC THỌ
+                </span>
+              </div>
+
+              {/* Compact online.gov.vn Badge inline on mobile */}
+              <a
+                href="https://online.gov.vn/nen-tang/5e13d92f-df58-4984-b86e-dc8265613c3b"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Đã thông báo Thương mại điện tử — Hộ Kinh Doanh Cửa Hàng Phúc Thọ (online.gov.vn)"
+                aria-label="Đã thông báo Thương mại điện tử — Kiểm tra thông tin Hộ Kinh Doanh Cửa Hàng Phúc Thọ trên online.gov.vn"
+                className="md:hidden inline-block bg-white rounded px-1.5 py-1 shadow-sm shrink-0"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 218 66"
+                  className="h-[34px] w-auto block"
+                  role="img"
+                  aria-label="Đã thông báo Thương mại điện tử - online.gov.vn"
+                >
+                  <defs>
+                    <linearGradient id="bctBlueGradM" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#1B5CB8" />
+                      <stop offset="100%" stopColor="#0E4494" />
+                    </linearGradient>
+                    <mask id="bctBannerMaskM">
+                      <rect x="0" y="0" width="218" height="66" fill="white" />
+                      <circle cx="35" cy="33" r="30.5" fill="black" />
+                    </mask>
+                  </defs>
+                  <rect
+                    x="53"
+                    y="10"
+                    width="161"
+                    height="46"
+                    rx="7"
+                    ry="7"
+                    fill="url(#bctBlueGradM)"
+                    mask="url(#bctBannerMaskM)"
+                  />
+                  <circle cx="35" cy="33" r="26" fill="url(#bctBlueGradM)" />
+                  <path
+                    d="M 19.5 34.5 L 30.8 45.8 L 57.5 18.8"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="6.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <text
+                    x="138"
+                    y="30.5"
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="16.5"
+                    fontWeight="800"
+                    fontFamily="'Be Vietnam Pro', Arial, Helvetica, sans-serif"
+                  >
+                    ĐÃ THÔNG BÁO
+                  </text>
+                  <text
+                    x="138"
+                    y="46.5"
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="10.2"
+                    fontWeight="700"
+                    fontFamily="'Be Vietnam Pro', Arial, Helvetica, sans-serif"
+                  >
+                    THƯƠNG MẠI ĐIỆN TỬ
+                  </text>
+                </svg>
+              </a>
             </div>
 
-            <div className="space-y-1.5 text-[13px] leading-relaxed text-white/85">
+            {/* Unified 13px business block on mobile (includes address & hotline concisely) */}
+            <div className="space-y-1 text-[13px] leading-snug text-white/85">
               <p className="font-semibold text-white">{settings.legal_entity}</p>
               <p>{settings.business_license}</p>
-              <p className="text-[#E8C9A6] font-medium pt-0.5">
+              <p className="md:hidden text-white/85">
+                {settings.address} · Hotline:{' '}
+                <a
+                  href={`tel:${settings.primary_phone}`}
+                  onClick={() => track('generate_lead', { lead_source: 'footer_hotline_contact' })}
+                  className="font-semibold text-[#F4D9B8] tabular-nums"
+                >
+                  {settings.hotlines}
+                </a>
+              </p>
+              <p className="hidden md:block text-[#E8C9A6] font-medium pt-0.5">
                 Phương châm: Ăn Lành – Hưởng Phúc – Sống Thọ
               </p>
             </div>
 
-            {/* Official online.gov.vn "ĐÃ THÔNG BÁO THƯƠNG MẠI ĐIỆN TỬ" Badge */}
-            <div className="pt-1">
+            {/* Desktop Official online.gov.vn Badge */}
+            <div className="hidden md:block pt-1">
               <a
                 href="https://online.gov.vn/nen-tang/5e13d92f-df58-4984-b86e-dc8265613c3b"
                 target="_blank"
@@ -143,7 +227,6 @@ export const Footer: React.FC<FooterProps> = ({
                     </mask>
                   </defs>
 
-                  {/* Right deep-blue banner contoured around circular seal */}
                   <rect
                     x="53"
                     y="10"
@@ -154,11 +237,7 @@ export const Footer: React.FC<FooterProps> = ({
                     fill="url(#bctBlueGrad)"
                     mask="url(#bctBannerMask)"
                   />
-
-                  {/* Left circular online.gov.vn seal */}
                   <circle cx="35" cy="33" r="26" fill="url(#bctBlueGrad)" />
-
-                  {/* Curved ONLINE.GOV.VN text along upper inner arc */}
                   <text
                     fill="#FFFFFF"
                     fontSize="5.4"
@@ -170,8 +249,6 @@ export const Footer: React.FC<FooterProps> = ({
                       ONLINE.GOV.VN
                     </textPath>
                   </text>
-
-                  {/* Signature bold white checkmark cutting cleanly to the right edge */}
                   <path
                     d="M 19.5 34.5 L 30.8 45.8 L 57.5 18.8"
                     fill="none"
@@ -180,8 +257,6 @@ export const Footer: React.FC<FooterProps> = ({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-
-                  {/* Official 2-line Vietnamese label */}
                   <text
                     x="138"
                     y="30.5"
@@ -210,14 +285,14 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
             </div>
 
-            {/* Modern Social Channels (Facebook, Zalo, TikTok, YouTube — ZERO G+) */}
-            <div className="flex items-center gap-2 pt-1 flex-wrap">
+            {/* Social Channels */}
+            <div className="flex items-center gap-1.5 md:gap-2 pt-0.5 flex-wrap">
               <a
                 href="https://www.facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
+                className="px-2.5 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-[13px] md:text-xs font-medium transition-colors"
               >
                 Facebook
               </a>
@@ -227,7 +302,7 @@ export const Footer: React.FC<FooterProps> = ({
                 rel="noopener noreferrer"
                 onClick={() => track('generate_lead', { lead_source: 'footer_zalo' })}
                 aria-label="Chat Zalo Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
+                className="px-2.5 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-[13px] md:text-xs font-medium transition-colors"
               >
                 Chat Zalo
               </a>
@@ -236,7 +311,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
+                className="px-2.5 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-[13px] md:text-xs font-medium transition-colors"
               >
                 TikTok
               </a>
@@ -245,161 +320,294 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube Thực Dưỡng Phúc Thọ"
-                className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
+                className="px-2.5 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-[13px] md:text-xs font-medium transition-colors"
               >
                 YouTube
               </a>
             </div>
           </div>
 
-          {/* Column 2: Thông Tin Liên Hệ */}
-          <div className="lg:col-span-3 space-y-3.5">
-            <h4 className="font-serif-display text-[15px] font-bold text-white">
-              Thông Tin Liên Hệ
-            </h4>
-            <ul className="space-y-2.5 text-[13px] text-white/85">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
-                <span>{settings.address}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
-                <a
-                  href={`tel:${settings.primary_phone}`}
-                  onClick={() => track('generate_lead', { lead_source: 'footer_hotline_contact' })}
-                  className="hover:text-white font-semibold tabular-nums"
-                >
-                  {settings.hotlines}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
-                <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
-                  {settings.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
-                <span>Giờ mở cửa: 08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
-              </li>
-            </ul>
+          {/* Column 2: Thông Tin Liên Hệ (Desktop column; Mobile <details> closed by default) */}
+          <div className="lg:col-span-3">
+            <details className="md:hidden group border-t border-white/15">
+              <summary className="tap-44 flex items-center justify-between font-serif-display text-[15px] font-bold text-white cursor-pointer list-none">
+                <span>Thông Tin Liên Hệ</span>
+                <ChevronDown className="w-4 h-4 text-white/80 transition-transform group-open:rotate-180 shrink-0" />
+              </summary>
+              <ul className="space-y-2 pb-3 text-[13px] text-white/85">
+                <li className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <span>{settings.address}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Phone className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <a
+                    href={`tel:${settings.primary_phone}`}
+                    onClick={() => track('generate_lead', { lead_source: 'footer_hotline_contact' })}
+                    className="hover:text-white font-semibold tabular-nums"
+                  >
+                    {settings.hotlines}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Mail className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
+                    {settings.email}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Clock className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <span>08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
+                </li>
+              </ul>
+            </details>
+
+            <div className="hidden md:block space-y-3.5">
+              <h4 className="font-serif-display text-[15px] font-bold text-white">
+                Thông Tin Liên Hệ
+              </h4>
+              <ul className="space-y-2.5 text-[13px] text-white/85">
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <span>{settings.address}</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Phone className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <a
+                    href={`tel:${settings.primary_phone}`}
+                    onClick={() => track('generate_lead', { lead_source: 'footer_hotline_contact' })}
+                    className="hover:text-white font-semibold tabular-nums"
+                  >
+                    {settings.hotlines}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
+                    {settings.email}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Clock className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
+                  <span>Giờ mở cửa: 08:00 – 20:00 (Thứ 2 – Chủ Nhật)</span>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          {/* Column 3: Hỗ Trợ Khách Hàng */}
-          <div className="lg:col-span-2 space-y-3.5">
-            <h4 className="font-serif-display text-[15px] font-bold text-white">
-              Hỗ Trợ Khách Hàng
-            </h4>
-            <ul className="space-y-0.5 text-[13px] text-white/85">
-              <li>
-                <a
-                  href="/tra-cuu-don-hang"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/tra-cuu-don-hang');
-                  }}
-                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
-                >
-                  Kiểm tra đơn hàng
-                </a>
-              </li>
-              {policyPages.map((p) => (
-                <li key={p.id}>
+          {/* Column 3: Hỗ Trợ & Chính Sách (Mobile <details> closed by default) */}
+          <div className="lg:col-span-2">
+            <details className="md:hidden group border-t border-white/15">
+              <summary className="tap-44 flex items-center justify-between font-serif-display text-[15px] font-bold text-white cursor-pointer list-none">
+                <span>Hỗ Trợ &amp; Chính Sách</span>
+                <ChevronDown className="w-4 h-4 text-white/80 transition-transform group-open:rotate-180 shrink-0" />
+              </summary>
+              <ul className="space-y-0.5 pb-3 text-[13px] text-white/85">
+                <li>
                   <a
-                    href={`/pages/${p.handle}`}
+                    href="/tra-cuu-don-hang"
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/pages/${p.handle}`);
+                      onNavigate('/tra-cuu-don-hang');
                     }}
                     className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
-                    {p.title}
+                    Kiểm tra đơn hàng
                   </a>
                 </li>
-              ))}
-              <li>
-                <a
-                  href="/lien-he"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/lien-he');
-                  }}
-                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
-                >
-                  Liên hệ tư vấn
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Danh Mục Sản Phẩm (ZERO /admin links) */}
-          <div className="lg:col-span-3 space-y-3.5">
-            <h4 className="font-serif-display text-[15px] font-bold text-white">
-              Danh Mục Sản Phẩm
-            </h4>
-            <ul className="space-y-0.5 text-[13px] text-white/85">
-              {navCollections.map((col) => (
-                <li key={col.id}>
+                {policyPages.map((p) => (
+                  <li key={p.id}>
+                    <a
+                      href={`/pages/${p.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/pages/${p.handle}`);
+                      }}
+                      className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                    >
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
+                <li>
                   <a
-                    href={`/collections/${col.handle}`}
+                    href="/lien-he"
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/collections/${col.handle}`);
+                      onNavigate('/lien-he');
                     }}
                     className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
-                    {col.title}
+                    Liên hệ tư vấn
                   </a>
                 </li>
-              ))}
-              <li>
-                <a
-                  href="/collections/combo-lieu-trinh"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/collections/combo-lieu-trinh');
-                  }}
-                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
-                >
-                  Combo Liệu Trình Tiết Kiệm
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/cam-nang-suc-khoe"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/cam-nang-suc-khoe');
-                  }}
-                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
-                >
-                  Cẩm Nang Sức Khỏe (60 bài)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/cam-nang-suc-khoe?batch=new"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/cam-nang-suc-khoe?batch=new');
-                  }}
-                  className="py-2 inline-block hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
-                >
-                  40 Bài Thực Dưỡng Mới (Bài 21–60)
-                </a>
-              </li>
-            </ul>
+              </ul>
+            </details>
+
+            <div className="hidden md:block space-y-3.5">
+              <h4 className="font-serif-display text-[15px] font-bold text-white">
+                Hỗ Trợ Khách Hàng
+              </h4>
+              <ul className="space-y-0.5 text-[13px] text-white/85">
+                <li>
+                  <a
+                    href="/tra-cuu-don-hang"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/tra-cuu-don-hang');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Kiểm tra đơn hàng
+                  </a>
+                </li>
+                {policyPages.map((p) => (
+                  <li key={p.id}>
+                    <a
+                      href={`/pages/${p.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/pages/${p.handle}`);
+                      }}
+                      className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                    >
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="/lien-he"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/lien-he');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Liên hệ tư vấn
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Column 4: Danh Mục Sản Phẩm (Mobile <details> closed by default) */}
+          <div className="lg:col-span-3">
+            <details className="md:hidden group border-t border-white/15">
+              <summary className="tap-44 flex items-center justify-between font-serif-display text-[15px] font-bold text-white cursor-pointer list-none">
+                <span>Danh Mục Sản Phẩm</span>
+                <ChevronDown className="w-4 h-4 text-white/80 transition-transform group-open:rotate-180 shrink-0" />
+              </summary>
+              <ul className="space-y-0.5 pb-3 text-[13px] text-white/85">
+                {navCollections.map((col) => (
+                  <li key={col.id}>
+                    <a
+                      href={`/collections/${col.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/collections/${col.handle}`);
+                      }}
+                      className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                    >
+                      {col.title}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="/collections/combo-lieu-trinh"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/collections/combo-lieu-trinh');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Combo Liệu Trình Tiết Kiệm
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/cam-nang-suc-khoe"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/cam-nang-suc-khoe');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Cẩm Nang Sức Khỏe (60 bài)
+                  </a>
+                </li>
+              </ul>
+            </details>
+
+            <div className="hidden md:block space-y-3.5">
+              <h4 className="font-serif-display text-[15px] font-bold text-white">
+                Danh Mục Sản Phẩm
+              </h4>
+              <ul className="space-y-0.5 text-[13px] text-white/85">
+                {navCollections.map((col) => (
+                  <li key={col.id}>
+                    <a
+                      href={`/collections/${col.handle}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/collections/${col.handle}`);
+                      }}
+                      className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                    >
+                      {col.title}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="/collections/combo-lieu-trinh"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/collections/combo-lieu-trinh');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Combo Liệu Trình Tiết Kiệm
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/cam-nang-suc-khoe"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/cam-nang-suc-khoe');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Cẩm Nang Sức Khỏe (60 bài)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/cam-nang-suc-khoe?batch=new"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/cam-nang-suc-khoe?batch=new');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
+                  >
+                    40 Bài Thực Dưỡng Mới (Bài 21–60)
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
         {/* Bottom Copyright Strip + Subtle Theme Picker + Mobile Bottom Clearance */}
         <div className="w-full bg-[var(--color-primary-dark)] border-t border-white/10 pt-themed pb-mobile-nav sm:pb-0">
-          <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/80">
+          <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-3 md:py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] md:text-xs text-white/80">
             <p className="text-center sm:text-left">
               {settings.copyright_text ||
                 'Copyright © 2026 Thực Dưỡng Hiện Đại Phúc Thọ. Bảo lưu mọi quyền.'}
             </p>
-            {themeBadge && <div className="shrink-0">{themeBadge}</div>}
+            {themeBadge && <div className="hidden md:block shrink-0">{themeBadge}</div>}
           </div>
         </div>
       </div>

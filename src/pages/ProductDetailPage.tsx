@@ -47,7 +47,7 @@ import {
   evaluateCartRewards,
 } from '../utils/cartRewards';
 import { track } from '../utils/analytics';
-import { resolveProductImageSrc } from '../data/catalogMedia';
+import { resolveProductImageSrc, buildProductSrcSet } from '../data/catalogMedia';
 import {
   enrichProductV2,
   getSmartBundleForProduct,
@@ -144,6 +144,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   );
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
   const [webQaOpen, setWebQaOpen] = useState(false);
+  const [showAllBundleItems, setShowAllBundleItems] = useState(false);
 
   // Fetch authoritative /api/v2/products/:slug detail + Smart Bundle + Live Reviews + Batch Expiry
   useEffect(() => {
@@ -155,6 +156,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setReviewFeedback(null);
     setReviewFormOpen(false);
     setWebQaOpen(false);
+    setShowAllBundleItems(false);
     setLiveVariants(null);
 
     if (product?.variants[0]?.id) {
@@ -295,6 +297,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const images = product.images.length > 0 ? product.images : [];
   const mainImgSrc = resolveProductImageSrc(images[selectedImageIdx] || images[0]);
+  const mainImgResponsive = buildProductSrcSet(mainImgSrc);
 
   const fiveNoFlags = v2Detail?.five_no_flags || localEnriched.v2.five_no_flags;
   const prepSteps = v2Detail?.prep_steps || localEnriched.v2.prep_steps;
@@ -403,8 +406,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <div className="lg:col-span-5 space-y-3">
               <div className="relative aspect-[4/3] sm:aspect-square w-full bg-white border border-[var(--border-subtle)] overflow-hidden group">
                 <img
-                  src={mainImgSrc}
+                  key={mainImgSrc}
+                  src={mainImgResponsive.src}
+                  srcSet={mainImgResponsive.srcSet}
+                  sizes="(max-width: 1024px) 100vw, 480px"
+                  width={800}
+                  height={800}
+                  fetchPriority={selectedImageIdx === 0 ? 'high' : undefined}
+                  decoding="async"
                   alt={cleanTitle}
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (el.getAttribute('srcset')) {
+                      el.removeAttribute('srcset');
+                      el.src = mainImgSrc;
+                    }
+                  }}
                   className="w-full h-full object-contain p-4 sm:p-6"
                 />
                 {discountPct > 0 && (
@@ -440,24 +457,38 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {images.length > 1 && (
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                  {images.map((img, idx) => (
-                    <button
-                      key={img.id || idx}
-                      type="button"
-                      onClick={() => setSelectedImageIdx(idx)}
-                      className={`aspect-square bg-white border p-1 cursor-pointer transition-colors ${
-                        idx === selectedImageIdx
-                          ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
-                          : 'border-[var(--border-subtle)] hover:border-[var(--color-primary)]/50'
-                      }`}
-                    >
-                      <img
-                        src={resolveProductImageSrc(img)}
-                        alt={`${cleanTitle} - ảnh ${idx + 1}`}
-                        className="w-full h-full object-contain"
-                      />
-                    </button>
-                  ))}
+                  {images.map((img, idx) => {
+                    const thumbOrig = resolveProductImageSrc(img);
+                    const thumbSrc = buildProductSrcSet(thumbOrig).src;
+                    return (
+                      <button
+                        key={img.id || idx}
+                        type="button"
+                        onClick={() => setSelectedImageIdx(idx)}
+                        className={`aspect-square bg-white border p-1 cursor-pointer transition-colors ${
+                          idx === selectedImageIdx
+                            ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                            : 'border-[var(--border-subtle)] hover:border-[var(--color-primary)]/50'
+                        }`}
+                      >
+                        <img
+                          src={thumbSrc}
+                          width={120}
+                          height={120}
+                          loading="lazy"
+                          decoding="async"
+                          alt={`${cleanTitle} - ảnh ${idx + 1}`}
+                          onError={(e) => {
+                            const el = e.currentTarget;
+                            if (el.src !== thumbOrig) {
+                              el.src = thumbOrig;
+                            }
+                          }}
+                          className="w-full h-full object-contain"
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -819,33 +850,33 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </section>
 
         {/* ====================================================================
-            TẦNG 3: SMART BUNDLE — Mua kèm tiết kiệm 8% (3 sản phẩm cùng health_goal)
+            TẦNG 3: SMART BUNDLE — Mua kèm tiết kiệm 8% (mobile hiện gọn tối đa 3 món + Xem thêm)
             ==================================================================== */}
         {smartBundle && smartBundle.items.length > 0 && (
           <section
             aria-label="Mua kèm tiết kiệm cùng mục tiêu sức khỏe"
-            className="bg-white border border-[var(--color-primary)]/40 p-5 sm:p-7 space-y-6"
+            className="bg-white border border-[var(--color-primary)]/40 p-4 sm:p-7 space-y-4 sm:space-y-6"
           >
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-              <div className="space-y-1">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-3 sm:pb-4">
+              <div className="space-y-0.5 sm:space-y-1">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4" />
-                  <span>Tầng 3 · Smart Bundle — Phối hợp chuẩn thực đơn</span>
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Smart Bundle — Phối hợp chuẩn thực đơn</span>
                 </p>
-                <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[var(--color-primary)]">
+                <h2 className="font-serif-display text-lg sm:text-2xl font-bold text-[var(--color-primary)]">
                   Mua Kèm Tiết Kiệm {bundleDiscountPct}% — {smartBundle.primary_goal.name}
                 </h2>
               </div>
-              <span className="text-xs font-semibold text-[var(--color-primary)] bg-[var(--bg-surface)] px-3 py-1.5 border border-[var(--border-subtle)]">
+              <span className="hidden sm:inline-block text-xs font-semibold text-[var(--color-primary)] bg-[var(--bg-surface)] px-3 py-1.5 border border-[var(--border-subtle)]">
                 Áp dụng mã tự động COMBO8 tại bước thanh toán
               </span>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              {/* Main Product + 3 Complementary Bundle Items */}
-              <div className="lg:col-span-8 space-y-3">
-                {/* Base product locked */}
-                <div className="p-3.5 bg-[var(--bg-surface)] border border-[var(--color-primary)]/30 flex items-center gap-3.5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+              {/* Main Product + Complementary Bundle Items (Mobile max 3 total rows unless expanded) */}
+              <div className="lg:col-span-8 space-y-2 sm:space-y-3">
+                {/* Base product locked (Row 1) */}
+                <div className="p-2.5 sm:p-3.5 bg-[var(--bg-surface)] border border-[var(--color-primary)]/30 flex items-center gap-2.5 sm:gap-3.5">
                   <input
                     type="checkbox"
                     checked
@@ -854,15 +885,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     className="w-4 h-4 accent-[var(--color-primary)] shrink-0"
                   />
                   <img
-                    src={mainImgSrc}
+                    src={buildProductSrcSet(mainImgSrc).src}
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
                     alt={cleanTitle}
                     className="w-14 h-14 object-contain bg-white border border-[var(--border-subtle)] p-1 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold uppercase text-[var(--color-primary)]">
+                    <p className="hidden sm:block text-xs font-bold uppercase text-[var(--color-primary)]">
                       Sản phẩm chính đang xem
                     </p>
-                    <p className="text-sm font-bold text-[var(--text-main)] truncate">
+                    <p className="text-sm font-bold text-[var(--text-main)] line-clamp-1">
                       {cleanTitle}
                     </p>
                   </div>
@@ -871,14 +906,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                 </div>
 
-                {/* 3 Complementary Smart Bundle Products */}
-                {smartBundle.items.map((item) => {
+                {/* Complementary Smart Bundle Products (Row 2-3 visible on mobile; 4+ behind 'Xem thêm') */}
+                {smartBundle.items.map((item, idx) => {
                   const checked = selectedBundleIds.includes(item.product.id);
                   const itemTitle = formatProductTitle(item.product.title);
+                  const hiddenOnMobile = !showAllBundleItems && idx >= 2;
+                  const itemThumbOrig = resolveProductImageSrc(item.product.images[0]);
+                  const itemThumbSrc = buildProductSrcSet(itemThumbOrig).src;
                   return (
                     <label
                       key={item.product.id}
-                      className={`p-3.5 border flex items-center gap-3.5 cursor-pointer transition-colors ${
+                      className={`p-2.5 sm:p-3.5 border items-center gap-2.5 sm:gap-3.5 cursor-pointer transition-colors ${
+                        hiddenOnMobile ? 'hidden sm:flex' : 'flex'
+                      } ${
                         checked
                           ? 'bg-white border-[var(--color-primary)]'
                           : 'bg-[var(--bg-page)] border-[var(--border-subtle)] opacity-75'
@@ -891,8 +931,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         className="w-4 h-4 accent-[var(--color-primary)] shrink-0 cursor-pointer"
                       />
                       <img
-                        src={resolveProductImageSrc(item.product.images[0])}
+                        src={itemThumbSrc}
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
                         alt={itemTitle}
+                        onError={(e) => {
+                          const el = e.currentTarget;
+                          if (el.src !== itemThumbOrig) el.src = itemThumbOrig;
+                        }}
                         className="w-14 h-14 object-contain bg-white border border-[var(--border-subtle)] p-1 shrink-0"
                       />
                       <div className="flex-1 min-w-0">
@@ -906,7 +954,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         >
                           {itemTitle}
                         </a>
-                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                        <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5 line-clamp-1">
                           {item.reason} · {item.product.variants[0]?.title}
                         </p>
                       </div>
@@ -916,11 +964,30 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     </label>
                   );
                 })}
+
+                {smartBundle.items.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllBundleItems((prev) => !prev)}
+                    className="sm:hidden tap-44 w-full px-3 border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[13px] font-semibold text-[var(--color-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>
+                      {showAllBundleItems
+                        ? 'Thu gọn danh sách món kèm'
+                        : `Xem thêm ${smartBundle.items.length - 2} món gợi ý khác`}
+                    </span>
+                    {showAllBundleItems ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </button>
+                )}
               </div>
 
               {/* Right Summary Box + Add Combo CTA */}
-              <div className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-4">
-                <div className="space-y-2 text-sm tabular-nums">
+              <div className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-3 sm:space-y-4">
+                <div className="space-y-1.5 sm:space-y-2 text-sm tabular-nums">
                   <div className="flex justify-between text-[var(--text-muted)]">
                     <span>Đã chọn ({1 + selectedBundleItems.length} món):</span>
                     <span className="line-through">{formatVND(bundleOriginalSum)}</span>
@@ -931,9 +998,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       <span>-{formatVND(bundleDiscountAmt)}</span>
                     </div>
                   )}
-                  <div className="pt-2.5 border-t border-[var(--border-subtle)] flex justify-between items-baseline">
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-baseline">
                     <span className="font-bold text-[var(--text-main)]">Giá ưu đãi Combo:</span>
-                    <span className="text-xl font-bold text-[var(--color-accent)]">
+                    <span className="text-lg sm:text-xl font-bold text-[var(--color-accent)]">
                       {formatVND(bundleFinalSum)}
                     </span>
                   </div>
@@ -943,7 +1010,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   type="button"
                   disabled={selectedBundleItems.length === 0}
                   onClick={handleAddSmartBundle}
-                  className="w-full min-h-[48px] px-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] disabled:opacity-50 text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="tap-44 w-full min-h-[46px] px-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] disabled:opacity-50 text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   {comboJustAdded ? (
                     <>
@@ -957,7 +1024,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     </>
                   )}
                 </button>
-                <p className="text-xs font-semibold text-[var(--color-primary)] bg-white border border-[var(--border-subtle)] px-3 py-2 leading-relaxed tabular-nums">
+                <p className="text-xs font-semibold text-[var(--color-primary)] bg-white border border-[var(--border-subtle)] px-3 py-2 leading-snug tabular-nums">
                   {bundleRewardsEval.nextTier
                     ? `Thêm ${formatVND(bundleRewardsEval.amountToNext)} để được ${bundleRewardsEval.nextTier.label}`
                     : bundleRewardsEval.unlocked.length > 0
@@ -970,48 +1037,56 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         )}
 
         {/* ====================================================================
-            TẦNG 4: PREP GUIDE — Hướng dẫn chế biến 3 bước trực quan
+            TẦNG 4: PREP GUIDE — Hướng dẫn chế biến 3 bước (danh sách đánh số gọn trên mobile)
             ==================================================================== */}
         <section
           aria-label="Hướng dẫn chế biến 3 bước"
-          className="bg-white border border-[var(--border-subtle)] p-5 sm:p-7 space-y-6"
+          className="bg-white border border-[var(--border-subtle)] p-4 sm:p-7 space-y-4 sm:space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-            <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-3 sm:pb-4">
+            <div className="space-y-0.5 sm:space-y-1">
+              <p className="hidden sm:flex text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] items-center gap-1.5">
                 <ChefHat className="w-4 h-4" />
-                <span>Tầng 4 · Hướng dẫn chế biến dễ hiểu cho người mới</span>
+                <span>Hướng dẫn chế biến dễ hiểu cho người mới</span>
               </p>
-              <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[var(--color-primary)]">
-                Cách Pha / Nấu Chuẩn Thực Dưỡng Trong 3 Bước
+              <h2 className="font-serif-display text-lg sm:text-2xl font-bold text-[var(--color-primary)]">
+                Cách Pha / Nấu Chuẩn Trong 3 Bước
               </h2>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--color-primary)] tabular-nums shrink-0">
-              <Clock className="w-4 h-4" />
-              <span>Thời gian dự kiến: ~{prepMinutes} phút</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--color-primary)] tabular-nums shrink-0 self-start sm:self-auto">
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>~{prepMinutes} phút</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <ol className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-3 md:gap-5">
             {prepSteps.map((s) => (
-              <div
+              <li
                 key={s.step}
-                className="p-5 bg-[var(--bg-page)] border border-[var(--border-subtle)] space-y-2.5"
+                className="p-3 sm:p-5 bg-[var(--bg-page)] border border-[var(--border-subtle)] flex sm:block items-start gap-3 sm:space-y-2.5"
               >
-                <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 bg-[var(--color-primary)] text-white text-sm font-bold flex items-center justify-center shrink-0 tabular-nums">
-                    {s.step}
-                  </span>
-                  <h3 className="font-sans-ui text-[15px] font-bold text-[var(--color-primary)] leading-snug">
+                <span className="w-7 h-7 sm:w-8 sm:h-8 bg-[var(--color-primary)] text-white text-sm font-bold flex items-center justify-center shrink-0 tabular-nums sm:hidden">
+                  {s.step}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1 sm:space-y-2.5">
+                  <div className="hidden sm:flex items-center gap-3">
+                    <span className="w-8 h-8 bg-[var(--color-primary)] text-white text-sm font-bold flex items-center justify-center shrink-0 tabular-nums">
+                      {s.step}
+                    </span>
+                    <h3 className="font-sans-ui text-[15px] font-bold text-[var(--color-primary)] leading-snug">
+                      {s.title}
+                    </h3>
+                  </div>
+                  <h3 className="sm:hidden font-sans-ui text-[14px] font-bold text-[var(--color-primary)] leading-snug">
                     {s.title}
                   </h3>
+                  <p className="text-[13.5px] sm:text-[14.5px] text-[var(--text-main)] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
+                    {s.detail}
+                  </p>
                 </div>
-                <p className="text-[14.5px] text-[var(--text-main)] leading-relaxed">
-                  {s.detail}
-                </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
 
           {/* Optional expandable detailed info */}
           {product.body_html && (
@@ -1019,7 +1094,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowFullHtmlDesc((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)] cursor-pointer"
+                className="tap-44 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)] cursor-pointer"
               >
                 <Leaf className="w-4 h-4" />
                 <span>

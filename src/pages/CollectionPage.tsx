@@ -789,7 +789,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
             <button
               type="button"
               onClick={() => setSelectedGoal('')}
-              className={`tap-44 px-3 text-xs font-semibold border shrink-0 transition-colors cursor-pointer ${
+              className={`tap-44 px-3 text-[13px] font-semibold border shrink-0 transition-colors cursor-pointer ${
                 !selectedGoal
                   ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
                   : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)]'
@@ -804,7 +804,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   key={goal.slug}
                   type="button"
                   onClick={() => setSelectedGoal(active ? '' : goal.slug)}
-                  className={`tap-44 px-3 text-xs font-semibold border shrink-0 transition-colors cursor-pointer ${
+                  className={`tap-44 px-3 text-[13px] font-semibold border shrink-0 transition-colors cursor-pointer ${
                     active
                       ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
                       : 'bg-white border-[var(--border-subtle)] text-[var(--text-main)]'
@@ -819,12 +819,12 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
-            className="tap-44 px-3 border border-[var(--color-primary)] bg-white text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+            className="tap-44 px-3 border border-[var(--color-primary)] bg-white text-[13px] font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
             <span>Lọc &amp; sắp xếp</span>
             {activeDrawerFilterCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent)] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+              <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[var(--color-accent)] text-white text-[13px] font-bold inline-flex items-center justify-center tabular-nums">
                 {activeDrawerFilterCount}
               </span>
             )}
@@ -841,7 +841,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
           <div className="lg:col-span-9">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-3">
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
+                <p className="text-[13px] sm:text-sm text-[var(--text-muted)] tabular-nums">
                   Đang xem{' '}
                   <strong className="text-[var(--color-primary)]">
                     {visibleProducts.length}/{filteredProducts.length}
@@ -852,7 +852,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="lg:hidden text-xs font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="lg:hidden text-[13px] font-semibold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Đặt lại</span>
@@ -863,7 +863,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
               <div className="hidden lg:flex items-center gap-2.5">
                 <label
                   htmlFor="collection-sort"
-                  className="text-xs font-medium text-[var(--text-muted)]"
+                  className="text-[13px] font-medium text-[var(--text-muted)]"
                 >
                   Sắp xếp:
                 </label>
@@ -871,7 +871,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                   id="collection-sort"
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value as SortOptionKey)}
-                  className="h-9 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-white text-[var(--text-main)] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
+                  className="h-9 px-3 text-[13px] font-medium border border-[var(--border-subtle)] bg-white text-[var(--text-main)] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.key} value={opt.key}>
@@ -893,7 +893,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="min-h-[44px] px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-[13px] font-bold uppercase tracking-wider cursor-pointer"
                 >
                   Xóa bộ lọc &amp; Xem lại
                 </button>
@@ -913,7 +913,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
                 {/* Load-more Pagination */}
                 <div className="mt-8 flex flex-col items-center gap-3">
-                  <p className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
+                  <p className="text-[13px] sm:text-sm text-[var(--text-muted)] tabular-nums">
                     Đang xem{' '}
                     <strong className="text-[var(--color-primary)]">
                       {visibleProducts.length}/{filteredProducts.length}
@@ -924,7 +924,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => prev + 12)}
-                      className="tap-44 px-6 py-2.5 bg-white hover:bg-[var(--color-primary)] text-[var(--color-primary)] hover:text-white border border-[var(--color-primary)] text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      className="tap-44 px-6 py-2.5 bg-white hover:bg-[var(--color-primary)] text-[var(--color-primary)] hover:text-white border border-[var(--color-primary)] text-[13px] sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Xem thêm 12 sản phẩm
                     </button>

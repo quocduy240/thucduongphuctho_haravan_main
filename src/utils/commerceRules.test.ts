@@ -7,6 +7,7 @@ import {
   validateProductPromoRequirement,
   calculateOrderTotals,
   pricePerKg,
+  extractWeightGrams,
   SHIPPING_FEE_HCM,
   SHIPPING_FEE_PROVINCE,
 } from './commerceRules';
@@ -139,6 +140,21 @@ test('pricePerKg calculates rounded VND per kg and returns null for invalid inpu
   assert.equal(pricePerKg(0, 1000), null);
   assert.equal(SHIPPING_FEE_HCM, 20000);
   assert.equal(SHIPPING_FEE_PROVINCE, 30000);
+});
+
+test('extractWeightGrams prioritizes net weight in variant/product title over shipping weight_grams', () => {
+  assert.equal(extractWeightGrams({ weight_grams: 500 }, 'Bột Nêm Ngưu Báng 1kg'), 1000);
+  assert.equal(
+    extractWeightGrams({ weight_grams: 1000 }, 'Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)'),
+    900
+  );
+  assert.equal(
+    extractWeightGrams({ weight_grams: 1000, title: '900gr', option1_value: '900gr' }, 'TAMI 900G'),
+    900
+  );
+  assert.equal(extractWeightGrams({ weight_grams: 300, title: 'Hộp 60 gói' }, 'Trà túi lọc'), 300);
+  assert.equal(extractWeightGrams({ weight_grams: 0 }, 'Sản phẩm không ghi khối lượng'), 0);
+  assert.equal(extractWeightGrams(null, ''), 0);
 });
 
 test('filterAndSortProducts filters by collection, price range, weight, and accent-insensitive query', () => {

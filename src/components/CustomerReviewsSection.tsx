@@ -167,59 +167,91 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
     }
   };
 
+  const isCompactLowCount = summary.count < 5;
+
   return (
     <section
       id="khach-hang-danh-gia"
       aria-label="Đánh giá từ khách hàng Thực Dưỡng Phúc Thọ"
-      className="py-10 sm:py-14 bg-[#FAF8F4] border-y border-[#E7E1D5]"
+      className={`${isCompactLowCount ? 'py-6 sm:py-9' : 'py-10 sm:py-14'} bg-[#FAF8F4] border-y border-[#E7E1D5]`}
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
-        {/* Header & Honest Rating Summary */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E7E1D5] pb-5">
-          <div className="space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#B8863B]">
-              Cảm Nhận Khách Hàng Thật
-            </p>
-            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
-              Đánh Giá Từ Khách Hàng Phúc Thọ
-            </h2>
-            {summary.count >= 5 ? (
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-sm text-[#4B5563]">
-                <span className="inline-flex items-center gap-1.5 font-bold text-[#1E4D3B]">
-                  {renderStars(summary.average)}
-                  <span className="tabular-nums">{summary.average.toFixed(1)}/5</span>
-                </span>
-                <span>·</span>
-                <span>{summary.count} đánh giá đã kiểm duyệt</span>
-                {summary.verified_count > 0 && (
-                  <>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1 text-[#1E4D3B] font-semibold">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>{summary.verified_count} đã xác thực đơn hàng</span>
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
+        {/* Compact invitation block (<= 280px) when < 5 reviews and empty */}
+        {!loading && isCompactLowCount && displayedReviews.length === 0 ? (
+          <div className="bg-white border border-[#E7E1D5] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 max-h-[280px] overflow-hidden">
+            <div className="space-y-1.5 min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B8863B]">
+                Cảm Nhận Khách Hàng Thật
+              </p>
+              <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#1E4D3B] leading-snug">
+                Đánh Giá Từ Khách Hàng Phúc Thọ
+              </h2>
+              <p className="text-[13.5px] text-[#57534E] leading-snug line-clamp-2 max-w-2xl">
+                Phúc Thọ chỉ đăng phản hồi thật đã kiểm duyệt. Hãy là khách hàng đầu tiên chia sẻ trải nghiệm gạo lứt, gia vị và thức uống dưỡng sinh.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitError(null);
+                setModalOpen(true);
+              }}
+              className="tap-44 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-sm font-bold transition-colors cursor-pointer shrink-0"
+            >
+              <MessageSquarePlus className="w-4 h-4 shrink-0" />
+              <span>Viết cảm nhận của bạn</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Header & Honest Rating Summary */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-[#E7E1D5] pb-4 sm:pb-5">
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#B8863B]">
+                  Cảm Nhận Khách Hàng Thật
+                </p>
+                <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E4D3B]">
+                  Đánh Giá Từ Khách Hàng Phúc Thọ
+                </h2>
+                {summary.count >= 5 ? (
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-sm text-[#4B5563]">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#1E4D3B]">
+                      {renderStars(summary.average)}
+                      <span className="tabular-nums">{summary.average.toFixed(1)}/5</span>
                     </span>
-                  </>
+                    <span>·</span>
+                    <span>{summary.count} đánh giá đã kiểm duyệt</span>
+                    {summary.verified_count > 0 && (
+                      <>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1 text-[#1E4D3B] font-semibold">
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>{summary.verified_count} đã xác thực đơn hàng</span>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-[13.5px] text-[#57534E] line-clamp-2">
+                    Mọi đánh giá đều được kiểm duyệt minh bạch theo đơn hàng thực tế.
+                  </p>
                 )}
               </div>
-            ) : (
-              <p className="text-sm text-[#57534E]">
-                Mọi đánh giá đều được kiểm duyệt minh bạch — chỉ hiển thị nhãn &ldquo;Đã mua hàng&rdquo; khi khớp mã đơn hàng và số điện thoại đã giao thành công.
-              </p>
-            )}
-          </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitError(null);
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-sm font-bold transition-colors cursor-pointer shrink-0"
-          >
-            <MessageSquarePlus className="w-4 h-4" />
-            <span>Viết cảm nhận của bạn</span>
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitError(null);
+                  setModalOpen(true);
+                }}
+                className="tap-44 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-sm font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <MessageSquarePlus className="w-4 h-4" />
+                <span>Viết cảm nhận của bạn</span>
+              </button>
+            </div>
+          </>
+        )}
 
         {/* Moderation confirmation banner */}
         {submitNotice && (
@@ -242,8 +274,8 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
           </div>
         )}
 
-        {/* Filters (Product & Rating) */}
-        {summary.count > 0 && (
+        {/* Filters (Product & Rating — shown when >= 5 reviews) */}
+        {summary.count >= 5 && (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <select
               aria-label="Lọc theo sản phẩm"
@@ -281,53 +313,29 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
 
         {/* Loading Skeleton */}
         {loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="bg-white border border-[#E7E1D5] p-5 space-y-3 animate-pulse"
-              >
-                <div className="h-4 w-28 bg-[#EEEAE1]" />
-                <div className="h-16 w-full bg-[#F5F2EB]" />
-                <div className="h-3 w-40 bg-[#EEEAE1]" />
-              </div>
-            ))}
+          <div className="bg-white border border-[#E7E1D5] p-5 space-y-2.5 animate-pulse">
+            <div className="h-4 w-32 bg-[#EEEAE1]" />
+            <div className="h-10 w-full bg-[#F5F2EB]" />
           </div>
         )}
 
-        {/* Empty State (polite, honest invitation) */}
-        {!loading && displayedReviews.length === 0 && (
-          <div className="bg-white border border-[#E7E1D5] p-7 sm:p-10 text-center space-y-3">
-            <Store className="w-9 h-9 text-[#1E4D3B] mx-auto opacity-80" />
-            <h3 className="font-serif-display text-xl font-bold text-[#1E4D3B]">
-              {summary.count === 0
-                ? 'Chưa có đánh giá nào được đăng — Hãy là khách hàng đầu tiên chia sẻ trải nghiệm!'
-                : 'Không có đánh giá nào khớp bộ lọc bạn chọn'}
+        {/* Filtered Empty State (when >= 5 reviews exist, just none match filter) */}
+        {!loading && !isCompactLowCount && displayedReviews.length === 0 && (
+          <div className="bg-white border border-[#E7E1D5] p-6 text-center space-y-3">
+            <Store className="w-8 h-8 text-[#1E4D3B] mx-auto opacity-80" />
+            <h3 className="font-serif-display text-lg font-bold text-[#1E4D3B]">
+              Không có đánh giá nào khớp bộ lọc bạn chọn
             </h3>
-            <p className="text-sm text-[#57534E] max-w-xl mx-auto leading-relaxed">
-              Thực Dưỡng Phúc Thọ chỉ hiển thị phản hồi thật từ khách hàng đã kiểm duyệt. Nếu bạn đã dùng gạo lứt, bột nêm hay thức uống dưỡng sinh tại shop, hãy chia sẻ cảm nhận để giúp người mới dễ chọn món hơn.
-            </p>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (summary.count > 0 && (selectedProductId !== 'all' || selectedRating !== 0)) {
-                    setSelectedProductId('all');
-                    setSelectedRating(0);
-                  } else {
-                    setModalOpen(true);
-                  }
-                }}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-sm font-bold cursor-pointer"
-              >
-                <MessageSquarePlus className="w-4 h-4" />
-                <span>
-                  {summary.count > 0 && (selectedProductId !== 'all' || selectedRating !== 0)
-                    ? 'Xem tất cả đánh giá'
-                    : 'Chia sẻ trải nghiệm đầu tiên'}
-                </span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedProductId('all');
+                setSelectedRating(0);
+              }}
+              className="tap-44 inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-sm font-bold cursor-pointer"
+            >
+              <span>Xem tất cả đánh giá</span>
+            </button>
           </div>
         )}
 

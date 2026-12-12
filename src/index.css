@@ -352,18 +352,25 @@ section {
   min-width: 44px;
 }
 
-/* Mobile storefront readability floor (base >= 15px, labels >= 13px; admin unaffected) */
+/* Mobile storefront readability floor (base >= 15px, labels >= 13px, image badges >= 12px; admin unaffected) */
 @media (max-width: 767px) {
   body:not(.is-admin) {
     font-size: 15px;
   }
-  body:not(.is-admin) main .text-xs,
-  body:not(.is-admin) footer .text-xs,
-  body:not(.is-admin) main .text-\[11px\],
-  body:not(.is-admin) footer .text-\[11px\],
-  body:not(.is-admin) main .text-\[10\.5px\],
-  body:not(.is-admin) main .text-\[10px\] {
+  body:not(.is-admin) .text-xs,
+  body:not(.is-admin) .text-\[9px\],
+  body:not(.is-admin) .text-\[9\.5px\],
+  body:not(.is-admin) .text-\[10px\],
+  body:not(.is-admin) .text-\[10\.5px\],
+  body:not(.is-admin) .text-\[11px\],
+  body:not(.is-admin) .text-\[11\.5px\],
+  body:not(.is-admin) .text-\[12px\],
+  body:not(.is-admin) .text-\[12\.5px\] {
     font-size: 13px;
     line-height: 1.45;
+  }
+  body:not(.is-admin) .pt-img-badge {
+    font-size: 12px;
+    line-height: 1.25;
   }
 }

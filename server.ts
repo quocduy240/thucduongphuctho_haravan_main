@@ -3650,6 +3650,7 @@ async function startServer() {
           res
             .status(resolved.status)
             .setHeader('Content-Type', 'text/html; charset=utf-8')
+            .setHeader('Cache-Control', 'no-cache')
             .send(injected);
         } catch {
           next();
@@ -3673,6 +3674,7 @@ async function startServer() {
           res
             .status(resolved.status)
             .setHeader('Content-Type', 'text/html; charset=utf-8')
+            .setHeader('Cache-Control', 'no-cache')
             .send(injected);
         } catch {
           next();
@@ -3681,6 +3683,7 @@ async function startServer() {
     );
 
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

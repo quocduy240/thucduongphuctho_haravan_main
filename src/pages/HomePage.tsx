@@ -467,8 +467,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 4: Combo & Ưu Đãi Tiết Kiệm */}
-      <section className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 pt-10 md:pt-14 pb-10 md:pb-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4 mb-6 sm:mb-8">
+      <section className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 pt-8 md:pt-14 pb-8 md:pb-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-3 sm:pb-4 mb-4 sm:mb-8">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
               Sản Phẩm Được Tin Dùng Nhất
@@ -491,12 +491,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           </a>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-5 md:overflow-visible">
           {isLoading && displayedCombos.length === 0
             ? [0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="bg-white border border-[var(--border-subtle)] p-3 space-y-3"
+                  className="w-[62vw] max-w-[230px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[var(--border-subtle)] p-3 space-y-3"
                 >
                   <div className="aspect-square w-full bg-[#F3EFE6] pt-skeleton" />
                   <div className="h-4 w-4/5 bg-[#1E4D3B]/10 pt-skeleton" />
@@ -504,51 +504,55 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               ))
             : displayedCombos.map((product) => (
-                <ProductCard
+                <div
                   key={product.id}
-                  product={product}
-                  onNavigate={onNavigate}
-                  onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
-                />
+                  className="w-[62vw] max-w-[230px] shrink-0 snap-start md:w-auto md:max-w-none"
+                >
+                  <ProductCard
+                    product={product}
+                    onNavigate={onNavigate}
+                    onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
+                  />
+                </div>
               ))}
         </div>
       </section>
 
-      {/* Khối 4: Trust Strip — GPKD 089185004882, 5 Không, Đồng Kiểm & Hotline Tư Vấn */}
+      {/* Khối 4B: Trust Strip — 2x2 compact grid on mobile, 4 columns on desktop */}
       <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-t border-b border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          <div className="flex items-start gap-3.5">
-            <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-7 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="flex items-start gap-2 sm:gap-3.5">
+            <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="font-sans-ui text-[13.5px] sm:text-[14.5px] font-bold text-[var(--text-main)] leading-snug">
                 Hộ Kinh Doanh Minh Bạch
               </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                GPKD số <strong className="text-[var(--text-main)] tabular-nums">089185004882</strong> · Đã thông báo Bộ Công Thương.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
+                GPKD <strong className="text-[var(--text-main)] tabular-nums">089185004882</strong> · Bộ Công Thương.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
-            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Cam Kết Thực Dưỡng 5 Không
+          <div className="flex items-start gap-2 sm:gap-3.5">
+            <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="font-sans-ui text-[13.5px] sm:text-[14.5px] font-bold text-[var(--text-main)] leading-snug">
+                Thực Dưỡng 5 Không
               </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Không chất bảo quản, không bột ngọt, không phẩm màu, minh bạch thành phần.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
+                Không bảo quản, không bột ngọt, minh bạch thành phần.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
-            <Truck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Đồng Kiểm Khi Nhận Hàng
+          <div className="flex items-start gap-2 sm:gap-3.5">
+            <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="font-sans-ui text-[13.5px] sm:text-[14.5px] font-bold text-[var(--text-main)] leading-snug">
+                Đồng Kiểm Nhận Hàng
               </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Mở hộp kiểm tra trước khi thanh toán.
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
+                Kiểm tra trước khi thanh toán.
                 {buildRewardsSummaryLine(settings, 'short')
                   ? ` ${buildRewardsSummaryLine(settings, 'short')}.`
                   : ''}
@@ -556,21 +560,21 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
-            <Phone className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Tư Vấn Thực Dưỡng 1-1
+          <div className="flex items-start gap-2 sm:gap-3.5">
+            <Phone className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="font-sans-ui text-[13.5px] sm:text-[14.5px] font-bold text-[var(--text-main)] leading-snug">
+                Tư Vấn 1-1 Miễn Phí
               </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Hotline / Zalo:{' '}
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
                 <a
                   href={`tel:${settings.primary_phone}`}
                   onClick={() => track('generate_lead', { lead_source: 'home_trust_hotline' })}
                   className="font-bold text-[var(--color-accent)] hover:underline tabular-nums"
                 >
-                  0767.518.592 - 0858.816.070
+                  0767.518.592
                 </a>
+                <span className="hidden sm:inline"> - 0858.816.070</span>
               </p>
             </div>
           </div>
@@ -578,8 +582,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 5: Ba Nhóm Nguyên Liệu Cốt Lõi */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
-        <div className="text-center max-w-xl mx-auto mb-7 sm:mb-8 space-y-1.5">
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16">
+        <div className="text-center max-w-xl mx-auto mb-4 sm:mb-8 space-y-1">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
             Tinh hoa gian bếp thuận tự nhiên
           </p>
@@ -628,8 +632,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 6: Câu Chuyện Phúc Thọ & Chứng Nhận VSATTP/GPKD */}
-      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-14 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-8 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-4">
             <div className="overflow-hidden border border-[var(--border-subtle)] bg-white">
               <img
@@ -721,12 +725,12 @@ export const HomePage: React.FC<HomePageProps> = ({
         onNavigate={onNavigate}
       />
 
-      {/* Khối 8: Cẩm Nang Thực Dưỡng — 3 Bài Tiêu Biểu + CTA tới thư viện 50 bài */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
-          <div className="space-y-1.5">
+      {/* Khối 8: Cẩm Nang Thực Dưỡng — 3 Bài Tiêu Biểu (Cuộn ngang mobile 80vw, thẻ gọn) */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-8">
+          <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-              Kiến thức thực dưỡng hiện đại · Gắn giỏ hàng trực tiếp
+              Kiến thức thực dưỡng hiện đại
             </p>
             <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
               Cẩm Nang Thực Dưỡng &amp; Thực Đơn Lành
@@ -745,153 +749,76 @@ export const HomePage: React.FC<HomePageProps> = ({
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible">
           {featuredGuideCards.map((card) => {
-            const { article, goalBadge, linkedProducts, bundleTotal, variantIdsCsv, coverUrl } =
-              card;
+            const { article, goalBadge, coverUrl } = card;
             const articleUrl = `/cam-nang-suc-khoe/${article.slug}`;
 
             return (
-              <article
+              <a
                 key={article.id}
-                className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/55 transition-all flex flex-col justify-between overflow-hidden"
+                href={articleUrl}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(articleUrl);
+                }}
+                className="group w-[80vw] shrink-0 snap-start md:w-auto bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/55 transition-all flex flex-col overflow-hidden"
               >
-                <div>
-                  <a
-                    href={articleUrl}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(articleUrl);
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#FAF7F2]">
+                  <img
+                    src={resolveArticleImageSrc(coverUrl)}
+                    alt={article.cover_image_alt || article.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied) return;
+                      img.dataset.fallbackApplied = '1';
+                      img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
                     }}
-                    className="relative block aspect-[16/9] overflow-hidden bg-[#FAF7F2]"
-                  >
-                    <img
-                      src={resolveArticleImageSrc(coverUrl)}
-                      alt={article.cover_image_alt || article.title}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (img.dataset.fallbackApplied) return;
-                        img.dataset.fallbackApplied = '1';
-                        img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
-                      }}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-[var(--color-primary)]/95 text-white text-[10.5px] font-bold tracking-wide shadow-sm">
-                      {goalBadge}
-                    </span>
-                  </a>
-
-                  <div className="p-5 space-y-3">
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span>Thực Dưỡng Phúc Thọ</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{article.reading_minutes} phút đọc</span>
-                    </div>
-
-                    <h3 className="font-editorial text-[16.5px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 min-h-[44px] group-hover:text-[var(--color-accent)] transition-colors">
-                      <a
-                        href={articleUrl}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(articleUrl);
-                        }}
-                      >
-                        {article.title}
-                      </a>
-                    </h3>
-
-                    <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
-                      {article.meta_description}
-                    </p>
-
-                    {linkedProducts.length > 0 && (
-                      <div className="p-3 bg-[#FAF7F2] border border-[#E5DEC9] space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-bold text-[#2D4A3E]">
-                            Nguyên liệu trong thực đơn ({linkedProducts.length} món)
-                          </span>
-                          <span className="font-bold text-[var(--color-accent)] tabular-nums">
-                            {formatVND(bundleTotal)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center -space-x-1 shrink-0">
-                            {linkedProducts.map((prod) => (
-                              <img
-                                key={prod.id}
-                                src={resolveProductImageSrc(prod.images[0])}
-                                alt={formatProductTitle(prod.title)}
-                                title={formatProductTitle(prod.title)}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-8 h-8 object-contain bg-white border border-[#E5DEC9] p-0.5"
-                              />
-                            ))}
-                          </div>
-                          <p className="text-[11px] text-[#52605A] leading-tight line-clamp-2 flex-1">
-                            {linkedProducts.map((p) => formatProductTitle(p.title)).join(' · ')}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="pt-img-badge absolute top-2.5 left-2.5 px-2.5 py-1 bg-[var(--color-primary)]/95 text-white text-[12px] sm:text-[10.5px] font-bold tracking-wide shadow-sm">
+                    {goalBadge}
+                  </span>
                 </div>
 
-                <div className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <a
-                    href={articleUrl}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(articleUrl);
-                    }}
-                    className="min-h-[44px] px-3 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                    <span>Đọc chi tiết</span>
-                  </a>
+                <div className="p-4 sm:p-5 flex-1 flex flex-col gap-2">
+                  <h3 className="font-editorial text-[16px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
+                    {article.title}
+                  </h3>
 
-                  {linkedProducts.length > 0 && (
-                    <button
-                      type="button"
-                      data-variant-ids={variantIdsCsv}
-                      onClick={() =>
-                        onBatchAddToCart(
-                          linkedProducts.map((p) => ({ product: p, quantity: 1 })),
-                          linkedProducts.length >= 2
-                        )
-                      }
-                      className="min-h-[44px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                      <span>+ Thêm bộ ({linkedProducts.length} món)</span>
-                    </button>
-                  )}
+                  <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
+                    {article.meta_description}
+                  </p>
+
+                  <p className="mt-auto pt-1 text-[13px] text-[var(--text-muted)] font-medium">
+                    {article.reading_minutes} phút đọc
+                  </p>
                 </div>
-              </article>
+              </a>
             );
           })}
         </div>
 
-        <div className="mt-6 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <a
             href="/cam-nang-suc-khoe"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/cam-nang-suc-khoe');
             }}
-            className="inline-flex items-center gap-2 min-h-[44px] px-6 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase tracking-wider transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase tracking-wider transition-colors"
           >
-            <span>Khám phá trọn bộ {HEALTH_ARTICLE_META.length} bài Cẩm Nang Sức Khỏe</span>
+            <span>Xem trọn bộ {HEALTH_ARTICLE_META.length} bài Cẩm Nang</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>
 
       {/* Khối 9: Thư Viện Video Thực Dưỡng — Compact CTA Banner */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-14 pb-10">
-        <div className="bg-[#FAF7F2] border border-[#E5DEC9] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-6 md:pb-10">
+        <div className="bg-[#FAF7F2] border border-[#E5DEC9] p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9C6644]">
               Học liệu Video · Duy Võ (@quocduy2401)

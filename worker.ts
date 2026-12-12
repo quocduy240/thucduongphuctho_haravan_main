@@ -206,6 +206,27 @@ function getR2Bucket(env: Env): R2Bucket | null {
   return env?.R2 || env?.R2_BUCKET || env?.MEDIA_BUCKET || env?.BUCKET || null;
 }
 
+async function fetchSpaShell(env: Env, origin: string): Promise<string | null> {
+  if (!env.ASSETS) return null;
+  try {
+    const res = await env.ASSETS.fetch(
+      new Request(new URL('/', origin), {
+        method: 'GET',
+        headers: { Accept: 'text/html' },
+      })
+    );
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok || !contentType.includes('text/html')) {
+      console.warn('[edge-seo] shell fetch failed', res.status, contentType);
+      return null;
+    }
+    return await res.text();
+  } catch (err) {
+    console.error('[edge-seo] shell fetch error', err);
+    return null;
+  }
+}
+
 async function resolveR2Object(
   r2: R2Bucket,
   objectKey: string
@@ -5294,131 +5315,136 @@ export default {
           }
 
           if (seoType && slug) {
-            const seoCacheKey = `seo:${seoType}:${slug.toLowerCase()}`;
+            const seoCacheKey = `seo:v2:${seoType}:${slug.toLowerCase()}`;
+            let status = 200;
+            let payload: EdgeSeoPayload | null = null;
+            let fromKvCache = false;
+
             try {
-              const cachedHtml = await env.KV.get(seoCacheKey);
-              if (cachedHtml) {
-                return new Response(cachedHtml, {
-                  status: 200,
-                  headers: {
-                    'Content-Type': 'text/html; charset=utf-8',
-                    'Cache-Control': 'public, max-age=300',
-                  },
-                });
+              const cachedJson = await env.KV.get(seoCacheKey);
+              if (cachedJson) {
+                const parsed = JSON.parse(cachedJson) as {
+                  status?: number;
+                  payload?: EdgeSeoPayload;
+                };
+                if (parsed && parsed.payload && typeof parsed.payload.title === 'string') {
+                  status = typeof parsed.status === 'number' ? parsed.status : 200;
+                  payload = parsed.payload;
+                  fromKvCache = true;
+                }
               }
             } catch {
-              // Ignore KV error
+              // Ignore KV read/parse error
             }
 
-            const baseAssetResp = await env.ASSETS.fetch(
-              new Request(new URL('/index.html', url.origin), { method: 'GET' })
-            );
-            if (baseAssetResp.ok) {
-              const baseHtml = await baseAssetResp.text();
-              let status = 200;
-              let payload: EdgeSeoPayload | null = null;
+            const baseHtml = await fetchSpaShell(env, url.origin);
+            if (baseHtml) {
 
-              if (seoType === 'product') {
-                const activeProds = await loadHydratedProducts(env, true);
-                const prod = activeProds.find((p) => p.handle.toLowerCase() === slug.toLowerCase()) || null;
-                if (prod) {
-                  const cleanName = formatProductTitle(prod.title);
-                  const bodySnippet = stripHtml(prod.body_html || '').slice(0, 155);
-                  payload = {
-                    title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
-                    description:
-                      bodySnippet ||
-                      `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫.`,
-                    canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
-                    ogType: 'product',
-                    ogImage: resolveProductImageSrc(prod.images?.[0]),
-                    jsonLd: [buildProductJsonLd(prod, CANONICAL_ORIGIN)],
-                  };
-                } else {
-                  status = 404;
-                  payload = {
-                    title: 'Không tìm thấy sản phẩm | Thực Dưỡng Phúc Thọ',
-                    description: 'Sản phẩm bạn tìm kiếm hiện không tồn tại hoặc đã ngừng kinh doanh.',
-                    canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
-                    noindex: true,
-                  };
-                }
-              } else if (seoType === 'collection') {
-                const lower = slug.toLowerCase();
-                if (lower === 'all' || lower === 'combo-lieu-trinh' || lower === 'chon-theo-nhu-cau') {
-                  const virtualTitle =
-                    lower === 'combo-lieu-trinh'
-                      ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
-                      : lower === 'chon-theo-nhu-cau'
-                        ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
-                        : 'Tất Cả Sản Phẩm Thực Dưỡng';
-                  payload = {
-                    title: `${virtualTitle} | Thực Dưỡng Phúc Thọ`,
-                    description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
-                    canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
-                    ogType: 'website',
-                    ogImage: '/blog-assets/bai-01-cover.jpg',
-                  };
-                } else {
-                  const cols = await loadCollections(env);
-                  const col = cols.find((c) => c.handle.toLowerCase() === lower && c.is_active !== 0) || null;
-                  if (col) {
-                    const desc = stripHtml(col.description || '').slice(0, 160);
+              if (!payload) {
+                if (seoType === 'product') {
+                  const activeProds = await loadHydratedProducts(env, true);
+                  const prod = activeProds.find((p) => p.handle.toLowerCase() === slug.toLowerCase()) || null;
+                  if (prod) {
+                    const cleanName = formatProductTitle(prod.title);
+                    const bodySnippet = stripHtml(prod.body_html || '').slice(0, 155);
                     payload = {
-                      title: `${col.title} | Thực Dưỡng Phúc Thọ`,
+                      title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
                       description:
-                        desc ||
-                        `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
-                      canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
-                      ogType: 'website',
-                      ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
+                        bodySnippet ||
+                        `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫.`,
+                      canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
+                      ogType: 'product',
+                      ogImage: resolveProductImageSrc(prod.images?.[0]),
+                      jsonLd: [buildProductJsonLd(prod, CANONICAL_ORIGIN)],
                     };
                   } else {
                     status = 404;
                     payload = {
-                      title: 'Không tìm thấy danh mục | Thực Dưỡng Phúc Thọ',
-                      description: 'Danh mục sản phẩm bạn tìm kiếm không tồn tại.',
-                      canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(slug)}`,
+                      title: 'Không tìm thấy sản phẩm | Thực Dưỡng Phúc Thọ',
+                      description: 'Sản phẩm bạn tìm kiếm hiện không tồn tại hoặc đã ngừng kinh doanh.',
+                      canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
+                      noindex: true,
+                    };
+                  }
+                } else if (seoType === 'collection') {
+                  const lower = slug.toLowerCase();
+                  if (lower === 'all' || lower === 'combo-lieu-trinh' || lower === 'chon-theo-nhu-cau') {
+                    const virtualTitle =
+                      lower === 'combo-lieu-trinh'
+                        ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
+                        : lower === 'chon-theo-nhu-cau'
+                          ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
+                          : 'Tất Cả Sản Phẩm Thực Dưỡng';
+                    payload = {
+                      title: `${virtualTitle} | Thực Dưỡng Phúc Thọ`,
+                      description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
+                      canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
+                      ogType: 'website',
+                      ogImage: '/blog-assets/bai-01-cover.jpg',
+                    };
+                  } else {
+                    const cols = await loadCollections(env);
+                    const col = cols.find((c) => c.handle.toLowerCase() === lower && c.is_active !== 0) || null;
+                    if (col) {
+                      const desc = stripHtml(col.description || '').slice(0, 160);
+                      payload = {
+                        title: `${col.title} | Thực Dưỡng Phúc Thọ`,
+                        description:
+                          desc ||
+                          `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
+                        canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
+                        ogType: 'website',
+                        ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
+                      };
+                    } else {
+                      status = 404;
+                      payload = {
+                        title: 'Không tìm thấy danh mục | Thực Dưỡng Phúc Thọ',
+                        description: 'Danh mục sản phẩm bạn tìm kiếm không tồn tại.',
+                        canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(slug)}`,
+                        noindex: true,
+                      };
+                    }
+                  }
+                } else if (seoType === 'article') {
+                  const art = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
+                  if (art) {
+                    payload = {
+                      title: art.meta_title || `${art.title} | Thực Dưỡng Phúc Thọ`,
+                      description: art.meta_description,
+                      canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
+                      ogType: 'article',
+                      ogImage: art.cover_image_url,
+                      jsonLd: buildArticleJsonLd(art, CANONICAL_ORIGIN),
+                    };
+                  } else {
+                    status = 404;
+                    payload = {
+                      title: 'Không tìm thấy bài viết | Thực Dưỡng Phúc Thọ',
+                      description: 'Bài viết Cẩm Nang Sức Khỏe bạn tìm kiếm không tồn tại.',
+                      canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(slug)}`,
                       noindex: true,
                     };
                   }
                 }
-              } else if (seoType === 'article') {
-                const art = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
-                if (art) {
-                  payload = {
-                    title: art.meta_title || `${art.title} | Thực Dưỡng Phúc Thọ`,
-                    description: art.meta_description,
-                    canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
-                    ogType: 'article',
-                    ogImage: art.cover_image_url,
-                    jsonLd: buildArticleJsonLd(art, CANONICAL_ORIGIN),
-                  };
-                } else {
-                  status = 404;
-                  payload = {
-                    title: 'Không tìm thấy bài viết | Thực Dưỡng Phúc Thọ',
-                    description: 'Bài viết Cẩm Nang Sức Khỏe bạn tìm kiếm không tồn tại.',
-                    canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(slug)}`,
-                    noindex: true,
-                  };
-                }
               }
 
               if (payload) {
-                const injected = injectSeoIntoHtml(baseHtml, payload);
-                if (status === 200) {
+                if (!fromKvCache && status === 200) {
                   try {
-                    await env.KV.put(seoCacheKey, injected, { expirationTtl: 600 });
+                    await env.KV.put(seoCacheKey, JSON.stringify({ status, payload }), {
+                      expirationTtl: 600,
+                    });
                   } catch {
                     // Ignore KV write failure
                   }
                 }
+                const injected = injectSeoIntoHtml(baseHtml, payload);
                 return new Response(injected, {
                   status,
                   headers: {
                     'Content-Type': 'text/html; charset=utf-8',
-                    'Cache-Control': status === 200 ? 'public, max-age=300' : 'no-store',
+                    'Cache-Control': 'no-cache',
                   },
                 });
               }

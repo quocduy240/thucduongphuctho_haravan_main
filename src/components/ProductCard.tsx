@@ -9,7 +9,7 @@ import {
   extractWeightGrams,
   isWeightPricedProduct,
 } from '../utils/commerceRules';
-import { resolveProductImageSrc } from '../data/catalogMedia';
+import { resolveProductImageSrc, buildProductSrcSet } from '../data/catalogMedia';
 import { enrichProductV2, V2_DIET_TAG_LABEL_BY_SLUG } from '../data/v2Catalog';
 import {
   PhucThoWatermarkSeal,
@@ -28,7 +28,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickAdd,
 }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgError, setImgError] = useState(false);
+  const [imgFallbackStage, setImgFallbackStage] = useState<'responsive' | 'original' | 'fallback'>(
+    'responsive'
+  );
   const [justAdded, setJustAdded] = useState(false);
 
   const primaryVariant = product.variants[0];
@@ -38,8 +40,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const discountPercent = isContactPrice ? 0 : calculateDiscountPercent(price, compareAt);
   const primaryImage = product.images[0];
   const resolvedSrc = resolveProductImageSrc(primaryImage);
+  const responsiveImg = buildProductSrcSet(resolvedSrc);
   const imageSrc =
-    imgError && primaryImage?.fallback_src ? primaryImage.fallback_src : resolvedSrc;
+    imgFallbackStage === 'fallback' && primaryImage?.fallback_src
+      ? primaryImage.fallback_src
+      : imgFallbackStage === 'original'
+        ? resolvedSrc
+        : responsiveImg.src;
+  const imageSrcSet = imgFallbackStage === 'responsive' ? responsiveImg.srcSet : undefined;
 
   const cleanTitle = formatProductTitle(product.title);
   const subtitleParts = [primaryVariant?.title, product.vendor]
@@ -80,34 +88,42 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <img
           src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 260px"
+          width={400}
+          height={400}
           alt={cleanTitle}
           loading="lazy"
           decoding="async"
           onLoad={() => setImgLoaded(true)}
           onError={() => {
-            setImgLoaded(true);
-            if (!imgError && primaryImage?.fallback_src) {
-              setImgError(true);
+            if (imgFallbackStage === 'responsive' && responsiveImg.srcSet) {
+              setImgFallbackStage('original');
+              return;
             }
+            if (imgFallbackStage !== 'fallback' && primaryImage?.fallback_src) {
+              setImgFallbackStage('fallback');
+              return;
+            }
+            setImgLoaded(true);
           }}
           className={`w-full h-full object-contain p-3 sm:p-4 transition-transform duration-300 group-hover:scale-[1.04] ${
             imgLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
 
-        {/* Maximum 1 subtle tag — no badge spam */}
+        {/* Maximum 1 subtle tag — never overlap left & right badges */}
         {discountPercent > 0 ? (
-          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-accent)] text-white text-[10.5px] sm:text-[11px] font-semibold tracking-wide tabular-nums">
+          <span className="pt-img-badge absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-accent)] text-white text-[12px] sm:text-[11px] font-semibold tracking-wide tabular-nums">
             -{discountPercent}%
           </span>
         ) : product.has_gift_promo === 1 ? (
-          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-primary)] text-white text-[10.5px] sm:text-[11px] font-semibold">
+          <span className="pt-img-badge absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 bg-[var(--color-primary)] text-white text-[12px] sm:text-[11px] font-semibold">
             Có quà tặng
           </span>
-        ) : null}
-
-        {/* Top-right subtle brand/quality micro-badge */}
-        <ProductAuthenticBadge label={authenticBadgeLabel} />
+        ) : (
+          <ProductAuthenticBadge label={authenticBadgeLabel} />
+        )}
 
         {/* Bottom-right gentle circular watermark seal (opacity 0.20, non-interactive) */}
         <PhucThoWatermarkSeal
@@ -121,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Card Body */}
       <div className="p-3 sm:p-4 flex flex-col flex-1 bg-white">
-        <p className="text-[11px] font-medium text-[var(--text-muted)] truncate mb-1">
+        <p className="text-[13px] sm:text-[12px] font-medium text-[var(--text-muted)] truncate mb-1">
           {subtitleText}
         </p>
 
@@ -159,7 +175,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 )}
               </div>
               {unitPricePerKg !== null && (
-                <p className="text-[12px] text-[var(--text-muted)] font-medium leading-tight">
+                <p className="text-[13px] text-[var(--text-muted)] font-medium leading-tight">
                   ≈ {formatVND(unitPricePerKg)}/kg
                 </p>
               )}
@@ -171,7 +187,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {dietTagLabels.map((label) => (
                 <span
                   key={label}
-                  className="px-1.5 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-medium text-[#2D4A3E] leading-tight"
+                  className="px-1.5 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[13px] sm:text-[11.5px] font-medium text-[#2D4A3E] leading-tight"
                 >
                   {label}
                 </span>

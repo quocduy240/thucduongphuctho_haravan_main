@@ -54,26 +54,33 @@ export function pricePerKg(price: number, grams: number): number | null {
   return Math.round((price * 1000) / grams);
 }
 
+function parseFirstWeightGrams(rawText?: string | null): number {
+  if (!rawText) return 0;
+  const match = rawText.match(/(\d+(?:[.,]\d+)?)\s*(kg|gr|gam|g)(?!\p{L})/iu);
+  if (!match) return 0;
+  const val = Number(match[1].replace(',', '.'));
+  if (!Number.isFinite(val) || val <= 0) return 0;
+  const unit = match[2].toLowerCase();
+  return unit === 'kg' ? Math.round(val * 1000) : Math.round(val);
+}
+
 /**
- * Extracts gram weight from a product variant (or fallback text like "Túi 2kg", "500g", "450gr").
+ * Extracts net gram weight for price-per-kg display (not shipping weight).
+ * Priority: (1) variant title / option1_value, (2) product title, (3) variant.weight_grams fallback.
  */
 export function extractWeightGrams(
   variant?: { weight_grams?: number; title?: string; option1_value?: string } | null,
   fallbackTitle?: string
 ): number {
+  const fromVariantText =
+    parseFirstWeightGrams(variant?.title) || parseFirstWeightGrams(variant?.option1_value);
+  if (fromVariantText > 0) return fromVariantText;
+
+  const fromProductTitle = parseFirstWeightGrams(fallbackTitle);
+  if (fromProductTitle > 0) return fromProductTitle;
+
   if (variant && typeof variant.weight_grams === 'number' && variant.weight_grams > 0) {
     return variant.weight_grams;
-  }
-  const text = `${variant?.title || ''} ${variant?.option1_value || ''} ${fallbackTitle || ''}`.toLowerCase();
-  const kgMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/);
-  if (kgMatch) {
-    const val = Number(kgMatch[1].replace(',', '.'));
-    if (Number.isFinite(val) && val > 0) return Math.round(val * 1000);
-  }
-  const gMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:gr|gam|g)\b/);
-  if (gMatch) {
-    const val = Number(gMatch[1].replace(',', '.'));
-    if (Number.isFinite(val) && val > 0) return Math.round(val);
   }
   return 0;
 }

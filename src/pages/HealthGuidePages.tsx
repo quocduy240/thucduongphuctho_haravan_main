@@ -13,7 +13,6 @@ import {
   MessageCircle,
   ShieldCheck,
   List,
-  ShoppingBag,
   X,
 } from 'lucide-react';
 import type { Product, StoreSettings } from '../types/commerce';
@@ -42,7 +41,7 @@ import {
   buildContextualZaloUrl,
 } from '../components/HealthConversionWidgets';
 import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
-import { formatVND } from '../utils/commerceRules';
+import { ArticleStickyBundleBar } from '../components/ArticleStickyBundleBar';
 import { updatePageSeo } from '../utils/seo';
 import { track } from '../utils/analytics';
 
@@ -599,44 +598,44 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
   const [bottomCtaVisible, setBottomCtaVisible] = useState(false);
   const [stickyDismissed, setStickyDismissed] = useState<boolean>(() => {
     try {
-      return window.sessionStorage.getItem(`pt_sticky_bundle_dismissed_${slug}`) === '1';
+      return window.sessionStorage.getItem(`pt_bundlebar_closed_${slug}`) === '1';
     } catch {
       return false;
     }
   });
   const articleContentRef = useRef<HTMLElement | null>(null);
+  const thirtyPctSentinelRef = useRef<HTMLDivElement | null>(null);
   const bottomCtaRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    setShowStickyBar(false);
     try {
       setStickyDismissed(
-        window.sessionStorage.getItem(`pt_sticky_bundle_dismissed_${slug}`) === '1'
+        window.sessionStorage.getItem(`pt_bundlebar_closed_${slug}`) === '1'
       );
     } catch {
       setStickyDismissed(false);
     }
   }, [slug]);
 
-  // Show Sticky Conversion Bar once reader scrolls past 30% of article height
+  // Show Sticky Bundle Bar once reader reaches 30% of article via IntersectionObserver (no scroll listener)
   useEffect(() => {
-    const onScroll = () => {
-      const container = articleContentRef.current;
-      if (container) {
-        const rect = container.getBoundingClientRect();
-        const scrolledPast = Math.max(0, -rect.top);
-        const totalHeight = Math.max(1, container.offsetHeight);
-        setShowStickyBar(scrolledPast / totalHeight >= 0.3);
-        return;
-      }
-      const docEl = document.documentElement;
-      const scrollable = Math.max(1, docEl.scrollHeight - window.innerHeight);
-      const ratio = window.scrollY / scrollable;
-      setShowStickyBar(ratio >= 0.3);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [slug]);
+    const sentinel = thirtyPctSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const reached = entry.isIntersecting || entry.boundingClientRect.top <= 0;
+        setShowStickyBar(reached);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [slug, article?.id]);
 
   // Hide Sticky Bundle Bar automatically when bottom ConsultationCTA / bundle section enters viewport
   useEffect(() => {
@@ -763,8 +762,15 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
     );
   }
 
+  const isStickyBarVisible =
+    showStickyBar && !bottomCtaVisible && !stickyDismissed && stickyComboProducts.length > 0;
+
   return (
-    <div className="w-full bg-white pb-24 md:pb-16 pt-themed">
+    <div
+      className={`w-full bg-white ${
+        isStickyBarVisible ? 'pb-[72px]' : 'pb-16'
+      } md:pb-16 pt-themed`}
+    >
       {/* 1. Header & Breadcrumb */}
       <div className="w-full bg-[#F9F6F0] py-3 border-b border-[#E5DEC9]">
         <div className="max-w-[1160px] mx-auto px-4 md:px-6 text-xs flex items-center gap-2 flex-wrap">
@@ -810,6 +816,12 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         ref={articleContentRef}
         className="relative max-w-[780px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 overflow-x-clip"
       >
+        {/* 30% article height sentinel observed by IntersectionObserver */}
+        <div
+          ref={thirtyPctSentinelRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[30%] left-0 h-px w-px"
+        />
         {/* Top-right subtle editorial rice-stalk yin-yang seal (opacity 0.06, non-interactive) */}
         <PhucThoWatermarkSeal
           variant="editorial"
@@ -1110,17 +1122,24 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         </section>
       )}
 
-      {/* Floating Article Bundle Bar — appears past 30% scroll, hides when bottom CTA visible or dismissed per article */}
-      {showStickyBar && !bottomCtaVisible && !stickyDismissed && stickyComboProducts.length > 0 && (() => {
-        const handleDismissSticky = () => {
+      {/* Floating Article Bundle Bar — appears past 30% sentinel, hides when bottom CTA visible or dismissed per article */}
+      <ArticleStickyBundleBar
+        slug={article.slug}
+        comboTitle={article.combo_cta.title}
+        products={stickyComboProducts}
+        totalPrice={stickyComboDiscounted}
+        originalPrice={stickyComboOriginal}
+        zaloUrl={contextualZaloUrl}
+        visible={isStickyBarVisible}
+        onDismiss={() => {
           setStickyDismissed(true);
           try {
-            window.sessionStorage.setItem(`pt_sticky_bundle_dismissed_${article.slug}`, '1');
+            window.sessionStorage.setItem(`pt_bundlebar_closed_${article.slug}`, '1');
           } catch {
             // Ignore sessionStorage errors
           }
-        };
-        const handleStickyAddBundle = () => {
+        }}
+        onAddBundle={() => {
           onBatchAddToCart(
             stickyComboProducts.map((p) => ({ product: p, quantity: 1 })),
             stickyComboProducts.length >= 2
@@ -1137,85 +1156,8 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
               quantity: 1,
             })),
           });
-        };
-
-        return (
-          <>
-            {/* Desktop Floating Card (320px bottom-right) */}
-            <aside
-              aria-label="Bộ nguyên liệu cho bài viết"
-              className="hidden md:block fixed bottom-5 right-5 z-40 w-[320px] bg-[#FAF7F2] border-2 border-[#C89B3C] shadow-xl p-4 space-y-2.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-bold text-[#1E4D3B] leading-snug">
-                  Bộ nguyên liệu cho bài này ·{' '}
-                  <span className="text-[#C85A32] tabular-nums">
-                    {formatVND(stickyComboDiscounted)}
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  onClick={handleDismissSticky}
-                  aria-label="Đóng thanh mua nguyên liệu"
-                  className="p-1 text-[#6B7280] hover:text-[#1E4D3B] cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <p className="text-xs text-[#4B5563] line-clamp-1">
-                {article.combo_cta.title} ({stickyComboProducts.length} món)
-                {stickyComboProducts.length >= 2 && (
-                  <span className="ml-1.5 text-[#6B7280] line-through tabular-nums">
-                    {formatVND(stickyComboOriginal)}
-                  </span>
-                )}
-              </p>
-              <button
-                type="button"
-                onClick={handleStickyAddBundle}
-                className="tap-44 w-full px-3 bg-[#1E4D3B] hover:bg-[#16382B] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#F5D98E]" />
-                <span>Thêm vào giỏ</span>
-              </button>
-            </aside>
-
-            {/* Mobile Fixed Bottom Bar (64px) */}
-            <div
-              className="md:hidden fixed bottom-0 inset-x-0 z-40 h-[64px] bg-[#FAF7F2] border-t-2 border-[#C89B3C] px-3 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.12)]"
-              style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-bold text-[#1E4D3B] truncate">
-                  Bộ nguyên liệu cho bài này
-                </p>
-                <p className="text-[13px] font-bold text-[#C85A32] tabular-nums truncate">
-                  {formatVND(stickyComboDiscounted)}
-                  <span className="ml-1 text-xs font-normal text-[#4B5563]">
-                    ({stickyComboProducts.length} món)
-                  </span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleStickyAddBundle}
-                className="tap-44 px-3.5 bg-[#1E4D3B] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#F5D98E]" />
-                <span>Thêm vào giỏ</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDismissSticky}
-                aria-label="Đóng thanh mua nguyên liệu"
-                className="tap-44 inline-flex items-center justify-center text-[#5C646D] hover:text-[#1E4D3B] shrink-0 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </>
-        );
-      })()}
+        }}
+      />
 
       {/* Non-navigating 5-Không & Legal Transparency Modal */}
       <FiveNoLegalModal

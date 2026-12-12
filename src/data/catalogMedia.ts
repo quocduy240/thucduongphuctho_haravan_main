@@ -25,6 +25,27 @@ export function resolveProductImageSrc(img?: ProductImage | null): string {
 }
 
 /**
+ * Builds responsive src & srcSet for local/R2 product WebP photos under `/media/products/`.
+ * Returns the `-400.webp` thumbnail as default `src` and `400w / 800w / 1000w` candidates in `srcSet`.
+ */
+export function buildProductSrcSet(src: string): { src: string; srcSet?: string } {
+  const clean = (src || '').trim();
+  if (
+    clean.startsWith('/media/products/') &&
+    clean.toLowerCase().endsWith('.webp') &&
+    !/-400\.webp$/i.test(clean) &&
+    !/-800\.webp$/i.test(clean)
+  ) {
+    const base = clean.slice(0, -5);
+    return {
+      src: `${base}-400.webp`,
+      srcSet: `${base}-400.webp 400w, ${base}-800.webp 800w, ${clean} 1000w`,
+    };
+  }
+  return { src: clean };
+}
+
+/**
  * Deterministically maps a missing R2 media key to a bundled real macrobiotic photograph
  * in /src/assets/images/ or /blog-assets/ so the storefront displays thematic photography
  * whenever R2 is not attached (local preview) or before specific R2 keys are uploaded.

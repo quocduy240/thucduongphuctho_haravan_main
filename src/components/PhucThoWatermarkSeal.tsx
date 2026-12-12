@@ -297,9 +297,30 @@ export const ProductAuthenticBadge: React.FC<{
   className?: string;
 }> = ({ label = 'Chính hãng Phúc Thọ', className = '' }) => (
   <span
-    aria-hidden="true"
-    className={`absolute top-2 right-2 z-10 pointer-events-none select-none px-1.5 sm:px-2 py-0.5 bg-[#FAF7F2]/90 text-[#2D4A3E] border border-[#2D4A3E]/15 text-[9.5px] sm:text-[10px] font-semibold tracking-tight leading-tight backdrop-blur-[2px] ${className}`}
+    aria-label={label}
+    title={label}
+    className={`pt-img-badge absolute top-2 right-2 z-10 pointer-events-none select-none inline-flex items-center justify-center w-5 h-5 sm:w-auto sm:h-auto sm:px-2 sm:py-0.5 bg-[#FAF7F2]/92 text-[#2D4A3E] border border-[#2D4A3E]/15 text-[12px] sm:text-[10.5px] font-semibold tracking-tight leading-tight backdrop-blur-[2px] ${className}`}
   >
-    {label}
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="w-3.5 h-3.5 sm:hidden shrink-0"
+    >
+      <path
+        d="M10 2.2L16.5 4.8V9.7C16.5 13.7 13.7 16.7 10 18C6.3 16.7 3.5 13.7 3.5 9.7V4.8L10 2.2Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.3 10.1L9.1 11.9L12.9 8.1"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+    <span className="hidden sm:inline">{label}</span>
   </span>
 );

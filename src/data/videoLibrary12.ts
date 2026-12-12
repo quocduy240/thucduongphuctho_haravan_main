@@ -514,7 +514,7 @@ export const VIDEO_LIBRARY_12: VideoLibraryRecord[] = [
       tayY:
         'Quá trình ngâm gạo lứt và đậu nguyên vỏ trong nước sạch 18–22 tiếng (thay nước mỗi 6–8 tiếng) đánh thức enzyme nội sinh chuẩn bị nảy mầm, làm tăng mạnh hàm lượng GABA (Gamma-Aminobutyric Acid — chất dẫn truyền thần kinh giúp thư giãn, ngủ ngon và hỗ trợ ổn định huyết áp), đồng thời phân giải phần lớn axit phytic giúp cơ thể hấp thu Sắt, Kẽm, Magie tối ưu.',
       thucNghiem:
-        'Hàng nghìn gia đình áp dụng công thức ngâm 21 tiếng + nấu chế độ "Chè đậu" (hoặc nấu chậm 90 phút) đều phản hồi hạt cơm bung nở đều, mềm như xôi nếp cẩm, ông bà lớn tuổi răng yếu và trẻ em đều ăn ngon miệng ngay từ bữa đầu tiên.',
+        'Nhiều gia đình áp dụng công thức ngâm 21 tiếng + nấu chế độ "Chè đậu" (hoặc nấu chậm 90 phút) cho biết hạt cơm bung nở đều, mềm như xôi nếp cẩm, ông bà lớn tuổi răng yếu và trẻ em đều ăn ngon miệng ngay từ bữa đầu tiên.',
       protocolSteps: [
         'Tỷ lệ chuẩn: 2 chén gạo lứt tím than + 2 muỗng đậu đỏ Azuki + 2 muỗng hạt kê nếp + 1 muỗng diêm mạch Quinoa.',
         'Vo sạch, ngâm 18–22 tiếng (thay nước sạch 2 lần để không chua), bỏ nước ngâm.',

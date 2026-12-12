@@ -1455,7 +1455,7 @@ export const INITIAL_PAGES: StaticPage[] = [
       <h3>1. Mục đích thu thập thông tin cá nhân</h3>
       <p>HỘ KINH DOANH CỬA HÀNG PHÚC THỌ chỉ thu thập Họ tên, Số điện thoại, Email và Địa chỉ giao hàng nhằm phục vụ việc xác nhận đơn hàng, giao nhận hàng hóa và tư vấn chăm sóc khách hàng.</p>
       <h3>2. Cam kết bảo mật</h3>
-      <p>Thông tin cá nhân của Quý khách được bảo mật tuyệt đối trên hệ thống quản lý đơn hàng của Phúc Thọ, không chia sẻ cho bên thứ ba ngoài đơn vị vận chuyển thực hiện giao đơn hàng của Quý khách.</p>
+      <p>Thông tin cá nhân của Quý khách được bảo mật tuyệt đối trên hệ thống quản lý đơn hàng của Phúc Thọ. Chúng tôi không bán thông tin cho bất kỳ ai; thông tin chỉ được chia sẻ với đơn vị vận chuyển để giao hàng và với các công cụ đo lường nêu tại mục 3 khi Quý khách đồng ý.</p>
       <h3>3. Cookie đo lường &amp; quyền từ chối</h3>
       <p>Ngoài cookie thiết yếu phục vụ giỏ hàng và phiên đăng nhập, website chỉ kích hoạt cookie đo lường ẩn danh (Google Analytics, Meta Pixel, TikTok Pixel, Microsoft Clarity — nếu được cửa hàng cấu hình) khi Quý khách bấm <strong>Đồng ý</strong> trên thông báo cookie. Quý khách có toàn quyền chọn <strong>Từ chối</strong> mà không ảnh hưởng đến việc xem sản phẩm hay đặt hàng.</p>
     `,

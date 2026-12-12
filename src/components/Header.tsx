@@ -198,8 +198,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   if (variant === 'checkout') {
     return (
-      <header className="w-full bg-white sticky top-0 z-40 border-b border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 h-[56px] flex items-center justify-between gap-3">
+      <header className="w-full bg-white sticky top-0 z-40 border-b border-[var(--border-subtle)] overflow-hidden">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 h-[56px] flex items-center justify-between gap-2">
           <a
             href="/cart"
             onClick={(e) => {
@@ -207,28 +207,34 @@ export const Header: React.FC<HeaderProps> = ({
               handleNavClick('/cart');
             }}
             aria-label="Quay lại giỏ hàng Phúc Thọ"
-            className="flex items-center gap-2 shrink-0 group min-h-[44px]"
+            className="flex items-center gap-1.5 sm:gap-2 shrink-0 group min-h-[44px]"
           >
             <span className="w-7 h-7 sm:w-8 sm:h-8 bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
               <Leaf className="w-4 h-4" />
             </span>
-            <span className="font-serif-display text-[17px] sm:text-[20px] font-bold tracking-wide text-[var(--color-primary)]">
+            <span className="font-serif-display text-[16px] sm:text-[20px] font-bold tracking-wide text-[var(--color-primary)] whitespace-nowrap">
               PHÚC THỌ
             </span>
           </a>
 
-          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--color-primary)]">
-            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap">Thanh toán an toàn</span>
+          <div
+            aria-label="Thanh toán an toàn"
+            title="Thanh toán an toàn"
+            className="min-w-0 overflow-hidden inline-flex items-center justify-center gap-1.5 text-[13px] sm:text-sm font-semibold text-[var(--color-primary)]"
+          >
+            <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden min-[400px]:inline truncate">Thanh toán an toàn</span>
           </div>
 
           <a
             href={`tel:${settings.primary_phone}`}
             onClick={() => track('generate_lead', { lead_source: 'checkout_header_hotline' })}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] min-h-[44px] whitespace-nowrap shrink-0"
+            aria-label="Gọi hotline hỗ trợ thanh toán"
+            className="inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] min-h-[44px] px-1 whitespace-nowrap shrink-0"
           >
-            <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-            <span>Cần hỗ trợ?</span>
+            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="min-[400px]:hidden">Gọi</span>
+            <span className="hidden min-[400px]:inline">Cần hỗ trợ?</span>
           </a>
         </div>
       </header>

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx server.ts",
     "gen:articles": "tsx scripts/build-article-meta.ts",
+    "thumbs": "tsx scripts/build-thumbs.ts",
+    "restore:copy": "tsx scripts/restore-product-copy.ts",
     "prebuild": "npm run gen:articles",
     "build": "vite build",
     "start": "node --import tsx server.ts",
@@ -44,6 +46,7 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

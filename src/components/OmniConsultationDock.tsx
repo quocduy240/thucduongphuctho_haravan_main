@@ -198,8 +198,12 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
         />
       )}
 
-      {/* Floating Consultation Dock (bottom-right, shifted cleanly above MobileBottomBar) */}
-      <div className="fixed right-4 bottom-20 sm:right-6 sm:bottom-6 z-40 flex flex-col items-end gap-2">
+      {/* Floating Consultation Dock (desktop >=768px for customers; admin trigger stays visible on all viewports) */}
+      <div
+        className={`fixed right-4 bottom-20 md:right-6 md:bottom-6 z-40 flex-col items-end gap-2 ${
+          isAdmin ? 'flex' : 'hidden md:flex'
+        }`}
+      >
         {/* Admin Omnichannel Floating Trigger — STRICTLY VISIBLE ONLY WHEN ADMIN IS LOGGED IN */}
         {isAdmin && (
           <button
@@ -218,107 +222,110 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
           </button>
         )}
 
-        {/* Expanded Public Consultation Menu */}
-        {expanded && (
-          <div className="bg-white border border-[var(--border-subtle)] shadow-2xl p-2.5 w-[240px] space-y-1">
-            {publicCfg.zalo_personal_enabled && (
+        {/* Customer Consultation Dock — Hidden on mobile (<768px) where MobileBottomBar / sticky bars provide Zalo */}
+        <div className="hidden md:flex flex-col items-end gap-2">
+          {/* Expanded Public Consultation Menu */}
+          {expanded && (
+            <div className="bg-white border border-[var(--border-subtle)] shadow-2xl p-2.5 w-[240px] space-y-1">
+              {publicCfg.zalo_personal_enabled && (
+                <a
+                  href={primaryZaloUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleZaloActionClick}
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
+                >
+                  <span className="w-5 h-5 bg-[#0068FF] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    Z
+                  </span>
+                  <span className="flex-1 truncate">{publicCfg.zalo_personal_label}</span>
+                  <QrCode className="w-3.5 h-3.5 text-[var(--text-muted)] hidden md:block shrink-0" />
+                </a>
+              )}
+
+              {publicCfg.messenger_enabled && publicCfg.messenger_url && (
+                <a
+                  href={publicCfg.messenger_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
+                >
+                  <span className="w-5 h-5 bg-[#1877F2] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    M
+                  </span>
+                  <span>Chat Facebook Messenger</span>
+                </a>
+              )}
+
+              <a
+                href={`tel:${publicCfg.hotline_phone || settings.primary_phone}`}
+                onClick={() => track('generate_lead', { lead_source: 'floating_hotline' })}
+                className="flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
+                <span className="tabular-nums">
+                  Gọi ngay {formatPhoneDisplay(publicCfg.hotline_phone || settings.primary_phone)}
+                </span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setExpanded(false);
+                  setContactOpen(true);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left"
+              >
+                <MessageCircle className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                <span>Để lại lời nhắn tư vấn</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setExpanded(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left border-t border-[var(--border-subtle)]/70 pt-2"
+              >
+                <ArrowUp className="w-4 h-4 shrink-0" />
+                <span>Lên đầu trang</span>
+              </button>
+            </div>
+          )}
+
+          {/* Primary Compact Consultation Dock Triggers */}
+          <div className="flex items-center gap-2">
+            {publicCfg.zalo_personal_enabled && !expanded && (
               <a
                 href={primaryZaloUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleZaloActionClick}
-                className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
+                aria-label="Chat Zalo tư vấn ngay"
+                className="min-h-[44px] px-3.5 bg-[#0068FF] hover:bg-[#0055D4] text-white shadow-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
-                <span className="w-5 h-5 bg-[#0068FF] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
-                  Z
-                </span>
-                <span className="flex-1 truncate">{publicCfg.zalo_personal_label}</span>
-                <QrCode className="w-3.5 h-3.5 text-[var(--text-muted)] hidden md:block shrink-0" />
+                <span className="text-xs font-extrabold">Chat Zalo</span>
               </a>
             )}
 
-            {publicCfg.messenger_enabled && publicCfg.messenger_url && (
-              <a
-                href={publicCfg.messenger_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
-              >
-                <span className="w-5 h-5 bg-[#1877F2] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
-                  M
-                </span>
-                <span>Chat Facebook Messenger</span>
-              </a>
-            )}
-
-            <a
-              href={`tel:${publicCfg.hotline_phone || settings.primary_phone}`}
-              onClick={() => track('generate_lead', { lead_source: 'floating_hotline' })}
-              className="flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
-            >
-              <Phone className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-              <span className="tabular-nums">
-                Gọi ngay {formatPhoneDisplay(publicCfg.hotline_phone || settings.primary_phone)}
-              </span>
-            </a>
-
             <button
               type="button"
-              onClick={() => {
-                setExpanded(false);
-                setContactOpen(true);
-              }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
+              className="min-h-[44px] px-3.5 sm:px-4 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <MessageCircle className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-              <span>Để lại lời nhắn tư vấn</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setExpanded(false);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors cursor-pointer text-left border-t border-[var(--border-subtle)]/70 pt-2"
-            >
-              <ArrowUp className="w-4 h-4 shrink-0" />
-              <span>Lên đầu trang</span>
+              {expanded ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <>
+                  <Headphones className="w-4 h-4 shrink-0" />
+                  <span className="text-xs font-semibold">Tư vấn</span>
+                </>
+              )}
             </button>
           </div>
-        )}
-
-        {/* Primary Compact Consultation Dock Triggers */}
-        <div className="flex items-center gap-2">
-          {publicCfg.zalo_personal_enabled && !expanded && (
-            <a
-              href={primaryZaloUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleZaloActionClick}
-              aria-label="Chat Zalo tư vấn ngay"
-              className="min-h-[44px] px-3.5 bg-[#0068FF] hover:bg-[#0055D4] text-white shadow-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <span className="text-xs font-extrabold">Chat Zalo</span>
-            </a>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
-            aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
-            className="min-h-[44px] px-3.5 sm:px-4 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {expanded ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <>
-                <Headphones className="w-4 h-4 shrink-0" />
-                <span className="text-xs font-semibold">Tư vấn</span>
-              </>
-            )}
-          </button>
         </div>
       </div>
 
