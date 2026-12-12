@@ -1015,7 +1015,7 @@ async function startServer() {
   app.get('/api/articles', (req: Request, res: Response) => {
     const rawCluster = typeof req.query.cluster === 'string' ? Number(req.query.cluster) : NaN;
     const clusterId =
-      Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 6 ? rawCluster : null;
+      Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 8 ? rawCluster : null;
     const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
 
     const filtered = filterHealthArticles(healthArticles, { clusterId, q });
@@ -3045,9 +3045,9 @@ async function startServer() {
         meta_title: String(raw.meta_title || raw.title).trim().slice(0, 240),
         meta_description: String(raw.meta_description || base.meta_description).trim().slice(0, 320),
         primary_keyword: String(raw.primary_keyword || base.primary_keyword).trim().slice(0, 120),
-        cluster_id: ([1, 2, 3, 4, 5, 6].includes(Number(raw.cluster_id))
+        cluster_id: ([1, 2, 3, 4, 5, 6, 7, 8].includes(Number(raw.cluster_id))
           ? Number(raw.cluster_id)
-          : 1) as 1 | 2 | 3 | 4 | 5 | 6,
+          : 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
         cluster_name: String(raw.cluster_name || base.cluster_name).trim(),
         cover_image_r2_key: String(raw.cover_image_r2_key || base.cover_image_r2_key).trim(),
         cover_image_alt: String(raw.cover_image_alt || raw.title).trim(),

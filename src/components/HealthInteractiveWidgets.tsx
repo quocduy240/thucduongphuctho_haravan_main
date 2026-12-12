@@ -723,6 +723,733 @@ const AntiAgesChecklistWidget: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
+// 11. Bài 31: Công cụ ước tính nhu cầu đạm hàng ngày cho người cao tuổi & vận động
+const ProteinCalculatorSeniorsWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [weight, setWeight] = useState<number>(60);
+  const [goal, setGoal] = useState<'senior' | 'active' | 'ckd'>('senior');
+
+  const config = {
+    senior: {
+      label: '> 65 tuổi khỏe mạnh (ESPEN)',
+      minFactor: 1.0,
+      maxFactor: 1.2,
+      note: 'Chia đều ~25–30g đạm mỗi bữa chính để đạt ngưỡng ~2,5–3g leucine kích hoạt tổng hợp cơ bắp (mTOR).',
+      warning: false,
+    },
+    active: {
+      label: 'Tập luyện / Phục hồi khối cơ',
+      minFactor: 1.2,
+      maxFactor: 1.5,
+      note: 'Phối hợp ngũ cốc nguyên cám (giàu Methionine) + đậu hạt (giàu Lysine) cùng tập kháng lực nhẹ 2–3 buổi/tuần.',
+      warning: false,
+    },
+    ckd: {
+      label: 'Suy thận CKD 3–5 (chưa lọc máu)',
+      minFactor: 0.6,
+      maxFactor: 0.8,
+      note: 'NGUYÊN TẮC AN TOÀN: Không tự tăng đạm theo ngưỡng người khỏe. Phải tính chính xác tổng đạm, Kali và Phốt pho theo phác đồ bác sĩ Thận học.',
+      warning: true,
+    },
+  }[goal];
+
+  const minG = Math.round(weight * config.minFactor);
+  const maxG = Math.round(weight * config.maxFactor);
+  const perMealMin = Math.round(minG / 3);
+  const perMealMax = Math.round(maxG / 3);
+
+  return (
+    <Shell
+      badge="Công Cụ ESPEN · Khối Cơ & Đạm Thực Vật"
+      title={title}
+      subtitle={`${minG}–${maxG}g đạm / ngày`}
+    >
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="senior-weight-range" className="text-xs sm:text-sm font-bold text-[#1F2937]">
+            Cân nặng hiện tại: <span className="text-[#2D5A27] text-base tabular-nums">{weight} kg</span>
+          </label>
+          <span className="text-[11px] text-[#5C646D]">Kéo thanh chọn 40–90 kg</span>
+        </div>
+        <input
+          id="senior-weight-range"
+          type="range"
+          min={40}
+          max={90}
+          step={1}
+          value={weight}
+          onChange={(e) => setWeight(Number(e.target.value))}
+          className="w-full accent-[#2D5A27] cursor-pointer"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {(['senior', 'active', 'ckd'] as const).map((key) => {
+            const labels = {
+              senior: '> 65 tuổi (1,0–1,2 g/kg)',
+              active: 'Vận động / Phục hồi (1,2–1,5 g/kg)',
+              ckd: 'Bệnh thận CKD 3–5 (≤ 0,8 g/kg)',
+            };
+            const isSelected = goal === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setGoal(key)}
+                className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                  isSelected
+                    ? key === 'ckd'
+                      ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
+                      : 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                    : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+                }`}
+              >
+                {labels[key]}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-[#EEF5EC] border border-[#2D5A27]/35 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#2D5A27]">Tổng Đạm Tham Khảo / Ngày</p>
+            <p className="text-xl font-bold text-[#111827] mt-0.5 tabular-nums">{minG} – {maxG} g</p>
+            <p className="text-xs text-[#4B5563] mt-1">{config.label}</p>
+          </div>
+          <div className="bg-[#F9F6F0] border border-[#C89B3C]/60 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A7221]">Phân Bổ Mỗi Bữa Chính (3 Bữa)</p>
+            <p className="text-xl font-bold text-[#111827] mt-0.5 tabular-nums">~{perMealMin} – {perMealMax} g / bữa</p>
+            <p className="text-xs text-[#4B5563] mt-1">Ghép Đậu Hà Lan / Đậu Nành + Gạo Lứt ST25</p>
+          </div>
+        </div>
+
+        <div
+          className={`p-3.5 border text-xs sm:text-[13px] leading-relaxed flex items-start gap-2 ${
+            config.warning
+              ? 'bg-[#FEF2F2] border-[#DC2626]/50 text-[#7F1D1D]'
+              : 'bg-white border-[#E5DEC9] text-[#374151]'
+          }`}
+        >
+          {config.warning ? (
+            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-[#2D5A27] shrink-0 mt-0.5" />
+          )}
+          <span>{config.note}</span>
+        </div>
+      </div>
+    </Shell>
+  );
+};
+
+// 12. Bài 32: Lịch giữ năng lượng văn phòng 3 khung giờ (Chống Food Coma)
+const OfficeEnergyScheduleWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [slot, setSlot] = useState<'lunch' | 'afternoon' | 'overtime'>('lunch');
+  const slots = {
+    lunch: {
+      label: '12h00 · Bữa Trưa Văn Phòng',
+      trap: 'Cơm trắng đầy hộp + đồ chiên ngập dầu + trà sữa ngọt → Đường huyết vọt cao rồi tụt sâu, buồn ngủ rũ lúc 13h30–14h30.',
+      solution: '1 ly Cháo Gạo Lứt Rong Biển hoặc Phở Lứt Đỏ trụng nóng + rau luộc ăn trước + đậu hũ/trứng để phẳng đỉnh glucose.',
+      tip: 'Đi bộ nhẹ 8–10 phút quanh hành lang văn phòng sau bữa trưa giúp cơ bắp hấp thu glucose tự nhiên.',
+    },
+    afternoon: {
+      label: '15h30 · Bữa Xế Tỉnh Táo',
+      trap: 'Cà phê sữa đặc hoặc bánh ngọt công nghiệp → Kích thích cortisol ngắn hạn, gây bồn chồn và khó ngủ vào buổi tối.',
+      solution: '1 gói Bột Ngũ Cốc TAMI Không Đường hoặc Bột Ngũ Cốc Tami Green pha nước ấm 70–80°C (mất 60 giây tại pantry).',
+      tip: 'Uống kèm 200ml nước lọc ấm để giảm mệt mỏi do ngồi máy lạnh khô kéo dài.',
+    },
+    overtime: {
+      label: '18h30+ · Tăng Ca / Họp Muộn',
+      trap: 'Bỏ bữa tới 21h rồi ăn mì gói chiên hoặc đồ ăn nhanh nhiều dầu mỡ → Trào ngược dạ dày, nặng bụng khó ngủ.',
+      solution: '1 gói Cháo Yến Mạch Tâm Minh hoặc 1 tách Canh Dưỡng Sinh Hòa Tan pha nước sôi 3 phút giúp ấm Tỳ Vị, nhẹ đầu óc.',
+      tip: 'Giữ ngăn kéo bàn làm việc sẵn 3–5 gói cháo/ngũ cốc sạch để không bao giờ bị đói đột ngột.',
+    },
+  };
+  const current = slots[slot];
+
+  return (
+    <Shell badge="Lịch Năng Lượng 3 Phút · Chống Food Coma" title={title}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {(Object.keys(slots) as Array<'lunch' | 'afternoon' | 'overtime'>).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setSlot(key)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              slot === key
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {slots[key].label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
+        <div className="bg-[#FEF2F2] border border-[#DC2626]/35 p-3.5 space-y-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#B91C1C]">Bẫy Gây Buồn Ngủ (Tránh)</p>
+          <p className="text-[#1F2937] leading-relaxed">{current.trap}</p>
+        </div>
+        <div className="bg-[#EEF5EC] border border-[#2D5A27]/35 p-3.5 space-y-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#2D5A27]">Giải Pháp Sạch 3 Phút (Chọn)</p>
+          <p className="text-[#1F2937] leading-relaxed">{current.solution}</p>
+        </div>
+      </div>
+
+      <p className="text-xs sm:text-[13px] text-[#374151] bg-[#F9F6F0] border border-[#E5DEC9] px-3.5 py-2.5 flex items-start gap-2">
+        <Clock className="w-4 h-4 text-[#2D5A27] shrink-0 mt-0.5" />
+        <span><strong>Mẹo tỉnh táo bền vững:</strong> {current.tip}</span>
+      </p>
+    </Shell>
+  );
+};
+
+// 13. Bài 33: Thực đơn xoay vòng 5 ngày bún phở mì sạch cho gia đình
+const FamilyNoodle5DaysWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [dayIdx, setDayIdx] = useState<number>(0);
+  const days = [
+    {
+      day: 'Thứ 2',
+      dish: 'Phở Lứt Đỏ Nước Dùng Nấm Đông Cô – Ngưu Báng',
+      cook: 'Trụng Phở Lứt Đỏ Mai Xuân 3–4 phút, xả nhanh nước nguội cho sợi tơi dai.',
+      benefit: 'Đổi vị đầu tuần thanh nhẹ, giữ nguyên cám lứt giàu xơ và vitamin nhóm B.',
+    },
+    {
+      day: 'Thứ 3',
+      dish: 'Bún Gạo Lứt Đỏ Xào Rau Củ & Đậu Hũ Non',
+      cook: 'Ngâm Bún Gạo Lứt Đỏ nước ấm 5 phút, xào nhanh lửa vừa với cải ngọt, cà rốt và Bột Nêm Ngưu Báng.',
+      benefit: 'Cả trẻ nhỏ lẫn người lớn tuổi đều dễ ăn, không hàn the hay chất tẩy trắng.',
+    },
+    {
+      day: 'Thứ 4',
+      dish: 'Mì Spaghetti Hữu Cơ Markal Sốt Cà Chua – Đậu Lăng Đỏ',
+      cook: 'Luộc mì chuẩn al dente (vừa chín tới còn độ dai nhẹ, thường 8–9 phút) thay vì luộc quá nhũn.',
+      benefit: 'Cấu trúc mạng gluten–tinh bột khi nấu al dente giúp giữ chỉ số GI thấp (~45–50) so với bánh mì trắng.',
+    },
+    {
+      day: 'Thứ 5',
+      dish: 'Bánh Kếp Bột Mì Nguyên Cám Le Centenarie Kẹp Rau & Hạt',
+      cook: 'Pha Bột Mì Nguyên Cám với nước/sữa hạt, áp chảo ít dầu dừa dưỡng sinh lửa nhỏ 2 phút mỗi mặt.',
+      benefit: 'Bữa sáng hoặc bữa xế lành mạnh thay thế bánh ngọt tinh luyện cho bé đi học.',
+    },
+    {
+      day: 'Thứ 6',
+      dish: 'Phở Lứt Đỏ Trộn Dầu Mè – Rau Luộc & Nước Tương Nhạt',
+      cook: 'Trụng sợi phở lứt, trộn nhẹ nước tương ít muối, rau củ hấp giòn và mè rang thơm.',
+      benefit: 'Chống ngán cuối tuần, nhẹ dạ dày và đủ chất xơ cho bữa tối gia đình.',
+    },
+  ];
+  const current = days[dayIdx];
+
+  return (
+    <Shell badge="Xoay Vòng 5 Ngày · Món Sợi Sạch Cho Cả Nhà" title={title}>
+      <div className="grid grid-cols-5 gap-1.5">
+        {days.map((d, i) => (
+          <button
+            key={d.day}
+            type="button"
+            onClick={() => setDayIdx(i)}
+            className={`px-2 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              dayIdx === i
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {d.day}
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p className="font-editorial text-base font-bold text-[#2D5A27]">{current.day}: {current.dish}</p>
+        <p><strong>Kỹ thuật nấu giữ sợi ngon & GI thấp:</strong> {current.cook}</p>
+        <p className="bg-[#F9F6F0] px-3 py-2 border-l-2 border-[#C89B3C] text-[#374151]">
+          <strong>Lợi ích dinh dưỡng:</strong> {current.benefit}
+        </p>
+      </div>
+    </Shell>
+  );
+};
+
+// 14. Bài 34: Chọn tỷ lệ phối trộn Gạo ST25 theo đối tượng gia đình
+const RiceRatioSelectorWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [group, setGroup] = useState<'kids' | 'family' | 'glucose'>('family');
+  const ratios = {
+    kids: {
+      label: 'Trẻ < 2 tuổi / Người sau ốm',
+      white: 80,
+      brown: 20,
+      black: 0,
+      water: 'Tỷ lệ nước 1 gạo : 1,3 – 1,5 nước (nấu mềm dẻo hoặc cháo)',
+      note: 'Ưu tiên Gạo Trắng ST25 6 Tháng dễ tiêu hóa, phối 20% Gạo Lứt ST25 ngâm trước 2 giờ để tập làm quen nhẹ nhàng.',
+    },
+    family: {
+      label: 'Gia đình 3 thế hệ / Người lớn tuổi',
+      white: 50,
+      brown: 40,
+      black: 10,
+      water: 'Tỷ lệ nước 1 gạo : 1,4 nước (ngâm gạo lứt riêng 2–3 giờ trước khi trộn nấu chung)',
+      note: 'Công thức vàng "50–40–10": Cơm vẫn dẻo thơm như cơm trắng nhưng tăng rõ chất xơ, vitamin nhóm B và Anthocyanin.',
+    },
+    glucose: {
+      label: 'Kiểm soát đường huyết / Giảm mỡ',
+      white: 20,
+      brown: 60,
+      black: 20,
+      water: 'Tỷ lệ nước 1 gạo : 1,5 nước (nấu chín dẻo vừa, không nấu nát quá nhừ)',
+      note: 'Tối ưu chỉ số GI/GL và chất chống oxy hóa; có thể tăng lên 100% Gạo Lứt ST25 + Đen khi hệ tiêu hóa đã quen.',
+    },
+  }[group];
+
+  return (
+    <Shell badge="Bộ Phối Tỷ Lệ · 1 Nồi Cơm Cho Cả Nhà" title={title}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {([
+          ['kids', 'Trẻ nhỏ / Sau ốm'],
+          ['family', 'Gia đình 3 thế hệ'],
+          ['glucose', 'Kiểm soát đường huyết'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setGroup(key)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              group === key
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Visual Ratio Bar */}
+      <div className="space-y-2">
+        <div className="w-full h-4 flex overflow-hidden border border-[#DCE4DC]">
+          {ratios.white > 0 && (
+            <div style={{ width: `${ratios.white}%` }} className="bg-[#F3EDE1] h-full" title={`Gạo Trắng ST25: ${ratios.white}%`} />
+          )}
+          {ratios.brown > 0 && (
+            <div style={{ width: `${ratios.brown}%` }} className="bg-[#C89B3C] h-full" title={`Gạo Lứt ST25: ${ratios.brown}%`} />
+          )}
+          {ratios.black > 0 && (
+            <div style={{ width: `${ratios.black}%` }} className="bg-[#2D5A27] h-full" title={`Gạo Lứt Đen/Tím Than: ${ratios.black}%`} />
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="bg-[#F9F6F0] border border-[#E5DEC9] p-2">
+            <span className="block font-bold text-[#1F2937] tabular-nums">{ratios.white}%</span>
+            <span className="text-[11px] text-[#5C646D]">Gạo Trắng ST25</span>
+          </div>
+          <div className="bg-[#FFFBEB] border border-[#C89B3C]/60 p-2">
+            <span className="block font-bold text-[#9A7221] tabular-nums">{ratios.brown}%</span>
+            <span className="text-[11px] text-[#5C646D]">Gạo Lứt ST25</span>
+          </div>
+          <div className="bg-[#EEF5EC] border border-[#2D5A27]/40 p-2">
+            <span className="block font-bold text-[#2D5A27] tabular-nums">{ratios.black}%</span>
+            <span className="text-[11px] text-[#5C646D]">Gạo Lứt Đen/Tím</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white border border-[#E5DEC9] p-3.5 text-xs sm:text-[13.5px] space-y-1.5 text-[#1F2937]">
+        <p><strong>Định lượng nước nấu:</strong> {ratios.water}</p>
+        <p className="text-[#4B5563]"><strong>Lưu ý tiêu hóa:</strong> {ratios.note}</p>
+      </div>
+    </Shell>
+  );
+};
+
+// 15. Bài 35: Lộ trình 3 giai đoạn phục hồi sau ốm / hậu phẫu
+const Recovery3StagesWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [stage, setStage] = useState<0 | 1 | 2>(0);
+  const stages = [
+    {
+      label: 'Giai đoạn 1 · Lỏng Ấm',
+      when: '1–3 ngày đầu mới ăn lại (khi bác sĩ cho phép đường miệng)',
+      menu: 'Nước gạo lứt rang ấm, Canh Dưỡng Sinh Hòa Tan pha loãng ấm, Bột Sắn Dây khuấy chín trong.',
+      rule: 'Chia 5–6 bữa rất nhỏ/ngày, uống từng ngụm ấm, tránh hoàn toàn chất xơ thô và đồ dầu mỡ.',
+    },
+    {
+      label: 'Giai đoạn 2 · Sệt Mịn',
+      when: 'Ngày 4–7 khi bụng đã êm, không buồn nôn hay đầy chướng',
+      menu: 'Cháo Yến Mạch nấu nhừ mịn, Cháo Gạo Lứt Rong Biển hạt mềm, súp Đậu Lăng Đỏ tách vỏ xay mịn nêm Bột Nêm Ngưu Báng.',
+      rule: 'Bổ sung dần đạm thực vật dễ tiêu và muối khoáng tự nhiên; vẫn tránh thực phẩm chiên rán, cay nóng.',
+    },
+    {
+      label: 'Giai đoạn 3 · Mềm Đặc',
+      when: 'Tuần thứ 2 trở đi khi sức ăn phục hồi rõ',
+      menu: 'Cơm trộn 70% Gạo Trắng ST25 + 30% Gạo Lứt ST25 nấu mềm, rau củ hấp chín kỹ, sữa ngũ cốc hạt nảy mầm ấm.',
+      rule: 'Tăng dần khẩu phần năng lượng và đạm từng bước; vận động nhẹ tại nhà để sớm hồi phục khối cơ.',
+    },
+  ];
+  const current = stages[stage];
+
+  return (
+    <Shell badge="Phục Hồi Tỳ Vị · An Toàn 3 Giai Đoạn" title={title}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {stages.map((s, i) => (
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => setStage(i as 0 | 1 | 2)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              stage === i
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#9A7221]">{current.when}</p>
+        <p><strong>Thực đơn gợi ý:</strong> {current.menu}</p>
+        <p><strong>Nguyên tắc an toàn:</strong> {current.rule}</p>
+      </div>
+      <p className="text-xs text-[#7F1D1D] bg-[#FEF2F2] border border-[#DC2626]/40 px-3.5 py-2.5 flex items-start gap-2">
+        <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+        <span>
+          <strong>Cảnh báo Hội chứng nuôi ăn lại (Refeeding Syndrome):</strong> Người sụt cân nhanh hoặc nhịn ăn &gt; 5 ngày cần tăng năng lượng thật chậm theo chỉ định bác sĩ điều trị, không ép tẩm bổ ồ ạt.
+        </span>
+      </p>
+    </Shell>
+  );
+};
+
+// 16. Bài 36: Máy quét kiểm tra nhãn thực phẩm 30 giây (Chuẩn FDA & 5 Không)
+const LabelScanner30sWidget: React.FC<{ title: string }> = ({ title }) => {
+  const checks = [
+    {
+      step: 'Giây 0–8 · Thứ tự 3 thành phần đầu tiên',
+      detail: 'Thành phần xếp theo khối lượng giảm dần. Nếu Đường, Siro ngô (HFCS) hoặc Dầu cọ/bột tinh luyện nằm trong top 3 → Đặt lại lên kệ.',
+    },
+    {
+      step: 'Giây 8–16 · Quy tắc ≤ 2% & Phụ gia ẩn',
+      detail: 'Kiểm tra cuối danh sách xem có bột ngọt (E621), chất điều vị (E627/E631), phẩm màu nhân tạo hay chất bảo quản tổng hợp không.',
+    },
+    {
+      step: 'Giây 16–24 · Quy tắc 5% – 20% Giá trị hàng ngày (%DV)',
+      detail: 'Chọn thực phẩm có Đường thêm, Natri, Chất béo bão hòa ≤ 5% DV (thấp) và Chất xơ ≥ 20% DV (cao).',
+    },
+    {
+      step: 'Giây 24–30 · Đọc đường ẩn & Chất béo chuyển hóa (Trans Fat)',
+      detail: 'Cảnh giác "dầu thực vật hydro hóa một phần" (Partially Hydrogenated Oil) và các tên khác của đường (Maltodextrin, Dextrose, Sucrose).',
+    },
+  ];
+  const [checked, setChecked] = useState<number[]>([0]);
+  const toggle = (i: number) =>
+    setChecked((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+
+  return (
+    <Shell
+      badge="Checklist 30 Giây · Chuẩn Đọc Nhãn FDA & 5 Không"
+      title={title}
+      subtitle={`Đã nắm ${checked.length}/${checks.length} quy tắc`}
+    >
+      <div className="space-y-2">
+        {checks.map((c, idx) => {
+          const active = checked.includes(idx);
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => toggle(idx)}
+              className={`w-full text-left p-3 border transition-colors flex items-start gap-3 cursor-pointer ${
+                active
+                  ? 'bg-[#EEF5EC] border-[#2D5A27]'
+                  : 'bg-white border-[#DCE4DC] hover:border-[#2D5A27]'
+              }`}
+            >
+              {active ? (
+                <CheckSquare className="w-4 h-4 text-[#2D5A27] shrink-0 mt-0.5" />
+              ) : (
+                <Square className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" />
+              )}
+              <div className="text-[13.5px] leading-relaxed">
+                <p className="font-bold text-[#2D5A27]">{c.step}</p>
+                <p className="text-[#374151] text-[13px] mt-0.5">{c.detail}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <div className="bg-[#F9F6F0] border border-[#E5DEC9] px-3.5 py-2.5 text-xs sm:text-[13px] text-[#374151]">
+        {checked.length === 4 ? (
+          <span className="text-[#2D5A27] font-semibold">
+            Chuẩn chuyên gia đi chợ! Áp dụng đều 4 bước giúp loại bỏ tới 80% thực phẩm siêu chế biến (UPF) khỏi gian bếp gia đình.
+          </span>
+        ) : (
+          <span>
+            Mẹo nhanh: Danh sách thành phần càng ngắn, càng quen tên nguyên liệu tự nhiên (gạo lứt, đậu hạt, rau củ, muối biển) thì thực phẩm càng gần chuẩn 5 Không.
+          </span>
+        )}
+      </div>
+    </Shell>
+  );
+};
+
+// 17. Bài 37: Bộ chọn Dưỡng sinh 4 Mùa (Đông Y – Sinh Lý Hiện Đại)
+const FourSeasonsSelectorWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('spring');
+  const seasons = {
+    spring: {
+      label: 'Mùa Xuân',
+      organ: 'Dưỡng Can (Gan) · Sơ tiết nhẹ nhàng',
+      physiology: 'Chuyển mùa ẩm, cơ thể tăng chuyển hóa → Ưu tiên rau lá xanh tươi, đậu hạt nảy mầm, giảm vị chua gắt và đồ chiên nhiều dầu.',
+      foods: 'Gạo Lứt ST25, Đậu Lăng Đỏ, Bột Ngũ Cốc TAMI mầm đậu, rau cải non hấp.',
+    },
+    summer: {
+      label: 'Mùa Hạ / Nắng Nóng',
+      organ: 'Dưỡng Tâm & Kiện Tỳ · Thanh nhiệt không hại Vị',
+      physiology: 'Mất nước & điện giải qua mồ hôi → Bù nước ấm/mát dịu, tránh lạm dụng nước đá lạnh gây co mạch tiêu hóa.',
+      foods: 'Bột Sắn Dây khuấy chín dịu mát, Đậu Đỏ Azuki nấu nhạt, Canh Rong Biển thanh mát.',
+    },
+    autumn: {
+      label: 'Mùa Thu / Hanh Khô',
+      organ: 'Dưỡng Phế (Phổi) · Nhuận táo giữ ẩm niêm mạc',
+      physiology: 'Độ ẩm giảm dễ khô họng, kích ứng hô hấp → Tăng thực phẩm giàu chất nhầy tự nhiên, β-glucan và canh hầm ấm.',
+      foods: 'Cháo Yến Mạch Markal, Củ Sen – Củ Cải Trắng hầm nấm đông cô, Bột Nêm Ngưu Báng.',
+    },
+    winter: {
+      label: 'Mùa Đông / Mưa Lạnh',
+      organ: 'Dưỡng Thận · Ôn bổ giữ ấm dương khí',
+      physiology: 'Cơ thể cần giữ thân nhiệt và bảo vệ mạch máu khi trời lạnh → Ưu tiên món hầm ấm, gia vị ôn hòa (gừng), ngủ sớm dậy trễ hơn chút.',
+      foods: 'Gạo Lứt Đen Huyền Ngọc, Nếp Cẩm Nguyên Cám nấu đậu đỏ, Trà Gạo Lứt Rang ấm nóng.',
+    },
+  };
+  const current = seasons[season];
+
+  return (
+    <Shell badge="Dưỡng Sinh Thuận Tự Nhiên · 4 Mùa Việt Nam" title={title}>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {(Object.keys(seasons) as Array<'spring' | 'summer' | 'autumn' | 'winter'>).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setSeason(key)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              season === key
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {seasons[key].label}
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p className="font-editorial text-base font-bold text-[#2D5A27]">{current.organ}</p>
+        <p><strong>Sinh lý theo mùa:</strong> {current.physiology}</p>
+        <p className="bg-[#EEF5EC] px-3 py-2 border-l-2 border-[#2D5A27]">
+          <strong>Nguyên liệu Phúc Thọ khuyên dùng:</strong> {current.foods}
+        </p>
+      </div>
+    </Shell>
+  );
+};
+
+// 18. Bài 38: Hướng dẫn Nhiệt độ Nấu ăn Bảo vệ Dưỡng chất & Giảm AGEs
+const CookingTempGuideWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [method, setMethod] = useState<'steam' | 'simmer' | 'saute' | 'fry'>('steam');
+  const methods = {
+    steam: {
+      label: 'Hấp (~100°C)',
+      risk: 'Rất thấp AGEs & 0 Acrylamide',
+      retention: 'Giữ tối ưu 80–90% vitamin C, sulforaphane (rau họ cải) và polyphenol tan trong nước.',
+      advice: 'Ưu tiên số 1 cho rau xanh, bông cải, củ quả và đậu phụ mỗi ngày.',
+      danger: false,
+    },
+    simmer: {
+      label: 'Luộc / Hầm (85–100°C)',
+      risk: 'Thấp AGEs (nấu ẩm ức chế phản ứng Maillard)',
+      retention: 'Đậu hạt chín mềm dễ tiêu, giải phóng lycopene/beta-carotene; giữ lại nước luộc/canh để không mất khoáng chất.',
+      advice: 'Lý tưởng cho đậu đỏ Azuki, đậu lăng đỏ, canh củ quả nêm Bột Nêm Ngưu Báng.',
+      danger: false,
+    },
+    saute: {
+      label: 'Áp chảo / Xào nước (110–140°C)',
+      risk: 'Trung bình – thấp nếu dùng kỹ thuật xào ẩm',
+      retention: 'Thêm 2–3 thìa nước dùng rau củ khi chảo nóng giúp hạn chế dầu bốc khói, giữ màu rau tươi giòn.',
+      advice: 'Dùng lượng nhỏ Dầu Dừa Dưỡng Sanh ép thủ công ở lửa vừa, không đun dầu đến mức bốc khói xanh.',
+      danger: false,
+    },
+    fry: {
+      label: 'Chiên ngập dầu / Nướng cháy (>160°C)',
+      risk: 'Cao AGEs, Acrylamide (tinh bột cháy vàng đậm) & Aldehyde oxy hóa dầu',
+      retention: 'Phá hủy phần lớn vitamin nhạy nhiệt và làm tăng gánh nặng viêm, đường hóa mạch máu/da.',
+      advice: 'Hạn chế tối đa; tuyệt đối không tái sử dụng dầu chiên đi chiên lại nhiều lần.',
+      danger: true,
+    },
+  };
+  const current = methods[method];
+
+  return (
+    <Shell badge="Nhiệt Độ Bếp Lành · Bảo Toàn Polyphenol & Chống AGEs" title={title}>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {(Object.keys(methods) as Array<'steam' | 'simmer' | 'saute' | 'fry'>).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setMethod(key)}
+            className={`px-2.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              method === key
+                ? key === 'fry'
+                  ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
+                  : 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {methods[key].label}
+          </button>
+        ))}
+      </div>
+      <div
+        className={`p-4 border space-y-2 text-[13.5px] ${
+          current.danger
+            ? 'bg-[#FEF2F2] border-[#DC2626]/45 text-[#7F1D1D]'
+            : 'bg-white border-[#E5DEC9] text-[#1F2937]'
+        }`}
+      >
+        <p className="font-bold flex items-center gap-1.5">
+          <Flame className={`w-4 h-4 shrink-0 ${current.danger ? 'text-[#DC2626]' : 'text-[#C89B3C]'}`} />
+          <span>Mức độ tạo AGEs / Acrylamide: {current.risk}</span>
+        </p>
+        <p><strong>Tác động dưỡng chất:</strong> {current.retention}</p>
+        <p><strong>Thực hành bếp Phúc Thọ:</strong> {current.advice}</p>
+      </div>
+    </Shell>
+  );
+};
+
+// 19. Bài 39: Công thức Nước dùng Umami Thực vật 15 phút (Có chế độ Không Tảo Biển)
+const UmamiBroth15mWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [thyroidSafe, setThyroidSafe] = useState<boolean>(false);
+
+  return (
+    <Shell
+      badge="Nước Dùng Umami 15 Phút · Không Bột Ngọt"
+      title={title}
+      subtitle="Nồi 1,5 Lít · Cộng hưởng Umami ~8x"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F9F6F0] border border-[#E5DEC9] p-3">
+        <span className="text-xs sm:text-[13px] font-bold text-[#1F2937]">
+          Chế độ nguyên liệu:
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setThyroidSafe(false)}
+            className={`px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+              !thyroidSafe
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+            }`}
+          >
+            Chuẩn Thực Dưỡng (Có Tảo Biển)
+          </button>
+          <button
+            type="button"
+            onClick={() => setThyroidSafe(true)}
+            className={`px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+              thyroidSafe
+                ? 'bg-[#9A3412] text-white border-[#9A3412]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+            }`}
+          >
+            Không Tảo Biển (An toàn Cường giáp)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
+        <div className="bg-white border border-[#DCE4DC] p-3 space-y-1">
+          <p className="font-bold text-[#2D5A27]">1. Nguồn Glutamate Tự Nhiên</p>
+          <p className="text-[#374151]">
+            {thyroidSafe
+              ? '100 g cà rốt + 100 g củ cải trắng + 1 quả cà chua chín (hoặc ngưu báng tươi) — giàu glutamate tự nhiên không chứa i-ốt cao.'
+              : '1 miếng nhỏ rong biển/tảo biển sạch + 100 g củ cải trắng + 100 g cà rốt cắt khúc.'}
+          </p>
+        </div>
+        <div className="bg-white border border-[#DCE4DC] p-3 space-y-1">
+          <p className="font-bold text-[#2D5A27]">2. Nguồn Guanylate Cộng Hưởng</p>
+          <p className="text-[#374151]">
+            5–6 tai nấm đông cô khô (ngâm nước ấm 15 phút, giữ lại phần nước ngâm trong sạch) giúp nhân cảm nhận vị ngọt Umami lên gấp nhiều lần.
+          </p>
+        </div>
+        <div className="bg-white border border-[#DCE4DC] p-3 space-y-1">
+          <p className="font-bold text-[#2D5A27]">3. Nêm Chuẩn Trong 15 Phút</p>
+          <p className="text-[#374151]">
+            Đun sôi lăn tăn 15 phút với 1,5L nước, nêm 1–1,5 thìa cà phê Bột Nêm Ngưu Báng (bản không tảo biển nếu cường giáp) và vài giọt Nước Tương Thực Dưỡng.
+          </p>
+        </div>
+      </div>
+    </Shell>
+  );
+};
+
+// 20. Bài 40: Checklist Tủ Bếp Thực Dưỡng 30 Ngày Chống Nấm Mốc Aflatoxin
+const Pantry30dChecklistWidget: React.FC<{ title: string }> = ({ title }) => {
+  const rules = [
+    'Áp dụng quy tắc FIFO (Mua trước – Dùng trước) và chỉ trữ gạo lứt/đậu hạt vừa đủ ăn trong 30–45 ngày.',
+    'Chiết gạo lứt, đậu hạt vào hũ thủy tinh nắp gioăng silicone kín khí ngay sau khi mở túi hút chân không.',
+    'Đặt tủ đồ khô cách xa bếp lửa (tránh nhiệt) và chậu rửa (giữ độ ẩm tương đối < 70% RH).',
+    'Bảo quản gạo lứt đã mở túi, mè rang và các loại hạt giàu dầu trong ngăn mát tủ lạnh (< 10°C) để chống ôi dầu và nấm mốc.',
+    'Loại bỏ ngay hạt có mùi hôi dầu, đốm mốc xanh/đen hoặc vón cục — không rửa sơ rồi nấu lại vì Aflatoxin bền nhiệt tới > 260°C.',
+  ];
+  const [checked, setChecked] = useState<number[]>([0, 1]);
+  const toggle = (idx: number) =>
+    setChecked((prev) => (prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]));
+  const pct = Math.round((checked.length / rules.length) * 100);
+
+  return (
+    <Shell
+      badge="Checklist An Toàn Thực Phẩm · Phòng Ngừa Aflatoxin"
+      title={title}
+      subtitle={`Đạt chuẩn tủ bếp: ${checked.length}/${rules.length} (${pct}%)`}
+    >
+      <div className="w-full h-2 bg-[#E5DEC9] overflow-hidden">
+        <div className="h-full bg-[#2D5A27] transition-all duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="space-y-2">
+        {rules.map((r, idx) => {
+          const active = checked.includes(idx);
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => toggle(idx)}
+              className={`w-full text-left p-3 border transition-colors flex items-start gap-3 cursor-pointer ${
+                active
+                  ? 'bg-[#EEF5EC] border-[#2D5A27]'
+                  : 'bg-white border-[#DCE4DC] hover:border-[#2D5A27]'
+              }`}
+            >
+              {active ? (
+                <CheckSquare className="w-4 h-4 text-[#2D5A27] shrink-0 mt-0.5" />
+              ) : (
+                <Square className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" />
+              )}
+              <span className="text-[13.5px] text-[#1F2937] leading-relaxed">{r}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="bg-[#F9F6F0] border border-[#E5DEC9] px-3.5 py-2.5 text-xs sm:text-[13px] text-[#374151]">
+        {checked.length >= 4 ? (
+          <span className="text-[#2D5A27] font-semibold">
+            Rất an toàn! Tủ bếp của bạn đã đáp ứng tiêu chuẩn bảo vệ gan và giữ trọn chất béo tốt trong gạo lứt, đậu hạt dưới khí hậu nóng ẩm Việt Nam.
+          </span>
+        ) : (
+          <span>
+            Mẹo bảo quản khí hậu nóng ẩm: Ghi ngày mở túi lên nắp hũ thủy tinh và ưu tiên cất gạo lứt/hạt giàu dầu vào ngăn mát tủ lạnh ngay sau khi bóc.
+          </span>
+        )}
+      </div>
+    </Shell>
+  );
+};
+
 export const HealthInteractiveWidget: React.FC<HealthInteractiveWidgetProps> = ({
   type,
   title,
@@ -751,6 +1478,26 @@ export const HealthInteractiveWidget: React.FC<HealthInteractiveWidgetProps> = (
       return <IbsTwoPhaseMatrixWidget title={displayTitle} />;
     case 'anti_ages_checklist':
       return <AntiAgesChecklistWidget title={displayTitle} />;
+    case 'protein_calculator_seniors':
+      return <ProteinCalculatorSeniorsWidget title={displayTitle} />;
+    case 'office_energy_schedule':
+      return <OfficeEnergyScheduleWidget title={displayTitle} />;
+    case 'family_noodle_5days':
+      return <FamilyNoodle5DaysWidget title={displayTitle} />;
+    case 'rice_ratio_selector':
+      return <RiceRatioSelectorWidget title={displayTitle} />;
+    case 'recovery_3stages':
+      return <Recovery3StagesWidget title={displayTitle} />;
+    case 'label_scanner_30s':
+      return <LabelScanner30sWidget title={displayTitle} />;
+    case 'four_seasons_selector':
+      return <FourSeasonsSelectorWidget title={displayTitle} />;
+    case 'cooking_temp_guide':
+      return <CookingTempGuideWidget title={displayTitle} />;
+    case 'umami_broth_15m':
+      return <UmamiBroth15mWidget title={displayTitle} />;
+    case 'pantry_30d_checklist':
+      return <Pantry30dChecklistWidget title={displayTitle} />;
     default:
       return null;
   }

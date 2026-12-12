@@ -793,6 +793,58 @@ const REVIEWS_BY_CLUSTER: Record<number, ReviewItem[]> = {
       verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
     },
   ],
+  7: [
+    {
+      name: 'Chú Nguyễn Minh Quang (68 tuổi)',
+      location: 'Quận 5, TP.HCM',
+      productTag: 'Đậu Hà Lan Hữu Cơ Markal & Gạo Lứt ST25',
+      quote:
+        'Tôi ăn chay trường nhiều năm nên sợ mất cơ bắp. Từ khi áp dụng cách phối đậu Hà Lan với gạo lứt ST25 và tập đi bộ sáng, chân tay vững vàng hơn hẳn.',
+      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
+    },
+    {
+      name: 'Chị Đặng Thu Thủy (35 tuổi)',
+      location: 'Cầu Giấy, Hà Nội',
+      productTag: 'Gạo Trắng ST25 6 Tháng & Mì Spaghetti Markal',
+      quote:
+        'Trộn 50% gạo trắng ST25 với 40% gạo lứt ST25 và 10% gạo lứt đen nấu chung 1 nồi, cả ông bà lẫn hai bé đều khen cơm dẻo thơm. Cuối tuần đổi sang mì Spaghetti hữu cơ rất tiện.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+    {
+      name: 'Anh Trần Hoàng Nam (31 tuổi)',
+      location: 'Quận 1, TP.HCM',
+      productTag: 'Cháo Yến Mạch Tâm Minh & Bột Ngũ Cốc TAMI',
+      quote:
+        'Đổi bữa trưa văn phòng sang cháo yến mạch với ngũ cốc TAMI không đường lúc 15h30, hết hẳn cảnh buồn ngủ rũ sau 2 giờ chiều mà bụng nhẹ tênh.',
+      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
+    },
+  ],
+  8: [
+    {
+      name: 'Chị Lê Thị Hồng Hạnh (42 tuổi)',
+      location: 'Bình Thạnh, TP.HCM',
+      productTag: 'Bột Nêm Ngưu Báng & Nước Tương JoySpring',
+      quote:
+        'Học cách nấu nước dùng 15 phút với nấm đông cô và bột nêm ngưu báng, bỏ hoàn toàn bột ngọt trong bếp mà nồi canh rau củ ngọt thanh tự nhiên cả nhà đều thích.',
+      verifiedDate: 'Đã mua lại lần 4 · 04/2026',
+    },
+    {
+      name: 'Cô Phan Thị Kim Oanh (59 tuổi)',
+      location: 'Hải Châu, Đà Nẵng',
+      productTag: 'Dầu Dừa Dưỡng Sanh & Gạo Lứt Đen Huyền Ngọc',
+      quote:
+        'Đọc bài tủ bếp 30 ngày mới biết cách bảo quản gạo lứt và đậu hạt trong hũ thủy tinh ngăn mát, mùa mưa miền Trung cả tháng hạt vẫn thơm mới không hề hôi dầu.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+    {
+      name: 'Anh Vũ Đức Mạnh (38 tuổi)',
+      location: 'TP. Thủ Đức, TP.HCM',
+      productTag: 'Combo 8 Món Chuẩn Bếp Thực Dưỡng (COMBO8)',
+      quote:
+        'Nhờ quy tắc đọc nhãn 30 giây của Phúc Thọ mà vợ chồng mình dọn sạch gia vị phụ gia, đổi hẳn sang bộ 8 món bếp sạch 5 Không dùng rất yên tâm.',
+      verifiedDate: 'Đã mua Combo · 04/2026',
+    },
+  ],
 };
 
 export const ContextualSocialProof: React.FC<{ clusterId: number }> = ({ clusterId }) => {

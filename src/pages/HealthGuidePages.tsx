@@ -64,6 +64,16 @@ const DISEASE_QUICK_CHIPS = [
   'Miễn dịch giao mùa',
   'Ruột kích thích IBS',
   'Lão hóa da',
+  'Chống teo cơ',
+  'Dân văn phòng',
+  'Bún phở lứt',
+  'Phối gạo ST25',
+  'Phục hồi sau ốm',
+  'Đọc nhãn 30 giây',
+  'Dưỡng sinh 4 mùa',
+  'Nhiệt độ nấu ăn',
+  'Nước dùng thực vật',
+  'Bảo quản đậu hạt',
 ];
 
 function formatViDate(iso: string): string {
@@ -173,7 +183,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, mất ngủ, tuyến giáp, bảo vệ thận, IBS)..."
+                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, chống teo cơ, phối gạo ST25, đọc nhãn 30 giây, bảo quản đậu hạt)..."
                 aria-label="Tìm kiếm bài viết Cẩm Nang Sức Khỏe"
                 className="w-full h-12 pl-11 pr-10 bg-white border border-[#C89B3C]/70 focus:border-[#2D5A27] focus:outline-none text-sm sm:text-[15px] text-[#1F2937]"
               />
@@ -260,10 +270,11 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               })}
             </div>
 
-            {/* Separated Batch 2 Clusters: Cụm 5 (Bài 21–25) & Cụm 6 (Bài 26–30) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Separated Batch 2 Clusters: Cụm 5, Cụm 6, Cụm 7 & Cụm 8 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {HEALTH_CLUSTERS.filter((c) => c.id >= 5).map((cluster) => {
                 const isActive = selectedCluster === cluster.id;
+                const badgeLabel = cluster.id >= 7 ? 'Gói 2 · Mới' : 'Chuyên đề mới';
                 return (
                   <button
                     key={cluster.id}
@@ -284,13 +295,13 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                         CỤM {cluster.id} · {cluster.articleRange.toUpperCase()}
                       </span>
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${
                           isActive
                             ? 'bg-white/15 border-white/30 text-[#F5D98E]'
                             : 'bg-[#FAF7F2] border-[#C89B3C]/50 text-[#8F6322]'
                         }`}
                       >
-                        Chuyên đề mới
+                        {badgeLabel}
                       </span>
                     </div>
                     <span className="block text-sm sm:text-[15px] font-bold mt-1 leading-snug">

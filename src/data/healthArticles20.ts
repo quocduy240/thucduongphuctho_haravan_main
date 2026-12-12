@@ -1,8 +1,9 @@
 import type { Article } from '../types/commerce';
 import { normalizeVietnamese } from '../utils/commerceRules';
 import { HEALTH_ARTICLES_BATCH2 } from './healthArticlesBatch2';
+import { HEALTH_ARTICLES_BATCH2_PART2 } from './healthArticlesBatch2Part2';
 
-export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6;
+export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface HealthClusterDefinition {
   id: HealthClusterId;
@@ -131,6 +132,24 @@ export const HEALTH_CLUSTERS: HealthClusterDefinition[] = [
     description:
       'Giảm mỡ nội tạng bền vững theo cơ chế GLP-1, bảo vệ chức năng thận chuẩn KDIGO 2024, miễn dịch hô hấp giao mùa, kiểm soát ruột kích thích IBS và chống đường hóa AGEs cho làn da.',
     articleRange: 'Bài 26 – 30',
+  },
+  {
+    id: 7,
+    slug: 'the-thao-cao-tuoi-gia-dinh',
+    name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
+    shortName: 'Thể thao, Cao tuổi & Gia đình',
+    description:
+      'Phòng chống teo cơ (Sarcopenia) bằng đạm thực vật đủ axit amin, bữa ăn 3 phút cho dân văn phòng, đổi món bún phở mì Ý hữu cơ, tỷ lệ phối gạo ST25 3 thế hệ và phục hồi sau ốm.',
+    articleRange: 'Bài 31 – 35',
+  },
+  {
+    id: 8,
+    slug: 'bep-sach-5-khong-bon-mua',
+    name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
+    shortName: 'Bếp sạch 5 Không & 4 Mùa',
+    description:
+      'Nghệ thuật đọc nhãn thành phần 30 giây chuẩn FDA/WHO, dưỡng sinh thuận tự nhiên 4 mùa, nhiệt độ nấu ăn tránh AGEs/Acrylamide, nước dùng Umami 15 phút và tủ bếp 30 ngày ngừa Aflatoxin.',
+    articleRange: 'Bài 36 – 40',
   },
 ];
 
@@ -1694,6 +1713,7 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
     ],
   },
   ...HEALTH_ARTICLES_BATCH2,
+  ...HEALTH_ARTICLES_BATCH2_PART2,
 ];
 
 export const HEALTH_ARTICLES_ALL: HealthArticleRecord[] = HEALTH_ARTICLES_20;
@@ -1788,21 +1808,70 @@ export function getRelatedArticlesForProductHandle(
 }
 
 /**
- * Finds related articles in the same cluster (or adjacent clusters) excluding current article.
+ * Finds 3 deterministic cross-linked related articles across all 40 articles:
+ * combines same-cluster neighbors (rotated by article ID for full graph coverage)
+ * with the strongest cross-cluster thematic/product overlap.
  */
 export function getRelatedHealthArticles(
   articles: HealthArticleRecord[],
   currentArticle: HealthArticleRecord,
   limit = 3
 ): HealthArticleRecord[] {
-  const sameCluster = articles.filter(
-    (a) => a.is_published === 1 && a.slug !== currentArticle.slug && a.cluster_id === currentArticle.cluster_id
+  const candidates = articles.filter(
+    (a) => a.is_published === 1 && a.slug !== currentArticle.slug
   );
-  if (sameCluster.length >= limit) return sameCluster.slice(0, limit);
-  const others = articles.filter(
-    (a) => a.is_published === 1 && a.slug !== currentArticle.slug && a.cluster_id !== currentArticle.cluster_id
+  if (candidates.length <= limit) return candidates;
+
+  const sameCluster = candidates
+    .filter((a) => a.cluster_id === currentArticle.cluster_id)
+    .sort((a, b) => a.id - b.id);
+
+  // Rotate same-cluster list deterministically so adjacent articles cross-link evenly
+  const samePick: HealthArticleRecord[] = [];
+  if (sameCluster.length > 0) {
+    const startIdx = currentArticle.id % sameCluster.length;
+    const desiredSame = Math.min(limit >= 3 ? 2 : limit, sameCluster.length);
+    for (let i = 0; i < desiredSame; i += 1) {
+      samePick.push(sameCluster[(startIdx + i) % sameCluster.length]);
+    }
+  }
+
+  // Score cross-cluster candidates by shared products, tags, and keyword overlap
+  const currentHandles = new Set(currentArticle.product_links.map((l) => l.product_handle));
+  const currentTokens = new Set(
+    normalizeVietnamese(
+      `${currentArticle.primary_keyword} ${(currentArticle.tags || []).join(' ')} ${currentArticle.title}`
+    )
+      .split(/\s+/)
+      .filter((t) => t.length >= 3)
   );
-  return [...sameCluster, ...others].slice(0, limit);
+
+  const pickedIds = new Set(samePick.map((a) => a.id));
+  const scoreArticle = (art: HealthArticleRecord) => {
+    let score = 0;
+    for (const l of art.product_links) {
+      if (currentHandles.has(l.product_handle)) score += 4;
+    }
+    const artTokens = normalizeVietnamese(
+      `${art.primary_keyword} ${(art.tags || []).join(' ')} ${art.title}`
+    ).split(/\s+/);
+    for (const tok of artTokens) {
+      if (tok.length >= 3 && currentTokens.has(tok)) score += 1;
+    }
+    const distanceBonus = ((art.id + currentArticle.id * 7) % 11) * 0.01;
+    return { art, score: score + distanceBonus };
+  };
+
+  const crossClusterScored = candidates
+    .filter((a) => !pickedIds.has(a.id) && a.cluster_id !== currentArticle.cluster_id)
+    .map(scoreArticle)
+    .sort((a, b) => b.score - a.score || a.art.id - b.art.id)
+    .map((x) => x.art);
+
+  const remainingSameCluster = candidates
+    .filter((a) => !pickedIds.has(a.id) && a.cluster_id === currentArticle.cluster_id);
+
+  return [...samePick, ...crossClusterScored, ...remainingSameCluster].slice(0, limit);
 }
 
 /**
