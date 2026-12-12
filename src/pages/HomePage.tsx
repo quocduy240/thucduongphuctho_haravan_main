@@ -20,7 +20,15 @@ import {
   Play,
   Clock,
 } from 'lucide-react';
-import type { StoreSettings, Collection, Product, Article, CartItem } from '../types/commerce';
+import type {
+  StoreSettings,
+  Collection,
+  Product,
+  Article,
+  CartItem,
+  AdminUser,
+  OmniThreadChannel,
+} from '../types/commerce';
 import { resolveProductImageSrc } from '../data/catalog';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { VIDEO_LIBRARY_12, getVideoThumbnailUrl } from '../data/videoLibrary12';
@@ -36,6 +44,7 @@ import {
 import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog';
 import { ProductCard } from '../components/ProductCard';
 import { CustomerReviewsSection } from '../components/CustomerReviewsSection';
+import { OmniCommentsSection } from '../components/OmniCommentsSection';
 
 interface HomePageProps {
   settings: StoreSettings;
@@ -45,6 +54,9 @@ interface HomePageProps {
   bestSellingProducts: Product[];
   articles: Article[];
   cart: CartItem[];
+  adminToken?: string | null;
+  adminUser?: AdminUser | null;
+  onOpenAdminDrawer?: (initialChannel?: OmniThreadChannel | 'all') => void;
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
@@ -56,6 +68,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   newProducts,
   bestSellingProducts,
   cart,
+  adminToken = null,
+  adminUser = null,
+  onOpenAdminDrawer,
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
@@ -865,6 +880,15 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+      </section>
+
+      {/* Khối 11: Hỏi đáp & Bình luận Đa kênh (Khách công khai + Tab Sàn riêng cho Admin) */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-10">
+        <OmniCommentsSection
+          adminToken={adminToken}
+          adminUser={adminUser}
+          onOpenAdminDrawer={onOpenAdminDrawer}
+        />
       </section>
 
       {/* VSATTP / GPKD Certificate Lightbox Modal */}

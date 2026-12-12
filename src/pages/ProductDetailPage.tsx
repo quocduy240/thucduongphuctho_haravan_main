@@ -18,7 +18,7 @@ import {
   Star,
   MessageSquare,
 } from 'lucide-react';
-import type { Product, ProductReview } from '../types/commerce';
+import type { Product, ProductReview, AdminUser, OmniThreadChannel } from '../types/commerce';
 import {
   formatVND,
   calculateDiscountPercent,
@@ -40,11 +40,15 @@ import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
 } from '../components/PhucThoWatermarkSeal';
+import { OmniCommentsSection } from '../components/OmniCommentsSection';
 
 interface ProductDetailPageProps {
   productHandle: string;
   allProducts: Product[];
   cartSubtotal: number;
+  adminToken?: string | null;
+  adminUser?: AdminUser | null;
+  onOpenAdminDrawer?: (initialChannel?: OmniThreadChannel | 'all') => void;
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBuyNow: (product: Product, quantity: number, variantId?: number) => void;
@@ -55,6 +59,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   productHandle,
   allProducts,
   cartSubtotal,
+  adminToken = null,
+  adminUser = null,
+  onOpenAdminDrawer,
   onNavigate,
   onRequestAddToCart,
   onBuyNow,
@@ -1100,6 +1107,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </form>
           </div>
         </section>
+
+        {/* Omnichannel Product Q&A & Admin Marketplace Comments Tab */}
+        <OmniCommentsSection
+          productId={product.id}
+          productSku={product.sku || activeVariant?.sku || null}
+          productTitle={cleanTitle}
+          adminToken={adminToken}
+          adminUser={adminUser}
+          onOpenAdminDrawer={onOpenAdminDrawer}
+        />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

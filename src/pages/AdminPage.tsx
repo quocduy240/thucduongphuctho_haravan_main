@@ -23,6 +23,7 @@ import {
   X,
   ScanBarcode,
   RefreshCw,
+  MessagesSquare,
 } from 'lucide-react';
 import type {
   Product,
@@ -61,6 +62,7 @@ import { AdminPromotionsTab, AdminCrmTab } from '../components/admin/AdminPromos
 import { AdminCmsTab, AdminSettingsTab } from '../components/admin/AdminCmsSettingsTab';
 import { AdminPosTab } from '../components/admin/AdminPosTab';
 import { AdminKiotVietTab } from '../components/admin/AdminKiotVietTab';
+import { AdminOmnichannelSettingsTab } from '../components/admin/AdminOmnichannelSettingsTab';
 import type { ThemeId } from '../data/themes';
 
 export type AdminTabKey = AdminModuleKey | 'themes' | 'leads' | 'admins' | 'cloudflare';
@@ -588,6 +590,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     { key: 'cms', label: '8. Nội dung & Ảnh R2', icon: FileText },
     { key: 'theme-scheduler', label: '9. 14 Chủ đề động', icon: Palette },
     { key: 'kiotviet', label: 'Đồng bộ KiotViet', icon: RefreshCw },
+    { key: 'omnichannel', label: 'Kết nối Đa kênh', icon: MessagesSquare },
     { key: 'settings', label: '10. Cấu hình & RBAC', icon: Settings },
   ];
   const navItems = allNavItems.filter((item) => canAccessAdminModule(adminUser.role, item.key));
@@ -720,6 +723,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {canAccessAdminModule(adminUser.role, 'omnichannel') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/')}
+                title="Mở Storefront giữ nguyên phiên Admin để dùng Hộp thư Đa kênh nổi"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EAF3EE] border border-[#2D4A3E]/30 hover:bg-[#DCECE3] text-xs font-semibold text-[#1E332B] cursor-pointer"
+              >
+                <MessagesSquare className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Storefront + Hộp thư</span>
+              </button>
+            )}
             <a
               href="/"
               target="_blank"
@@ -874,6 +888,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 currentAdmin={adminUser}
                 onReload={reloadAll}
                 onNotify={notify}
+              />
+            )}
+
+            {safeActiveTab === 'omnichannel' && (
+              <AdminOmnichannelSettingsTab
+                adminToken={adminToken}
+                currentAdmin={adminUser}
+                onNotify={notify}
+                onOpenStorefrontWithDrawer={() => onNavigate('/')}
               />
             )}
 

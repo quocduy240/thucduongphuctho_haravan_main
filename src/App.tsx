@@ -33,6 +33,7 @@ import type {
   CartItem,
   Customer,
   AdminUser,
+  OmniThreadChannel,
 } from './types/commerce';
 import { formatProductTitle } from './utils/commerceRules';
 import { updatePageSeo } from './utils/seo';
@@ -43,7 +44,9 @@ import {
 import { BRAND_IMAGES } from './data/upgradeContent';
 import { PhucThoApi } from './services/api';
 import { Header } from './components/Header';
-import { Footer, FloatingWidgets } from './components/Footer';
+import { Footer } from './components/Footer';
+import { OmniConsultationDock } from './components/OmniConsultationDock';
+import { OmniAdminDrawer } from './components/OmniAdminDrawer';
 import { CartDrawer } from './components/CartDrawer';
 import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
 import { MobileBottomBar } from './components/MobileBottomBar';
@@ -117,6 +120,14 @@ export default function App() {
   // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [omniDrawerOpen, setOmniDrawerOpen] = useState(false);
+  const [omniDrawerChannel, setOmniDrawerChannel] = useState<OmniThreadChannel | 'all'>('all');
+  const [omniUnreadCount, setOmniUnreadCount] = useState(0);
+
+  const handleOpenOmniDrawer = useCallback((initialChannel?: OmniThreadChannel | 'all') => {
+    setOmniDrawerChannel(initialChannel || 'all');
+    setOmniDrawerOpen(true);
+  }, []);
   const [suggestedPromoCode, setSuggestedPromoCode] = useState<string | null>(() => {
     try {
       return localStorage.getItem('pt_suggested_promo') || null;
@@ -311,6 +322,7 @@ export default function App() {
   const searchParams = useMemo(() => new URLSearchParams(queryString || ''), [queryString]);
   const isAdminRoute = pathname.startsWith('/admin');
   const isThemeSchedulerRoute = pathname === '/admin/theme-scheduler';
+  const isOmnichannelSettingsRoute = pathname === '/admin/omnichannel-settings';
   const isPdpRoute = pathname.startsWith('/products/');
   const isHealthGuideRoute =
     pathname === '/cam-nang-suc-khoe' ||
@@ -527,7 +539,13 @@ export default function App() {
         <AdminPage
           adminToken={adminToken}
           adminUser={adminUser}
-          initialTab={isThemeSchedulerRoute ? 'themes' : undefined}
+          initialTab={
+            isOmnichannelSettingsRoute
+              ? 'omnichannel'
+              : isThemeSchedulerRoute
+                ? 'themes'
+                : undefined
+          }
           activePreviewTheme={dynamicTheme.adminPreviewTheme}
           onPreviewTheme={dynamicTheme.setAdminPreviewTheme}
           onSetAdminSession={handleSetAdminSession}
@@ -564,6 +582,9 @@ export default function App() {
           productHandle={handle}
           allProducts={allProducts}
           cartSubtotal={cartSubtotal}
+          adminToken={adminToken}
+          adminUser={adminUser}
+          onOpenAdminDrawer={handleOpenOmniDrawer}
           onNavigate={navigate}
           onRequestAddToCart={handleRequestAddToCart}
           onBuyNow={handleBuyNow}
@@ -675,6 +696,9 @@ export default function App() {
         bestSellingProducts={bestSellingProducts}
         articles={articles}
         cart={cart}
+        adminToken={adminToken}
+        adminUser={adminUser}
+        onOpenAdminDrawer={handleOpenOmniDrawer}
         onNavigate={navigate}
         onRequestAddToCart={handleRequestAddToCart}
         onBatchAddToCart={handleBatchAddToCart}
@@ -786,7 +810,7 @@ export default function App() {
             }
             onNavigate={navigate}
           />
-          <FloatingWidgets
+          <OmniConsultationDock
             settings={settings}
             zaloUrlOverride={
               healthArticleSlug
@@ -796,7 +820,26 @@ export default function App() {
                   )
                 : undefined
             }
+            adminToken={adminToken}
+            adminUser={adminUser}
+            adminUnreadCount={omniUnreadCount}
+            onAdminUnreadUpdate={setOmniUnreadCount}
+            onOpenAdminDrawer={() => handleOpenOmniDrawer('all')}
           />
+          {adminToken && adminUser && (
+            <OmniAdminDrawer
+              isOpen={omniDrawerOpen}
+              initialChannel={omniDrawerChannel}
+              adminToken={adminToken}
+              adminUser={adminUser}
+              onClose={() => setOmniDrawerOpen(false)}
+              onNavigateAdminSettings={() => {
+                setOmniDrawerOpen(false);
+                navigate('/admin/omnichannel-settings');
+              }}
+              onUnreadCountChange={setOmniUnreadCount}
+            />
+          )}
           <MobileBottomBar
             currentPath={pathname}
             cartCount={totalCartCount}

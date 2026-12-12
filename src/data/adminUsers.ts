@@ -18,6 +18,7 @@ export type AdminModuleKey =
   | 'cms'
   | 'theme-scheduler'
   | 'kiotviet'
+  | 'omnichannel'
   | 'settings';
 
 /**
@@ -70,7 +71,8 @@ export function canAccessAdminModule(role: AdminRole, moduleKey: AdminModuleKey)
       moduleKey === 'products' ||
       moduleKey === 'collections' ||
       moduleKey === 'cms' ||
-      moduleKey === 'theme-scheduler'
+      moduleKey === 'theme-scheduler' ||
+      moduleKey === 'omnichannel'
     );
   }
   if (role === 'staff') {
@@ -79,7 +81,8 @@ export function canAccessAdminModule(role: AdminRole, moduleKey: AdminModuleKey)
       moduleKey === 'pos' ||
       moduleKey === 'orders' ||
       moduleKey === 'inventory' ||
-      moduleKey === 'crm'
+      moduleKey === 'crm' ||
+      moduleKey === 'omnichannel'
     );
   }
   return false;

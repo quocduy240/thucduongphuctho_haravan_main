@@ -770,3 +770,120 @@ export interface AdminAnalyticsOverview {
   total_inventory_cost_value: number;
   total_inventory_retail_value: number;
 }
+
+// ============================================================================
+// OMNICHANNEL 2-WAY CONSULTATION & MULTI-PLATFORM COMMENTS TYPES
+// ============================================================================
+
+export type OmniConfigChannelKey =
+  | 'zalo_personal'
+  | 'zalo_oa'
+  | 'facebook'
+  | 'pancake_bridge'
+  | 'shopee'
+  | 'lazada'
+  | 'tiktok';
+
+export type OmniThreadChannel =
+  | 'web'
+  | 'zalo_oa'
+  | 'facebook'
+  | 'shopee'
+  | 'lazada'
+  | 'tiktok';
+
+export type OmniThreadType = 'comment' | 'chat' | 'review';
+export type OmniThreadStatus = 'open' | 'replied' | 'resolved';
+export type OmniSyncStatus = 'not_configured' | 'connected' | 'error';
+
+export interface OmniChannelConfig {
+  channel: OmniConfigChannelKey;
+  display_name: string;
+  connection_mode: 'direct' | 'bridge';
+  is_enabled: number;
+  webhook_secret: string;
+  config_json: string;
+  config_parsed?: Record<string, string>;
+  has_access_token?: boolean;
+  access_token_masked?: string;
+  has_refresh_token?: boolean;
+  refresh_token_masked?: string;
+  token_expires_at?: string | null;
+  last_webhook_at?: string | null;
+  last_sync_status: OmniSyncStatus;
+  last_error?: string | null;
+  updated_at: string;
+}
+
+export interface OmniPublicConfig {
+  zalo_personal_enabled: boolean;
+  zalo_personal_phone: string;
+  zalo_secondary_phone: string;
+  zalo_personal_label: string;
+  zalo_oa_enabled: boolean;
+  zalo_oa_id: string;
+  welcome_message: string;
+  messenger_enabled: boolean;
+  messenger_url: string;
+  hotline_phone: string;
+}
+
+export interface OmniThread {
+  id: string;
+  channel: OmniThreadChannel;
+  thread_type: OmniThreadType;
+  external_thread_id: string;
+  external_post_id?: string | null;
+  product_id?: string | null;
+  product_sku?: string | null;
+  product_title?: string | null;
+  customer_name: string;
+  customer_external_id?: string | null;
+  customer_avatar?: string | null;
+  status: OmniThreadStatus;
+  unread_count: number;
+  last_message_preview?: string | null;
+  last_message_at: string;
+  created_at: string;
+}
+
+export interface OmniMessage {
+  id: string;
+  thread_id: string;
+  direction: 'in' | 'out';
+  sender_name: string;
+  external_msg_id?: string | null;
+  body: string;
+  media_r2_key?: string | null;
+  is_public_approved: number;
+  delivery_status: 'received' | 'sent' | 'failed';
+  error_message?: string | null;
+  created_at: string;
+}
+
+export interface OmniPublicCommentItem {
+  thread_id: string;
+  channel: OmniThreadChannel;
+  product_id?: string | null;
+  product_title?: string | null;
+  customer_name: string;
+  created_at: string;
+  messages: Array<{
+    id: string;
+    direction: 'in' | 'out';
+    sender_name: string;
+    body: string;
+    created_at: string;
+  }>;
+}
+
+export interface OmniWebhookLog {
+  id: number;
+  channel: string;
+  event_type?: string | null;
+  http_status: number;
+  payload_preview?: string | null;
+  error_detail?: string | null;
+  created_at: string;
+}
+

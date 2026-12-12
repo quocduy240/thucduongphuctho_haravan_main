@@ -42,6 +42,14 @@ import type {
   HaravanParsedProduct,
   KiotVietImportPreviewRow,
   SyncHaravanRunRecord,
+  OmniChannelConfig,
+  OmniConfigChannelKey,
+  OmniPublicConfig,
+  OmniPublicCommentItem,
+  OmniThread,
+  OmniMessage,
+  OmniThreadStatus,
+  OmniWebhookLog,
 } from '../types/commerce';
 import {
   INITIAL_STORE_SETTINGS,
@@ -1774,6 +1782,172 @@ export const PhucThoApi = {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ action: 'rollback-cutover', run_id: runId }),
+    });
+  },
+
+  // ============================================================================
+  // OMNICHANNEL 2-WAY CONSULTATION & MULTI-PLATFORM COMMENTS API
+  // ============================================================================
+
+  async getOmniPublicConfig(): Promise<OmniPublicConfig> {
+    try {
+      return await fetchJson<OmniPublicConfig>('/api/omni/public-config');
+    } catch {
+      return {
+        zalo_personal_enabled: true,
+        zalo_personal_phone: '0767518592',
+        zalo_secondary_phone: '0858816070',
+        zalo_personal_label: 'Kết bạn Zalo tư vấn ngay',
+        zalo_oa_enabled: false,
+        zalo_oa_id: '',
+        welcome_message:
+          'Chào bạn, Thực Dưỡng Phúc Thọ sẵn sàng tư vấn sản phẩm và cách dùng!',
+        messenger_enabled: false,
+        messenger_url: '',
+        hotline_phone: '0767518592',
+      };
+    }
+  },
+
+  async getOmniPublicComments(
+    productId?: string | number | null
+  ): Promise<{ comments: OmniPublicCommentItem[] }> {
+    const qs = productId ? `?product_id=${encodeURIComponent(String(productId))}` : '';
+    try {
+      return await fetchJson<{ comments: OmniPublicCommentItem[] }>(
+        `/api/omni/public-comments${qs}`
+      );
+    } catch {
+      return { comments: [] };
+    }
+  },
+
+  async submitOmniPublicComment(payload: {
+    customer_name: string;
+    phone?: string;
+    body: string;
+    product_id?: string | number | null;
+    product_sku?: string | null;
+    product_title?: string | null;
+  }): Promise<{ ok: boolean; comment: OmniPublicCommentItem }> {
+    return fetchJson('/api/omni/public-comments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminOmniConfigs(token: string): Promise<{ configs: OmniChannelConfig[] }> {
+    return fetchJson('/api/admin/omni/configs', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async updateAdminOmniConfig(
+    token: string,
+    channel: OmniConfigChannelKey,
+    payload: {
+      is_enabled?: number | boolean;
+      connection_mode?: 'direct' | 'bridge';
+      config_parsed?: Record<string, string>;
+      access_token?: string;
+      refresh_token?: string;
+      token_expires_at?: string | null;
+    }
+  ): Promise<{ ok: boolean; config: OmniChannelConfig }> {
+    return fetchJson(`/api/admin/omni/configs/${encodeURIComponent(channel)}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async regenerateAdminOmniSecret(
+    token: string,
+    channel: OmniConfigChannelKey
+  ): Promise<{ ok: boolean; config: OmniChannelConfig }> {
+    return fetchJson(`/api/admin/omni/configs/${encodeURIComponent(channel)}/regenerate-secret`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async testAdminOmniWebhook(
+    token: string,
+    channel: OmniConfigChannelKey
+  ): Promise<{ ok: boolean; thread: OmniThread; message: OmniMessage; config: OmniChannelConfig }> {
+    return fetchJson(`/api/admin/omni/configs/${encodeURIComponent(channel)}/test`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminOmniLogs(token: string): Promise<{ logs: OmniWebhookLog[] }> {
+    return fetchJson('/api/admin/omni/logs', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminOmniThreads(
+    token: string,
+    params?: { channel?: string; status?: string; q?: string; limit?: number }
+  ): Promise<{
+    threads: OmniThread[];
+    total_unread: number;
+    unread_by_channel: Record<string, number>;
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.channel && params.channel !== 'all') qs.set('channel', params.channel);
+    if (params?.status && params.status !== 'all') qs.set('status', params.status);
+    if (params?.q) qs.set('q', params.q);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return fetchJson(`/api/admin/omni/threads${suffix}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async getAdminOmniThreadMessages(
+    token: string,
+    threadId: string
+  ): Promise<{ thread: OmniThread; messages: OmniMessage[] }> {
+    return fetchJson(`/api/admin/omni/threads/${encodeURIComponent(threadId)}/messages`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async replyAdminOmniThread(
+    token: string,
+    threadId: string,
+    body: string
+  ): Promise<{ ok: boolean; message: OmniMessage; thread: OmniThread }> {
+    return fetchJson(`/api/admin/omni/threads/${encodeURIComponent(threadId)}/reply`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  async approveAdminOmniMessage(
+    token: string,
+    messageId: string,
+    isPublicApproved: boolean
+  ): Promise<{ ok: boolean; message: OmniMessage }> {
+    return fetchJson(`/api/admin/omni/messages/${encodeURIComponent(messageId)}/approve`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ is_public_approved: isPublicApproved ? 1 : 0 }),
+    });
+  },
+
+  async updateAdminOmniThreadStatus(
+    token: string,
+    threadId: string,
+    status: OmniThreadStatus
+  ): Promise<{ ok: boolean; thread: OmniThread }> {
+    return fetchJson(`/api/admin/omni/threads/${encodeURIComponent(threadId)}/status`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
     });
   },
 

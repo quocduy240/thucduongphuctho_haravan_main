@@ -85,6 +85,7 @@ import {
   type HealthArticleRecord,
 } from './src/data/healthArticles20';
 import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressRoutes';
+import { registerOmniExpressRoutes } from './src/omni/expressRoutes';
 import type {
   Product,
   ProductVariant,
@@ -3038,6 +3039,12 @@ async function startServer() {
     restockOrderItemsIfNeeded,
     requireAdminAuth,
     requireModuleAccess,
+  });
+
+  // Register 2-Way Omnichannel Consultation & Multi-Platform Comment Routes
+  registerOmniExpressRoutes(app, {
+    requireAdminAuth,
+    recordAudit,
   });
 
   app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {

@@ -24,3 +24,7 @@ id = "3e7553792d064b7ea305ba7991d91cfd"
 [[r2_buckets]]
 binding = "R2"
 bucket_name = "thucduongphuctho-r2"
+
+# 4. Cron Trigger (Every 3 hours — Omnichannel Token Refresh & Sync Watchdog)
+[triggers]
+crons = ["0 */3 * * *"]

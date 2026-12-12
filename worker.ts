@@ -84,6 +84,11 @@ import {
   handlePosWmsPublicWebhookWorker,
   handlePosWmsAdminWorker,
 } from './src/routes/posWmsWorkerRoutes';
+import {
+  handleOmniPublicAndWebhookWorker,
+  handleOmniAdminWorker,
+  refreshExpiringOmniTokensD1,
+} from './src/omni/routes';
 import type {
   Product,
   ProductVariant,
@@ -1250,7 +1255,11 @@ async function invalidateStorefrontCaches(env: Env): Promise<void> {
 // ============================================================================
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx?: { waitUntil?(promise: Promise<unknown>): void }
+  ): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
     const method = request.method;
@@ -2818,6 +2827,21 @@ export default {
         if (webhookRes) return webhookRes;
       }
 
+      // Omnichannel Public Storefront API & Multi-Platform Webhooks
+      if (pathname.startsWith('/api/omni/') || pathname.startsWith('/api/webhooks/')) {
+        const omniPublicRes = await handleOmniPublicAndWebhookWorker({
+          env,
+          ctx,
+          request,
+          url,
+          pathname,
+          method,
+          currentAdmin: null,
+          jsonResponse,
+        });
+        if (omniPublicRes) return omniPublicRes;
+      }
+
       // ======================================================================
       // 6. PROTECTED ADMIN ROUTES (/api/admin/*)
       // ======================================================================
@@ -2862,6 +2886,22 @@ export default {
           },
         });
         if (posWmsRes) return posWmsRes;
+
+        // Omnichannel 2-Way Consultation & Multi-Platform Comment Admin Routes (/api/admin/omni/*)
+        const omniAdminRes = await handleOmniAdminWorker({
+          env,
+          ctx,
+          request,
+          url,
+          pathname,
+          method,
+          currentAdmin,
+          jsonResponse,
+          recordAudit: async (admin, action, entityType, entityId, summary) => {
+            if (admin) await recordAuditD1(env, admin, action, entityType, entityId, summary);
+          },
+        });
+        if (omniAdminRes) return omniAdminRes;
 
         // SuperAdmin / Owner: Manage Admin Accounts (/api/admin/users)
         if (pathname === '/api/admin/users' && method === 'GET') {
@@ -4510,6 +4550,14 @@ export default {
     } catch (err) {
       console.error('[Cloudflare Worker Error]', err);
       return jsonResponse({ error: 'Lỗi hệ thống máy chủ Cloudflare Worker.' }, 500);
+    }
+  },
+
+  async scheduled(_controller: unknown, env: Env): Promise<void> {
+    try {
+      await refreshExpiringOmniTokensD1(env);
+    } catch (err) {
+      console.error('[Cloudflare Worker Cron Error]', err);
     }
   },
 };
