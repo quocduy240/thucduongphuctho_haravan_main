@@ -78,7 +78,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [productTab, setProductTab] = useState<'best-sellers' | 'combos'>('best-sellers');
-  const [newBatchCluster, setNewBatchCluster] = useState<'all' | 5 | 6 | 7 | 8>('all');
+  const [newBatchCluster, setNewBatchCluster] = useState<'batch3' | 'all' | 5 | 6 | 7 | 8 | 9 | 10>('batch3');
   const [showAll20New, setShowAll20New] = useState<boolean>(false);
   const [selectedCert, setSelectedCert] = useState<CertBadgeItem | null>(null);
 
@@ -139,19 +139,19 @@ export const HomePage: React.FC<HomePageProps> = ({
     const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
     const picks: Array<{ articleId: number; goalBadge: string; goalSlug: string }> = [
       {
-        articleId: 6,
-        goalBadge: 'Kiểm soát đường huyết',
+        articleId: 50,
+        goalBadge: 'Mới · Lộ trình 14 ngày',
+        goalSlug: 'ho-tro-tieu-hoa',
+      },
+      {
+        articleId: 45,
+        goalBadge: 'Mới · Huyết áp DASH',
         goalSlug: 'kiem-soat-duong-huyet',
       },
       {
-        articleId: 1,
-        goalBadge: 'Người mới bắt đầu',
-        goalSlug: 'bua-sang-nhanh-3-phut',
-      },
-      {
-        articleId: 7,
-        goalBadge: 'Thanh lọc & Kiềm hóa',
-        goalSlug: 'thanh-loc-duong-sinh',
+        articleId: 41,
+        goalBadge: 'Mới · Mẹ bầu & GDM',
+        goalSlug: 'kiem-soat-duong-huyet',
       },
     ];
 
@@ -678,9 +678,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="relative block aspect-[16/9] overflow-hidden bg-[#FAF7F2]"
                   >
                     <img
-                      src={coverUrl}
+                      src={resolveArticleImageSrc(coverUrl)}
                       alt={article.cover_image_alt || article.title}
                       loading="lazy"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied) return;
+                        img.dataset.fallbackApplied = '1';
+                        img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-[var(--color-primary)]/95 text-white text-[10.5px] font-bold tracking-wide shadow-sm">
@@ -781,28 +787,41 @@ export const HomePage: React.FC<HomePageProps> = ({
           })}
         </div>
 
-        {/* 20 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21–40 · Cụm 5, 6, 7, 8) */}
+        {/* Xuất Bản Trực Tiếp Trên Trang Chủ: 10 Bài Mới Nhất (Bài 41–50 · Cụm 9 & 10) + 20 Bài Cụm 5–8 */}
         {(() => {
-          const batch2Articles = HEALTH_ARTICLES_20.filter((a) => a.id >= 21 && a.is_published === 1);
-          const filteredBatch2 =
-            newBatchCluster === 'all'
-              ? batch2Articles
-              : batch2Articles.filter((a) => a.cluster_id === newBatchCluster);
-          const visibleBatch2 =
+          const allNewArticles = HEALTH_ARTICLES_20.filter((a) => a.id >= 21 && a.is_published === 1).sort(
+            (a, b) => {
+              const aG3 = a.id >= 41 ? 0 : 1;
+              const bG3 = b.id >= 41 ? 0 : 1;
+              if (aG3 !== bG3) return aG3 - bG3;
+              return a.id - b.id;
+            }
+          );
+          const batch3Articles = allNewArticles.filter((a) => a.id >= 41);
+          const filteredBatch =
+            newBatchCluster === 'batch3'
+              ? batch3Articles
+              : newBatchCluster === 'all'
+                ? allNewArticles
+                : allNewArticles.filter((a) => a.cluster_id === newBatchCluster);
+          const visibleBatch =
             newBatchCluster === 'all' && !showAll20New
-              ? filteredBatch2.slice(0, 8)
-              : filteredBatch2;
-          const batch2Clusters = HEALTH_CLUSTERS.filter((c) => c.id >= 5);
+              ? filteredBatch.slice(0, 10)
+              : filteredBatch;
+          const orderedClusters = [
+            ...HEALTH_CLUSTERS.filter((c) => c.id >= 9),
+            ...HEALTH_CLUSTERS.filter((c) => c.id >= 5 && c.id <= 8),
+          ];
 
           return (
             <div className="mt-10 pt-8 border-t border-[var(--border-subtle)] space-y-5">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A7221]">
-                    Mới Xuất Bản · 20 Chuyên Đề Thực Dưỡng Chuyên Sâu (Bài 21 – 40)
+                    Vừa Xuất Bản · 10 Chuyên Đề Gói 3 (Bài 41 – 50) &amp; 30 Bài Mới (Cụm 5 – Cụm 10)
                   </p>
                   <h3 className="font-serif-display text-xl md:text-2xl font-bold text-[var(--color-primary)]">
-                    20 Bài Cẩm Nang Mới Cập Nhật (Cụm 5 – Cụm 8)
+                    Bài Viết Cẩm Nang Mới Cập Nhật (Bài 41 – 50)
                   </h3>
                 </div>
                 <a
@@ -813,37 +832,48 @@ export const HomePage: React.FC<HomePageProps> = ({
                   }}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
                 >
-                  <span>Mở trang lọc 20 bài mới</span>
+                  <span>Mở thư viện lọc đủ 50 bài</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
 
-              {/* Filter Tabs for Clusters 5–8 */}
+              {/* Filter Tabs: Default Gói 3 (41–50) + Cụm 9 & 10 + Cụm 5–8 + Tất cả 30 bài mới */}
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setNewBatchCluster('all');
-                  }}
+                  onClick={() => setNewBatchCluster('batch3')}
+                  className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                    newBatchCluster === 'batch3'
+                      ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                      : 'bg-[#FFFDF7] border-[#C89B3C] text-[#2D5A27] hover:border-[#2D5A27]'
+                  }`}
+                >
+                  Mới nhất · Gói 3 (Bài 41–50)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewBatchCluster('all')}
                   className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
                     newBatchCluster === 'all'
                       ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
                       : 'bg-white border-[var(--border-subtle)] text-[var(--color-primary)] hover:border-[var(--color-primary)]'
                   }`}
                 >
-                  Tất cả 20 bài mới (21–40)
+                  Tất cả 30 bài mới (21–50)
                 </button>
-                {batch2Clusters.map((c) => {
+                {orderedClusters.map((c) => {
                   const isActive = newBatchCluster === c.id;
                   return (
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => setNewBatchCluster(c.id as 5 | 6 | 7 | 8)}
+                      onClick={() => setNewBatchCluster(c.id as 5 | 6 | 7 | 8 | 9 | 10)}
                       className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                          : 'bg-white border-[var(--border-subtle)] text-[#374151] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                          : c.id >= 9
+                            ? 'bg-[#FFFDF7] border-[#C89B3C]/70 text-[#2D5A27] hover:border-[#2D5A27]'
+                            : 'bg-white border-[var(--border-subtle)] text-[#374151] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
                       }`}
                     >
                       Cụm {c.id}: {c.shortName} ({c.articleRange.replace('Bài ', '')})
@@ -852,10 +882,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 })}
               </div>
 
-              {/* Grid of Newly Published Articles */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {visibleBatch2.map((article) => {
+              {/* Grid of Newly Published Articles (shows all 10 Bài 41–50 by default!) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {visibleBatch.map((article) => {
                   const articleUrl = `/cam-nang-suc-khoe/${article.slug}`;
+                  const isNewest = article.id >= 41;
                   return (
                     <article
                       key={article.id}
@@ -885,6 +916,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <span className="absolute top-2 left-2 px-2 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
                             Bài {article.id} · Cụm {article.cluster_id}
                           </span>
+                          {isNewest && (
+                            <span className="absolute top-2 right-2 px-2 py-0.5 bg-[#C89B3C] text-white text-[10px] font-bold uppercase tracking-wider">
+                              Mới
+                            </span>
+                          )}
                         </a>
 
                         <div className="p-3.5 space-y-2">
@@ -897,7 +933,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               {article.product_links.length} sản phẩm
                             </span>
                           </div>
-                          <h4 className="font-editorial text-[14.5px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
+                          <h4 className="font-editorial text-[14px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
                             <a
                               href={articleUrl}
                               onClick={(e) => {
@@ -932,26 +968,38 @@ export const HomePage: React.FC<HomePageProps> = ({
                 })}
               </div>
 
-              {newBatchCluster === 'all' && filteredBatch2.length > 8 && (
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                {newBatchCluster === 'batch3' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewBatchCluster('all');
+                      setShowAll20New(true);
+                    }}
+                    className="min-h-[42px] px-5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Xem thêm 20 bài Cụm 5–8 (đủ 30 bài mới)
+                  </button>
+                )}
+                {newBatchCluster === 'all' && filteredBatch.length > 10 && (
                   <button
                     type="button"
                     onClick={() => setShowAll20New((prev) => !prev)}
                     className="min-h-[42px] px-5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     {showAll20New
-                      ? 'Thu gọn danh sách 20 bài mới'
-                      : `Xem đủ tất cả ${filteredBatch2.length} bài mới ngay tại đây (+${filteredBatch2.length - 8} bài)`}
+                      ? 'Thu gọn danh sách 30 bài mới'
+                      : `Xem đủ tất cả ${filteredBatch.length} bài mới ngay tại đây (+${filteredBatch.length - 10} bài)`}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/cam-nang-suc-khoe')}
-                    className="min-h-[42px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                  >
-                    Mở thư viện đủ {HEALTH_ARTICLES_20.length} bài
-                  </button>
-                </div>
-              )}
+                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/cam-nang-suc-khoe')}
+                  className="min-h-[42px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  Mở thư viện đủ {HEALTH_ARTICLES_20.length} bài (10 cụm)
+                </button>
+              </div>
             </div>
           );
         })()}

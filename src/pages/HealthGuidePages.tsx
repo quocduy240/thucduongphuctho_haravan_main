@@ -74,6 +74,16 @@ const DISEASE_QUICK_CHIPS = [
   'Nhiệt độ nấu ăn',
   'Nước dùng thực vật',
   'Bảo quản đậu hạt',
+  'Mẹ bầu & GDM',
+  'Lợi sữa sau sinh',
+  'Ăn dặm thực dưỡng',
+  'Bảo vệ mắt',
+  'Huyết áp DASH',
+  'Ngâm nảy mầm đậu',
+  'Tinh bột kháng RS3',
+  'Nhai kỹ no lâu',
+  'Nhịn ăn gián đoạn',
+  'Lộ trình 14 ngày',
 ];
 
 function formatViDate(iso: string): string {
@@ -148,11 +158,11 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
       : articles;
     const copy = [...base];
     if (sortOrder === 'newest' && selectedCluster === null) {
-      // Surface the 20 newly published articles (Bài 21–40) first, followed by Bài 01–20
+      // Surface Gói 3 (Bài 41–50) first, then Gói 1–2 (Bài 21–40), followed by Bài 01–20
+      const tier = (id: number) => (id >= 41 ? 0 : id >= 21 ? 1 : 2);
       copy.sort((a, b) => {
-        const aNew = a.id >= 21 ? 0 : 1;
-        const bNew = b.id >= 21 ? 0 : 1;
-        if (aNew !== bNew) return aNew - bNew;
+        const diff = tier(a.id) - tier(b.id);
+        if (diff !== 0) return diff;
         return a.id - b.id;
       });
     } else {
@@ -210,7 +220,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, chống teo cơ, phối gạo ST25, đọc nhãn 30 giây, bảo quản đậu hạt)..."
+                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường thai kỳ, lợi sữa, huyết áp DASH, tinh bột kháng RS3, lộ trình 14 ngày)..."
                 aria-label="Tìm kiếm bài viết Cẩm Nang Sức Khỏe"
                 className="w-full h-12 pl-11 pr-10 bg-white border border-[#C89B3C]/70 focus:border-[#2D5A27] focus:outline-none text-sm sm:text-[15px] text-[#1F2937]"
               />
@@ -249,7 +259,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             </div>
           </div>
 
-          {/* Cluster Filter Tabs — Row 1: All + 20 Mới + Cụm 1–4; Row 2: Cụm 5–8 */}
+          {/* Cluster Filter Tabs — Row 1: All + 30 Mới + Cụm 1–4; Row 2: Cụm 5–10 */}
           <div className="space-y-2.5 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <button
@@ -289,10 +299,10 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                     selectedCluster === null && onlyNewBatch ? 'text-[#FEF3C7]' : 'text-[#9A7221]'
                   }`}
                 >
-                  Mới xuất bản · Cụm 5–8
+                  Mới xuất bản · Cụm 5–10
                 </span>
                 <span className="block text-sm font-bold mt-0.5">
-                  20 bài mới (21 – 40)
+                  30 bài mới (21 – 50)
                 </span>
               </button>
 
@@ -327,11 +337,16 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               })}
             </div>
 
-            {/* Separated Batch 2 Clusters: Cụm 5, Cụm 6, Cụm 7 & Cụm 8 */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {/* Separated Expanded Clusters: Cụm 5, Cụm 6, Cụm 7, Cụm 8, Cụm 9 & Cụm 10 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {HEALTH_CLUSTERS.filter((c) => c.id >= 5).map((cluster) => {
                 const isActive = selectedCluster === cluster.id;
-                const badgeLabel = cluster.id >= 7 ? 'Gói 2 · Mới' : 'Chuyên đề mới';
+                const badgeLabel =
+                  cluster.id >= 9
+                    ? 'Gói 3 · Mới'
+                    : cluster.id >= 7
+                      ? 'Gói 2'
+                      : 'Gói 1';
                 return (
                   <button
                     key={cluster.id}
@@ -343,7 +358,9 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                     className={`p-3.5 text-left border transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
-                        : 'bg-white border-[#C89B3C]/65 text-[#1F2937] hover:border-[#2D5A27]'
+                        : cluster.id >= 9
+                          ? 'bg-[#FFFDF7] border-[#C89B3C] text-[#1F2937] hover:border-[#2D5A27]'
+                          : 'bg-white border-[#C89B3C]/65 text-[#1F2937] hover:border-[#2D5A27]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -358,7 +375,9 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                         className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${
                           isActive
                             ? 'bg-white/15 border-white/30 text-[#F5D98E]'
-                            : 'bg-[#FAF7F2] border-[#C89B3C]/50 text-[#8F6322]'
+                            : cluster.id >= 9
+                              ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                              : 'bg-[#FAF7F2] border-[#C89B3C]/50 text-[#8F6322]'
                         }`}
                       >
                         {badgeLabel}
@@ -390,7 +409,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               {activeClusterMeta
                 ? `Cụm ${activeClusterMeta.id}: ${activeClusterMeta.name}`
                 : onlyNewBatch
-                  ? '20 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21 – 40)'
+                  ? '30 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21 – 50)'
                   : 'Tất cả Chuyên đề Sức Khỏe'}
             </h2>
             {activeClusterMeta && (
@@ -411,7 +430,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       : 'text-[#4B5563] hover:text-[#2D5A27]'
                   }`}
                 >
-                  20 bài mới lên đầu
+                  Bài mới nhất lên đầu
                 </button>
                 <button
                   type="button"
@@ -422,7 +441,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       : 'text-[#4B5563] hover:text-[#2D5A27]'
                   }`}
                 >
-                  Thứ tự Bài 01 → 40
+                  Thứ tự Bài 01 → {HEALTH_ARTICLES_20.length}
                 </button>
               </div>
             )}

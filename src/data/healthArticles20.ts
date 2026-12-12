@@ -2,8 +2,9 @@ import type { Article } from '../types/commerce';
 import { normalizeVietnamese } from '../utils/commerceRules';
 import { HEALTH_ARTICLES_BATCH2 } from './healthArticlesBatch2';
 import { HEALTH_ARTICLES_BATCH2_PART2 } from './healthArticlesBatch2Part2';
+import { HEALTH_ARTICLES_BATCH3_PART1 } from './healthArticlesBatch3Part1';
 
-export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface HealthClusterDefinition {
   id: HealthClusterId;
@@ -150,6 +151,24 @@ export const HEALTH_CLUSTERS: HealthClusterDefinition[] = [
     description:
       'Nghệ thuật đọc nhãn thành phần 30 giây chuẩn FDA/WHO, dưỡng sinh thuận tự nhiên 4 mùa, nhiệt độ nấu ăn tránh AGEs/Acrylamide, nước dùng Umami 15 phút và tủ bếp 30 ngày ngừa Aflatoxin.',
     articleRange: 'Bài 36 – 40',
+  },
+  {
+    id: 9,
+    slug: 'thai-san-tre-nho-thi-luc-huyet-ap',
+    name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
+    shortName: 'Thai sản, Trẻ nhỏ & Huyết áp',
+    description:
+      'Dinh dưỡng thai kỳ an toàn & kiểm soát đái tháo đường thai kỳ (GDM), lợi sữa sau sinh, ăn dặm trẻ nhỏ cân bằng xơ–năng lượng, dưỡng chất bảo vệ mắt – trí não và thực hành ăn nhạt chuẩn DASH.',
+    articleRange: 'Bài 41 – 45',
+  },
+  {
+    id: 10,
+    slug: 'khoa-hoc-che-bien-ngam-u-lo-trinh-14-ngay',
+    name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
+    shortName: 'Khoa học Chế biến & Bắt đầu',
+    description:
+      'Kỹ thuật ngâm nảy mầm và đun sôi đậu hạt giảm lectin PHA/phytate, tạo tinh bột kháng RS3 an toàn tránh Bacillus cereus, nhai kỹ kích hoạt hormone no, nhịn ăn gián đoạn 14:10 và lộ trình 14 ngày không sốc tiêu hóa.',
+    articleRange: 'Bài 46 – 50',
   },
 ];
 
@@ -1714,6 +1733,7 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
   },
   ...HEALTH_ARTICLES_BATCH2,
   ...HEALTH_ARTICLES_BATCH2_PART2,
+  ...HEALTH_ARTICLES_BATCH3_PART1,
 ];
 
 export const HEALTH_ARTICLES_ALL: HealthArticleRecord[] = HEALTH_ARTICLES_20;

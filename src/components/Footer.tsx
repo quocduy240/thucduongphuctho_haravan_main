@@ -396,7 +396,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className="hover:text-[#F4D9B8] transition-colors"
                 >
-                  Cẩm Nang Sức Khỏe (40 bài)
+                  Cẩm Nang Sức Khỏe (50 bài)
                 </a>
               </li>
               <li>
@@ -408,7 +408,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className="hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
                 >
-                  20 Bài Thực Dưỡng Mới (Bài 21–40)
+                  30 Bài Thực Dưỡng Mới (Bài 21–50)
                 </a>
               </li>
             </ul>

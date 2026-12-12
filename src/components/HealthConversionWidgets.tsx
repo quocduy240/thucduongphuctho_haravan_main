@@ -845,6 +845,58 @@ const REVIEWS_BY_CLUSTER: Record<number, ReviewItem[]> = {
       verifiedDate: 'Đã mua Combo · 04/2026',
     },
   ],
+  9: [
+    {
+      name: 'Chị Nguyễn Minh Ngọc (30 tuổi)',
+      location: 'Quận 7, TP.HCM',
+      productTag: 'Gạo Lứt ST25 Export & Bột Ngũ Cốc TAMI Không Đường',
+      quote:
+        'Bầu tháng thứ 7 bị tiểu đường thai kỳ nhẹ, mình áp dụng đúng thứ tự ăn rau trước – đạm giữa – cơm gạo lứt ST25 sau, chỉ số sau ăn 1 giờ luôn ổn định mà bé vẫn tăng cân đều.',
+      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
+    },
+    {
+      name: 'Chị Trần Bảo Trâm (33 tuổi)',
+      location: 'Biên Hòa, Đồng Nai',
+      productTag: 'Đậu Đỏ Azuki Hữu Cơ & Bột Sắn Dây',
+      quote:
+        'Sau sinh mình uống trà gạo lứt rang ấm và ăn canh đậu đỏ hầm mềm theo bài hướng dẫn, người nhẹ nhõm mà cữ sữa rất đều, không bị ngán như ăn móng giò.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+    {
+      name: 'Chú Lê Thanh Hùng (64 tuổi)',
+      location: 'Nha Trang, Khánh Hòa',
+      productTag: 'Nước Tương JoySpring Ít Muối & Bột Nêm Rau Củ Mỹ',
+      quote:
+        'Chuyển cả gian bếp sang ăn nhạt theo chuẩn DASH với nước tương ít muối JoySpring và bột nêm rau củ Mỹ, cả nhà ăn thanh vị dễ chịu mà chỉ số huyết áp sáng đo rất êm.',
+      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
+    },
+  ],
+  10: [
+    {
+      name: 'Chị Phạm Thị Bích Ngọc (37 tuổi)',
+      location: 'Thanh Xuân, Hà Nội',
+      productTag: 'Đậu Trắng Kidney Hữu Cơ & Đậu Lăng Đỏ C’Lavie',
+      quote:
+        'Trước kia ăn đậu hay bị đầy hơi, từ khi áp dụng đúng bước ngâm 8–12 giờ bỏ nước ngâm và đun sôi đủ giờ như bài viết hướng dẫn, cả nhà ăn đậu hầm rất êm bụng.',
+      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
+    },
+    {
+      name: 'Anh Hồ Quốc Khánh (41 tuổi)',
+      location: 'Quận 2, TP.HCM',
+      productTag: 'Gạo Lứt ST25 Export & Gạo Trắng ST25 6 Tháng',
+      quote:
+        'Làm đúng lộ trình 14 ngày phối 70:30 rồi lên 50:50 kết hợp nhai kỹ và khung ăn 14:10 nhẹ nhàng, hai tuần bụng nhẹ tênh mà không hề bị sốc tiêu hóa.',
+      verifiedDate: 'Đã mua Combo · 04/2026',
+    },
+    {
+      name: 'Cô Đỗ Thị Mai (56 tuổi)',
+      location: 'Cần Thơ',
+      productTag: 'Gạo Lứt Đen Huyền Ngọc & Bột Nêm Ngưu Báng',
+      quote:
+        'Bài hướng dẫn làm cơm gạo lứt ủ lạnh tạo tinh bột kháng RS3 kèm nguyên tắc an toàn tủ lạnh ≤4°C cực kỳ rõ ràng, tôi áp dụng ăn trưa thấy no lâu và rất dễ tiêu.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+  ],
 };
 
 export const ContextualSocialProof: React.FC<{ clusterId: number }> = ({ clusterId }) => {

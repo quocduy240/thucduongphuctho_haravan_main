@@ -1733,7 +1733,7 @@ export default {
       if (pathname === '/api/articles' && method === 'GET') {
         const rawCluster = Number(url.searchParams.get('cluster') || '');
         const clusterId =
-          Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 8 ? rawCluster : null;
+          Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 10 ? rawCluster : null;
         const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
 
         const filtered = filterHealthArticles(HEALTH_ARTICLES_20, { clusterId, q });
