@@ -30,7 +30,8 @@ import type {
   OmniThreadChannel,
 } from '../types/commerce';
 import { resolveProductImageSrc } from '../data/catalog';
-import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
+import { HEALTH_ARTICLES_20, HEALTH_CLUSTERS } from '../data/healthArticles20';
+import { resolveArticleImageSrc } from '../components/HealthArticleComponents';
 import { VIDEO_LIBRARY_12, getVideoThumbnailUrl } from '../data/videoLibrary12';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
@@ -77,6 +78,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [productTab, setProductTab] = useState<'best-sellers' | 'combos'>('best-sellers');
+  const [newBatchCluster, setNewBatchCluster] = useState<'all' | 5 | 6 | 7 | 8>('all');
+  const [showAll20New, setShowAll20New] = useState<boolean>(false);
   const [selectedCert, setSelectedCert] = useState<CertBadgeItem | null>(null);
 
   const slides = UPGRADED_HERO_SLIDES;
@@ -777,6 +780,181 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+
+        {/* 20 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21–40 · Cụm 5, 6, 7, 8) */}
+        {(() => {
+          const batch2Articles = HEALTH_ARTICLES_20.filter((a) => a.id >= 21 && a.is_published === 1);
+          const filteredBatch2 =
+            newBatchCluster === 'all'
+              ? batch2Articles
+              : batch2Articles.filter((a) => a.cluster_id === newBatchCluster);
+          const visibleBatch2 =
+            newBatchCluster === 'all' && !showAll20New
+              ? filteredBatch2.slice(0, 8)
+              : filteredBatch2;
+          const batch2Clusters = HEALTH_CLUSTERS.filter((c) => c.id >= 5);
+
+          return (
+            <div className="mt-10 pt-8 border-t border-[var(--border-subtle)] space-y-5">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A7221]">
+                    Mới Xuất Bản · 20 Chuyên Đề Thực Dưỡng Chuyên Sâu (Bài 21 – 40)
+                  </p>
+                  <h3 className="font-serif-display text-xl md:text-2xl font-bold text-[var(--color-primary)]">
+                    20 Bài Cẩm Nang Mới Cập Nhật (Cụm 5 – Cụm 8)
+                  </h3>
+                </div>
+                <a
+                  href="/cam-nang-suc-khoe?batch=new"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/cam-nang-suc-khoe?batch=new');
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
+                >
+                  <span>Mở trang lọc 20 bài mới</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+
+              {/* Filter Tabs for Clusters 5–8 */}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewBatchCluster('all');
+                  }}
+                  className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                    newBatchCluster === 'all'
+                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                      : 'bg-white border-[var(--border-subtle)] text-[var(--color-primary)] hover:border-[var(--color-primary)]'
+                  }`}
+                >
+                  Tất cả 20 bài mới (21–40)
+                </button>
+                {batch2Clusters.map((c) => {
+                  const isActive = newBatchCluster === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setNewBatchCluster(c.id as 5 | 6 | 7 | 8)}
+                      className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                          : 'bg-white border-[var(--border-subtle)] text-[#374151] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                      }`}
+                    >
+                      Cụm {c.id}: {c.shortName} ({c.articleRange.replace('Bài ', '')})
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Grid of Newly Published Articles */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {visibleBatch2.map((article) => {
+                  const articleUrl = `/cam-nang-suc-khoe/${article.slug}`;
+                  return (
+                    <article
+                      key={article.id}
+                      className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/60 transition-colors flex flex-col justify-between overflow-hidden"
+                    >
+                      <div>
+                        <a
+                          href={articleUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(articleUrl);
+                          }}
+                          className="relative block aspect-[16/10] overflow-hidden bg-[#FAF7F2]"
+                        >
+                          <img
+                            src={resolveArticleImageSrc(article.cover_image_url)}
+                            alt={article.cover_image_alt || article.title}
+                            loading="lazy"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (img.dataset.fallbackApplied) return;
+                              img.dataset.fallbackApplied = '1';
+                              img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                            }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <span className="absolute top-2 left-2 px-2 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
+                            Bài {article.id} · Cụm {article.cluster_id}
+                          </span>
+                        </a>
+
+                        <div className="p-3.5 space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-[var(--color-primary)]" />
+                              {article.reading_minutes} phút đọc
+                            </span>
+                            <span className="font-semibold text-[#9A7221]">
+                              {article.product_links.length} sản phẩm
+                            </span>
+                          </div>
+                          <h4 className="font-editorial text-[14.5px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
+                            <a
+                              href={articleUrl}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                onNavigate(articleUrl);
+                              }}
+                            >
+                              {article.title}
+                            </a>
+                          </h4>
+                          <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
+                            {article.meta_description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-3.5 pb-3.5 pt-2 border-t border-[#F3EFE6]">
+                        <a
+                          href={articleUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(articleUrl);
+                          }}
+                          className="inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)]"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>Đọc chi tiết</span>
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {newBatchCluster === 'all' && filteredBatch2.length > 8 && (
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll20New((prev) => !prev)}
+                    className="min-h-[42px] px-5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    {showAll20New
+                      ? 'Thu gọn danh sách 20 bài mới'
+                      : `Xem đủ tất cả ${filteredBatch2.length} bài mới ngay tại đây (+${filteredBatch2.length - 8} bài)`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/cam-nang-suc-khoe')}
+                    className="min-h-[42px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Mở thư viện đủ {HEALTH_ARTICLES_20.length} bài
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </section>
 
       {/* Khối 10: Thư Viện Video Thực Dưỡng — 3 Flagship Lectures (Duy Võ @quocduy2401) */}

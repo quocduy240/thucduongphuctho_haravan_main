@@ -396,7 +396,19 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className="hover:text-[#F4D9B8] transition-colors"
                 >
-                  Cẩm Nang Sức Khỏe
+                  Cẩm Nang Sức Khỏe (40 bài)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/cam-nang-suc-khoe?batch=new"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/cam-nang-suc-khoe?batch=new');
+                  }}
+                  className="hover:text-[#F4D9B8] transition-colors text-[#F4D9B8]"
+                >
+                  20 Bài Thực Dưỡng Mới (Bài 21–40)
                 </a>
               </li>
             </ul>

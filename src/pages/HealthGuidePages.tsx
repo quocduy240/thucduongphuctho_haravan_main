@@ -93,15 +93,19 @@ function formatViDate(iso: string): string {
 interface HealthGuideListPageProps {
   initialClusterId?: number | null;
   initialQuery?: string;
+  initialBatchNew?: boolean;
   onNavigate: (path: string) => void;
 }
 
 export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
   initialClusterId = null,
   initialQuery = '',
+  initialBatchNew = false,
   onNavigate,
 }) => {
   const [selectedCluster, setSelectedCluster] = useState<number | null>(initialClusterId);
+  const [onlyNewBatch, setOnlyNewBatch] = useState<boolean>(initialBatchNew);
+  const [sortOrder, setSortOrder] = useState<'newest' | 'classic'>('newest');
   const [searchText, setSearchText] = useState(initialQuery);
   const [articles, setArticles] = useState<HealthArticleRecord[]>(() =>
     filterHealthArticles(HEALTH_ARTICLES_20, { clusterId: initialClusterId, q: initialQuery })
@@ -110,6 +114,10 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
   useEffect(() => {
     setSelectedCluster(initialClusterId);
   }, [initialClusterId]);
+
+  useEffect(() => {
+    setOnlyNewBatch(initialBatchNew);
+  }, [initialBatchNew]);
 
   useEffect(() => {
     let active = true;
@@ -133,6 +141,25 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
       active = false;
     };
   }, [selectedCluster, searchText]);
+
+  const displayedArticles = useMemo(() => {
+    const base = onlyNewBatch && selectedCluster === null
+      ? articles.filter((a) => a.id >= 21)
+      : articles;
+    const copy = [...base];
+    if (sortOrder === 'newest' && selectedCluster === null) {
+      // Surface the 20 newly published articles (Bài 21–40) first, followed by Bài 01–20
+      copy.sort((a, b) => {
+        const aNew = a.id >= 21 ? 0 : 1;
+        const bNew = b.id >= 21 ? 0 : 1;
+        if (aNew !== bNew) return aNew - bNew;
+        return a.id - b.id;
+      });
+    } else {
+      copy.sort((a, b) => a.id - b.id);
+    }
+    return copy;
+  }, [articles, onlyNewBatch, selectedCluster, sortOrder]);
 
   const activeClusterMeta = HEALTH_CLUSTERS.find((c) => c.id === selectedCluster) || null;
 
@@ -222,14 +249,17 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             </div>
           </div>
 
-          {/* Cluster Filter Tabs — Batch 1 (Cụm 1–4) + Separated Batch 2 Tabs (Cụm 5 & Cụm 6) */}
+          {/* Cluster Filter Tabs — Row 1: All + 20 Mới + Cụm 1–4; Row 2: Cụm 5–8 */}
           <div className="space-y-2.5 pt-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <button
                 type="button"
-                onClick={() => setSelectedCluster(null)}
+                onClick={() => {
+                  setSelectedCluster(null);
+                  setOnlyNewBatch(false);
+                }}
                 className={`p-3.5 text-left border transition-colors cursor-pointer ${
-                  selectedCluster === null
+                  selectedCluster === null && !onlyNewBatch
                     ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
                     : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
                 }`}
@@ -242,13 +272,40 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                 </span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCluster(null);
+                  setOnlyNewBatch(true);
+                }}
+                className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                  selectedCluster === null && onlyNewBatch
+                    ? 'bg-[#9A7221] border-[#9A7221] text-white'
+                    : 'bg-[#FFFDF7] border-[#C89B3C] text-[#1F2937] hover:border-[#2D5A27]'
+                }`}
+              >
+                <span
+                  className={`block text-[11px] font-bold uppercase tracking-wider ${
+                    selectedCluster === null && onlyNewBatch ? 'text-[#FEF3C7]' : 'text-[#9A7221]'
+                  }`}
+                >
+                  Mới xuất bản · Cụm 5–8
+                </span>
+                <span className="block text-sm font-bold mt-0.5">
+                  20 bài mới (21 – 40)
+                </span>
+              </button>
+
               {HEALTH_CLUSTERS.filter((c) => c.id <= 4).map((cluster) => {
                 const isActive = selectedCluster === cluster.id;
                 return (
                   <button
                     key={cluster.id}
                     type="button"
-                    onClick={() => setSelectedCluster(cluster.id)}
+                    onClick={() => {
+                      setSelectedCluster(cluster.id);
+                      setOnlyNewBatch(false);
+                    }}
                     className={`p-3.5 text-left border transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
@@ -279,7 +336,10 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                   <button
                     key={cluster.id}
                     type="button"
-                    onClick={() => setSelectedCluster(cluster.id)}
+                    onClick={() => {
+                      setSelectedCluster(cluster.id);
+                      setOnlyNewBatch(false);
+                    }}
                     className={`p-3.5 text-left border transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
@@ -329,7 +389,9 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             <h2 className="font-editorial text-lg sm:text-xl font-bold text-[#2D5A27]">
               {activeClusterMeta
                 ? `Cụm ${activeClusterMeta.id}: ${activeClusterMeta.name}`
-                : 'Tất cả Chuyên đề Sức Khỏe'}
+                : onlyNewBatch
+                  ? '20 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21 – 40)'
+                  : 'Tất cả Chuyên đề Sức Khỏe'}
             </h2>
             {activeClusterMeta && (
               <p className="text-xs sm:text-sm text-[#4B5563] mt-0.5">
@@ -337,12 +399,40 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               </p>
             )}
           </div>
-          <span className="text-xs font-bold text-[#2D5A27] bg-[#F9F6F0] px-3 py-1.5 border border-[#E5DEC9] tabular-nums">
-            Hiển thị {articles.length} / {HEALTH_ARTICLES_20.length} bài viết
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedCluster === null && !onlyNewBatch && (
+              <div className="inline-flex border border-[#E5DEC9] bg-white text-xs">
+                <button
+                  type="button"
+                  onClick={() => setSortOrder('newest')}
+                  className={`px-2.5 py-1.5 font-bold cursor-pointer transition-colors ${
+                    sortOrder === 'newest'
+                      ? 'bg-[#2D5A27] text-white'
+                      : 'text-[#4B5563] hover:text-[#2D5A27]'
+                  }`}
+                >
+                  20 bài mới lên đầu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSortOrder('classic')}
+                  className={`px-2.5 py-1.5 font-bold cursor-pointer transition-colors ${
+                    sortOrder === 'classic'
+                      ? 'bg-[#2D5A27] text-white'
+                      : 'text-[#4B5563] hover:text-[#2D5A27]'
+                  }`}
+                >
+                  Thứ tự Bài 01 → 40
+                </button>
+              </div>
+            )}
+            <span className="text-xs font-bold text-[#2D5A27] bg-[#F9F6F0] px-3 py-1.5 border border-[#E5DEC9] tabular-nums">
+              Hiển thị {displayedArticles.length} / {HEALTH_ARTICLES_20.length} bài viết
+            </span>
+          </div>
         </div>
 
-        {articles.length === 0 ? (
+        {displayedArticles.length === 0 ? (
           <div className="py-16 text-center bg-white border border-[#E5DEC9] space-y-3">
             <BookOpen className="w-10 h-10 text-[#C89B3C] mx-auto" />
             <p className="font-editorial text-lg font-bold text-[#2D5A27]">
@@ -352,6 +442,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               type="button"
               onClick={() => {
                 setSelectedCluster(null);
+                setOnlyNewBatch(false);
                 setSearchText('');
               }}
               className="px-5 py-2.5 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
@@ -361,7 +452,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles.map((article) => (
+            {displayedArticles.map((article) => (
               <article
                 key={article.id}
                 className="group bg-white border border-[#E5DEC9] hover:border-[#2D5A27] transition-colors flex flex-col justify-between overflow-hidden"
@@ -390,6 +481,11 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                     <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
                       Bài {String(article.id).padStart(2, '0')} · {article.cluster_name}
                     </span>
+                    {article.id >= 21 && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#C89B3C] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                        Mới
+                      </span>
+                    )}
                   </a>
 
                   <div className="p-5 space-y-2.5">

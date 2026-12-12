@@ -664,10 +664,12 @@ export default function App() {
         Number.isInteger(clusterParam) && clusterParam >= 1 && clusterParam <= 8
           ? clusterParam
           : null;
+      const initialBatchNew = searchParams.get('batch') === 'new';
       return (
         <HealthGuideListPage
           initialClusterId={initialClusterId}
           initialQuery={searchParams.get('q') || ''}
+          initialBatchNew={initialBatchNew}
           onNavigate={navigate}
         />
       );

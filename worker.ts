@@ -1183,16 +1183,29 @@ async function loadPromotions(env: Env, activeOnly = false): Promise<Promotion[]
 }
 
 async function loadArticles(env: Env): Promise<Article[]> {
+  const canonical40 = HEALTH_ARTICLES_20.filter((a) => a.is_published === 1).map((record) => ({
+    id: record.id,
+    blog_handle: 'cam-nang-suc-khoe',
+    title: record.title,
+    handle: record.slug,
+    excerpt: record.meta_description,
+    body_html: record.content_markdown,
+    cover_image: record.cover_image_url,
+    author: record.author,
+    read_time: `${record.reading_minutes} phút đọc`,
+    published_at: record.published_at,
+    is_published: record.is_published,
+  }));
   try {
     const { results } = await env.DB.prepare(
       'SELECT * FROM articles WHERE is_published = 1 ORDER BY published_at DESC, id DESC'
     ).all<Article>();
 
     if (results.length === 0) {
-      return structuredClone(INITIAL_ARTICLES);
+      return canonical40;
     }
 
-    return results.map((art) => {
+    const mappedDb = results.map((art) => {
       const fallback = FALLBACK_ARTICLE_BY_HANDLE.get(art.handle);
       return {
         ...art,
@@ -1201,8 +1214,12 @@ async function loadArticles(env: Env): Promise<Article[]> {
         read_time: art.read_time || fallback?.read_time || '4 phút đọc',
       };
     });
+
+    const seenHandles = new Set(mappedDb.map((a) => a.handle));
+    const missingCanonical = canonical40.filter((a) => !seenHandles.has(a.handle));
+    return [...missingCanonical, ...mappedDb];
   } catch {
-    return structuredClone(INITIAL_ARTICLES);
+    return canonical40;
   }
 }
 
