@@ -18,7 +18,6 @@ import {
   Phone,
   ShoppingCart,
   Play,
-  Clock,
 } from 'lucide-react';
 import type {
   StoreSettings,
@@ -26,13 +25,12 @@ import type {
   Product,
   Article,
   CartItem,
-  AdminUser,
-  OmniThreadChannel,
 } from '../types/commerce';
-import { resolveProductImageSrc } from '../data/catalog';
-import { HEALTH_ARTICLES_20, HEALTH_CLUSTERS } from '../data/healthArticles20';
-import { resolveArticleImageSrc } from '../components/HealthArticleComponents';
-import { VIDEO_LIBRARY_12, getVideoThumbnailUrl } from '../data/videoLibrary12';
+import { resolveProductImageSrc } from '../data/catalogMedia';
+import {
+  HEALTH_ARTICLE_META,
+  resolveArticleImageSrc,
+} from '../data/healthArticlesMeta';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
   UPGRADED_HERO_SLIDES,
@@ -43,9 +41,9 @@ import {
   type CertBadgeItem,
 } from '../data/upgradeContent';
 import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog';
+import { track } from '../utils/analytics';
 import { ProductCard } from '../components/ProductCard';
 import { CustomerReviewsSection } from '../components/CustomerReviewsSection';
-import { OmniCommentsSection } from '../components/OmniCommentsSection';
 
 interface HomePageProps {
   settings: StoreSettings;
@@ -55,9 +53,7 @@ interface HomePageProps {
   bestSellingProducts: Product[];
   articles: Article[];
   cart: CartItem[];
-  adminToken?: string | null;
-  adminUser?: AdminUser | null;
-  onOpenAdminDrawer?: (initialChannel?: OmniThreadChannel | 'all') => void;
+  isLoading?: boolean;
   onNavigate: (path: string) => void;
   onRequestAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
@@ -69,20 +65,17 @@ export const HomePage: React.FC<HomePageProps> = ({
   newProducts,
   bestSellingProducts,
   cart,
-  adminToken = null,
-  adminUser = null,
-  onOpenAdminDrawer,
+  isLoading = false,
   onNavigate,
   onRequestAddToCart,
   onBatchAddToCart,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [productTab, setProductTab] = useState<'best-sellers' | 'combos'>('best-sellers');
-  const [newBatchCluster, setNewBatchCluster] = useState<'batch3' | 'all' | 5 | 6 | 7 | 8 | 9 | 10>('batch3');
-  const [showAll20New, setShowAll20New] = useState<boolean>(false);
   const [selectedCert, setSelectedCert] = useState<CertBadgeItem | null>(null);
 
-  const slides = UPGRADED_HERO_SLIDES;
+  const slides = UPGRADED_HERO_SLIDES.slice(0, 3);
   const healthGoalStats = useMemo(() => getHealthGoalStats(allProducts), [allProducts]);
 
   const renderGoalIcon = (iconKey: HealthGoalDefinition['iconKey']) => {
@@ -103,13 +96,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   useEffect(() => {
+    if (heroPaused || slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, heroPaused]);
 
   const currentSlide = slides[activeSlide] || slides[0];
+  const nextSlide = slides.length > 1 ? slides[(activeSlide + 1) % slides.length] : null;
 
   const displayedBestSellers = useMemo(() => {
     const source = bestSellingProducts.length >= 4 ? bestSellingProducts : allProducts;
@@ -158,14 +153,11 @@ export const HomePage: React.FC<HomePageProps> = ({
     return picks
       .map((pick, idx) => {
         const art =
-          HEALTH_ARTICLES_20.find((a) => a.id === pick.articleId) || HEALTH_ARTICLES_20[idx];
+          HEALTH_ARTICLE_META.find((a) => a.id === pick.articleId) || HEALTH_ARTICLE_META[idx];
         if (!art) return null;
 
         const handles = Array.from(
-          new Set([
-            ...art.combo_cta.product_handles,
-            ...art.product_links.map((l) => l.product_handle),
-          ])
+          new Set([...art.combo_product_handles, ...art.product_handles])
         );
         const linkedProducts = handles
           .map((h) => byHandle.get(h.toLowerCase()))
@@ -196,18 +188,33 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="w-full bg-[var(--bg-page)] pt-themed">
-      {/* Khối 2: Hero Carousel — Clean Editorial Photography + Dynamic Theme Scrim */}
+      {/* Khối 1: Hero Carousel (≤ 3 slides, hover/touch pause, LCP priority) */}
       <section
         aria-label="Giới thiệu nổi bật"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onTouchStart={() => setHeroPaused(true)}
+        onTouchEnd={() => setHeroPaused(false)}
         className="w-full relative overflow-hidden bg-[var(--color-primary-dark)]"
       >
         <div className="relative min-h-[420px] sm:min-h-[470px] md:min-h-[540px] flex items-center">
           <img
             src={currentSlide.imageUrl}
             alt={currentSlide.imageAlt}
+            fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
           />
-          {/* Directional themed scrim ensuring >= 9:1 contrast for left-aligned text */}
+          {nextSlide && (
+            <img
+              src={nextSlide.imageUrl}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="hidden"
+            />
+          )}
           <div
             className="absolute inset-0"
             style={{
@@ -259,7 +266,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* Prev / Next Controls */}
           <button
             type="button"
             aria-label="Banner trước"
@@ -277,7 +283,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Minimal Slide Indicators */}
           <div className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
             {slides.map((s, idx) => (
               <button
@@ -294,7 +299,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 3: 6 Quick-Select Health Goal Buttons right below Hero (Upgrade Plan v2) */}
+      {/* Khối 2: 6 Mục Tiêu Sức Khỏe */}
       <section
         aria-label="Chọn nhanh theo 6 mục tiêu sức khỏe"
         className="w-full bg-white border-b border-[var(--border-subtle)]"
@@ -358,117 +363,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 4: Trust Strip — GPKD 089185004882, Đồng Kiểm & Hotline Tư Vấn Thực Dưỡng */}
-      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-b border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          <div className="flex items-start gap-3.5">
-            <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Hộ Kinh Doanh Minh Bạch
-              </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                GPKD số <strong className="text-[var(--text-main)] tabular-nums">089185004882</strong> · Đã thông báo Bộ Công Thương.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Cam Kết Thực Dưỡng 5 Không
-              </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Không chất bảo quản, không bột ngọt, không phẩm màu, minh bạch thành phần.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <Truck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Đồng Kiểm Khi Nhận Hàng
-              </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Mở hộp kiểm tra trước khi thanh toán. Tặng Trà Lá Sen đơn 350K · Freeship từ 500K.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <Phone className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
-                Tư Vấn Thực Dưỡng 1-1
-              </h2>
-              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                Hotline / Zalo:{' '}
-                <a
-                  href={`tel:${settings.primary_phone}`}
-                  className="font-bold text-[var(--color-accent)] hover:underline tabular-nums"
-                >
-                  0767.518.592 - 0858.816.070
-                </a>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Khối 5: 3 Core Ingredient Category Cards */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
-        <div className="text-center max-w-xl mx-auto mb-7 sm:mb-8 space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-            Tinh hoa gian bếp thuận tự nhiên
-          </p>
-          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
-            Ba Nhóm Nguyên Liệu Cốt Lõi
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {CORE_CATEGORY_CARDS.map((cat) => (
-            <a
-              key={cat.handle}
-              href={`/collections/${cat.handle}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(`/collections/${cat.handle}`);
-              }}
-              className="group relative aspect-[16/10] overflow-hidden bg-[var(--color-primary-dark)] block"
-            >
-              <img
-                src={cat.imageUrl}
-                alt={cat.imageAlt}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgb(var(--hero-scrim-rgb) / 0.08) 15%, rgb(var(--hero-scrim-rgb) / 0.88) 100%)',
-                }}
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white space-y-1.5">
-                <h3 className="font-serif-display text-xl font-bold text-white">{cat.title}</h3>
-                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed line-clamp-2">
-                  {cat.description}
-                </p>
-                <span className="inline-flex items-center gap-1.5 pt-2 text-xs font-bold uppercase tracking-wider text-[#F4D9B8] group-hover:text-white transition-colors">
-                  <span>Xem ngay</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Khối 6: Best Sellers & Combo Tabs — Mobile 2-Col / Desktop 4-Col Pure White Product Cards */}
-      <section className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 pt-14 md:pt-16">
+      {/* Khối 3: Sản Phẩm Bán Chạy & Combo Tiết Kiệm (Đẩy lên ngay sau 6 mục tiêu sức khỏe) */}
+      <section className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 pt-12 md:pt-14 pb-12 md:pb-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4 mb-6 sm:mb-8">
           <div className="space-y-2">
             <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
@@ -526,27 +422,149 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-          {activeProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onNavigate={onNavigate}
-              onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
-            />
+          {isLoading && activeProducts.length === 0
+            ? [0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-white border border-[var(--border-subtle)] p-3 space-y-3"
+                >
+                  <div className="aspect-square w-full bg-[#F3EFE6] pt-skeleton" />
+                  <div className="h-4 w-4/5 bg-[#1E4D3B]/10 pt-skeleton" />
+                  <div className="h-4 w-2/5 bg-[#1E4D3B]/15 pt-skeleton" />
+                </div>
+              ))
+            : activeProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onNavigate={onNavigate}
+                  onQuickAdd={(p) => onRequestAddToCart(p, 1, p.variants[0]?.id)}
+                />
+              ))}
+        </div>
+      </section>
+
+      {/* Khối 4: Trust Strip — GPKD 089185004882, 5 Không, Đồng Kiểm & Hotline Tư Vấn */}
+      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif border-t border-b border-[var(--border-subtle)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="flex items-start gap-3.5">
+            <ShieldCheck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Hộ Kinh Doanh Minh Bạch
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                GPKD số <strong className="text-[var(--text-main)] tabular-nums">089185004882</strong> · Đã thông báo Bộ Công Thương.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <Leaf className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Cam Kết Thực Dưỡng 5 Không
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Không chất bảo quản, không bột ngọt, không phẩm màu, minh bạch thành phần.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <Truck className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Đồng Kiểm Khi Nhận Hàng
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Mở hộp kiểm tra trước khi thanh toán. Tặng Trà Lá Sen đơn 350K · Freeship từ 500K.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <Phone className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-sans-ui text-[14.5px] font-bold text-[var(--text-main)]">
+                Tư Vấn Thực Dưỡng 1-1
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+                Hotline / Zalo:{' '}
+                <a
+                  href={`tel:${settings.primary_phone}`}
+                  onClick={() => track('generate_lead', { lead_source: 'home_trust_hotline' })}
+                  className="font-bold text-[var(--color-accent)] hover:underline tabular-nums"
+                >
+                  0767.518.592 - 0858.816.070
+                </a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Khối 5: Ba Nhóm Nguyên Liệu Cốt Lõi */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-16">
+        <div className="text-center max-w-xl mx-auto mb-7 sm:mb-8 space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+            Tinh hoa gian bếp thuận tự nhiên
+          </p>
+          <h2 className="font-serif-display text-2xl md:text-[30px] font-bold text-[var(--color-primary)]">
+            Ba Nhóm Nguyên Liệu Cốt Lõi
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          {CORE_CATEGORY_CARDS.map((cat) => (
+            <a
+              key={cat.handle}
+              href={`/collections/${cat.handle}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/collections/${cat.handle}`);
+              }}
+              className="group relative aspect-[16/10] overflow-hidden bg-[var(--color-primary-dark)] block"
+            >
+              <img
+                src={cat.imageUrl}
+                alt={cat.imageAlt}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgb(var(--hero-scrim-rgb) / 0.08) 15%, rgb(var(--hero-scrim-rgb) / 0.88) 100%)',
+                }}
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white space-y-1.5">
+                <h3 className="font-serif-display text-xl font-bold text-white">{cat.title}</h3>
+                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed line-clamp-2">
+                  {cat.description}
+                </p>
+                <span className="inline-flex items-center gap-1.5 pt-2 text-xs font-bold uppercase tracking-wider text-[#F4D9B8] group-hover:text-white transition-colors">
+                  <span>Xem ngay</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </div>
+            </a>
           ))}
         </div>
       </section>
 
-      {/* Khối 7: About Phúc Thọ & VSATTP Certifications */}
+      {/* Khối 6: Câu Chuyện Phúc Thọ & Chứng Nhận VSATTP/GPKD */}
       <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-14 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Column: Clean Store Interior Photo + Clickable Cert Badges */}
           <div className="lg:col-span-6 space-y-4">
             <div className="overflow-hidden border border-[var(--border-subtle)] bg-white">
               <img
                 src={BRAND_IMAGES.aboutStore}
                 alt="Không gian cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ với kệ gỗ trưng bày gạo lứt, đậu hạt và trà thảo mộc"
                 loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/3] object-cover"
               />
             </div>
@@ -574,7 +592,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Warm Editorial Story */}
           <div className="lg:col-span-6 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
               Câu chuyện thương hiệu
@@ -583,7 +600,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Thực Dưỡng Phúc Thọ – Gìn Giữ Bữa Ăn Lành Từ Tâm
             </h2>
 
-            <div className="space-y-3.5 text-[14.5px] text-[var(--text-main)] leading-relaxed">
+            <div className="space-y-3.5 text-[15px] text-[var(--text-main)] leading-relaxed">
               <p>
                 Với phương châm <strong>Ăn Lành – Hưởng Phúc – Sống Thọ</strong>, Cửa Hàng Thực
                 Dưỡng Hiện Đại Phúc Thọ tuyển chọn tỉ mỉ từng bao gạo lứt nguyên cám, chai tương
@@ -625,14 +642,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 8: Social Proof — 200 Verified Customer Reviews Module */}
+      {/* Khối 7: Đánh Giá Xác Thực Từ Khách Đã Mua Hàng (D1 Real Reviews) */}
       <CustomerReviewsSection
         allProducts={allProducts}
         cartItems={cart}
         onNavigate={onNavigate}
       />
 
-      {/* Khối 9: Cẩm Nang Thực Dưỡng — 3 Shoppable Articles */}
+      {/* Khối 8: Cẩm Nang Thực Dưỡng — 3 Bài Tiêu Biểu + CTA tới thư viện 50 bài */}
       <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-14 md:pt-16 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-8">
           <div className="space-y-1.5">
@@ -651,7 +668,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
-            <span>Xem tất cả {HEALTH_ARTICLES_20.length} bài chuyên môn</span>
+            <span>Xem tất cả {HEALTH_ARTICLE_META.length} bài chuyên môn</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
@@ -668,7 +685,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/55 transition-all flex flex-col justify-between overflow-hidden"
               >
                 <div>
-                  {/* Real Editorial Photo + Top-Left Health Goal Badge */}
                   <a
                     href={articleUrl}
                     onClick={(e) => {
@@ -681,6 +697,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       src={resolveArticleImageSrc(coverUrl)}
                       alt={article.cover_image_alt || article.title}
                       loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         const img = e.currentTarget;
                         if (img.dataset.fallbackApplied) return;
@@ -696,12 +713,11 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <div className="p-5 space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span>Chuyên gia Thực Dưỡng Phúc Thọ</span>
+                      <span>Thực Dưỡng Phúc Thọ</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.reading_minutes} phút đọc</span>
                     </div>
 
-                    {/* H3 matches H1 inside the article 100% */}
                     <h3 className="font-editorial text-[16.5px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 min-h-[44px] group-hover:text-[var(--color-accent)] transition-colors">
                       <a
                         href={articleUrl}
@@ -718,7 +734,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                       {article.meta_description}
                     </p>
 
-                    {/* Mini Product Strip: Nguyên liệu trong thực đơn */}
                     {linkedProducts.length > 0 && (
                       <div className="p-3 bg-[#FAF7F2] border border-[#E5DEC9] space-y-2">
                         <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -738,6 +753,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 alt={formatProductTitle(prod.title)}
                                 title={formatProductTitle(prod.title)}
                                 loading="lazy"
+                                decoding="async"
                                 className="w-8 h-8 object-contain bg-white border border-[#E5DEC9] p-0.5"
                               />
                             ))}
@@ -751,7 +767,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
 
-                {/* Dual CTA Row: Đọc chi tiết + Thêm bộ vào giỏ */}
                 <div className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <a
                     href={articleUrl}
@@ -759,7 +774,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       e.preventDefault();
                       onNavigate(articleUrl);
                     }}
-                    className="min-h-[40px] px-3 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-[44px] px-3 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
                     <span>Đọc chi tiết</span>
@@ -775,7 +790,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           linkedProducts.length >= 2
                         )
                       }
-                      className="min-h-[40px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="min-h-[44px] px-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
                       <span>+ Thêm bộ ({linkedProducts.length} món)</span>
@@ -787,234 +802,34 @@ export const HomePage: React.FC<HomePageProps> = ({
           })}
         </div>
 
-        {/* Xuất Bản Trực Tiếp Trên Trang Chủ: 10 Bài Mới Nhất (Bài 41–50 · Cụm 9 & 10) + 20 Bài Cụm 5–8 */}
-        {(() => {
-          const allNewArticles = HEALTH_ARTICLES_20.filter((a) => a.id >= 21 && a.is_published === 1).sort(
-            (a, b) => {
-              const aG3 = a.id >= 41 ? 0 : 1;
-              const bG3 = b.id >= 41 ? 0 : 1;
-              if (aG3 !== bG3) return aG3 - bG3;
-              return a.id - b.id;
-            }
-          );
-          const batch3Articles = allNewArticles.filter((a) => a.id >= 41);
-          const filteredBatch =
-            newBatchCluster === 'batch3'
-              ? batch3Articles
-              : newBatchCluster === 'all'
-                ? allNewArticles
-                : allNewArticles.filter((a) => a.cluster_id === newBatchCluster);
-          const visibleBatch =
-            newBatchCluster === 'all' && !showAll20New
-              ? filteredBatch.slice(0, 10)
-              : filteredBatch;
-          const orderedClusters = [
-            ...HEALTH_CLUSTERS.filter((c) => c.id >= 9),
-            ...HEALTH_CLUSTERS.filter((c) => c.id >= 5 && c.id <= 8),
-          ];
-
-          return (
-            <div className="mt-10 pt-8 border-t border-[var(--border-subtle)] space-y-5">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A7221]">
-                    Vừa Xuất Bản · 10 Chuyên Đề Gói 3 (Bài 41 – 50) &amp; 30 Bài Mới (Cụm 5 – Cụm 10)
-                  </p>
-                  <h3 className="font-serif-display text-xl md:text-2xl font-bold text-[var(--color-primary)]">
-                    Bài Viết Cẩm Nang Mới Cập Nhật (Bài 41 – 50)
-                  </h3>
-                </div>
-                <a
-                  href="/cam-nang-suc-khoe?batch=new"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/cam-nang-suc-khoe?batch=new');
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
-                >
-                  <span>Mở thư viện lọc đủ 50 bài</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-
-              {/* Filter Tabs: Default Gói 3 (41–50) + Cụm 9 & 10 + Cụm 5–8 + Tất cả 30 bài mới */}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setNewBatchCluster('batch3')}
-                  className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
-                    newBatchCluster === 'batch3'
-                      ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
-                      : 'bg-[#FFFDF7] border-[#C89B3C] text-[#2D5A27] hover:border-[#2D5A27]'
-                  }`}
-                >
-                  Mới nhất · Gói 3 (Bài 41–50)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewBatchCluster('all')}
-                  className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
-                    newBatchCluster === 'all'
-                      ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                      : 'bg-white border-[var(--border-subtle)] text-[var(--color-primary)] hover:border-[var(--color-primary)]'
-                  }`}
-                >
-                  Tất cả 30 bài mới (21–50)
-                </button>
-                {orderedClusters.map((c) => {
-                  const isActive = newBatchCluster === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setNewBatchCluster(c.id as 5 | 6 | 7 | 8 | 9 | 10)}
-                      className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                          : c.id >= 9
-                            ? 'bg-[#FFFDF7] border-[#C89B3C]/70 text-[#2D5A27] hover:border-[#2D5A27]'
-                            : 'bg-white border-[var(--border-subtle)] text-[#374151] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                      }`}
-                    >
-                      Cụm {c.id}: {c.shortName} ({c.articleRange.replace('Bài ', '')})
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Grid of Newly Published Articles (shows all 10 Bài 41–50 by default!) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {visibleBatch.map((article) => {
-                  const articleUrl = `/cam-nang-suc-khoe/${article.slug}`;
-                  const isNewest = article.id >= 41;
-                  return (
-                    <article
-                      key={article.id}
-                      className="group bg-white border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/60 transition-colors flex flex-col justify-between overflow-hidden"
-                    >
-                      <div>
-                        <a
-                          href={articleUrl}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onNavigate(articleUrl);
-                          }}
-                          className="relative block aspect-[16/10] overflow-hidden bg-[#FAF7F2]"
-                        >
-                          <img
-                            src={resolveArticleImageSrc(article.cover_image_url)}
-                            alt={article.cover_image_alt || article.title}
-                            loading="lazy"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (img.dataset.fallbackApplied) return;
-                              img.dataset.fallbackApplied = '1';
-                              img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
-                            }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <span className="absolute top-2 left-2 px-2 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
-                            Bài {article.id} · Cụm {article.cluster_id}
-                          </span>
-                          {isNewest && (
-                            <span className="absolute top-2 right-2 px-2 py-0.5 bg-[#C89B3C] text-white text-[10px] font-bold uppercase tracking-wider">
-                              Mới
-                            </span>
-                          )}
-                        </a>
-
-                        <div className="p-3.5 space-y-2">
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[var(--color-primary)]" />
-                              {article.reading_minutes} phút đọc
-                            </span>
-                            <span className="font-semibold text-[#9A7221]">
-                              {article.product_links.length} sản phẩm
-                            </span>
-                          </div>
-                          <h4 className="font-editorial text-[14px] font-bold text-[var(--color-primary)] leading-snug line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">
-                            <a
-                              href={articleUrl}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                onNavigate(articleUrl);
-                              }}
-                            >
-                              {article.title}
-                            </a>
-                          </h4>
-                          <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
-                            {article.meta_description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="px-3.5 pb-3.5 pt-2 border-t border-[#F3EFE6]">
-                        <a
-                          href={articleUrl}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onNavigate(articleUrl);
-                          }}
-                          className="inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-accent)]"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>Đọc chi tiết</span>
-                        </a>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                {newBatchCluster === 'batch3' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewBatchCluster('all');
-                      setShowAll20New(true);
-                    }}
-                    className="min-h-[42px] px-5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                  >
-                    Xem thêm 20 bài Cụm 5–8 (đủ 30 bài mới)
-                  </button>
-                )}
-                {newBatchCluster === 'all' && filteredBatch.length > 10 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll20New((prev) => !prev)}
-                    className="min-h-[42px] px-5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                  >
-                    {showAll20New
-                      ? 'Thu gọn danh sách 30 bài mới'
-                      : `Xem đủ tất cả ${filteredBatch.length} bài mới ngay tại đây (+${filteredBatch.length - 10} bài)`}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/cam-nang-suc-khoe')}
-                  className="min-h-[42px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  Mở thư viện đủ {HEALTH_ARTICLES_20.length} bài (10 cụm)
-                </button>
-              </div>
-            </div>
-          );
-        })()}
+        <div className="mt-6 flex justify-center">
+          <a
+            href="/cam-nang-suc-khoe"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/cam-nang-suc-khoe');
+            }}
+            className="inline-flex items-center gap-2 min-h-[44px] px-6 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase tracking-wider transition-colors"
+          >
+            <span>Khám phá trọn bộ {HEALTH_ARTICLE_META.length} bài Cẩm Nang Sức Khỏe</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
       </section>
 
-      {/* Khối 10: Thư Viện Video Thực Dưỡng — 3 Flagship Lectures (Duy Võ @quocduy2401) */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-14 pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-          <div className="space-y-1">
+      {/* Khối 9: Thư Viện Video Thực Dưỡng — Compact CTA Banner */}
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-14 pb-10">
+        <div className="bg-[#FAF7F2] border border-[#E5DEC9] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9C6644]">
               Học liệu Video · Duy Võ (@quocduy2401)
             </p>
-            <h2 className="font-serif-display text-2xl md:text-[28px] font-bold text-[#1B4332]">
-              Thư Viện Video Thực Dưỡng &amp; Chuyên Luận Đông – Tây Y
+            <h2 className="font-serif-display text-2xl md:text-[26px] font-bold text-[#1E4D3B]">
+              Thư Viện 12 Video Thực Dưỡng &amp; Chuyên Luận Đông – Tây Y
             </h2>
+            <p className="text-sm text-[#5B564D] leading-relaxed">
+              Xem trọn bộ 12 chuyên đề hướng dẫn thực hành gạo lứt, đậu hạt, canh dưỡng sinh kèm mốc thời gian tua nhanh và gợi ý nguyên liệu dễ áp dụng cho gia đình.
+            </p>
           </div>
           <a
             href="/thu-vien-video-thuc-duong"
@@ -1022,99 +837,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               e.preventDefault();
               onNavigate('/thu-vien-video-thuc-duong');
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4332] hover:text-[#D97706] transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#1E4D3B] hover:bg-[#163A2C] text-white text-xs sm:text-sm font-bold uppercase tracking-wider shrink-0 transition-colors"
           >
-            <span>Mở toàn bộ 12 video &amp; chuyên luận</span>
+            <Play className="w-4 h-4 fill-current" />
+            <span>Mở Thư Viện Video (12 chuyên đề)</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[VIDEO_LIBRARY_12[0], VIDEO_LIBRARY_12[3], VIDEO_LIBRARY_12[5]].map((video) => {
-            const videoHref = `/thu-vien-video-thuc-duong?v=${encodeURIComponent(video.videoId)}`;
-            return (
-              <article
-                key={video.videoId}
-                className="group bg-[#FAF7F2] border border-[#E5DEC9] hover:border-[#1B4332]/50 transition-colors flex flex-col justify-between overflow-hidden"
-              >
-                <div>
-                  <a
-                    href={videoHref}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(videoHref);
-                    }}
-                    className="block relative aspect-video bg-[#1B4332] overflow-hidden"
-                  >
-                    <img
-                      src={getVideoThumbnailUrl(video.videoId)}
-                      alt={video.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                      <span className="w-11 h-11 rounded-full bg-[#1B4332]/90 group-hover:bg-[#D97706] text-white flex items-center justify-center shadow-lg transition-colors">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
-                      </span>
-                    </div>
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#1B4332]/90 text-[#F6DCA8] text-[10px] font-semibold">
-                      {video.highlightBadge}
-                    </span>
-                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-black/75 text-white text-[10px] font-semibold tabular-nums">
-                      <Clock className="w-2.5 h-2.5 text-[#F6C453]" />
-                      <span>{video.duration}</span>
-                    </span>
-                  </a>
-
-                  <div className="p-4 space-y-1.5">
-                    <p className="text-[11px] font-semibold text-[#9C6644]">{video.topic}</p>
-                    <h3 className="font-serif-display text-[15px] font-bold text-[#1B4332] leading-snug line-clamp-2">
-                      <a
-                        href={videoHref}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(videoHref);
-                        }}
-                        className="hover:text-[#D97706] transition-colors"
-                      >
-                        {video.title}
-                      </a>
-                    </h3>
-                    <p className="text-xs text-[#5B564D] leading-relaxed line-clamp-2">
-                      {video.summary}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-4 pb-4 pt-2 border-t border-[#EAE3D2] flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[11px] text-[#5B564D]">
-                    {video.chapters.length} mốc tua · {video.linkedProducts.length} SP thực hành
-                  </span>
-                  <a
-                    href={videoHref}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(videoHref);
-                    }}
-                    className="font-bold text-[#1B4332] hover:text-[#D97706] inline-flex items-center gap-1 transition-colors"
-                  >
-                    <span>Xem ngay</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Khối 11: Hỏi đáp & Bình luận Đa kênh (Khách công khai + Tab Sàn riêng cho Admin) */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-10">
-        <OmniCommentsSection
-          adminToken={adminToken}
-          adminUser={adminUser}
-          onOpenAdminDrawer={onOpenAdminDrawer}
-        />
       </section>
 
       {/* VSATTP / GPKD Certificate Lightbox Modal */}

@@ -3,7 +3,6 @@ import {
   CalendarDays,
   CheckCircle2,
   ShieldCheck,
-  Star,
   FileDown,
   Mail,
   MessageCircle,
@@ -14,8 +13,11 @@ import {
   UserCheck,
   Clock,
   Truck,
+  Phone,
+  RotateCcw,
 } from 'lucide-react';
 import type { HealthArticleRecord } from '../data/healthArticles20';
+import { track } from '../utils/analytics';
 
 // ============================================================================
 // Contextual Zalo Deep-Link Helper
@@ -625,327 +627,88 @@ export const EditorialAuthorBox: React.FC<EditorialAuthorBoxProps> = ({
 );
 
 // ============================================================================
-// 4. <ContextualSocialProof /> — Verified Customer Reviews Matching Article Context
+// 4. <ArticleTrustStrip /> — Transparent Store Policies & Direct Consultation
 // ============================================================================
 
-interface ReviewItem {
-  name: string;
-  location: string;
-  productTag: string;
-  quote: string;
-  verifiedDate: string;
+export interface ArticleTrustStripProps {
+  articleTitle: string;
+  zaloUrl: string;
+  hotline: string;
 }
 
-const REVIEWS_BY_CLUSTER: Record<number, ReviewItem[]> = {
-  2: [
-    {
-      name: 'Chú Trần Văn Hòa (62 tuổi)',
-      location: 'Quận 7, TP.HCM',
-      productTag: 'Bột Ngũ Cốc TAMI Không Đường 900G',
-      quote:
-        'Tôi tiểu đường type 2 đã 6 năm, uống sáng 1 gói TAMI không đường thấy thơm bùi tự nhiên, đo đường huyết sau ăn 2 tiếng rất ổn định, không bị vọt như trước.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 03/2026',
-    },
-    {
-      name: 'Cô Nguyễn Thị Lan Anh (58 tuổi)',
-      location: 'Biên Hòa, Đồng Nai',
-      productTag: 'Gạo Lứt ST25 Export túi 2kg',
-      quote:
-        'Cứ nghĩ gạo lứt khô cứng khó nuốt, nhưng gạo lứt ST25 bên Phúc Thọ ngâm 2 tiếng nấu nồi bình thường rất mềm dẻo. Hai vợ chồng ăn kèm đậu lăng đỏ nhẹ bụng lắm.',
-      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
-    },
-    {
-      name: 'Chị Lê Minh Thảo (39 tuổi)',
-      location: 'Thủ Đức, TP.HCM',
-      productTag: 'Combo Kiểm soát Đường huyết 30 ngày',
-      quote:
-        'Mua bộ 3 món cho ba mẹ áp dụng đúng thực đơn 7 ngày, đóng gói hút chân không sạch sẽ, được kiểm hàng trước khi trả tiền và tặng thêm trà lá sen rất thơm.',
-      verifiedDate: 'Đã mua Combo · 04/2026',
-    },
-  ],
-  1: [
-    {
-      name: 'Chị Phạm Thu Hà (36 tuổi)',
-      location: 'Quận 3, TP.HCM',
-      productTag: 'Gạo Lứt ST25 Export túi 2kg',
-      quote:
-        'Lần đầu chuyển sang ăn thực dưỡng hiện đại mà cả nhà lẫn bé nhỏ đều ăn ngon. Hạt gạo thơm nhẹ, không bị sượng hay hôi dầu.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 03/2026',
-    },
-    {
-      name: 'Anh Nguyễn Quốc Bảo (44 tuổi)',
-      location: 'Bình Thạnh, TP.HCM',
-      productTag: 'Bột Nêm Ngưu Báng & Tảo Biển',
-      quote:
-        'Bỏ hẳn bột ngọt từ khi đổi sang bột nêm thực vật bên shop. Canh rau củ ngọt thanh tự nhiên, không bị khát nước sau khi ăn.',
-      verifiedDate: 'Đã mua lại lần 4 · 04/2026',
-    },
-    {
-      name: 'Cô Đặng Kim Liên (60 tuổi)',
-      location: 'Cần Thơ',
-      productTag: 'Bột Ngũ Cốc TAMI Không Đường',
-      quote:
-        'Pha 1 gói buổi xế chiều rất nhanh gọn, gói nhỏ 18g chia sẵn nên không sợ bị ẩm mốc, vị đậu hạt nảy mầm rất dễ uống.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 03/2026',
-    },
-  ],
-  3: [
-    {
-      name: 'Chị Võ Ngọc Trâm (31 tuổi)',
-      location: 'Tân Bình, TP.HCM',
-      productTag: 'Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g',
-      quote:
-        'Mình đang bầu tháng thứ 5 hay bị táo bón, nấu súp đậu lăng đỏ chỉ mất 15 phút rất bùi và dễ tiêu hóa, không cần ngâm lâu.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Chú Hoàng Minh Tâm (67 tuổi)',
-      location: 'Bình Hưng, TP.HCM',
-      productTag: 'Cháo Gạo Lứt Rong Biển 45g',
-      quote:
-        'Sáng sớm chế nước sôi 3 phút có ngay ly cháo nóng hổi êm dạ dày. Shop tư vấn Zalo rất tận tình, giao hàng nhanh.',
-      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
-    },
-    {
-      name: 'Chị Bùi Khánh Linh (34 tuổi)',
-      location: 'Đà Nẵng',
-      productTag: 'Bột Sắn Dây Nguyên Chất 460g',
-      quote:
-        'Bột sắn dây lọc kỹ, khuấy chín trong veo không có cặn, chiều nóng uống rất mát và dịu dạ dày.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 03/2026',
-    },
-  ],
-  4: [
-    {
-      name: 'Anh Đỗ Thành Nam (33 tuổi)',
-      location: 'Quận 1, TP.HCM',
-      productTag: 'Cháo Gạo Lứt Rong Biển & Canh 1,2,3 Ngon',
-      quote:
-        'Dân văn phòng bận rộn nên để sẵn ở công ty, 3 phút là có bữa trưa lành mạnh không dầu mỡ ngoài quán.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Chị Trương Mỹ Duyên (29 tuổi)',
-      location: 'Gò Vấp, TP.HCM',
-      productTag: 'Bún Gạo Lứt Đỏ Hữu Cơ',
-      quote:
-        'Sợi bún dai mềm tự nhiên không bị nát, ăn với canh rong biển và đậu hũ cực kỳ nhẹ bụng và giữ dáng tốt.',
-      verifiedDate: 'Đã mua lại lần 3 · 03/2026',
-    },
-    {
-      name: 'Cô Phan Thị Hoa (55 tuổi)',
-      location: 'Long An',
-      productTag: 'Gạo Lứt ST25 Export & Muối Hồng',
-      quote:
-        'Nguyên liệu sạch rõ ràng, có hướng dẫn nấu kèm theo nên người lớn tuổi tự nấu tại nhà rất dễ dàng.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-  ],
-  5: [
-    {
-      name: 'Chị Nguyễn Lan Anh (47 tuổi)',
-      location: 'TP. Thủ Đức, TP.HCM',
-      productTag: 'Bột Ngũ Cốc TAMI Không Đường & Trà Rau Củ',
-      quote:
-        'Chuyển bữa tối ăn nhẹ sớm với TAMI không đường và uống tách trà rau củ ấm, 3 tuần nay tôi vào giấc nhẹ nhàng hơn hẳn, không còn tỉnh giấc 2h sáng.',
-      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
-    },
-    {
-      name: 'Chị Trần Minh Thư (44 tuổi)',
-      location: 'Đà Nẵng',
-      productTag: 'Đậu Nành Hữu Cơ C’Lavie & Đậu Đỏ Azuki',
-      quote:
-        'Đậu nành hữu cơ hạt đều, nấu sữa thơm bùi không bị tanh. Phối thêm đậu đỏ Azuki hầm mềm mỗi tuần giúp cơ thể êm dịu hơn nhiều giai đoạn tiền mãn kinh.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Anh Lê Quốc Hưng (36 tuổi)',
-      location: 'Quận 3, TP.HCM',
-      productTag: 'Cháo Yến Mạch Tâm Minh & Tami Green',
-      quote:
-        'Bỏ thói quen ăn bánh ngọt sáng, chuyển sang cháo yến mạch 3 phút và Tami Green buổi chiều, đỡ hẳn cảm giác run tay và cáu gắt lúc 10h30.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-  ],
-  6: [
-    {
-      name: 'Chị Phạm Thanh Vân (39 tuổi)',
-      location: 'Hà Nội',
-      productTag: 'Phở Lứt Đỏ Mai Xuân & Đậu Hà Lan Markal',
-      quote:
-        'Áp dụng đĩa ăn 50-25-25 với Phở Lứt Đỏ và Đậu Hà Lan hầm, ăn no tới chiều mà vòng bụng gọn nhẹ dần sau hơn 1 tháng, không hề mệt lả như hồi nhịn ăn.',
-      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
-    },
-    {
-      name: 'Chú Hoàng Văn Dũng (61 tuổi)',
-      location: 'Bình Dương',
-      productTag: 'Gạo Trắng ST25 6 Tháng & Nước Tương JoySpring',
-      quote:
-        'Bác sĩ dặn ăn nhạt giảm muối bảo vệ thận, đổi sang nước tương ít muối JoySpring và gạo ST25 6 tháng thấy vị thanh nhẹ, cả nhà đều ăn được.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Chị Võ Ngọc Huyền (33 tuổi)',
-      location: 'Cần Thơ',
-      productTag: 'Cháo Gạo Lứt Rong Biển & Bột Sắn Dây',
-      quote:
-        'Bụng mình rất nhạy cảm (hay bị IBS), ăn cháo gạo lứt mềm với bột sắn dây khuấy chín thêm lát gừng thấy êm bụng rõ rệt, không còn đầy hơi khó chịu.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-  ],
-  7: [
-    {
-      name: 'Chú Nguyễn Minh Quang (68 tuổi)',
-      location: 'Quận 5, TP.HCM',
-      productTag: 'Đậu Hà Lan Hữu Cơ Markal & Gạo Lứt ST25',
-      quote:
-        'Tôi ăn chay trường nhiều năm nên sợ mất cơ bắp. Từ khi áp dụng cách phối đậu Hà Lan với gạo lứt ST25 và tập đi bộ sáng, chân tay vững vàng hơn hẳn.',
-      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
-    },
-    {
-      name: 'Chị Đặng Thu Thủy (35 tuổi)',
-      location: 'Cầu Giấy, Hà Nội',
-      productTag: 'Gạo Trắng ST25 6 Tháng & Mì Spaghetti Markal',
-      quote:
-        'Trộn 50% gạo trắng ST25 với 40% gạo lứt ST25 và 10% gạo lứt đen nấu chung 1 nồi, cả ông bà lẫn hai bé đều khen cơm dẻo thơm. Cuối tuần đổi sang mì Spaghetti hữu cơ rất tiện.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Anh Trần Hoàng Nam (31 tuổi)',
-      location: 'Quận 1, TP.HCM',
-      productTag: 'Cháo Yến Mạch Tâm Minh & Bột Ngũ Cốc TAMI',
-      quote:
-        'Đổi bữa trưa văn phòng sang cháo yến mạch với ngũ cốc TAMI không đường lúc 15h30, hết hẳn cảnh buồn ngủ rũ sau 2 giờ chiều mà bụng nhẹ tênh.',
-      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
-    },
-  ],
-  8: [
-    {
-      name: 'Chị Lê Thị Hồng Hạnh (42 tuổi)',
-      location: 'Bình Thạnh, TP.HCM',
-      productTag: 'Bột Nêm Ngưu Báng & Nước Tương JoySpring',
-      quote:
-        'Học cách nấu nước dùng 15 phút với nấm đông cô và bột nêm ngưu báng, bỏ hoàn toàn bột ngọt trong bếp mà nồi canh rau củ ngọt thanh tự nhiên cả nhà đều thích.',
-      verifiedDate: 'Đã mua lại lần 4 · 04/2026',
-    },
-    {
-      name: 'Cô Phan Thị Kim Oanh (59 tuổi)',
-      location: 'Hải Châu, Đà Nẵng',
-      productTag: 'Dầu Dừa Dưỡng Sanh & Gạo Lứt Đen Huyền Ngọc',
-      quote:
-        'Đọc bài tủ bếp 30 ngày mới biết cách bảo quản gạo lứt và đậu hạt trong hũ thủy tinh ngăn mát, mùa mưa miền Trung cả tháng hạt vẫn thơm mới không hề hôi dầu.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Anh Vũ Đức Mạnh (38 tuổi)',
-      location: 'TP. Thủ Đức, TP.HCM',
-      productTag: 'Combo 8 Món Chuẩn Bếp Thực Dưỡng (COMBO8)',
-      quote:
-        'Nhờ quy tắc đọc nhãn 30 giây của Phúc Thọ mà vợ chồng mình dọn sạch gia vị phụ gia, đổi hẳn sang bộ 8 món bếp sạch 5 Không dùng rất yên tâm.',
-      verifiedDate: 'Đã mua Combo · 04/2026',
-    },
-  ],
-  9: [
-    {
-      name: 'Chị Nguyễn Minh Ngọc (30 tuổi)',
-      location: 'Quận 7, TP.HCM',
-      productTag: 'Gạo Lứt ST25 Export & Bột Ngũ Cốc TAMI Không Đường',
-      quote:
-        'Bầu tháng thứ 7 bị tiểu đường thai kỳ nhẹ, mình áp dụng đúng thứ tự ăn rau trước – đạm giữa – cơm gạo lứt ST25 sau, chỉ số sau ăn 1 giờ luôn ổn định mà bé vẫn tăng cân đều.',
-      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
-    },
-    {
-      name: 'Chị Trần Bảo Trâm (33 tuổi)',
-      location: 'Biên Hòa, Đồng Nai',
-      productTag: 'Đậu Đỏ Azuki Hữu Cơ & Bột Sắn Dây',
-      quote:
-        'Sau sinh mình uống trà gạo lứt rang ấm và ăn canh đậu đỏ hầm mềm theo bài hướng dẫn, người nhẹ nhõm mà cữ sữa rất đều, không bị ngán như ăn móng giò.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-    {
-      name: 'Chú Lê Thanh Hùng (64 tuổi)',
-      location: 'Nha Trang, Khánh Hòa',
-      productTag: 'Nước Tương JoySpring Ít Muối & Bột Nêm Rau Củ Mỹ',
-      quote:
-        'Chuyển cả gian bếp sang ăn nhạt theo chuẩn DASH với nước tương ít muối JoySpring và bột nêm rau củ Mỹ, cả nhà ăn thanh vị dễ chịu mà chỉ số huyết áp sáng đo rất êm.',
-      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
-    },
-  ],
-  10: [
-    {
-      name: 'Chị Phạm Thị Bích Ngọc (37 tuổi)',
-      location: 'Thanh Xuân, Hà Nội',
-      productTag: 'Đậu Trắng Kidney Hữu Cơ & Đậu Lăng Đỏ C’Lavie',
-      quote:
-        'Trước kia ăn đậu hay bị đầy hơi, từ khi áp dụng đúng bước ngâm 8–12 giờ bỏ nước ngâm và đun sôi đủ giờ như bài viết hướng dẫn, cả nhà ăn đậu hầm rất êm bụng.',
-      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
-    },
-    {
-      name: 'Anh Hồ Quốc Khánh (41 tuổi)',
-      location: 'Quận 2, TP.HCM',
-      productTag: 'Gạo Lứt ST25 Export & Gạo Trắng ST25 6 Tháng',
-      quote:
-        'Làm đúng lộ trình 14 ngày phối 70:30 rồi lên 50:50 kết hợp nhai kỹ và khung ăn 14:10 nhẹ nhàng, hai tuần bụng nhẹ tênh mà không hề bị sốc tiêu hóa.',
-      verifiedDate: 'Đã mua Combo · 04/2026',
-    },
-    {
-      name: 'Cô Đỗ Thị Mai (56 tuổi)',
-      location: 'Cần Thơ',
-      productTag: 'Gạo Lứt Đen Huyền Ngọc & Bột Nêm Ngưu Báng',
-      quote:
-        'Bài hướng dẫn làm cơm gạo lứt ủ lạnh tạo tinh bột kháng RS3 kèm nguyên tắc an toàn tủ lạnh ≤4°C cực kỳ rõ ràng, tôi áp dụng ăn trưa thấy no lâu và rất dễ tiêu.',
-      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
-    },
-  ],
-};
-
-export const ContextualSocialProof: React.FC<{ clusterId: number }> = ({ clusterId }) => {
-  const reviews = REVIEWS_BY_CLUSTER[clusterId] || REVIEWS_BY_CLUSTER[2];
+export const ArticleTrustStrip: React.FC<ArticleTrustStripProps> = ({
+  articleTitle,
+  zaloUrl,
+  hotline,
+}) => {
+  const cleanPhone = hotline.replace(/\D/g, '') || '0767518592';
   return (
     <section
-      aria-label="Đánh giá thực tế từ khách hàng đã sử dụng"
+      aria-label="Cam kết mua hàng và tư vấn trực tiếp tại Thực Dưỡng Phúc Thọ"
       className="my-7 bg-[#FAF7F2] border border-[#E5DEC9] p-5 sm:p-6 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DEC9] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] pb-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8863B]">
-            Trải Nghiệm Thực Tế · Đã Kiểm Chứng Đơn Hàng
+            Cam Kết Minh Bạch Từ Cửa Hàng Phúc Thọ
           </p>
-          <h3 className="font-editorial text-lg font-bold text-[#2D4A3E]">
-            Khách Hàng Nói Gì Khi Áp Dụng Thực Đơn Phúc Thọ?
+          <h3 className="font-editorial text-lg font-bold text-[#1E4D3B]">
+            Đồng Hành Thực Hành An Tâm Cùng Gia Đình Bạn
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2D4A3E] bg-white border border-[#E5DEC9] px-2.5 py-1">
-          <Star className="w-3.5 h-3.5 fill-[#C89B3C] text-[#C89B3C]" />
-          <span>4.9/5 từ khách hàng thực dưỡng</span>
-        </span>
+        <a
+          href={zaloUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-lead="zalo"
+          data-track-source={`article:${articleTitle.slice(0, 60)}`}
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-[#1E4D3B] hover:bg-[#163B2D] text-white text-xs sm:text-sm font-bold transition-colors"
+        >
+          <MessageCircle className="w-4 h-4 shrink-0" />
+          <span>Chat Zalo với tư vấn viên</span>
+        </a>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {reviews.map((rev, idx) => (
-          <div
-            key={idx}
-            className="bg-white border border-[#E5DEC9] p-4 flex flex-col justify-between gap-3"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center gap-0.5 text-[#C89B3C]" aria-label="5 sao">
-                {Array.from({ length: 5 }).map((_, s) => (
-                  <Star key={s} className="w-3.5 h-3.5 fill-[#C89B3C]" />
-                ))}
-              </div>
-              <p className="text-[13.5px] text-[#2C2A26] leading-relaxed italic">
-                &ldquo;{rev.quote}&rdquo;
-              </p>
-            </div>
-            <div className="pt-2.5 border-t border-[#F3EDE1] space-y-0.5">
-              <p className="text-xs font-bold text-[#2D4A3E]">{rev.name}</p>
-              <p className="text-[11px] text-[#6B7280]">
-                {rev.location} · {rev.verifiedDate}
-              </p>
-              <p className="text-[11px] font-semibold text-[#8F6322]">{rev.productTag}</p>
-            </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-sm">
+        <div className="bg-white border border-[#E5DEC9] p-4 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-[#1E4D3B] shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold text-[#1E4D3B]">Đồng kiểm khi nhận hàng</p>
+            <p className="text-xs text-[#57534E] leading-relaxed mt-0.5">
+              Kiểm tra nguyên vẹn bao bì, hạn sử dụng và đúng sản phẩm trước khi thanh toán.
+            </p>
           </div>
-        ))}
+        </div>
+
+        <div className="bg-white border border-[#E5DEC9] p-4 flex items-start gap-3">
+          <RotateCcw className="w-5 h-5 text-[#1E4D3B] shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold text-[#1E4D3B]">Đổi trả trong 07 ngày</p>
+            <p className="text-xs text-[#57534E] leading-relaxed mt-0.5">
+              Hỗ trợ đổi mới hoặc hoàn tiền nhanh chóng nếu sản phẩm lỗi đóng gói hay vận chuyển.
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#E5DEC9] p-4 flex items-start gap-3">
+          <Phone className="w-5 h-5 text-[#1E4D3B] shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold text-[#1E4D3B]">
+              Tư vấn miễn phí:{' '}
+              <a
+                href={`tel:${cleanPhone}`}
+                data-track-lead="hotline"
+                onClick={() => track('generate_lead', { lead_source: 'article_trust_hotline' })}
+                className="underline hover:text-[#B8863B]"
+              >
+                {hotline}
+              </a>
+            </p>
+            <p className="text-xs text-[#57534E] leading-relaxed mt-0.5">
+              Hỗ trợ chọn món và hướng dẫn cách ngâm, nấu phù hợp theo nhu cầu bữa ăn hằng ngày.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import {
   calculateDiscountPercent,
   formatProductTitle,
 } from '../utils/commerceRules';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
@@ -70,6 +70,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           src={imageSrc}
           alt={cleanTitle}
           loading="lazy"
+          decoding="async"
           onLoad={() => setImgLoaded(true)}
           onError={() => {
             setImgLoaded(true);
@@ -129,17 +130,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="mt-auto pt-1 space-y-2.5">
           {isContactPrice ? (
             <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-[14.5px] sm:text-[16px] font-bold text-[#9A5B13]">
+              <span className="text-[17px] sm:text-lg font-bold text-[#9A5B13]">
                 Liên hệ tư vấn
               </span>
             </div>
           ) : (
             <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap tabular-nums">
-              <span className="text-[14.5px] sm:text-[16px] font-bold text-[var(--color-accent)]">
+              <span className="text-[17px] sm:text-lg font-bold text-[var(--color-accent)]">
                 {formatVND(price)}
               </span>
               {compareAt && compareAt > price && (
-                <span className="text-[11px] sm:text-xs text-[var(--text-muted)]/75 line-through">
+                <span className="text-xs text-[var(--text-muted)]/75 line-through">
                   {formatVND(compareAt)}
                 </span>
               )}

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { Article, Product, StaticPage, StoreSettings } from '../types/commerce';
 import { resolveBlogCoverImage } from '../data/upgradeContent';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import { ARTICLE_SHOPPABLE_HANDLES, enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';

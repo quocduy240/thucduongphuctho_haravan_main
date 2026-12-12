@@ -57,7 +57,6 @@ import {
   INITIAL_ARTICLES,
   INITIAL_PAGES,
 } from '../data/mockDb';
-import { CATALOG_COLLECTIONS, CATALOG_PRODUCTS } from '../data/catalog';
 import {
   HOMEPAGE_MEDIA_LIST,
   HOMEPAGE_MEDIA_BY_SLOT,
@@ -89,15 +88,9 @@ import {
   type PrepStep,
   type YinYangNature,
 } from '../data/v2Catalog';
-import {
-  HEALTH_ARTICLES_20,
-  HEALTH_CLUSTERS,
-  filterHealthArticles,
-  findHealthArticleBySlug,
-  getRelatedArticlesForProductHandle,
-  getRelatedHealthArticles,
-  type HealthArticleRecord,
-  type HealthClusterDefinition,
+import type {
+  HealthArticleRecord,
+  HealthClusterDefinition,
 } from '../data/healthArticles20';
 import type { CartItem } from '../types/commerce';
 
@@ -123,6 +116,17 @@ export interface HomepageMediaApiResponse {
   worker?: string;
   items: HomepageMediaItem[];
   media_by_slot: Record<string, HomepageMediaItem>;
+}
+
+export interface StorefrontReviewsResponse {
+  reviews: ProductReview[];
+  summary: {
+    count: number;
+    average: number;
+    verified_count: number;
+  };
+  page: number;
+  has_more: boolean;
 }
 
 const CART_STORAGE_KEY = 'phuctho_cart_v1';
@@ -161,6 +165,7 @@ export const PhucThoApi = {
     } catch {
       // Fallback to local static products-catalog.json
     }
+    const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');
     const fallbackProducts =
       params?.collection || params?.q
         ? filterAndSortProducts(CATALOG_PRODUCTS, {
@@ -206,19 +211,27 @@ export const PhucThoApi = {
         this.getHomepageMedia(),
       ]);
 
+      const needsCatalogFallback =
+        !(productsRes.products.length > 0 || (homeRes?.all_products && homeRes.all_products.length > 0)) ||
+        !(
+          (productsRes.collections && productsRes.collections.length > 0) ||
+          (homeRes?.collections && homeRes.collections.length > 0)
+        );
+      const seedMod = needsCatalogFallback ? await import('../data/catalogSeed') : null;
+
       const allProducts =
         productsRes.products.length > 0
           ? productsRes.products
           : homeRes?.all_products && homeRes.all_products.length > 0
           ? homeRes.all_products
-          : CATALOG_PRODUCTS;
+          : seedMod?.CATALOG_PRODUCTS || [];
 
       const rawCollections =
         productsRes.collections && productsRes.collections.length > 0
           ? productsRes.collections
           : homeRes?.collections && homeRes.collections.length > 0
           ? homeRes.collections
-          : CATALOG_COLLECTIONS;
+          : seedMod?.CATALOG_COLLECTIONS || [];
 
       const rawSettings = homeRes?.settings || INITIAL_STORE_SETTINGS;
       const { settings, collections } = applyHomepageMedia(
@@ -243,6 +256,7 @@ export const PhucThoApi = {
         pages: homeRes?.pages || INITIAL_PAGES,
       };
     } catch {
+      const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');
       const { settings, collections } = applyHomepageMedia(
         INITIAL_STORE_SETTINGS,
         CATALOG_COLLECTIONS,
@@ -291,17 +305,48 @@ export const PhucThoApi = {
     return fetchJson<{ order: Order }>(`/api/storefront/orders/lookup?${qs.toString()}`);
   },
 
+  async getStorefrontReviews(params?: {
+    scope?: 'store' | 'product' | 'all';
+    product_id?: number;
+    page?: number;
+    limit?: number;
+  }): Promise<StorefrontReviewsResponse> {
+    const qs = new URLSearchParams();
+    if (params?.scope) qs.set('scope', params.scope);
+    if (params?.product_id !== undefined) qs.set('product_id', String(params.product_id));
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return fetchJson<StorefrontReviewsResponse>(`/api/storefront/reviews${suffix}`);
+  },
+
   async submitProductReview(payload: {
     product_id: number;
-    customer_name: string;
+    author_name?: string;
+    customer_name?: string;
+    author_phone?: string;
     customer_phone?: string;
+    author_location?: string;
+    order_code?: string;
     rating?: number;
-    comment: string;
+    content?: string;
+    comment?: string;
+    review_type?: 'REVIEW' | 'QA';
     is_question?: boolean;
   }): Promise<{ review: ProductReview; message: string }> {
+    const body = {
+      product_id: payload.product_id,
+      author_name: payload.author_name ?? payload.customer_name ?? '',
+      author_phone: payload.author_phone ?? payload.customer_phone,
+      author_location: payload.author_location,
+      order_code: payload.order_code,
+      rating: payload.rating,
+      content: payload.content ?? payload.comment ?? '',
+      review_type: payload.review_type ?? (payload.is_question ? 'QA' : 'REVIEW'),
+    };
     return fetchJson('/api/storefront/reviews', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(body),
     });
   },
 
@@ -382,7 +427,7 @@ export const PhucThoApi = {
     });
   },
 
-  async forgotPassword(email: string): Promise<{ message: string }> {
+  async forgotPassword(email: string): Promise<{ message: string; zalo_url?: string }> {
     return fetchJson('/api/auth/forgot-password', {
       method: 'POST',
       body: JSON.stringify({ email }),
@@ -820,6 +865,25 @@ export const PhucThoApi = {
     });
   },
 
+  async importAdminReview(
+    token: string,
+    payload: {
+      source: 'zalo' | 'facebook' | 'shopee' | 'tiktok' | 'lazada' | 'google';
+      author_name: string;
+      author_location?: string;
+      product_id: number;
+      rating: number;
+      content: string;
+      evidence_note: string;
+    }
+  ): Promise<{ review: ProductReview }> {
+    return fetchJson('/api/admin/reviews/import', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
   async deleteAdminReview(token: string, id: number): Promise<{ deleted_id: number }> {
     return fetchJson(`/api/admin/reviews/${id}`, {
       method: 'DELETE',
@@ -1036,6 +1100,7 @@ export const PhucThoApi = {
     try {
       return await fetchJson('/api/v2/health-goals');
     } catch {
+      const { CATALOG_PRODUCTS } = await import('../data/catalogSeed');
       const goals = getHealthGoalStats(CATALOG_PRODUCTS);
       return { health_goals: goals, total_groups: goals.length };
     }
@@ -1059,6 +1124,7 @@ export const PhucThoApi = {
     try {
       return await fetchJson(`/api/v2/products${suffix}`);
     } catch {
+      const { CATALOG_PRODUCTS } = await import('../data/catalogSeed');
       const filtered = filterProductsV2(CATALOG_PRODUCTS, {
         goal: params?.goal,
         diet: params?.diet,
@@ -1072,7 +1138,7 @@ export const PhucThoApi = {
 
   async getV2ProductDetail(
     slug: string,
-    fallbackProducts: Product[] = CATALOG_PRODUCTS
+    fallbackProducts?: Product[]
   ): Promise<{
     product: EnrichedProductV2;
     five_no_flags: string[];
@@ -1087,7 +1153,11 @@ export const PhucThoApi = {
     try {
       return await fetchJson(`/api/v2/products/${encodeURIComponent(slug)}`);
     } catch {
-      const found = fallbackProducts.find((p) => p.handle === slug);
+      const pool =
+        fallbackProducts && fallbackProducts.length > 0
+          ? fallbackProducts
+          : (await import('../data/catalogSeed')).CATALOG_PRODUCTS;
+      const found = pool.find((p) => p.handle === slug);
       if (!found) return null;
       const enriched = enrichProductV2(found);
       return {
@@ -1099,14 +1169,14 @@ export const PhucThoApi = {
         prep_minutes: enriched.v2.prep_minutes,
         diet_tags: enriched.v2.diet_tags,
         clean_ingredients: enriched.v2.clean_ingredients,
-        smart_bundle: getSmartBundleForProduct(found, fallbackProducts),
+        smart_bundle: getSmartBundleForProduct(found, pool),
       };
     }
   },
 
   async evaluateV2Cart(
     cartItems: CartItem[],
-    fallbackProducts: Product[] = CATALOG_PRODUCTS
+    fallbackProducts?: Product[]
   ): Promise<CartEvaluationV2> {
     try {
       return await fetchJson<CartEvaluationV2>('/api/v2/cart/evaluate', {
@@ -1120,7 +1190,11 @@ export const PhucThoApi = {
         }),
       });
     } catch {
-      return evaluateCartV2(cartItems, fallbackProducts);
+      const pool =
+        fallbackProducts && fallbackProducts.length > 0
+          ? fallbackProducts
+          : (await import('../data/catalogSeed')).CATALOG_PRODUCTS;
+      return evaluateCartV2(cartItems, pool);
     }
   },
 
@@ -1155,6 +1229,9 @@ export const PhucThoApi = {
     try {
       return await fetchJson(`/api/articles${qs.toString() ? `?${qs.toString()}` : ''}`);
     } catch {
+      const { HEALTH_ARTICLES_20, HEALTH_CLUSTERS, filterHealthArticles } = await import(
+        '../data/healthArticles20'
+      );
       const filtered = filterHealthArticles(HEALTH_ARTICLES_20, {
         clusterId: params?.cluster || null,
         q: params?.q || '',
@@ -1172,7 +1249,7 @@ export const PhucThoApi = {
 
   async getHealthArticleBySlug(
     slug: string,
-    fallbackProducts: Product[] = CATALOG_PRODUCTS
+    fallbackProducts?: Product[]
   ): Promise<{
     article: HealthArticleRecord;
     embedded_products: Product[];
@@ -1181,15 +1258,21 @@ export const PhucThoApi = {
     try {
       return await fetchJson(`/api/articles/${encodeURIComponent(slug)}`);
     } catch {
+      const { HEALTH_ARTICLES_20, findHealthArticleBySlug, getRelatedHealthArticles } =
+        await import('../data/healthArticles20');
       const article = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
       if (!article) return null;
+      const pool =
+        fallbackProducts && fallbackProducts.length > 0
+          ? fallbackProducts
+          : (await import('../data/catalogSeed')).CATALOG_PRODUCTS;
       const handles = new Set([
         ...article.product_links.map((l) => l.product_handle),
         ...article.combo_cta.product_handles,
       ]);
       return {
         article,
-        embedded_products: fallbackProducts.filter((p) => handles.has(p.handle)),
+        embedded_products: pool.filter((p) => handles.has(p.handle)),
         related_articles: getRelatedHealthArticles(HEALTH_ARTICLES_20, article, 3),
       };
     }
@@ -1228,6 +1311,9 @@ export const PhucThoApi = {
       }>(`/api/articles/by-product/${encodeURIComponent(handle)}`);
       return res.articles || [];
     } catch {
+      const { HEALTH_ARTICLES_20, getRelatedArticlesForProductHandle } = await import(
+        '../data/healthArticles20'
+      );
       return getRelatedArticlesForProductHandle(HEALTH_ARTICLES_20, handle, 3).map((m) => ({
         id: m.article.id,
         slug: m.article.slug,

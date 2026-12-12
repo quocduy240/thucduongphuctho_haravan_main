@@ -116,10 +116,10 @@ const sampleProducts: Product[] = [
   },
 ];
 
-test('formatVND formats integer prices with comma separators and ₫ suffix', () => {
-  assert.equal(formatVND(352000), '352,000₫');
-  assert.equal(formatVND(2400000), '2,400,000₫');
-  assert.equal(formatVND(15000), '15,000₫');
+test('formatVND formats integer prices with dot separators and ₫ suffix', () => {
+  assert.equal(formatVND(352000), '352.000₫');
+  assert.equal(formatVND(2400000), '2.400.000₫');
+  assert.equal(formatVND(15000), '15.000₫');
 });
 
 test('calculateDiscountPercent matches exact spec badges (-4% and -67%)', () => {
@@ -218,4 +218,31 @@ test('calculateOrderTotals applies Vietnamese 3-level shipping rules and promo d
   assert.equal(freeShipDiscountOrder.shippingFee, 0);
   assert.equal(freeShipDiscountOrder.discountAmount, 60000);
   assert.equal(freeShipDiscountOrder.totalPrice, 540000);
+
+  // Configurable cartRewards: custom freeship at 400k + 25k discount tier
+  const customRewardsOrder = calculateOrderTotals({
+    subtotal: 420000,
+    provinceCode: '01',
+    cartRewards: [
+      {
+        id: 'fs-400',
+        threshold: 400000,
+        type: 'freeship',
+        label: 'Freeship từ 400K',
+        is_active: true,
+      },
+      {
+        id: 'disc-25k',
+        threshold: 400000,
+        type: 'discount_amount',
+        label: 'Giảm 25K',
+        discount_amount: 25000,
+        is_active: true,
+      },
+    ],
+  });
+  assert.equal(customRewardsOrder.shippingFee, 0);
+  assert.equal(customRewardsOrder.discountAmount, 25000);
+  assert.equal(customRewardsOrder.totalPrice, 395000);
+  assert.equal(customRewardsOrder.unlockedRewards?.length, 2);
 });

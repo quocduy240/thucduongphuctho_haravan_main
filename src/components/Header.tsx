@@ -20,9 +20,10 @@ import {
   formatProductTitle,
   normalizeVietnamese,
 } from '../utils/commerceRules';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import { getHealthGoalStats } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
+import { track } from '../utils/analytics';
 
 interface HeaderProps {
   settings: StoreSettings;
@@ -65,6 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [authPhone, setAuthPhone] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [forgotInfo, setForgotInfo] = useState<{ message: string; zalo_url?: string } | null>(null);
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
@@ -148,6 +150,30 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const handleForgotPassword = async () => {
+    setAuthError(null);
+    setForgotInfo(null);
+    const trimmed = authEmail.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setForgotInfo({
+        message:
+          'Hiện hệ thống chưa gửi email tự động. Quý khách vui lòng nhắn Zalo hoặc gọi Hotline 0767.518.592 kèm SĐT đặt hàng để cửa hàng cấp lại mật khẩu trong 5 phút.',
+        zalo_url: settings.zalo_url || 'https://zalo.me/0767518592',
+      });
+      return;
+    }
+    try {
+      const res = await PhucThoApi.forgotPassword(trimmed);
+      setForgotInfo(res);
+    } catch {
+      setForgotInfo({
+        message:
+          'Hiện hệ thống chưa gửi email tự động. Quý khách vui lòng nhắn Zalo hoặc gọi Hotline 0767.518.592 để được cấp lại mật khẩu ngay.',
+        zalo_url: settings.zalo_url || 'https://zalo.me/0767518592',
+      });
+    }
+  };
+
   const handleNavClick = (path: string) => {
     setGoalMenuOpen(false);
     setMegaMenuOpen(false);
@@ -173,6 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline">Tư vấn thực dưỡng miễn phí: </span>
               <a
                 href={`tel:${settings.primary_phone}`}
+                onClick={() => track('generate_lead', { lead_source: 'header_topbar_hotline' })}
                 className="font-semibold text-white hover:underline tabular-nums"
               >
                 {settings.hotlines}
@@ -810,9 +837,10 @@ export const Header: React.FC<HeaderProps> = ({
               </p>
               <a
                 href={`tel:${settings.primary_phone}`}
+                onClick={() => track('generate_lead', { lead_source: 'mobile_menu_hotline' })}
                 className="block font-bold text-[var(--color-accent)] tabular-nums"
               >
-                {settings.hotlines}
+                Gọi ngay: {settings.hotlines}
               </a>
             </div>
           </div>
@@ -906,6 +934,32 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               </div>
 
+              {authModalMode === 'login' && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void handleForgotPassword()}
+                    className="text-xs text-[var(--color-primary)] hover:underline cursor-pointer"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
+              )}
+
+              {forgotInfo && (
+                <div className="p-3 bg-[#FAF8F4] border border-[#E5DEC9] text-xs text-[#2C2A26] space-y-2">
+                  <p className="leading-relaxed">{forgotInfo.message}</p>
+                  <a
+                    href={forgotInfo.zalo_url || settings.zalo_url || 'https://zalo.me/0767518592'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center min-h-[38px] px-3.5 bg-[#1E4D3B] hover:bg-[#163B2D] text-white font-bold"
+                  >
+                    Nhắn Zalo ngay
+                  </a>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={authLoading}
@@ -927,6 +981,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => {
                         setAuthModalMode('register');
                         setAuthError(null);
+                        setForgotInfo(null);
                       }}
                       className="text-[var(--color-primary)] font-semibold hover:underline cursor-pointer"
                     >
@@ -941,6 +996,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => {
                         setAuthModalMode('login');
                         setAuthError(null);
+                        setForgotInfo(null);
                       }}
                       className="text-[var(--color-primary)] font-semibold hover:underline cursor-pointer"
                     >

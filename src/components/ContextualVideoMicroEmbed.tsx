@@ -10,7 +10,7 @@ import {
 import type { Product } from '../types/commerce';
 import type { ContextualVideoInjection } from '../utils/contextualVideoEmbed';
 import { getVideoThumbnailUrl } from '../data/videoLibrary12';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { trackProductInteraction } from '../utils/reviewPersonalization';
 

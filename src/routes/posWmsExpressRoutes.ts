@@ -133,7 +133,7 @@ const VALID_DOC_TYPES: StockDocumentType[] = [
 export function registerPosWmsKiotVietExpressRoutes(
   app: Express,
   ctx: PosWmsExpressContext
-): void {
+): { getNearestExpiryByVariantId: (variantIds: number[]) => Map<number, string | null> } {
   // --- In-memory deterministic relational state for Dev Express Runtime ---
   const warehouses: Warehouse[] = [
     {
@@ -2836,5 +2836,26 @@ export function registerPosWmsKiotVietExpressRoutes(
       res.status(400).json({ error: 'Hành động Haravan không hợp lệ.' });
     }
   );
+
+  return {
+    getNearestExpiryByVariantId(variantIds: number[]): Map<number, string | null> {
+      const result = new Map<number, string | null>();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const idSet = new Set(variantIds);
+      for (const batch of batches) {
+        if (!idSet.has(batch.variant_id)) continue;
+        if (batch.status !== 'active') continue;
+        const available = (Number(batch.on_hand_qty) || 0) - (Number(batch.reserved_qty) || 0);
+        if (available <= 0) continue;
+        const exp = typeof batch.expiry_date === 'string' ? batch.expiry_date.trim() : '';
+        if (!exp || exp <= todayIso) continue;
+        const prev = result.get(batch.variant_id);
+        if (!prev || exp < prev) {
+          result.set(batch.variant_id, exp);
+        }
+      }
+      return result;
+    },
+  };
 }
 

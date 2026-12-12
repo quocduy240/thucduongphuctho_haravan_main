@@ -23,12 +23,14 @@ import type {
   StaticPage,
   SiteMediaRecord,
   StoreSettings,
+  CartReward,
   AdminUser,
   AdminRole,
   AdminAuditLog,
 } from '../../types/commerce';
 import { buildVietQrInfo, DEFAULT_BANK_CONFIG } from '../../utils/vietqr';
-import { resolveProductImageSrc } from '../../data/catalog';
+import { DEFAULT_CART_REWARDS } from '../../utils/cartRewards';
+import { resolveProductImageSrc } from '../../data/catalogMedia';
 import { PhucThoApi } from '../../services/api';
 
 // ============================================================================
@@ -776,7 +778,28 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
   const [accountHolder, setAccountHolder] = useState(
     settings?.bank_config?.account_name || DEFAULT_BANK_CONFIG.account_name
   );
+  // Measurement & Pixel IDs (GA4 / Meta / TikTok / Clarity)
+  const [ga4Id, setGa4Id] = useState(settings?.tracking?.ga4_id || '');
+  const [metaPixelId, setMetaPixelId] = useState(settings?.tracking?.meta_pixel_id || '');
+  const [tiktokPixelId, setTiktokPixelId] = useState(settings?.tracking?.tiktok_pixel_id || '');
+  const [clarityId, setClarityId] = useState(settings?.tracking?.clarity_id || '');
+  const [cartRewards, setCartRewards] = useState<CartReward[]>(
+    settings?.cart_rewards && settings.cart_rewards.length > 0
+      ? settings.cart_rewards
+      : DEFAULT_CART_REWARDS
+  );
   const [savingSettings, setSavingSettings] = useState(false);
+
+  React.useEffect(() => {
+    if (!settings) return;
+    setGa4Id(settings.tracking?.ga4_id || '');
+    setMetaPixelId(settings.tracking?.meta_pixel_id || '');
+    setTiktokPixelId(settings.tracking?.tiktok_pixel_id || '');
+    setClarityId(settings.tracking?.clarity_id || '');
+    if (settings.cart_rewards && settings.cart_rewards.length > 0) {
+      setCartRewards(settings.cart_rewards);
+    }
+  }, [settings]);
 
   // New Admin User form
   const [newName, setNewName] = useState('');
@@ -820,8 +843,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           account_no: accountNumber,
           account_name: accountHolder,
         },
+        tracking: {
+          ga4_id: ga4Id.trim() || undefined,
+          meta_pixel_id: metaPixelId.trim() || undefined,
+          tiktok_pixel_id: tiktokPixelId.trim() || undefined,
+          clarity_id: clarityId.trim() || undefined,
+        },
+        cart_rewards: cartRewards,
       });
-      onNotify('Đã lưu cấu hình cửa hàng & tài khoản BIDV VietQR.');
+      onNotify('Đã lưu cấu hình cửa hàng, thang quà tặng, đo lường & tài khoản BIDV VietQR.');
       await onReload();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Lỗi lưu cấu hình.');
@@ -980,6 +1010,240 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
               <input type="text" value={copyright} onChange={(e) => setCopyright(e.target.value)} className="w-full h-9 px-3 border border-[#D8D3C8]" />
             </div>
           </div>
+
+          <div className="border-t border-[#E5E2DC] pt-4 space-y-3">
+            <div>
+              <h4 className="font-bold uppercase text-[#2D4A3E]">
+                Đo lường &amp; Pixel (GA4 · Meta · TikTok · Clarity)
+              </h4>
+              <p className="text-[11px] text-[#78716C] mt-0.5">
+                Chỉ tải script sau khi khách bấm Đồng ý cookie. Để trống nếu không sử dụng nền tảng tương ứng.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-[#57534E] mb-1">
+                  GA4 Measurement ID (VD: G-ABC123XYZ0)
+                </label>
+                <input
+                  type="text"
+                  value={ga4Id}
+                  onChange={(e) => setGa4Id(e.target.value)}
+                  placeholder="G-XXXXXXXXXX"
+                  className="w-full h-9 px-3 font-mono border border-[#D8D3C8]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#57534E] mb-1">
+                  Meta Pixel ID (10–20 chữ số)
+                </label>
+                <input
+                  type="text"
+                  value={metaPixelId}
+                  onChange={(e) => setMetaPixelId(e.target.value)}
+                  placeholder="123456789012345"
+                  className="w-full h-9 px-3 font-mono border border-[#D8D3C8]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#57534E] mb-1">
+                  TikTok Pixel ID (10–30 ký tự chữ hoa/số)
+                </label>
+                <input
+                  type="text"
+                  value={tiktokPixelId}
+                  onChange={(e) => setTiktokPixelId(e.target.value)}
+                  placeholder="C1234567890ABCDEF"
+                  className="w-full h-9 px-3 font-mono border border-[#D8D3C8]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#57534E] mb-1">
+                  Microsoft Clarity Project ID (8–20 ký tự thường/số)
+                </label>
+                <input
+                  type="text"
+                  value={clarityId}
+                  onChange={(e) => setClarityId(e.target.value)}
+                  placeholder="abcd1234ef"
+                  className="w-full h-9 px-3 font-mono border border-[#D8D3C8]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-[#E5E2DC] pt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="font-bold uppercase text-[#2D4A3E]">
+                  Thang Quà Tặng &amp; Freeship (Cart Rewards)
+                </h4>
+                <p className="text-[11px] text-[#78716C] mt-0.5">
+                  Tự động hiển thị thanh tiến độ trên Giỏ hàng và lưu snapshot ưu đãi vào đơn hàng khi khách đặt.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setCartRewards((prev) => [
+                    ...prev,
+                    {
+                      id: `tier-${Date.now()}`,
+                      threshold: 700000,
+                      type: 'gift',
+                      label: 'Quà tặng mới',
+                      gift_value: 45000,
+                      is_active: true,
+                    },
+                  ])
+                }
+                disabled={cartRewards.length >= 10}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F2] border border-[#2D4A3E] text-[#2D4A3E] font-bold hover:bg-[#EAF3EE] cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm mốc ưu đãi</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {cartRewards.map((tier, idx) => (
+                <div
+                  key={tier.id}
+                  className="border border-[#E5E2DC] bg-[#FAF7F2] p-3 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end"
+                >
+                  <div className="md:col-span-2">
+                    <label className="block font-semibold text-[#57534E] mb-1">Mốc tiền (₫)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={10000}
+                      value={tier.threshold}
+                      onChange={(e) => {
+                        const val = Math.max(0, Number(e.target.value) || 0);
+                        setCartRewards((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, threshold: val } : item))
+                        );
+                      }}
+                      className="w-full h-8 px-2 bg-white border border-[#D8D3C8] tabular-nums"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block font-semibold text-[#57534E] mb-1">Loại ưu đãi</label>
+                    <select
+                      value={tier.type}
+                      onChange={(e) => {
+                        const nextType = e.target.value as CartReward['type'];
+                        setCartRewards((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? {
+                                  ...item,
+                                  type: nextType,
+                                  discount_amount:
+                                    nextType === 'discount_amount'
+                                      ? item.discount_amount || 30000
+                                      : item.discount_amount,
+                                }
+                              : item
+                          )
+                        );
+                      }}
+                      className="w-full h-8 px-2 bg-white border border-[#D8D3C8]"
+                    >
+                      <option value="gift">Quà tặng kèm</option>
+                      <option value="freeship">Miễn phí ship</option>
+                      <option value="discount_amount">Giảm tiền (₫)</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-4">
+                    <label className="block font-semibold text-[#57534E] mb-1">Nhãn hiển thị</label>
+                    <input
+                      type="text"
+                      value={tier.label}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCartRewards((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, label: val } : item))
+                        );
+                      }}
+                      placeholder="VD: Tặng Trà Lá Sen (20 gói)"
+                      className="w-full h-8 px-2 bg-white border border-[#D8D3C8]"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    {tier.type === 'discount_amount' ? (
+                      <>
+                        <label className="block font-semibold text-[#57534E] mb-1">Số tiền giảm (₫)</label>
+                        <input
+                          type="number"
+                          min={1000}
+                          step={5000}
+                          value={tier.discount_amount || 0}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setCartRewards((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, discount_amount: val } : item
+                              )
+                            );
+                          }}
+                          className="w-full h-8 px-2 bg-white border border-[#D8D3C8] tabular-nums"
+                        />
+                      </>
+                    ) : tier.type === 'gift' ? (
+                      <>
+                        <label className="block font-semibold text-[#57534E] mb-1">Giá trị quà (₫)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          step={5000}
+                          value={tier.gift_value || 0}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setCartRewards((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, gift_value: val } : item))
+                            );
+                          }}
+                          className="w-full h-8 px-2 bg-white border border-[#D8D3C8] tabular-nums"
+                        />
+                      </>
+                    ) : (
+                      <div className="h-8 flex items-center text-[11px] text-[#57534E]">
+                        Tự động 0₫ phí ship
+                      </div>
+                    )}
+                  </div>
+                  <div className="md:col-span-2 flex items-center justify-end gap-2 h-8">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2D4A3E] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={tier.is_active}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setCartRewards((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, is_active: checked } : item))
+                          );
+                        }}
+                        className="accent-[#2D4A3E]"
+                      />
+                      <span>Bật</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCartRewards((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label={`Xóa mốc ${tier.label}`}
+                      className="p-1.5 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="flex justify-end">
             <button type="submit" disabled={savingSettings} className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#2D4A3E] text-white font-bold cursor-pointer">
               <Save className="w-3.5 h-3.5" />

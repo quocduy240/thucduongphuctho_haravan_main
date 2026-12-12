@@ -18,8 +18,8 @@ import {
   type PriceRangeKey,
   type SortOptionKey,
 } from '../utils/commerceRules';
-import { resolveProductImageSrc } from '../data/catalog';
-import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
+import { resolveProductImageSrc } from '../data/catalogMedia';
+import { HEALTH_ARTICLE_META } from '../data/healthArticlesMeta';
 import {
   V2_HEALTH_GOALS,
   V2_HEALTH_GOAL_BY_SLUG,
@@ -166,10 +166,10 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
       'bep-sach-khong-phu-gia': 4,
     };
     const article =
-      HEALTH_ARTICLES_20.find((a) => a.id === goalToArticleId[selectedGoal]) ||
-      HEALTH_ARTICLES_20[0];
+      HEALTH_ARTICLE_META.find((a) => a.id === goalToArticleId[selectedGoal]) ||
+      HEALTH_ARTICLE_META[0];
     const byHandle = new Map(allProducts.map((p) => [p.handle.toLowerCase(), p]));
-    const comboProducts = article.combo_cta.product_handles
+    const comboProducts = article.combo_product_handles
       .map((h) => byHandle.get(h.toLowerCase()))
       .filter((p): p is Product => Boolean(p))
       .slice(0, 3);
@@ -615,7 +615,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-bold text-[#2D4A3E] inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#B8863B]" />
-                    <span>{goalLandingHub.article.combo_cta.title}</span>
+                    <span>{goalLandingHub.article.combo_title}</span>
                   </p>
                   {goalLandingHub.savings > 0 && (
                     <span className="text-[10.5px] font-bold px-2 py-0.5 bg-[#FEF3C7] text-[#92400E]">

@@ -1,0 +1,563 @@
+# KẾ HOẠCH NÂNG CẤP THỰC DƯỠNG PHÚC THỌ — BẢN THỰC THI CHO AI STUDIO (v2)
+
+> Repo: `quocduy240/thucduongphuctho_haravan_main` · Commit gốc đã rà soát: `1e208f1`
+> Ngày lập: 12/12/2026 · Phạm vi lần chạy này: **Đợt 1 (Batch 0 → Batch 7)**
+> Đợt 2 (mục 11) là đặc tả cho lần chạy sau. **KHÔNG làm Đợt 2 trong lần này.**
+
+---
+
+## 0. PROMPT MỞ ĐẦU (dán nguyên văn vào AI Studio)
+
+```
+Bạn là kỹ sư chính của dự án Thực Dưỡng Phúc Thọ. Hãy đọc TOÀN BỘ file
+KE_HOACH_NANG_CAP_PHUCTHO_AISTUDIO_v2.md trước khi sửa bất kỳ dòng code nào.
+Thực hiện tuần tự Batch 0 → Batch 7. Sau MỖI batch:
+  1) chạy `npm run lint` (tsc --noEmit) — phải 0 lỗi
+  2) chạy `npm test` — phải pass 100%
+  3) chạy `npm run build` — phải thành công
+  4) tick checklist của batch đó trong mục 10 và ghi tóm tắt vào CHANGELOG.md
+Không làm bất kỳ việc nào không có trong kế hoạch. Không làm mục 11 (Đợt 2).
+Tuân thủ tuyệt đối mục 1 (Nguyên tắc bất biến). Khi phân vân, chọn phương án
+giữ nguyên hành vi hiện tại và ghi chú vào CHANGELOG.md mục "Cần chủ shop quyết định".
+```
+
+---
+
+## 1. NGUYÊN TẮC BẤT BIẾN (đọc trước, áp dụng cho mọi batch)
+
+1. **Song song 2 runtime:** mọi endpoint/field/hợp đồng auth thêm hoặc sửa ở `worker.ts` PHẢI có bản tương đương ở `server.ts` (và ngược lại). Route POS/WMS thì sửa cả `src/routes/posWmsWorkerRoutes.ts` lẫn `src/routes/posWmsExpressRoutes.ts`.
+2. **`worker.ts` thuần Web Standard:** không `node:*`, không `fs`, `path`, `Buffer`. Logic dùng chung đặt trong `src/utils/*` hoặc `src/seo/*` dạng hàm thuần, import được ở cả 2 runtime.
+3. **Không gọi AI/LLM ở runtime** của storefront hay nghiệp vụ. Mọi logic đều deterministic.
+4. **Không dùng `window.alert` / `window.confirm` / `window.open`.** Dùng modal/toast inline.
+5. **Ảnh tự host:** chỉ dùng `/media/*`, `/blog-assets/*`, `/src/assets/*`. Không chèn ảnh CDN bên ngoài.
+6. **Không xóa, không sửa nội dung các migration đã có** (`migrations/0001` → `0022`). Mọi thay đổi schema dùng migration mới bắt đầu từ `0023_`.
+7. **Không xóa dữ liệu D1 production.** Migration chỉ được `ALTER TABLE ADD COLUMN`, `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, hoặc `UPDATE` có `WHERE` cụ thể.
+8. **Test** dùng `node:test` + `node:assert/strict` chạy qua `tsx --test` (giữ đúng quy ước của `src/utils/commerceRules.test.ts`). File test đặt cạnh file nguồn, đuôi `.test.ts`.
+9. **Giữ tiếng Việt có dấu** cho mọi chuỗi hiển thị. Giữ màu thương hiệu `#1E4D3B`.
+10. **Không hạ cấp hay nâng cấp dependency** ngoài những gói kế hoạch cho phép. Kế hoạch này không thêm dependency runtime nào.
+
+---
+
+## 2. HIỆN TRẠNG ĐÃ KIỂM CHỨNG (baseline)
+
+| Hạng mục | Kết quả đo tại commit `1e208f1` |
+|---|---|
+| `npm run lint` (tsc) | Pass, 0 lỗi |
+| Test hiện có | 20 test, **1 fail**: `formatVND` test mong `352,000₫` nhưng code đúng chuẩn VN trả `352.000₫` → test cũ sai |
+| Bundle chính | `index-*.js` **2.129 KB (554 KB gzip)**, chứa cả Admin/POS/KiotViet, 200 review, 40 bài viết, `products-catalog.json` 238 KB |
+| Review trang chủ | 200 review tĩnh trong `src/data/customerReviews200.ts`, cả 200 đều `"verified": true` → hiện "Đã mua" |
+| Form review trang chủ | Chỉ lưu `localStorage`, **không gửi về server**, tự gắn `verified: true` |
+| Testimonial bài viết | `REVIEWS_BY_CLUSTER` trong `HealthConversionWidgets.tsx` ghi "Đã Kiểm Chứng Đơn Hàng" + badge "4.9/5" |
+| JSON-LD | `index.html`: `aggregateRating 4.99/200`; `src/utils/seo.ts`: mọi sản phẩm `4.9/24` |
+| Mô tả sản phẩm | 14/54 sản phẩm có từ ngữ bệnh lý (ung thư, tiểu đường, huyết áp, gout, giải độc, điều trị…) — dữ liệu thật nằm trong **D1 bảng `products`**, file JSON chỉ là seed |
+| Quên mật khẩu | `/api/auth/forgot-password` báo "đã gửi" nhưng không gửi gì |
+| Rate limit | Không có ở bất kỳ endpoint đăng nhập/form nào |
+| Tra cứu đơn | Tải TOÀN BỘ `orders` + `order_items` rồi lọc trong bộ nhớ |
+| Theme | `ThemeSwitcher.tsx` mở `EventSource('/api/public/theme-stream')`; server trả 1 event rồi đóng với `retry: 10000` → mỗi khách gọi Worker ~6 lần/phút |
+| SEO | Không có `/sitemap.xml`, `/robots.txt` (đều trả HTML SPA). Meta sản phẩm chỉ sinh ở client → link chia sẻ Zalo/Facebook luôn hiện meta trang chủ |
+| Tài liệu nội bộ | `public/assets/aistudio/*` (kế hoạch, file Paste, ảnh IMG_9679) đang được phát hành công khai |
+| Freeship | `calculateOrderTotals` hard-code `500000`, bỏ qua `settings.freeship_threshold` đã có trong Admin; `v2Catalog.ts` hard-code `CART_GIFT_THRESHOLD = 350000`, `CART_FREESHIP_THRESHOLD = 500000` |
+| Đo lường | Không có GA4 / Meta Pixel / TikTok Pixel / Clarity |
+| Font | 3 họ: Be Vietnam Pro, Lora, Merriweather (Merriweather chỉ dùng ở `.font-editorial`) |
+
+---
+
+## 3. BATCH 0 — CHUẨN BỊ & DỌN DẸP
+
+### 0.1 Thêm script test
+`package.json` → `scripts`:
+```json
+"test": "tsx --test 'src/**/*.test.ts'",
+"gen:articles": "tsx scripts/build-article-meta.ts",
+"prebuild": "npm run gen:articles"
+```
+(Glob phải nằm trong dấu nháy đơn để test runner của Node ≥ 22 tự quét — đã kiểm chứng chạy được 20 test hiện có. Test mới ở bất kỳ thư mục con nào trong `src/` sẽ tự được chạy.)
+Lưu ý: `gen:articles` chỉ được thêm vào `prebuild` **sau khi** tạo script ở Batch 3.2; trước đó để `"prebuild"` trống hoặc chưa thêm.
+
+### 0.2 Sửa test cũ sai
+`src/utils/commerceRules.test.ts`, test `formatVND formats integer prices…`: đổi kỳ vọng sang dấu chấm (`352.000₫`), đổi tên test thành `formatVND formats integer prices with dot separators and ₫ suffix`. **Không sửa** `formatVND`.
+
+### 0.3 Gỡ tài liệu nội bộ khỏi bản phát hành
+- Di chuyển toàn bộ `public/assets/aistudio/` → `docs/aistudio/` (giữ nguyên tên file).
+- Nếu `public/assets/` trống sau khi di chuyển thì xóa thư mục.
+- Tìm toàn repo chuỗi `assets/aistudio` → nếu có tham chiếu trong code thì báo vào CHANGELOG (dự kiến không có).
+
+### 0.4 Tách seed admin ra khỏi `src/data`
+- Tạo `src/server-only/adminSeeds.ts`, chuyển mảng seed có `password_hash` từ `src/data/adminUsers.ts` sang đây.
+- `src/data/adminUsers.ts` chỉ giữ type, nhãn vai trò, helper phân quyền (đang được Admin UI import).
+- `worker.ts`, `server.ts` import seed từ `src/server-only/adminSeeds.ts`.
+- Thêm comment đầu file: `// SERVER-ONLY: never import from src/pages, src/components, src/App.tsx`.
+
+**Tiêu chí chấp nhận Batch 0:** lint pass · `npm test` pass 100% · `dist/` không còn thư mục `assets/aistudio` · `grep -r "pbkdf2:" dist/` rỗng.
+
+---
+
+## 4. BATCH 1 — NIỀM TIN & TUÂN THỦ (ưu tiên cao nhất)
+
+### 1.1 Gỡ điểm sao giả khỏi JSON-LD
+- `index.html`: xóa toàn bộ khối `"aggregateRating": {...}` trong script `phuctho-jsonld-org` (giữ các field khác, sửa dấu phẩy cho JSON hợp lệ).
+- `src/utils/seo.ts`: trong `productSchema`, **xóa** `aggregateRating`. Không thêm lại trong lần chạy này.
+- Thêm test `src/seo/jsonld.test.ts` (tạo ở Batch 4 cùng thư mục) hoặc tạm trong `src/utils/seo.test.ts`: đọc `index.html` dạng text, `JSON.parse` khối JSON-LD, assert không có key `aggregateRating`.
+
+### 1.2 Gỡ testimonial giả ở bài viết
+`src/components/HealthConversionWidgets.tsx`:
+- Xóa hằng `REVIEWS_BY_CLUSTER` và component `ContextualSocialProof` (dòng ~628–~900).
+- Thay bằng component mới `ArticleTrustStrip` (cùng file, cùng vị trí export) hiển thị **thông tin có thật**:
+  - "Đồng kiểm khi nhận hàng" · "Đổi trả trong 07 ngày" (khớp chính sách trong `mockDb.ts`) · "Tư vấn miễn phí: {settings.primary_phone}" · nút "Chat Zalo với tư vấn viên" (dùng `buildContextualZaloUrl(article.title)` đã có).
+  - Props: `{ articleTitle: string; zaloUrl: string; hotline: string }`.
+- `src/components/HealthArticleComponents.tsx` dòng ~1820 và ~1902: thay `<ContextualSocialProof clusterId=… />` bằng `<ArticleTrustStrip … />`.
+- Xóa `CUSTOMER_TESTIMONIALS` trong `src/data/upgradeContent.ts` nếu không còn nơi nào import (kiểm tra bằng grep; nếu còn, báo CHANGELOG).
+
+### 1.3 Thay hệ thống review trang chủ bằng review thật từ D1
+
+**a) Migration `migrations/0023_reviews_trust_and_rewards.sql`:**
+```sql
+-- Review: nguồn & liên kết đơn hàng
+ALTER TABLE product_reviews ADD COLUMN source TEXT NOT NULL DEFAULT 'website';
+ALTER TABLE product_reviews ADD COLUMN order_code TEXT;
+ALTER TABLE product_reviews ADD COLUMN author_location TEXT;
+CREATE INDEX IF NOT EXISTS idx_product_reviews_approved ON product_reviews(is_approved, product_id, id);
+-- Đơn hàng: quà tặng áp dụng (dùng ở Batch 6)
+ALTER TABLE orders ADD COLUMN rewards_json TEXT;
+CREATE INDEX IF NOT EXISTS idx_orders_code ON orders(order_code);
+```
+Quy ước: `product_id = 0` nghĩa là **đánh giá chung về cửa hàng**. `source ∈ {'website','zalo','facebook','shopee','tiktok','lazada','google'}`.
+
+**b) Tự vá schema an toàn ở runtime** (vì D1 có thể chưa chạy migration khi deploy):
+Tạo hàm `ensureReviewAndOrderColumns(env)` trong `worker.ts`, chạy từng `ALTER TABLE … ADD COLUMN` trong `try/catch` (bỏ qua lỗi "duplicate column"), cache cờ đã chạy trong biến module để chỉ chạy 1 lần/isolate. Gọi trước mọi truy vấn đụng tới các cột mới. `server.ts` dùng state trong bộ nhớ nên chỉ cần thêm field vào object.
+
+**c) API (cả `worker.ts` và `server.ts`):**
+
+`GET /api/storefront/reviews?scope=store|product|all&product_id=&page=1&limit=12`
+- Chỉ trả `is_approved = 1` và `review_type = 'REVIEW'`.
+- `scope=store` → `product_id = 0`; `scope=product` → `product_id = ?`; `scope=all` → mọi review đã duyệt.
+- Sắp xếp: `is_pinned DESC, id DESC`. `limit` tối đa 24.
+- Response:
+```ts
+{
+  reviews: Array<{
+    id: number; product_id: number; product_title: string | null; product_handle: string | null;
+    author_name: string; author_location: string | null; rating: number; title: string | null;
+    content: string; source: string; is_verified_buyer: 0 | 1;
+    admin_reply: string | null; replied_at: string | null; created_at: string;
+  }>;
+  summary: { count: number; average: number | null; verified_count: number };
+  page: number; has_more: boolean;
+}
+```
+- **Không bao giờ trả `author_phone`, `order_code`.**
+- Cache KV 5 phút, key `cache:reviews:<scope>:<product_id>:<page>:<limit>`; xóa cache khi admin duyệt/sửa/xóa review (thêm vào `invalidateStorefrontCaches` hoặc xóa theo prefix bằng `KV.list({prefix:'cache:reviews:'})`).
+
+`POST /api/storefront/reviews` (sửa endpoint hiện có):
+- Chấp nhận `product_id = 0` (đánh giá cửa hàng) hoặc id sản phẩm tồn tại.
+- Field mới tùy chọn: `order_code`, `author_location`.
+- **Xác minh người mua:** nếu có `order_code` + `author_phone` → tìm đơn `UPPER(order_code) = ?`, so khớp `normalizeVnPhone(customer_phone)`, và `fulfillment_status = 'delivered'`. Nếu `product_id > 0` còn phải có `order_items.product_id = product_id`. Khớp hết → `is_verified_buyer = 1`, ngược lại `0`.
+- Luôn `is_approved = 0` (chờ duyệt), `source = 'website'`.
+- Rate limit (Batch 2): 5 lần/giờ/IP.
+
+`POST /api/admin/reviews/import` (mới, RBAC: owner/admin/superadmin/manager/editor):
+- Dùng để nhập review **có thật** khách đã gửi qua Zalo/Facebook/Shopee… (chủ shop tự chịu trách nhiệm có sự đồng ý của khách).
+- Body: `{ product_id, author_name, author_location?, rating, content, source, evidence_note }` — `source` bắt buộc khác `'website'`; `evidence_note` bắt buộc ≥ 10 ký tự (vd "Ảnh chụp tin nhắn Zalo 05/12/2026, lưu Drive"), ghi vào `audit_logs` qua `recordAuditD1`.
+- Insert `is_verified_buyer = 0`, `is_approved = 1`.
+
+**d) Frontend `src/components/CustomerReviewsSection.tsx` — viết lại phần dữ liệu:**
+- Bỏ import `CUSTOMER_REVIEWS_200` và mọi thứ từ `../data/customerReviews200`. Bỏ `CUSTOM_REVIEWS_STORAGE_KEY` + đọc/ghi `localStorage` review.
+- Thêm vào `src/services/api.ts`: `PhucThoApi.getReviews(params)` và sửa `submitReview` nhận thêm `order_code`, `author_location`.
+- Hiển thị: tải `scope=all`, phân trang "Xem thêm". Giữ bộ lọc theo sản phẩm và theo số sao; **bỏ** bộ lọc quốc gia/độ tuổi/archetype (dữ liệu thật không có).
+- Badge: `is_verified_buyer === 1` → "Đã mua hàng"; `source !== 'website'` → nhãn nguồn ("Từ Zalo", "Từ Shopee"…). Không có badge nào khác.
+- Hiện `admin_reply` dưới review với nhãn "Phúc Thọ phản hồi".
+- Tiêu đề khối: dùng `summary` thật: "{count} đánh giá từ khách hàng" và sao trung bình **chỉ khi `count ≥ 5`**. Khi `count < 5`: hiển thị khối mời đánh giá ("Phúc Thọ đang thu thập những đánh giá đầu tiên — mời cô chú anh chị chia sẻ trải nghiệm") + nút mở form.
+- Form gửi: họ tên, nơi sống (tùy chọn), số sao, nội dung (≥ 15 ký tự), chọn sản phẩm (mặc định "Cửa hàng nói chung" = 0), **mã đơn + SĐT (tùy chọn, ghi chú "điền để được gắn nhãn Đã mua hàng")**. Sau khi gửi: banner "Cảm ơn! Đánh giá sẽ hiển thị sau khi Phúc Thọ duyệt." — **không** chèn review vào danh sách ngay.
+- Gỡ phần cá nhân hóa review trong `src/utils/reviewPersonalization.ts`: xóa `rankPersonalizedReviews`, `getOrInitReviewSession`, `recordShownTopReviews`, `rotateReviewSessionSeed`, `trackReviewCategoryInteraction` và import từ `customerReviews200`. **Giữ** các hàm `track*Interaction` khác vì `App.tsx`, `ContextualVideoMicroEmbed.tsx`, `VideoLibraryPage.tsx` đang dùng.
+- Di chuyển `src/data/customerReviews200.ts` → `docs/archive/customerReviews200.ts` (không còn được build).
+
+**e) Admin `src/components/admin/AdminPromosCrmTab.tsx` (tab Reviews):**
+- Hiện cột `source`, `order_code`, `is_verified_buyer`.
+- Thêm nút "Nhập đánh giá từ kênh khác" mở modal gọi `/api/admin/reviews/import`.
+- Thêm vào `src/types/commerce.ts` interface `ProductReview`: `source: string; order_code: string | null; author_location: string | null;`.
+
+**f) Trang sản phẩm** `src/pages/ProductDetailPage.tsx`: giữ nguyên nguồn review D1 hiện có; thêm field `order_code` (tùy chọn) vào form; badge "Đã mua hàng" giữ logic `is_verified_buyer === 1`.
+
+### 1.4 Rà soát tuyên bố sức khỏe trong mô tả sản phẩm
+**Không tự ý ghi đè lên production.** Làm như sau:
+1. Viết script `scripts/scan-health-claims.ts` quét `body_html` trong `src/data/products-catalog.json` với regex:
+   `/(chữa|điều trị|trị bệnh|ung thư|tiểu đường|đái tháo đường|huyết áp|gout|hạ đường|giải độc|thải độc|kiềm hóa)/i`
+   Xuất `docs/compliance/product-copy-review.md`: mỗi sản phẩm (handle, tên) → từng câu chứa từ khóa → **đề xuất viết lại** theo nguyên tắc: mô tả thành phần, nguồn gốc, cách nấu, cảm nhận ăn uống; không nêu công dụng phòng/chữa bệnh; không dùng số liệu y khoa.
+   Danh sách dự kiến (14 handle): `mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi`, `muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g`, `muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g`, `bot-san-day-460gr`, `nhan-ban-tu-bot-nem-nguu-bang-1kg`, `gao-lut-nau-2kg`, `gao-lut-den-huyen-ngoc-2kg`, `chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi`, `tra-la-sen-20-goi`, `gao-lut-tim-than-export-1kg`, `gao-lut-st25-export-tui-2kg`, `dau-lang-do-huu-co-c-lavie-200g`, `bot-nem-nguu-bang-450g`, `bot-nem-nguu-bang-200-g`.
+2. Tạo `migrations/0024_product_copy_compliance.sql` gồm các `UPDATE products SET body_html = ? WHERE handle = '<handle>';` dùng bản đề xuất. Dòng đầu file: `-- CHỜ CHỦ SHOP DUYỆT docs/compliance/product-copy-review.md TRƯỚC KHI CHẠY cf:migrate:remote`.
+3. Cập nhật `src/data/products-catalog.json` (seed) cho khớp đúng nội dung migration 0024.
+4. Thêm câu cảnh báo cố định vào trang sản phẩm (dưới khối mô tả) cho sản phẩm thuộc nhóm mục tiêu sức khỏe: "Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh. Người đang điều trị bệnh nên tham khảo ý kiến bác sĩ trước khi thay đổi chế độ ăn."
+
+### 1.5 Badge "4.9/5" và mọi con số xã hội không kiểm chứng
+Grep toàn `src/` (trừ `docs/`) các mẫu: `4[.,]9`, `4[.,]99`, `Đã Kiểm Chứng`, `200 khách`, `200 đánh giá`, `Verified`. Mỗi chỗ hiển thị cho khách: thay bằng số liệu thật từ `summary` của API review hoặc xóa. Ghi danh sách vị trí đã sửa vào CHANGELOG.
+
+**Tiêu chí chấp nhận Batch 1:**
+- `grep -rn "aggregateRating" index.html src/utils/seo.ts` → rỗng.
+- `grep -rn "customerReviews200\|REVIEWS_BY_CLUSTER\|4.9/5" src/` → rỗng.
+- Gửi review từ trang chủ → có bản ghi `is_approved = 0` trong D1/bộ nhớ; không hiển thị cho tới khi admin duyệt.
+- Review gửi kèm mã đơn đã giao + SĐT đúng → `is_verified_buyer = 1`; sai SĐT → `0`.
+- Test mới: `src/utils/reviewVerification.test.ts` cho hàm thuần `isVerifiedPurchase({order, phone, productId})` (đặt hàm ở `src/utils/reviewVerification.ts`, dùng chung 2 runtime) — tối thiểu 5 ca: khớp đủ / sai SĐT / chưa giao / sai sản phẩm / review cửa hàng (product_id 0).
+
+---
+
+## 5. BATCH 2 — BẢO MẬT & ĐỘ TIN CẬY VẬN HÀNH
+
+### 2.1 Rate limit dùng chung
+Tạo `src/utils/rateLimit.ts` (thuần, không phụ thuộc runtime):
+```ts
+export interface RateLimitStore {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, ttlSeconds: number): Promise<void>;
+}
+export interface RateLimitRule { limit: number; windowSeconds: number; }
+export async function checkRateLimit(
+  store: RateLimitStore, key: string, rule: RateLimitRule, nowMs = Date.now()
+): Promise<{ allowed: boolean; remaining: number; retryAfterSeconds: number }>;
+```
+- Thuật toán fixed-window: key lưu `{"count":n,"windowStart":ms}`.
+- Worker: adapter bọc `env.KV` (ttl ≥ 60 theo yêu cầu KV). Express: adapter `Map` trong bộ nhớ.
+- IP: Worker dùng `request.headers.get('CF-Connecting-IP')`, Express dùng `req.ip`.
+- Khi chặn: HTTP 429, body `{ error: 'Quý khách thao tác quá nhiều lần. Vui lòng thử lại sau {n} phút hoặc gọi hotline {primary_phone}.' }`, header `Retry-After`.
+
+| Endpoint | Key | Giới hạn |
+|---|---|---|
+| `POST /api/admin/auth/login` | `rl:adminlogin:ip:<ip>` và `rl:adminlogin:id:<identifier>` | 5 lần / 15 phút (mỗi key) |
+| `POST /api/auth/login` | `rl:login:ip:<ip>` | 10 / 15 phút |
+| `POST /api/auth/register` | `rl:register:ip:<ip>` | 5 / giờ |
+| `POST /api/storefront/reviews` | `rl:review:ip:<ip>` | 5 / giờ |
+| `POST /api/storefront/leads` | `rl:lead:ip:<ip>` | 10 / giờ |
+| `POST /api/storefront/orders` | `rl:order:ip:<ip>` | 10 / 10 phút |
+| `GET /api/storefront/orders/lookup` | `rl:lookup:ip:<ip>` | 20 / 10 phút |
+
+Test `src/utils/rateLimit.test.ts`: cho phép đúng `limit` lần, chặn lần `limit+1`, mở lại sau khi hết cửa sổ (dùng `nowMs` giả lập).
+
+### 2.2 Quên mật khẩu trung thực
+`/api/auth/forgot-password` (2 runtime): không giả vờ gửi email. Trả về:
+`{ message: 'Hiện Phúc Thọ hỗ trợ cấp lại mật khẩu qua Zalo/Hotline. Vui lòng nhắn Zalo hoặc gọi {primary_phone} kèm email đã đăng ký để được hỗ trợ ngay.', zalo_url: settings.zalo_url }`.
+UI (trang tài khoản trong `CartAndCheckoutPages.tsx`): hiện message + nút "Nhắn Zalo ngay" (thẻ `<a target="_blank" rel="noopener noreferrer">`).
+
+### 2.3 Tra cứu đơn không tải toàn bảng
+- Sửa `loadHydratedOrders(env, filter?: { orderCode?: string })` trong `worker.ts`: khi có `orderCode` → `SELECT * FROM orders WHERE UPPER(order_code) = ? LIMIT 1` và `SELECT * FROM order_items WHERE order_id = ?`.
+- `/api/storefront/orders/lookup` dùng filter, rồi mới so khớp SĐT như cũ. Giữ nguyên response.
+- `server.ts`: tương đương bằng `find` (state trong bộ nhớ) — đã ổn, chỉ cần giữ hợp đồng.
+
+### 2.4 Việc thủ công cho chủ shop (ghi vào CHANGELOG, AI Studio KHÔNG tự làm)
+- Đổi mật khẩu 2 tài khoản admin password (Mrs.Tran, Mrs.Dung) trong Admin → Cài đặt → Người dùng sau khi deploy.
+- Vào Google Cloud Console giới hạn API key Firebase theo domain `thucduongphuctho.net`.
+
+**Tiêu chí chấp nhận Batch 2:** test rate limit pass · gọi đăng nhập admin sai 6 lần liên tiếp → lần 6 nhận 429 · forgot-password không còn chữ "đã được gửi".
+
+---
+
+## 6. BATCH 3 — HIỆU NĂNG
+
+### 3.1 Code-splitting trong `src/App.tsx`
+Chuyển các import tĩnh sau sang `React.lazy` + `<Suspense>`:
+```ts
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+const VideoLibraryPage = lazy(() => import('./pages/VideoLibraryPage').then(m => ({ default: m.VideoLibraryPage })));
+const HealthGuideListPage = lazy(() => import('./pages/HealthGuidePages').then(m => ({ default: m.HealthGuideListPage })));
+const HealthArticleDetailPage = lazy(() => import('./pages/HealthGuidePages').then(m => ({ default: m.HealthArticleDetailPage })));
+const CartPage = lazy(() => import('./pages/CartAndCheckoutPages').then(m => ({ default: m.CartPage })));
+const CheckoutPage = lazy(() => import('./pages/CartAndCheckoutPages').then(m => ({ default: m.CheckoutPage })));
+const PolicyAndContactPage = lazy(() => import('./pages/ContentPages').then(m => ({ default: m.PolicyAndContactPage })));
+const OrderTrackingPage = lazy(() => import('./pages/ContentPages').then(m => ({ default: m.OrderTrackingPage })));
+const OmniAdminDrawer = lazy(() => import('./components/OmniAdminDrawer').then(m => ({ default: m.OmniAdminDrawer })));
+```
+- Tạo `src/components/PageSkeleton.tsx` (khung xám nhẹ, cao tối thiểu 60vh) làm `fallback`.
+- `HomePage`, `CollectionPage`, `ProductDetailPage`, `Header`, `Footer`, `CartDrawer`, `MobileBottomBar` giữ import tĩnh (đường mua hàng chính).
+
+### 3.2 Gỡ dữ liệu bài viết nặng khỏi bundle chính
+- Tạo `scripts/build-article-meta.ts`: import 3 file `healthArticles20.ts`, `healthArticlesBatch2.ts`, `healthArticlesBatch2Part2.ts`, xuất `src/data/healthArticlesMeta.generated.json` gồm mỗi bài: `slug, title, cluster_id, cluster_name, cover_image, cover_image_alt, summary (≤ 200 ký tự), reading_minutes, product_handles (từ PRODUCT_EMBED)`. Chạy qua `npm run gen:articles` (đã gắn `prebuild`). Commit file generated.
+- Tạo `src/data/healthArticlesMeta.ts` export `HEALTH_ARTICLE_META` (đọc JSON) + `findArticleMetaBySlug(slug)` + `HEALTH_CLUSTERS` (chuyển định nghĩa cluster sang đây nếu nó đang nằm trong `healthArticles20.ts`, và cho `healthArticles20.ts` re-export lại để không vỡ import cũ).
+- `src/App.tsx`: thay `HEALTH_ARTICLES_20` / `findHealthArticleBySlug` bằng `findArticleMetaBySlug` (chỉ cần title cho SEO + Zalo URL). Phần SEO chi tiết của bài (articleSchema, FAQ) chuyển vào `useEffect` trong `HealthArticleDetailPage`.
+- `src/pages/HomePage.tsx`: dùng `HEALTH_ARTICLE_META` cho 3 bài nổi bật (xem Batch 5).
+
+### 3.3 Gỡ `products-catalog.json` khỏi bundle chính
+- Tách `src/data/catalog.ts` thành:
+  - `src/data/catalogMedia.ts`: `FALLBACK_PRODUCT_IMAGE`, `resolveProductImageSrc`, `getFallbackAssetPathForMediaKey` (không import JSON).
+  - `src/data/catalogSeed.ts`: import JSON, export `CATALOG_PRODUCTS`, `CATALOG_COLLECTIONS`, `IMAGE_MANIFEST*`, `CATALOG_*_BY_HANDLE`.
+  - `src/data/catalog.ts` giữ lại làm file re-export cả hai (cho `worker.ts`, `server.ts` không phải sửa nhiều).
+- Code client (`src/App.tsx`, `src/pages/*`, `src/components/*`) chỉ import từ `catalogMedia.ts`.
+- `src/services/api.ts`: các nhánh fallback offline dùng `const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');`.
+- `src/App.tsx`: state khởi tạo `allProducts = []`, `collections = []`; hiện skeleton cho lưới sản phẩm khi đang tải (`ProductCard` skeleton đã có class shimmer trong `index.css`).
+
+### 3.4 Bỏ SSE theme
+- `src/components/ThemeSwitcher.tsx`: xóa `useEffect` tạo `EventSource`. Giữ: fetch khi mount, timer theo `next_switch_at`. Thêm: listener `visibilitychange` → khi tab hiện lại và lần fetch trước > 15 phút thì fetch lại.
+- `worker.ts` + `server.ts`: giữ endpoint `/api/public/theme-stream` (tương thích ngược) nhưng đổi `retry: 10000` thành `retry: 3600000`. `/api/public/theme-state`: đổi `Cache-Control: no-store` → `public, max-age=300`.
+
+### 3.5 Font & ảnh
+- `index.html`: URL Google Fonts chỉ còn `Be Vietnam Pro: 400;500;600;700` và `Lora: 600;700` (bỏ italic không dùng, bỏ Merriweather), giữ `display=swap`.
+- `src/index.css` `.font-editorial`: `font-family: 'Lora', Georgia, 'Times New Roman', serif;`.
+- Toàn bộ `<img>` trong `src/` (hiện 53 thẻ): ảnh nằm dưới màn hình đầu thêm `loading="lazy" decoding="async"`; ảnh hero slide đầu tiên thêm `fetchpriority="high"` và **không** lazy. Mọi `<img>` phải có `width`/`height` hoặc `aspect-ratio` CSS để tránh nhảy layout.
+- Hero carousel (`HomePage.tsx` khối 2): nếu có autoplay thì dừng khi người dùng chạm/hover; chỉ render ảnh của slide đang hiện + slide kế.
+
+**Tiêu chí chấp nhận Batch 3 (đo bằng `npm run build`):**
+- Chunk entry (`dist/assets/index-*.js`) **≤ 300 KB gzip** (từ 554 KB). Ghi số đo thực vào CHANGELOG.
+- `grep -l "Mrs.Tran\|AdminPosTab\|posWms" dist/assets/index-*.js` → rỗng (Admin nằm ở chunk riêng).
+- Mở trang chủ, trang sản phẩm, giỏ, checkout, `/admin` trên preview — không lỗi console.
+
+---
+
+## 7. BATCH 4 — SEO PHÍA EDGE (chia sẻ Zalo/Facebook đúng sản phẩm)
+
+### 4.1 Hàm thuần dùng chung `src/seo/edgeSeo.ts`
+```ts
+export interface EdgeSeoMeta {
+  title: string; description: string; canonicalUrl: string;
+  ogImageUrl?: string; ogType: 'website' | 'product' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+export function escapeHtmlAttr(s: string): string;
+export function injectSeoIntoHtml(html: string, meta: EdgeSeoMeta): string;
+export function buildProductJsonLd(p: { name: string; description: string; url: string; image: string; sku: string; price: number; inStock: boolean; brand: string }): Record<string, unknown>; // Product + Offer, KHÔNG có aggregateRating
+export function buildSitemapXml(urls: Array<{ loc: string; lastmod?: string }>): string;
+export function stripHtml(html: string, maxLen: number): string;
+```
+`injectSeoIntoHtml` thay thế nội dung các thẻ có sẵn trong `index.html`: `<title>`, `meta[name=description]`, `og:title`, `og:description`, `og:type`; thêm trước `</head>`: `og:image`, `og:url`, `twitter:image`, `<link rel="canonical">`, `meta robots noindex` (nếu `noindex`), mỗi JSON-LD một `<script type="application/ld+json" id="phuctho-jsonld-edge-N">`. Mọi giá trị phải qua `escapeHtmlAttr`; JSON-LD phải escape `</` thành `<\/`.
+
+Test `src/seo/edgeSeo.test.ts`: thay đúng title/description, không nhân đôi thẻ, escape ký tự `"<>&`, JSON-LD parse được và không có `aggregateRating`, sitemap XML hợp lệ (có `<urlset` và đủ `<loc>`).
+
+### 4.2 Worker
+- `wrangler.toml` → `run_worker_first = ["/api/*", "/media/*", "/r2/*", "/products/*", "/collections/*", "/cam-nang-suc-khoe/*", "/blogs/*", "/sitemap.xml"]`.
+- Trong `worker.ts`, **trước** nhánh "Static SPA Assets Fallback", thêm:
+  - `/sitemap.xml`: lấy từ D1 sản phẩm `status='active'`, collections, bài viết `is_published=1`, + trang tĩnh (`/`, `/collections/all`, `/cam-nang-suc-khoe`, `/thu-vien-video-thuc-duong`, `/lien-he`, các `/pages/*` chính sách). Cache KV 1 giờ key `cache:sitemap:v1`. Header `Content-Type: application/xml; charset=utf-8`.
+  - `/products/:handle`, `/collections/:handle`, `/cam-nang-suc-khoe/:slug`, `/blogs/cam-nang-suc-khoe/:slug`: lấy `index.html` qua `env.ASSETS.fetch(new Request(new URL('/index.html', request.url)))`, đọc text, truy vấn D1 lấy meta (sản phẩm: title, body_html → `stripHtml(…,160)`, ảnh đầu, variant đầu: price/sku/tồn kho), gọi `injectSeoIntoHtml`, trả `200` với `Cache-Control: public, max-age=300`. Cache KV meta 10 phút key `seo:<type>:<slug>`.
+  - Không tìm thấy → trả HTML (vẫn inject title "Không tìm thấy trang | Thực Dưỡng Phúc Thọ", `noindex: true`) với **status 404**.
+  - Lỗi bất kỳ trong nhánh SEO → `catch` và fallback `env.ASSETS.fetch(request)` (không bao giờ làm sập trang).
+- Xóa cache `seo:product:*`, `cache:sitemap:v1` trong `invalidateStorefrontCaches` khi admin sửa sản phẩm/bài viết.
+
+### 4.3 Express (`server.ts`) — cùng hợp đồng
+- Thêm route `GET /sitemap.xml` và middleware cho 4 nhóm route trên: production đọc `dist/index.html`, dev lấy HTML đã qua Vite `transformIndexHtml`, rồi gọi cùng `injectSeoIntoHtml`.
+
+### 4.4 robots.txt tĩnh
+Tạo `public/robots.txt`:
+```
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /api/
+Sitemap: https://thucduongphuctho.net/sitemap.xml
+```
+
+### 4.5 Client
+`src/utils/seo.ts` vẫn chạy để cập nhật meta khi điều hướng SPA, nhưng `upsertDynamicJsonLd` phải **xóa** các script `phuctho-jsonld-edge-*` trước khi chèn bản client để không trùng lặp.
+
+**Tiêu chí chấp nhận Batch 4:** `curl -s https://<preview>/products/gao-lut-st25-export-tui-2kg | grep og:title` ra đúng tên sản phẩm · `/sitemap.xml` trả XML · `/products/khong-ton-tai` trả 404 · test edgeSeo pass.
+
+---
+
+## 8. BATCH 5 — ĐO LƯỜNG & TRẢI NGHIỆM TRANG CHỦ
+
+### 5.1 Cấu hình mã đo lường trong Admin
+- `src/types/commerce.ts` → `StoreSettings` thêm:
+```ts
+tracking?: { ga4_id?: string; meta_pixel_id?: string; tiktok_pixel_id?: string; clarity_id?: string };
+```
+- `PUT /api/admin/settings` (2 runtime): nhận `tracking`, validate: `ga4_id` khớp `/^G-[A-Z0-9]{4,15}$/`, `meta_pixel_id` `/^\d{10,20}$/`, `tiktok_pixel_id` `/^[A-Z0-9]{10,30}$/`, `clarity_id` `/^[a-z0-9]{6,15}$/`; giá trị sai → bỏ qua và trả cảnh báo trong response.
+- `AdminCmsSettingsTab.tsx`: thêm mục "Mã đo lường (GA4 / Meta Pixel / TikTok Pixel / Microsoft Clarity)" với 4 ô nhập + mô tả ngắn.
+- Settings công khai (endpoint storefront đang trả `settings`) được phép chứa `tracking` (đây là ID công khai).
+
+### 5.2 Thư viện `src/utils/analytics.ts`
+```ts
+export type AnalyticsEvent =
+  | { name: 'view_item'; item: AnalyticsItem }
+  | { name: 'add_to_cart'; item: AnalyticsItem; quantity: number }
+  | { name: 'begin_checkout'; items: AnalyticsItem[]; value: number }
+  | { name: 'add_payment_info'; payment_method: 'COD' | 'BANK_TRANSFER_VIETQR'; value: number }
+  | { name: 'purchase'; order_code: string; items: AnalyticsItem[]; value: number; shipping: number }
+  | { name: 'generate_lead'; channel: 'zalo' | 'hotline' | 'messenger' | 'form'; context: string };
+export interface AnalyticsItem { id: string; name: string; price: number; variant?: string; category?: string }
+export function initAnalytics(tracking: StoreSettings['tracking']): void;
+export function track(event: AnalyticsEvent): void;
+```
+- Chỉ tải script khi người dùng đã đồng ý (5.3). Nạp sau `window.load` + `requestIdleCallback` (fallback `setTimeout 2000`).
+- Ánh xạ: GA4 (`gtag('event', …)` chuẩn ecommerce, currency `VND`), Meta (`ViewContent`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo`, `Purchase` với `eventID = order_code`, `Lead`), TikTok (`ViewContent`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo`, `CompletePayment`, `Contact`), Clarity (`clarity('event', name)`).
+- `track` không bao giờ throw; không có ID → no-op.
+- Gắn sự kiện:
+  - `view_item`: `ProductDetailPage` khi sản phẩm tải xong (1 lần/handle).
+  - `add_to_cart`: handler thêm giỏ trong `App.tsx` (mọi nơi gọi đều đi qua đây).
+  - `begin_checkout`: mount `CheckoutPage`.
+  - `add_payment_info`: khi đổi phương thức thanh toán và lúc submit.
+  - `purchase`: khi API tạo đơn trả thành công (dùng `completedOrder`), chống bắn trùng bằng `sessionStorage` key `pt_purchase_<order_code>`.
+  - `generate_lead`: mọi link Zalo/hotline/Messenger trong `MobileBottomBar`, `OmniConsultationDock`, `Footer`, `Header`, `ProductDetailPage`, `ArticleTrustStrip`.
+
+### 5.3 Thông báo đồng ý cookie (Nghị định 13/2023)
+- Component `src/components/ConsentBanner.tsx`: thanh dưới cùng, nằm **trên** `MobileBottomBar` (không che nút mua). Nội dung: "Phúc Thọ dùng cookie để đo lường và cải thiện trải nghiệm. [Chính sách bảo mật]" + nút "Đồng ý" / "Từ chối".
+- Lưu `localStorage['pt_consent'] = 'granted' | 'denied'` (bọc try/catch). `granted` → `initAnalytics`. `denied` → không nạp gì.
+- Thêm đoạn về cookie/đo lường vào trang chính sách bảo mật trong `INITIAL_PAGES` (`mockDb.ts`) và migration seed nếu trang này nằm trong D1 (kiểm tra bảng pages; nếu có thì thêm `UPDATE` vào migration `0023`).
+
+### 5.4 Rút gọn trang chủ `src/pages/HomePage.tsx`
+Thứ tự mới (giữ component con hiện có, chỉ bỏ/di chuyển):
+1. Hero (khối 2) — tối đa 3 slide.
+2. Chọn theo mục tiêu sức khỏe (khối 3) — giữ.
+3. Bán chạy & Combo (khối 6) — **đưa lên vị trí 3**.
+4. Trust strip (khối 4).
+5. 3 danh mục chính (khối 5).
+6. Về Phúc Thọ & chứng nhận (khối 7).
+7. Review thật (khối 8, đã làm ở Batch 1).
+8. Cẩm nang: **chỉ 3 bài nổi bật** (dữ liệu từ `HEALTH_ARTICLE_META`) + nút "Xem toàn bộ cẩm nang" → `/cam-nang-suc-khoe`.
+9. Thẻ nhỏ "Thư viện video thực dưỡng" (1 ảnh + nút) → `/thu-vien-video-thuc-duong`.
+
+**Xóa khỏi trang chủ:** lưới "20 Chuyên Đề Thực Dưỡng Mới Xuất Bản" (dòng ~784–~959), khối video 3 bài giảng nhúng (dòng ~960–~1062, bỏ import `VIDEO_LIBRARY_12`), khối "Hỏi đáp & Bình luận Đa kênh" `OmniCommentsSection` (dòng ~1063; vẫn giữ trên trang sản phẩm).
+
+### 5.5 Khả năng đọc cho khách lớn tuổi
+- `src/index.css`: chữ thân tối thiểu `16px` trên mobile; giá sản phẩm trên `ProductCard` tối thiểu `17px` đậm.
+- Nút bấm chính, link trong `MobileBottomBar`: vùng chạm tối thiểu `44×44px`.
+- Nút Zalo/Hotline luôn có chữ ("Chat Zalo", "Gọi ngay"), không chỉ icon.
+
+**Tiêu chí chấp nhận Batch 5:** nhập GA4 ID thử trong Admin → sau khi bấm "Đồng ý", Network có request `gtag/js`; bấm "Từ chối" → không có · Trang chủ còn đúng 9 khối như trên · Không lỗi console.
+
+---
+
+## 9. BATCH 6 — CHUYỂN ĐỔI: THANG QUÀ CẤU HÌNH ĐƯỢC + HẠN SỬ DỤNG
+
+### 6.1 Thang quà/freeship cấu hình trong Admin
+- `StoreSettings` thêm:
+```ts
+cart_rewards?: Array<{
+  id: string;                       // 'gift-350k'
+  threshold: number;                // VND, số nguyên
+  type: 'gift' | 'shipping_discount' | 'freeship';
+  label: string;                    // 'Tặng Trà Lá Sen (20 gói)'
+  shipping_discount_amount?: number;// chỉ cho type shipping_discount
+  gift_variant_id?: number;         // tùy chọn, để in phiếu giao
+  is_active: boolean;
+}>;
+```
+- **Mặc định giữ đúng hành vi hiện tại:** `[{id:'gift-350k',threshold:350000,type:'gift',label:'Tặng Trà Lá Sen (20 gói)',is_active:true},{id:'freeship-500k',threshold:settings.freeship_threshold ?? 500000,type:'freeship',label:'Miễn phí vận chuyển toàn quốc',is_active:true}]`. Chủ shop tự thêm nấc mới (vd 199.000₫) trong Admin.
+- Hàm thuần mới `src/utils/cartRewards.ts`:
+```ts
+export function evaluateCartRewards(subtotal: number, rewards: CartReward[]): {
+  unlocked: CartReward[]; next: CartReward | null; remaining_for_next: number;
+  freeship: boolean; shipping_discount: number; progress_percent: number;
+};
+```
+- `src/data/v2Catalog.ts` `evaluateCartV2(cartItems, allProducts, rewards?)`: dùng `evaluateCartRewards`; giữ nguyên các field cũ của `CartEvaluationV2` (tương thích) và thêm `rewards_unlocked`, `next_reward`. Hằng `CART_GIFT_THRESHOLD`/`CART_FREESHIP_THRESHOLD` chỉ còn là giá trị mặc định.
+- `src/utils/commerceRules.ts` `calculateOrderTotals`: thêm input `rewards?: CartReward[]` và `freeshipThreshold?: number`. Bỏ hard-code `500000`. Phí ship: `freeship` → 0; ngược lại `base (20000 HCM / 30000 tỉnh) − shipping_discount`, tối thiểu 0. Không truyền gì → hành vi y như cũ.
+- `POST /api/storefront/orders` + `/api/storefront/cart/validate-promo` + `/api/v2/cart/evaluate` (2 runtime): đọc `settings.cart_rewards`, truyền vào; lưu `orders.rewards_json = JSON.stringify(unlocked)` (cột mới migration 0023).
+- `CartDrawer.tsx`: thanh tiến độ hiển thị **tất cả nấc đang bật** (mốc trên thanh), câu "Thêm {remaining} để nhận {next.label}", gợi ý upsell giữ như cũ.
+- Admin: `AdminCmsSettingsTab.tsx` mục "Thang quà tặng & Freeship" (thêm/sửa/xóa/bật-tắt nấc). `AdminOrdersTab.tsx` và phiếu giao A5: hiện danh sách quà từ `rewards_json`.
+- Test `src/utils/cartRewards.test.ts` + bổ sung `commerceRules.test.ts`: không truyền rewards = kết quả cũ (HCM 20k, tỉnh 30k, ≥500k miễn phí) · nấc shipping_discount 15k → ship tỉnh còn 15k · nhiều nấc cùng loại lấy nấc cao nhất đã đạt · `freeship_threshold` trong settings = 400000 thì 400k được freeship.
+
+### 6.2 Hiển thị hạn sử dụng lô hàng
+- Trong payload chi tiết sản phẩm (`/api/storefront/products/:handle` hoặc endpoint hiện có mà `ProductDetailPage` đang gọi — kiểm tra `PhucThoApi`), thêm `nearest_expiry_date: string | null` cho từng variant:
+  `SELECT MIN(expiry_date) FROM inventory_batches WHERE variant_id = ? AND status = 'active' AND on_hand_qty - reserved_qty > 0 AND expiry_date >= date('now')`.
+- Bảng chưa tồn tại / lỗi → `null` (try/catch).
+- `ProductDetailPage.tsx`, cạnh khối giá: nếu `nearest_expiry_date` cách hôm nay ≥ 60 ngày → hiện "Lô đang bán: HSD đến {dd/mm/yyyy}". < 60 ngày hoặc `null` → không hiện gì.
+
+**Tiêu chí chấp nhận Batch 6:** test pass · không cấu hình gì → tổng tiền đơn y hệt trước khi nâng cấp (so 3 giỏ mẫu: 150k HCM, 300k tỉnh, 520k tỉnh) · thêm nấc 199k trong Admin → cart drawer hiện 3 mốc.
+
+---
+
+## 10. BATCH 7 — KIỂM TRA CUỐI & BÀN GIAO
+
+### 10.1 Lệnh bắt buộc (phải pass hết)
+```
+npm run lint
+npm test
+npm run build
+```
+
+### 10.2 Kịch bản thử tay trên preview
+1. Trang chủ → chọn mục tiêu → thêm 2 sản phẩm → mở giỏ → thấy thanh quà → checkout COD với địa chỉ tỉnh mới → đặt hàng thành công → tra cứu đơn bằng mã + SĐT.
+2. Checkout VietQR → mã QR hiện đúng số tiền.
+3. Gửi review trang chủ không mã đơn → chờ duyệt; admin duyệt → hiện, không có badge "Đã mua hàng".
+4. Admin nhập review nguồn Zalo → hiện nhãn "Từ Zalo".
+5. Đăng nhập admin sai 6 lần → bị chặn 429 có thông báo tiếng Việt.
+6. `/sitemap.xml`, `/robots.txt`, `/products/<handle>` (xem nguồn HTML có og:title đúng), `/products/khong-ton-tai` (404).
+7. Banner cookie: Từ chối → không nạp script đo lường; Đồng ý → nạp.
+8. `/admin` mở được, các tab POS/KiotViet/Omni hoạt động như trước.
+
+### 10.3 CHANGELOG.md (tạo mới ở gốc repo)
+Gồm: danh sách thay đổi theo batch · số đo bundle trước/sau · danh sách file mới/xóa/di chuyển · mục **"Việc chủ shop cần làm sau deploy"** (mục 10.4) · mục **"Cần chủ shop quyết định"** (nếu có).
+
+### 10.4 Việc chủ shop làm sau khi AI Studio xong
+1. Đọc và sửa `docs/compliance/product-copy-review.md` nếu cần, đối chiếu lại `migrations/0024_product_copy_compliance.sql`.
+2. Chạy `npm run cf:migrate:remote` (áp dụng 0023 và 0024).
+3. `npm run cf:deploy`.
+4. Đổi mật khẩu 2 admin; giới hạn API key Firebase theo domain.
+5. Admin → Cài đặt: nhập GA4 / Meta Pixel / Clarity ID; cấu hình thang quà.
+6. Google Search Console: xác minh domain, gửi `https://thucduongphuctho.net/sitemap.xml`.
+7. Dùng công cụ Facebook Sharing Debugger và gửi thử link sản phẩm qua Zalo để kiểm tra ảnh xem trước.
+8. Nhập các review thật đã có trên Zalo/Facebook/Shopee (khi khách đồng ý) qua "Nhập đánh giá từ kênh khác".
+
+### 10.5 Checklist tổng (AI Studio tick khi xong)
+- [ ] B0.1 script test · [ ] B0.2 sửa test formatVND · [ ] B0.3 chuyển `public/assets/aistudio` · [ ] B0.4 tách seed admin
+- [ ] B1.1 gỡ aggregateRating · [ ] B1.2 gỡ testimonial bài viết · [ ] B1.3 review D1 (migration, API, UI, admin) · [ ] B1.4 rà soát mô tả SP (script, docs, migration 0024, seed, câu cảnh báo) · [ ] B1.5 gỡ con số không kiểm chứng
+- [ ] B2.1 rate limit 7 endpoint · [ ] B2.2 quên mật khẩu · [ ] B2.3 tra cứu đơn tối ưu
+- [ ] B3.1 lazy routes · [ ] B3.2 article meta · [ ] B3.3 tách catalog · [ ] B3.4 bỏ SSE · [ ] B3.5 font & ảnh
+- [ ] B4.1 edgeSeo + test · [ ] B4.2 Worker SEO + sitemap · [ ] B4.3 Express parity · [ ] B4.4 robots.txt · [ ] B4.5 chống trùng JSON-LD
+- [ ] B5.1 tracking settings · [ ] B5.2 analytics + 6 sự kiện · [ ] B5.3 consent · [ ] B5.4 trang chủ 9 khối · [ ] B5.5 cỡ chữ/vùng chạm
+- [ ] B6.1 thang quà + test · [ ] B6.2 HSD lô
+- [ ] B7 lint/test/build pass · kịch bản thử tay · CHANGELOG
+
+---
+
+## 11. ĐỢT 2 — ĐẶC TẢ CHO LẦN CHẠY SAU (KHÔNG LÀM TRONG LẦN NÀY)
+
+Lý do tách: mỗi mục cần tài khoản/khóa bên ngoài hoặc quyết định kinh doanh của chủ shop.
+
+| # | Tính năng | Cần chuẩn bị trước | Tóm tắt kỹ thuật |
+|---|---|---|---|
+| 2.1 | Tự xác nhận chuyển khoản VietQR | Tài khoản SePay hoặc Casso hoặc PayOS + webhook secret | `POST /api/webhooks/bank` verify chữ ký HMAC, so `order_code` trong nội dung CK + số tiền → `financial_status='paid'`, idempotent theo mã giao dịch; trang cảm ơn poll trạng thái mỗi 5s tối đa 10 phút |
+| 2.2 | Zalo ZNS: xin review sau giao 5–7 ngày, nhắc mua lại | Zalo OA đã xác thực + template ZNS được duyệt | Cron Worker hiện có `0 */3 * * *`: chọn đơn `delivered` đủ ngày chưa gửi → gửi ZNS có link review kèm `order_code` (tự gắn "Đã mua hàng"); bảng `notification_log` chống gửi trùng |
+| 2.3 | Giao định kỳ (subscription) | Chủ shop chốt mức giảm (5–10%) và chu kỳ | Bảng `subscriptions` (customer, variant, qty, interval_weeks, next_run_at, status); cron tạo đơn nháp + ZNS xác nhận 1 chạm; trang quản lý trong tài khoản khách |
+| 2.4 | Quiz "Bắt đầu ăn thực dưỡng" 60 giây | Chủ shop duyệt 5 câu hỏi + bộ giỏ gợi ý | Logic deterministic từ health goals trong `v2Catalog.ts`; kết quả → giỏ gợi ý + gửi tóm tắt qua Zalo; lưu lead |
+| 2.5 | Giỏ thực dưỡng 7 ngày tự xây | Chủ shop chốt khung giỏ và mức ưu đãi | Mở rộng Smart Bundle: chọn mục tiêu → khung 4 nhóm (gạo, gia vị, canh, trà) → đổi từng món → giá combo tính server |
+| 2.6 | Meta Conversions API / TikTok Events API | Access token CAPI, TikTok Events token | Gửi `Purchase` từ Worker khi tạo đơn, `event_id = order_code` để khử trùng với Pixel |
+| 2.7 | Livestream bán hàng trên site | Nền tảng Edu_Livestream sẵn sàng | Trang `/live` nhúng player, ghim sản phẩm, giỏ nổi, mã giảm giá chỉ trong live |
+| 2.8 | Hợp nhất backend Hono | Đợt 1 chạy ổn định ≥ 2 tuần | Một app Hono chạy cả Workers & Node, chia 4 lớp domain / use-cases / interfaces / infrastructure; xóa trùng lặp `worker.ts` ↔ `server.ts`; CI GitHub Actions (lint, test, build, deploy staging) |
+| 2.9 | Google Business Profile | Chủ shop tự đăng ký | Mời khách đánh giá trên Google; nhúng link "Đánh giá chúng tôi trên Google" ở trang cảm ơn và ZNS |
+
+---
+
+## 12. PHỤ LỤC — BẢN ĐỒ FILE ĐỤNG TỚI
+
+| File | Batch |
+|---|---|
+| `package.json` | 0 |
+| `src/utils/commerceRules.test.ts` | 0, 6 |
+| `public/assets/aistudio/*` → `docs/aistudio/*` | 0 |
+| `src/data/adminUsers.ts`, `src/server-only/adminSeeds.ts` (mới) | 0 |
+| `index.html` | 1, 3 |
+| `src/utils/seo.ts` | 1, 4 |
+| `src/components/HealthConversionWidgets.tsx`, `src/components/HealthArticleComponents.tsx` | 1, 5 |
+| `src/data/upgradeContent.ts` | 1 |
+| `migrations/0023_reviews_trust_and_rewards.sql` (mới) | 1, 6 |
+| `migrations/0024_product_copy_compliance.sql` (mới) | 1 |
+| `worker.ts`, `server.ts` | 1, 2, 3, 4, 5, 6 |
+| `src/services/api.ts` | 1, 3 |
+| `src/components/CustomerReviewsSection.tsx` | 1 |
+| `src/utils/reviewPersonalization.ts` | 1 |
+| `src/utils/reviewVerification.ts` (+test, mới) | 1 |
+| `src/components/admin/AdminPromosCrmTab.tsx` | 1 |
+| `src/types/commerce.ts` | 1, 5, 6 |
+| `src/pages/ProductDetailPage.tsx` | 1, 5, 6 |
+| `scripts/scan-health-claims.ts`, `docs/compliance/product-copy-review.md` (mới) | 1 |
+| `src/data/products-catalog.json` | 1 |
+| `src/data/customerReviews200.ts` → `docs/archive/` | 1 |
+| `src/utils/rateLimit.ts` (+test, mới) | 2 |
+| `src/pages/CartAndCheckoutPages.tsx` | 2, 5 |
+| `src/App.tsx` | 3, 5 |
+| `src/components/PageSkeleton.tsx` (mới) | 3 |
+| `scripts/build-article-meta.ts`, `src/data/healthArticlesMeta.ts`, `src/data/healthArticlesMeta.generated.json` (mới) | 3 |
+| `src/data/catalog.ts`, `src/data/catalogMedia.ts`, `src/data/catalogSeed.ts` (mới) | 3 |
+| `src/components/ThemeSwitcher.tsx` | 3 |
+| `src/index.css` | 3, 5 |
+| `src/seo/edgeSeo.ts` (+test, mới) | 4 |
+| `wrangler.toml` | 4 |
+| `public/robots.txt` (mới) | 4 |
+| `src/utils/analytics.ts`, `src/components/ConsentBanner.tsx` (mới) | 5 |
+| `src/components/admin/AdminCmsSettingsTab.tsx` | 5, 6 |
+| `src/pages/HomePage.tsx` | 3, 5 |
+| `src/components/MobileBottomBar.tsx`, `OmniConsultationDock.tsx`, `Footer.tsx`, `Header.tsx` | 5 |
+| `src/data/mockDb.ts` | 5 |
+| `src/utils/cartRewards.ts` (+test, mới) | 6 |
+| `src/data/v2Catalog.ts` | 6 |
+| `src/components/CartDrawer.tsx` | 6 |
+| `src/components/admin/AdminOrdersTab.tsx` | 6 |
+| `CHANGELOG.md` (mới) | 7 |

@@ -34,7 +34,6 @@ import {
   type HomepageMediaItem,
 } from './src/data/homepageMedia';
 import {
-  INITIAL_ADMIN_USERS,
   SUPERADMIN_EMAIL,
   normalizeVnPhone,
   getRoleLabel,
@@ -44,10 +43,20 @@ import {
   type AdminModuleKey,
   type AdminUserRecord,
 } from './src/data/adminUsers';
+import { INITIAL_ADMIN_USERS } from './src/server-only/adminSeeds';
+import { isVerifiedPurchase } from './src/utils/reviewVerification';
+import {
+  checkRateLimit,
+  createMemoryRateLimitStore,
+  formatRateLimitMessage,
+} from './src/utils/rateLimit';
+import { validateTrackingSettings } from './src/utils/analytics';
+import { getEffectiveCartRewards, validateCartRewards } from './src/utils/cartRewards';
 import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
+  formatProductTitle,
   type PriceRangeKey,
   type SortOptionKey,
 } from './src/utils/commerceRules';
@@ -86,6 +95,16 @@ import {
 } from './src/data/healthArticles20';
 import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressRoutes';
 import { registerOmniExpressRoutes } from './src/omni/expressRoutes';
+import {
+  CANONICAL_ORIGIN,
+  buildArticleJsonLd,
+  buildProductJsonLd,
+  buildSitemapXml,
+  injectSeoIntoHtml,
+  stripHtml,
+  type EdgeSeoPayload,
+  type SitemapEntry,
+} from './src/seo/edgeSeo';
 import type {
   Product,
   ProductVariant,
@@ -477,6 +496,9 @@ async function startServer() {
     express.raw({ type: ['image/webp', 'image/png', 'image/jpeg', 'image/avif'], limit: '5mb' })
   );
 
+  // Wired once POS/WMS batch routes are registered below
+  let getNearestExpiryMap: (variantIds: number[]) => Map<number, string | null> = () => new Map();
+
   // ==========================================================================
   // 0. R2 MEDIA SERVING ROUTE (GET /media/*, /r2/*, /api/r2/assets/*)
   //    Serves uploaded assets -> local public/src assets -> optional R2_PUBLIC_URL
@@ -639,11 +661,11 @@ async function startServer() {
 
   // GET /api/public/theme-state — Deterministic active theme + next switch timestamp
   app.get('/api/public/theme-state', (_req: Request, res: Response) => {
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'public, max-age=300');
     res.json(computeThemeState(themeSchedulerConfig));
   });
 
-  // GET /api/public/theme-stream — Real-time SSE sync for live theme switches
+  // GET /api/public/theme-stream — Legacy SSE endpoint with 1h retry backoff
   app.get('/api/public/theme-stream', (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -652,7 +674,7 @@ async function startServer() {
     res.flushHeaders?.();
 
     const initialPayload = JSON.stringify(computeThemeState(themeSchedulerConfig));
-    res.write(`retry: 5000\nevent: theme-update\ndata: ${initialPayload}\n\n`);
+    res.write(`retry: 3600000\nevent: theme-update\ndata: ${initialPayload}\n\n`);
 
     themeSseClients.add(res);
     const keepAlive = setInterval(() => {
@@ -806,9 +828,18 @@ async function startServer() {
       .filter((r) => r.product_id === product.id && r.is_approved === 1)
       .sort((a, b) => b.is_pinned - a.is_pinned || b.id - a.id);
 
+    const expMap = getNearestExpiryMap(product.variants.map((v) => v.id));
+    const productWithExpiry = {
+      ...product,
+      variants: product.variants.map((v) => ({
+        ...v,
+        nearest_expiry_date: expMap.get(v.id) ?? null,
+      })),
+    };
+
     res.json({
       product: {
-        ...product,
+        ...productWithExpiry,
         companions,
         reviews: approvedReviews,
       },
@@ -897,8 +928,16 @@ async function startServer() {
       return;
     }
 
-    const enriched = enrichProductV2(found);
-    const smartBundle = getSmartBundleForProduct(found, publicProducts);
+    const expMap = getNearestExpiryMap(found.variants.map((v) => v.id));
+    const foundWithExpiry = {
+      ...found,
+      variants: found.variants.map((v) => ({
+        ...v,
+        nearest_expiry_date: expMap.get(v.id) ?? null,
+      })),
+    };
+    const enriched = enrichProductV2(foundWithExpiry);
+    const smartBundle = getSmartBundleForProduct(foundWithExpiry, publicProducts);
 
     res.json({
       product: enriched,
@@ -943,7 +982,7 @@ async function startServer() {
       });
     }
 
-    const evaluation = evaluateCartV2(verifiedItems, products);
+    const evaluation = evaluateCartV2(verifiedItems, products, storeSettings);
     res.json(evaluation);
   });
 
@@ -1168,6 +1207,8 @@ async function startServer() {
       subtotal: Number(subtotal) || 0,
       provinceCode: String(province_code || '79'),
       promo,
+      freeshipThreshold: storeSettings.freeship_threshold,
+      cartRewards: getEffectiveCartRewards(storeSettings),
     });
 
     res.json({
@@ -1176,8 +1217,39 @@ async function startServer() {
     });
   });
 
+  const expressRateLimitStore = createMemoryRateLimitStore();
+
+  function getExpressClientIp(req: Request): string {
+    const cfIp = req.header('cf-connecting-ip');
+    if (cfIp && cfIp.trim()) return cfIp.trim().slice(0, 64);
+    const xff = req.header('x-forwarded-for');
+    if (xff && xff.trim()) {
+      const first = xff.split(',')[0]?.trim();
+      if (first) return first.slice(0, 64);
+    }
+    return (req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64);
+  }
+
+  async function enforceExpressRateLimit(
+    res: Response,
+    key: string,
+    max: number,
+    windowSec: number
+  ): Promise<boolean> {
+    const result = await checkRateLimit(expressRateLimitStore, { key, max, windowSec });
+    if (!result.allowed) {
+      res.setHeader('Retry-After', String(result.retryAfterSec));
+      res.status(429).json({ error: formatRateLimitMessage(result.retryAfterSec) });
+      return false;
+    }
+    return true;
+  }
+
   // POST /api/storefront/orders
-  app.post('/api/storefront/orders', (req: Request, res: Response) => {
+  app.post('/api/storefront/orders', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:order:ip:${getExpressClientIp(req)}`, 10, 600))) {
+      return;
+    }
     const {
       customer_name,
       customer_phone,
@@ -1301,7 +1373,13 @@ async function startServer() {
       subtotal,
       provinceCode: normalizedAddress.province_code,
       promo,
+      freeshipThreshold: storeSettings.freeship_threshold,
+      cartRewards: getEffectiveCartRewards(storeSettings),
     });
+    const rewardsJson =
+      calc.unlockedRewards && calc.unlockedRewards.length > 0
+        ? JSON.stringify(calc.unlockedRewards)
+        : null;
 
     if (promo && !calc.promoError) {
       promo.usage_count += 1;
@@ -1334,6 +1412,7 @@ async function startServer() {
       cancelled_reason: '',
       restocked_at: null,
       payment_verified_at: null,
+      rewards_json: rewardsJson,
       created_at: new Date().toISOString(),
       items: orderItems,
     };
@@ -1354,7 +1433,10 @@ async function startServer() {
   });
 
   // GET /api/storefront/orders/lookup?code=&phone= (Requires matching BOTH code & phone)
-  app.get('/api/storefront/orders/lookup', (req: Request, res: Response) => {
+  app.get('/api/storefront/orders/lookup', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:lookup:ip:${getExpressClientIp(req)}`, 20, 600))) {
+      return;
+    }
     const code = typeof req.query.code === 'string' ? req.query.code.trim().toUpperCase() : '';
     const phone = normalizeVnPhone(typeof req.query.phone === 'string' ? req.query.phone : '');
     if (!code || !phone || phone.length < 9) {
@@ -1411,48 +1493,128 @@ async function startServer() {
     });
   });
 
+  // GET /api/storefront/reviews?scope=store|product|all&product_id=&page=1&limit=12
+  app.get('/api/storefront/reviews', (req: Request, res: Response) => {
+    const rawScope = String(req.query.scope || 'all').toLowerCase();
+    const scope = rawScope === 'store' || rawScope === 'product' ? rawScope : 'all';
+    const prodIdParam = Number(req.query.product_id || 0);
+    const page = Math.max(1, Math.floor(Number(req.query.page || 1)));
+    const limit = Math.min(24, Math.max(1, Math.floor(Number(req.query.limit || 12))));
+
+    const filtered = reviews
+      .filter((r) => {
+        if (r.is_approved !== 1 || r.review_type !== 'REVIEW') return false;
+        if (scope === 'store') return r.product_id === 0;
+        if (scope === 'product' && Number.isFinite(prodIdParam) && prodIdParam > 0) {
+          return r.product_id === prodIdParam;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.is_pinned - a.is_pinned) || (b.id - a.id));
+
+    const count = filtered.length;
+    const average =
+      count > 0
+        ? Number((filtered.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / count).toFixed(2))
+        : 0;
+    const verifiedCount = filtered.filter((r) => r.is_verified_buyer === 1).length;
+
+    const offset = (page - 1) * limit;
+    const slice = filtered.slice(offset, offset + limit + 1);
+    const hasMore = slice.length > limit;
+    const pageRows = (hasMore ? slice.slice(0, limit) : slice).map((r) => {
+      const prod = r.product_id > 0 ? products.find((p) => p.id === r.product_id) : undefined;
+      return {
+        id: r.id,
+        product_id: r.product_id,
+        product_title: r.product_title || prod?.title,
+        product_handle: r.product_handle || prod?.handle,
+        author_name: r.author_name,
+        rating: r.rating,
+        title: r.title ?? null,
+        content: r.content,
+        review_type: r.review_type,
+        is_verified_buyer: r.is_verified_buyer,
+        is_approved: r.is_approved,
+        is_pinned: r.is_pinned,
+        source: r.source || 'website',
+        author_location: r.author_location ?? null,
+        admin_reply: r.admin_reply ?? null,
+        replied_at: r.replied_at ?? null,
+        created_at: r.created_at,
+      };
+    });
+
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({
+      reviews: pageRows,
+      summary: {
+        count,
+        average,
+        verified_count: verifiedCount,
+      },
+      page,
+      has_more: hasMore,
+    });
+  });
+
   // POST /api/storefront/reviews (Submit Customer Review or Q&A — pending moderation)
-  app.post('/api/storefront/reviews', (req: Request, res: Response) => {
-    const { product_id, author_name, author_phone, rating, title, content, review_type } =
-      req.body || {};
-    const prod = products.find((p) => p.id === Number(product_id));
-    if (!prod) {
+  app.post('/api/storefront/reviews', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:review:ip:${getExpressClientIp(req)}`, 5, 3600))) {
+      return;
+    }
+    const b = req.body || {};
+    const rawAuthor = String(b.author_name ?? b.customer_name ?? '').trim();
+    const rawContent = String(b.content ?? b.comment ?? '').trim();
+    const prodId = b.product_id === undefined ? 0 : Number(b.product_id);
+    if (!Number.isFinite(prodId) || prodId < 0) {
+      res.status(400).json({ error: 'Mã sản phẩm không hợp lệ.' });
+      return;
+    }
+    const prod = prodId > 0 ? products.find((p) => p.id === prodId) : undefined;
+    if (prodId > 0 && !prod) {
       res.status(404).json({ error: 'Sản phẩm không tồn tại.' });
       return;
     }
-    if (!author_name || typeof author_name !== 'string' || !author_name.trim()) {
+    if (!rawAuthor) {
       res.status(400).json({ error: 'Vui lòng nhập họ tên của bạn.' });
       return;
     }
-    if (!content || typeof content !== 'string' || content.trim().length < 6) {
+    if (rawContent.length < 6) {
       res.status(400).json({ error: 'Nội dung đánh giá hoặc câu hỏi cần tối thiểu 6 ký tự.' });
       return;
     }
 
-    const cleanPhone = normalizeVnPhone(author_phone);
-    const isVerifiedBuyer =
-      cleanPhone &&
-      orders.some(
-        (o) =>
-          o.financial_status !== 'cancelled' &&
-          normalizeVnPhone(o.customer_phone) === cleanPhone &&
-          o.items.some((i) => i.product_id === prod.id)
-      )
-        ? 1
-        : 0;
+    const cleanPhone = normalizeVnPhone(b.author_phone ?? b.customer_phone);
+    const cleanOrderCode = String(b.order_code || '').trim().toUpperCase().slice(0, 64);
+    const cleanLocation = String(b.author_location || '').trim().slice(0, 80) || null;
+    const matchedOrder =
+      cleanOrderCode && cleanPhone
+        ? orders.find((o) => o.order_code.toUpperCase() === cleanOrderCode)
+        : undefined;
+    const isVerifiedBuyer = isVerifiedPurchase({
+      order: matchedOrder,
+      phone: cleanPhone,
+      productId: prodId,
+    })
+      ? 1
+      : 0;
 
     const nextId = reviews.length > 0 ? Math.max(...reviews.map((r) => r.id)) + 1 : 1;
     const created: ProductReview = {
       id: nextId,
-      product_id: prod.id,
-      product_title: prod.title,
-      product_handle: prod.handle,
-      author_name: author_name.trim().slice(0, 80),
+      product_id: prodId,
+      product_title: prod?.title,
+      product_handle: prod?.handle,
+      author_name: rawAuthor.slice(0, 80),
       author_phone: cleanPhone || null,
-      rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 5))),
-      title: typeof title === 'string' && title.trim() ? title.trim().slice(0, 140) : null,
-      content: content.trim().slice(0, 1200),
-      review_type: review_type === 'QA' ? 'QA' : 'REVIEW',
+      author_location: cleanLocation,
+      order_code: cleanOrderCode || null,
+      source: 'website',
+      rating: Math.min(5, Math.max(1, Math.round(Number(b.rating) || 5))),
+      title: typeof b.title === 'string' && b.title.trim() ? b.title.trim().slice(0, 140) : null,
+      content: rawContent.slice(0, 1200),
+      review_type: b.review_type === 'QA' || b.is_question ? 'QA' : 'REVIEW',
       is_verified_buyer: isVerifiedBuyer,
       is_approved: 0,
       is_pinned: 0,
@@ -1463,13 +1625,31 @@ async function startServer() {
 
     reviews.unshift(created);
     res.status(201).json({
-      review: created,
+      review: {
+        id: created.id,
+        product_id: created.product_id,
+        product_title: created.product_title,
+        product_handle: created.product_handle,
+        author_name: created.author_name,
+        author_location: created.author_location,
+        rating: created.rating,
+        content: created.content,
+        review_type: created.review_type,
+        is_verified_buyer: created.is_verified_buyer,
+        is_approved: 0,
+        is_pinned: 0,
+        source: 'website',
+        created_at: created.created_at,
+      },
       message: 'Cảm ơn Quý khách! Nội dung đã được ghi nhận và sẽ hiển thị sau khi Phúc Thọ duyệt.',
     });
   });
 
   // POST /api/storefront/leads
-  app.post('/api/storefront/leads', (req: Request, res: Response) => {
+  app.post('/api/storefront/leads', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:lead:ip:${getExpressClientIp(req)}`, 10, 3600))) {
+      return;
+    }
     const { lead_type, full_name, email, phone, message, interests } = req.body || {};
 
     if (lead_type === 'NEWSLETTER') {
@@ -1545,7 +1725,10 @@ async function startServer() {
   // 2. CUSTOMER AUTH ENDPOINTS
   // ==========================================================================
 
-  app.post('/api/auth/register', (req: Request, res: Response) => {
+  app.post('/api/auth/register', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:register:ip:${getExpressClientIp(req)}`, 5, 3600))) {
+      return;
+    }
     const { full_name, email, phone, password } = req.body || {};
     if (!full_name || typeof full_name !== 'string' || !full_name.trim()) {
       res.status(400).json({ error: 'Vui lòng nhập họ và tên.' });
@@ -1586,7 +1769,10 @@ async function startServer() {
     res.status(201).json({ customer, token });
   });
 
-  app.post('/api/auth/login', (req: Request, res: Response) => {
+  app.post('/api/auth/login', async (req: Request, res: Response) => {
+    if (!(await enforceExpressRateLimit(res, `rl:login:ip:${getExpressClientIp(req)}`, 10, 900))) {
+      return;
+    }
     const { email, password } = req.body || {};
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       res.status(400).json({ error: 'Vui lòng nhập email và mật khẩu.' });
@@ -1617,7 +1803,9 @@ async function startServer() {
       return;
     }
     res.json({
-      message: `Hướng dẫn khôi phục mật khẩu đã được gửi tới ${email.trim()}. Quý khách cũng có thể liên hệ Hotline 0767.518.592 để được hỗ trợ ngay.`,
+      message:
+        'Hiện hệ thống chưa gửi email tự động. Quý khách vui lòng nhắn Zalo hoặc gọi Hotline 0767.518.592 kèm SĐT đặt hàng để cửa hàng cấp lại mật khẩu trong 5 phút.',
+      zalo_url: storeSettings.zalo_url || 'https://zalo.me/0767518592',
     });
   });
 
@@ -1675,13 +1863,35 @@ async function startServer() {
     res.json({ token, admin: sessionUser });
   });
 
-  app.post('/api/admin/auth/login', (req: Request, res: Response) => {
+  app.post('/api/admin/auth/login', async (req: Request, res: Response) => {
+    if (
+      !(await enforceExpressRateLimit(
+        res,
+        `rl:adminlogin:ip:${getExpressClientIp(req)}`,
+        5,
+        900
+      ))
+    ) {
+      return;
+    }
+
     const { identifier, password } = req.body || {};
     const rawIdentifier = typeof identifier === 'string' ? identifier.trim() : '';
     const rawPassword = typeof password === 'string' ? password : '';
 
     if (!rawIdentifier || !rawPassword) {
       res.status(400).json({ error: 'Vui lòng nhập Email hoặc Số điện thoại và Mật khẩu.' });
+      return;
+    }
+
+    if (
+      !(await enforceExpressRateLimit(
+        res,
+        `rl:adminlogin:id:${rawIdentifier.toLowerCase().slice(0, 80)}`,
+        5,
+        900
+      ))
+    ) {
       return;
     }
 
@@ -2701,6 +2911,67 @@ async function startServer() {
     res.json({ reviews });
   });
 
+  app.post('/api/admin/reviews/import', requireAdminAuth, requireModuleAccess('crm'), (req: AdminAuthedRequest, res: Response) => {
+    const role = req.adminUser?.role || '';
+    if (!['superadmin', 'owner', 'admin', 'manager', 'editor'].includes(role)) {
+      res.status(403).json({ error: 'Bạn không có quyền nhập đánh giá từ kênh khác.' });
+      return;
+    }
+    const b = req.body || {};
+    const allowedSources = ['zalo', 'facebook', 'shopee', 'tiktok', 'lazada', 'google'];
+    const source = String(b.source || '').trim().toLowerCase();
+    if (!allowedSources.includes(source)) {
+      res.status(400).json({
+        error: 'Kênh nguồn không hợp lệ (chọn zalo, facebook, shopee, tiktok, lazada hoặc google).',
+      });
+      return;
+    }
+    const authorName = String(b.author_name || '').trim();
+    const content = String(b.content || '').trim();
+    const evidenceNote = String(b.evidence_note || '').trim();
+    if (!authorName || content.length < 6) {
+      res.status(400).json({ error: 'Vui lòng nhập tên khách hàng và nội dung tối thiểu 6 ký tự.' });
+      return;
+    }
+    if (evidenceNote.length < 10) {
+      res.status(400).json({ error: 'Vui lòng nhập ghi chú đối chứng (tối thiểu 10 ký tự).' });
+      return;
+    }
+    const prodId = Math.max(0, Math.floor(Number(b.product_id) || 0));
+    const prod = prodId > 0 ? products.find((p) => p.id === prodId) : undefined;
+    const nextId = reviews.length > 0 ? Math.max(...reviews.map((r) => r.id)) + 1 : 1;
+    const created: ProductReview = {
+      id: nextId,
+      product_id: prodId,
+      product_title: prod?.title,
+      product_handle: prod?.handle,
+      author_name: authorName.slice(0, 80),
+      author_phone: null,
+      author_location: String(b.author_location || '').trim().slice(0, 80) || null,
+      order_code: null,
+      source,
+      rating: Math.min(5, Math.max(1, Math.round(Number(b.rating) || 5))),
+      title: null,
+      content: content.slice(0, 1200),
+      review_type: 'REVIEW',
+      is_verified_buyer: 0,
+      is_approved: 1,
+      is_pinned: 0,
+      admin_reply: null,
+      replied_at: null,
+      created_at: new Date().toISOString(),
+    };
+    reviews.unshift(created);
+    recordAudit(
+      req.adminUser,
+      'REVIEW_IMPORT',
+      'review',
+      nextId,
+      `Nhập đánh giá từ ${source} (${authorName}) · Đối chứng: ${evidenceNote.slice(0, 200)}`
+    );
+    res.status(201).json({ review: created });
+  });
+
   const handleUpdateReview = (req: AdminAuthedRequest, res: Response) => {
     const id = Number(req.params.id);
     const review = reviews.find((r) => r.id === id);
@@ -2966,6 +3237,26 @@ async function startServer() {
 
   app.put('/api/admin/settings', requireAdminAuth, requireSuperAdmin, (req: AdminAuthedRequest, res: Response) => {
     const b = req.body || {};
+    if (b.tracking !== undefined) {
+      const trackingCheck = validateTrackingSettings(b.tracking);
+      if (!trackingCheck.ok) {
+        res.status(400).json({ error: trackingCheck.error });
+        return;
+      }
+      storeSettings.tracking = trackingCheck.tracking;
+    }
+    if (b.cart_rewards !== undefined) {
+      const rewardsCheck = validateCartRewards(b.cart_rewards);
+      if (!rewardsCheck.ok) {
+        res.status(400).json({ error: rewardsCheck.error });
+        return;
+      }
+      storeSettings.cart_rewards = rewardsCheck.rewards;
+      const activeFs = rewardsCheck.rewards.find((r) => r.is_active && r.type === 'freeship');
+      if (activeFs && b.freeship_threshold === undefined) {
+        storeSettings.freeship_threshold = activeFs.threshold;
+      }
+    }
     if (typeof b.brand_name === 'string' && b.brand_name.trim()) storeSettings.brand_name = b.brand_name.trim();
     if (typeof b.legal_entity === 'string' && b.legal_entity.trim()) storeSettings.legal_entity = b.legal_entity.trim();
     if (typeof b.business_license === 'string' && b.business_license.trim()) storeSettings.business_license = b.business_license.trim();
@@ -3070,7 +3361,7 @@ async function startServer() {
   });
 
   // Register POS, WMS FEFO, Shipping/COD & KiotViet 2-Way Sync deterministic routes
-  registerPosWmsKiotVietExpressRoutes(app, {
+  const posWmsHandle = registerPosWmsKiotVietExpressRoutes(app, {
     getProducts: () => products,
     getCollections: () => collections,
     getOrders: () => orders,
@@ -3085,6 +3376,7 @@ async function startServer() {
     requireAdminAuth,
     requireModuleAccess,
   });
+  getNearestExpiryMap = posWmsHandle.getNearestExpiryByVariantId;
 
   // Register 2-Way Omnichannel Consultation & Multi-Platform Comment Routes
   registerOmniExpressRoutes(app, {
@@ -3135,17 +3427,239 @@ async function startServer() {
   });
 
   // ==========================================================================
-  // 4. VITE DEV MIDDLEWARE OR PRODUCTION STATIC ASSETS
+  // 4. SITEMAP XML & EDGE-PARITY HTML SEO INJECTION
+  // ==========================================================================
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const entries: SitemapEntry[] = [
+      { loc: `${CANONICAL_ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
+      { loc: `${CANONICAL_ORIGIN}/collections/all`, changefreq: 'daily', priority: '0.9' },
+      { loc: `${CANONICAL_ORIGIN}/collections/combo-lieu-trinh`, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe`, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${CANONICAL_ORIGIN}/thu-vien-video-thuc-duong`, changefreq: 'weekly', priority: '0.7' },
+      { loc: `${CANONICAL_ORIGIN}/lien-he`, changefreq: 'monthly', priority: '0.6' },
+      { loc: `${CANONICAL_ORIGIN}/tra-cuu-don-hang`, changefreq: 'monthly', priority: '0.5' },
+    ];
+
+    for (const p of pages) {
+      if (p.is_published !== 0 && p.handle) {
+        entries.push({
+          loc: `${CANONICAL_ORIGIN}/pages/${encodeURIComponent(p.handle)}`,
+          changefreq: 'monthly',
+          priority: '0.6',
+        });
+      }
+    }
+
+    for (const c of collections) {
+      if (c.is_active !== 0 && c.is_public !== 0 && c.handle && c.handle !== 'all') {
+        entries.push({
+          loc: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(c.handle)}`,
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+    }
+
+    for (const prod of products) {
+      if (prod.status === 'active' && prod.handle) {
+        entries.push({
+          loc: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
+          changefreq: 'weekly',
+          priority: '0.85',
+        });
+      }
+    }
+
+    for (const art of healthArticles) {
+      if (art.is_published !== 0 && art.slug) {
+        entries.push({
+          loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
+          lastmod: art.published_at ? String(art.published_at).slice(0, 10) : undefined,
+          changefreq: 'monthly',
+          priority: '0.8',
+        });
+      }
+    }
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildSitemapXml(entries));
+  });
+
+  const resolveExpressEdgeSeo = (
+    pathname: string
+  ): { status: number; payload: EdgeSeoPayload } | null => {
+    if (pathname.startsWith('/products/')) {
+      const slug = decodeURIComponent(pathname.slice('/products/'.length).split('/')[0] || '').trim();
+      if (!slug) return null;
+      const prod =
+        products.find((p) => p.status === 'active' && p.handle.toLowerCase() === slug.toLowerCase()) ||
+        null;
+      if (prod) {
+        const cleanName = formatProductTitle(prod.title);
+        const bodySnippet = stripHtml(prod.body_html || '').slice(0, 155);
+        return {
+          status: 200,
+          payload: {
+            title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
+            description:
+              bodySnippet ||
+              `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫.`,
+            canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
+            ogType: 'product',
+            ogImage: resolveProductImageSrc(prod.images?.[0]),
+            jsonLd: [buildProductJsonLd(prod, CANONICAL_ORIGIN)],
+          },
+        };
+      }
+      return {
+        status: 404,
+        payload: {
+          title: 'Không tìm thấy sản phẩm | Thực Dưỡng Phúc Thọ',
+          description: 'Sản phẩm bạn tìm kiếm hiện không tồn tại hoặc đã ngừng kinh doanh.',
+          canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
+          noindex: true,
+        },
+      };
+    }
+
+    if (pathname.startsWith('/collections/')) {
+      const slug = decodeURIComponent(pathname.slice('/collections/'.length).split('/')[0] || '').trim();
+      if (!slug) return null;
+      const lower = slug.toLowerCase();
+      if (lower === 'all' || lower === 'combo-lieu-trinh' || lower === 'chon-theo-nhu-cau') {
+        const virtualTitle =
+          lower === 'combo-lieu-trinh'
+            ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
+            : lower === 'chon-theo-nhu-cau'
+              ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
+              : 'Tất Cả Sản Phẩm Thực Dưỡng';
+        return {
+          status: 200,
+          payload: {
+            title: `${virtualTitle} | Thực Dưỡng Phúc Thọ`,
+            description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
+            canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
+            ogType: 'website',
+            ogImage: '/blog-assets/bai-01-cover.jpg',
+          },
+        };
+      }
+      const col = collections.find((c) => c.handle.toLowerCase() === lower && c.is_active !== 0) || null;
+      if (col) {
+        const desc = stripHtml(col.description || '').slice(0, 160);
+        return {
+          status: 200,
+          payload: {
+            title: `${col.title} | Thực Dưỡng Phúc Thọ`,
+            description:
+              desc ||
+              `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
+            canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
+            ogType: 'website',
+            ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
+          },
+        };
+      }
+      return {
+        status: 404,
+        payload: {
+          title: 'Không tìm thấy danh mục | Thực Dưỡng Phúc Thọ',
+          description: 'Danh mục sản phẩm bạn tìm kiếm không tồn tại.',
+          canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(slug)}`,
+          noindex: true,
+        },
+      };
+    }
+
+    if (
+      pathname.startsWith('/cam-nang-suc-khoe/') ||
+      pathname.startsWith('/blogs/cam-nang-suc-khoe/')
+    ) {
+      const prefix = pathname.startsWith('/cam-nang-suc-khoe/')
+        ? '/cam-nang-suc-khoe/'
+        : '/blogs/cam-nang-suc-khoe/';
+      const slug = decodeURIComponent(pathname.slice(prefix.length).split('/')[0] || '').trim();
+      if (!slug) return null;
+      const art = findHealthArticleBySlug(healthArticles, slug);
+      if (art) {
+        return {
+          status: 200,
+          payload: {
+            title: art.meta_title || `${art.title} | Thực Dưỡng Phúc Thọ`,
+            description: art.meta_description,
+            canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
+            ogType: 'article',
+            ogImage: art.cover_image_url,
+            jsonLd: buildArticleJsonLd(art, CANONICAL_ORIGIN),
+          },
+        };
+      }
+      return {
+        status: 404,
+        payload: {
+          title: 'Không tìm thấy bài viết | Thực Dưỡng Phúc Thọ',
+          description: 'Bài viết Cẩm Nang Sức Khỏe bạn tìm kiếm không tồn tại.',
+          canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(slug)}`,
+          noindex: true,
+        },
+      };
+    }
+
+    return null;
+  };
+
+  // ==========================================================================
+  // 5. VITE DEV MIDDLEWARE OR PRODUCTION STATIC ASSETS
   // ==========================================================================
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.get(
+      ['/products/:handle', '/collections/:handle', '/cam-nang-suc-khoe/:slug', '/blogs/cam-nang-suc-khoe/:slug'],
+      async (req: Request, res: Response, next) => {
+        try {
+          const resolved = resolveExpressEdgeSeo(req.path);
+          if (!resolved) return next();
+          const rawHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+          const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+          const injected = injectSeoIntoHtml(transformed, resolved.payload);
+          res
+            .status(resolved.status)
+            .setHeader('Content-Type', 'text/html; charset=utf-8')
+            .send(injected);
+        } catch {
+          next();
+        }
+      }
+    );
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, 'dist');
     app.use(express.static(distPath));
+
+    app.get(
+      ['/products/:handle', '/collections/:handle', '/cam-nang-suc-khoe/:slug', '/blogs/cam-nang-suc-khoe/:slug'],
+      (req: Request, res: Response, next) => {
+        try {
+          const resolved = resolveExpressEdgeSeo(req.path);
+          if (!resolved) return next();
+          const rawHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
+          const injected = injectSeoIntoHtml(rawHtml, resolved.payload);
+          res
+            .status(resolved.status)
+            .setHeader('Content-Type', 'text/html; charset=utf-8')
+            .send(injected);
+        } catch {
+          next();
+        }
+      }
+    );
+
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });

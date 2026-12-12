@@ -1,0 +1,1417 @@
+[
+  {
+    "id": 1,
+    "slug": "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan",
+    "title": "Thực Dưỡng Hiện Đại Là Gì? Phân Biệt Ăn Lành Khoa Học & Kiêng Khem Cực Đoan",
+    "meta_title": "Thực Dưỡng Hiện Đại Là Gì? Nguyên Tắc Ăn Lành Khoa Học | Phúc Thọ",
+    "meta_description": "Hiểu đúng Thực dưỡng Hiện đại theo bằng chứng dinh dưỡng: cân bằng ngũ cốc nguyên cám, đạm đậu hạt và rau củ thay vì ăn số 7 cực đoan gây suy dinh dưỡng.",
+    "cluster_id": 1,
+    "cluster_name": "Nền Tảng Thực Dưỡng Khoa Học",
+    "cover_image_url": "/blog-assets/bai-01-cover.jpg",
+    "cover_image_alt": "Mâm cơm thực dưỡng hiện đại cân bằng dinh dưỡng tại Phúc Thọ",
+    "summary": "Hiểu đúng Thực dưỡng Hiện đại theo bằng chứng dinh dưỡng: cân bằng ngũ cốc nguyên cám, đạm đậu hạt và rau củ thay vì ăn số 7 cực đoan gây suy dinh dưỡng.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-01T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Combo Thực Dưỡng Cân Bằng cho người mới",
+    "primary_keyword": "thực dưỡng hiện đại là gì"
+  },
+  {
+    "id": 2,
+    "slug": "gao-lut-nguyen-cam-va-gao-trang-khac-nhau-the-nao",
+    "title": "Gạo Lứt Nguyên Cám vs Gạo Trắng: Vì Sao Lớp Cám Quyết Định Sức Khỏe Chuyển Hóa?",
+    "meta_title": "So Sánh Gạo Lứt Nguyên Cám & Gạo Trắng: Chỉ Số GI, Chất Xơ | Phúc Thọ",
+    "meta_description": "Phân tích khoa học cấu trúc 3 lớp hạt gạo lứt (cám, phôi, nội nhũ), chỉ số đường huyết GI và cách chọn gạo lứt ST25 hay gạo tím than phù hợp.",
+    "cluster_id": 1,
+    "cluster_name": "Nền Tảng Thực Dưỡng Khoa Học",
+    "cover_image_url": "/blog-assets/bai-02-cover.jpg",
+    "cover_image_alt": "So sánh cấu trúc hạt gạo lứt nguyên cám và gạo trắng tinh chế",
+    "summary": "Phân tích khoa học cấu trúc 3 lớp hạt gạo lứt (cám, phôi, nội nhũ), chỉ số đường huyết GI và cách chọn gạo lứt ST25 hay gạo tím than phù hợp.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-02T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "gao-lut-tim-than-export-1kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "gao-lut-tim-than-export-1kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_title": "Tư vấn chọn gạo theo chỉ số đường huyết",
+    "primary_keyword": "gạo lứt nguyên cám và gạo trắng"
+  },
+  {
+    "id": 3,
+    "slug": "cong-nghe-hat-nay-mam-tang-gaba-giam-phytate",
+    "title": "Công Nghệ Hạt Nảy Mầm Trong Ngũ Cốc: Vì Sao Giàu GABA, Dễ Tiêu & Không Đầy Bụng?",
+    "meta_title": "Lợi Ích Ngũ Cốc Hạt Nảy Mầm: Tăng GABA, Giảm Acid Phytic | Phúc Thọ",
+    "meta_description": "Khám phá cơ chế sinh hóa khi hạt đậu và gạo lứt nảy mầm: phân hủy acid phytic cản trở hấp thu khoáng, tăng enzyme và hoạt chất GABA hỗ trợ thần kinh.",
+    "cluster_id": 1,
+    "cluster_name": "Nền Tảng Thực Dưỡng Khoa Học",
+    "cover_image_url": "/blog-assets/bai-03-cover.jpg",
+    "cover_image_alt": "Ngũ cốc và đậu hạt nảy mầm giàu enzyme hoạt tính",
+    "summary": "Khám phá cơ chế sinh hóa khi hạt đậu và gạo lứt nảy mầm: phân hủy acid phytic cản trở hấp thu khoáng, tăng enzyme và hoạt chất GABA hỗ trợ thần kinh.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-03T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi"
+    ],
+    "combo_title": "Dùng thử hộp 50 gói ngũ cốc nảy mầm cho cả gia đình",
+    "primary_keyword": "ngũ cốc hạt nảy mầm tăng GABA"
+  },
+  {
+    "id": 4,
+    "slug": "thuc-pham-len-men-tu-nhien-tuong-dau-den-va-he-vi-sinh-duong-ruot",
+    "title": "Thực Phẩm Lên Men Tự Nhiên: Nước Tương Đậu Đen Ủ Lâu Năm & Hệ Vi Sinh Đường Ruột",
+    "meta_title": "Lợi Ích Nước Tương Đậu Đen Lên Men Tự Nhiên Cho Đường Ruột | Phúc Thọ",
+    "meta_description": "Phân biệt nước tương lên men truyền thống và nước tương thủy phân hóa học; vai trò peptide sinh học và postbiotics đối với hệ miễn dịch đường ruột.",
+    "cluster_id": 1,
+    "cluster_name": "Nền Tảng Thực Dưỡng Khoa Học",
+    "cover_image_url": "/blog-assets/bai-04-cover.jpg",
+    "cover_image_alt": "Thực phẩm lên men tự nhiên nước tương đậu đen và miso thực dưỡng",
+    "summary": "Phân biệt nước tương lên men truyền thống và nước tương thủy phân hóa học; vai trò peptide sinh học và postbiotics đối với hệ miễn dịch đường ruột.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-04T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "nuoc-tuong-dau-den-huu-co-joyspring-210ml",
+      "bot-nem-nguu-bang-450g",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "combo_product_handles": [
+      "nuoc-tuong-dau-den-huu-co-joyspring-210ml",
+      "bot-nem-nguu-bang-450g",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "combo_title": "Bộ gia vị lên men truyền thống chuẩn Bếp Sạch",
+    "primary_keyword": "nước tương đậu đen lên men tự nhiên"
+  },
+  {
+    "id": 5,
+    "slug": "thay-the-bot-ngot-cong-nghiep-bang-vi-umami-nguu-bang-nam-tao",
+    "legacy_handles": [
+      "bep-sach-5-khong-thay-the-gia-vi-cong-nghiep"
+    ],
+    "title": "Thay Thế Bột Ngọt Công Nghiệp Bằng Vị Umami Tự Nhiên Từ Củ Ngưu Báng, Nấm & Tảo Biển",
+    "meta_title": "Bột Nêm Ngưu Báng & Tảo Biển: Vị Ngọt Umami Tự Nhiên Không MSG | Phúc Thọ",
+    "meta_description": "Giải mã cơ chế hiệp đồng vị ngọt Umami từ glutamate tự nhiên trong tảo biển, nấm đông cô và rễ ngưu báng giúp nấu ăn ngon ngọt mà không cần bột ngọt.",
+    "cluster_id": 1,
+    "cluster_name": "Nền Tảng Thực Dưỡng Khoa Học",
+    "cover_image_url": "/blog-assets/bai-05-cover.jpg",
+    "cover_image_alt": "Gia vị tạo vị Umami tự nhiên từ củ ngưu báng, nấm đông cô và tảo biển",
+    "summary": "Giải mã cơ chế hiệp đồng vị ngọt Umami từ glutamate tự nhiên trong tảo biển, nấm đông cô và rễ ngưu báng giúp nấu ăn ngon ngọt mà không cần bột ngọt.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-05T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bot-nem-nguu-bang-450g",
+      "bot-nem-nguu-bang-200-g",
+      "bot-nem-tao-bien-hu-350gr"
+    ],
+    "combo_product_handles": [
+      "bot-nem-nguu-bang-450g",
+      "bot-nem-tao-bien-hu-350gr"
+    ],
+    "combo_title": "Combo Gian Bếp Không Bột Ngọt",
+    "primary_keyword": "thay thế bột ngọt bằng bột nêm ngưu báng"
+  },
+  {
+    "id": 6,
+    "slug": "thuc-don-thuc-duong-cho-nguoi-tieu-duong-kiem-soat-duong-huyet",
+    "legacy_handles": [
+      "thuc-don-7-ngay-kiem-soat-duong-huyet-an-lanh"
+    ],
+    "title": "Thực Đơn 7 Ngày Kiểm Soát Đường Huyết An Lành: Quy Tắc Đĩa Ăn Chuẩn Khoa Học",
+    "meta_title": "Thực Đơn 7 Ngày Kiểm Soát Đường Huyết An Lành | Thực Dưỡng Phúc Thọ",
+    "meta_description": "Thực đơn thực dưỡng 7 ngày chuẩn khoa học theo quy tắc đĩa ăn ADA 1/2 rau – 1/4 đạm đậu – 1/4 gạo lứt và ngũ cốc TAMI không đường giúp ổn định đường huyết.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-06-cover.jpg",
+    "cover_image_alt": "Thực đơn thực dưỡng hỗ trợ ổn định đường huyết cho người tiểu đường",
+    "summary": "Thực đơn thực dưỡng 7 ngày chuẩn khoa học theo quy tắc đĩa ăn ADA 1/2 rau – 1/4 đạm đậu – 1/4 gạo lứt và ngũ cốc TAMI không đường giúp ổn định đường huyết.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-06T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-huu-co-c-lavie-200g"
+    ],
+    "combo_product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-huu-co-c-lavie-200g"
+    ],
+    "combo_title": "Combo Kiểm soát Đường huyết 30 ngày",
+    "primary_keyword": "thực đơn thực dưỡng cho người tiểu đường"
+  },
+  {
+    "id": 7,
+    "slug": "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+    "title": "Gạo Lứt Tím Than Giàu Anthocyanin: Lớp Khiên Tự Nhiên Cho Tim Mạch & Mỡ Máu LDL-C",
+    "meta_title": "Gạo Lứt Tím Than Giàu Anthocyanin Hỗ Trợ Tim Mạch & Mỡ Máu | Phúc Thọ",
+    "meta_description": "Nghiên cứu về sắc tố Anthocyanin trong gạo lứt tím than và chất xơ hòa tan từ đậu Hà Lan giúp giảm cholesterol xấu LDL-C và bảo vệ thành mạch.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-07-cover.jpg",
+    "cover_image_alt": "Gạo lứt tím than giàu Anthocyanin tốt cho tim mạch và mỡ máu",
+    "summary": "Nghiên cứu về sắc tố Anthocyanin trong gạo lứt tím than và chất xơ hòa tan từ đậu Hà Lan giúp giảm cholesterol xấu LDL-C và bảo vệ thành mạch.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-07T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_title": "Combo Bảo vệ Tim mạch & Mỡ máu",
+    "primary_keyword": "gạo lứt tím than tốt cho tim mạch mỡ máu"
+  },
+  {
+    "id": 8,
+    "slug": "nguoi-benh-gut-co-an-duoc-dau-hat-khong-giai-oan-dam-thuc-vat",
+    "legacy_handles": [
+      "dam-thuc-vat-thuan-chay-tu-dau-hat-huu-co"
+    ],
+    "title": "Người Bệnh Gút Có Ăn Được Đậu Hạt Không? Giải Oan Khoa Học Về Đạm Thực Vật",
+    "meta_title": "Người Bệnh Gút Có Ăn Được Đậu Lăng, Đậu Đỏ Không? | Thực Dưỡng Phúc Thọ",
+    "meta_description": "Giải mã hiểu lầm kinh điển về purine trong đậu hạt: nghiên cứu NEJM chứng minh đạm thực vật từ đậu lăng đỏ, đậu đỏ Azuki và hạt kê KHÔNG làm tăng cơn Gút cấp.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-08-cover.jpg",
+    "cover_image_alt": "Các loại đậu hạt hữu cơ giàu đạm thực vật an toàn cho người bệnh Gút",
+    "summary": "Giải mã hiểu lầm kinh điển về purine trong đậu hạt: nghiên cứu NEJM chứng minh đạm thực vật từ đậu lăng đỏ, đậu đỏ Azuki và hạt kê KHÔNG làm tăng cơn Gút cấp.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-08T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "hat-ke-nep-huu-co-c-lavie-vn-450g"
+    ],
+    "combo_product_handles": [
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "hat-ke-nep-huu-co-c-lavie-vn-450g"
+    ],
+    "combo_title": "Bộ Đạm Thực Vật An Toàn cho người Bệnh Gút",
+    "primary_keyword": "người bệnh gút có ăn được đậu hạt không"
+  },
+  {
+    "id": 9,
+    "slug": "bot-san-day-va-chao-gao-lut-lam-diu-da-day-trao-nguoc",
+    "legacy_handles": [
+      "cach-pha-bot-san-day-va-bot-ngu-coc-tami"
+    ],
+    "title": "Bột Sắn Dây Nấu Chín & Cháo Gạo Lứt: Bộ Đôi Êm Dịu Niêm Mạc Dạ Dày Trào Ngược",
+    "meta_title": "Bột Sắn Dây & Cháo Gạo Lứt Cho Người Đau Dạ Dày Trào Ngược | Phúc Thọ",
+    "meta_description": "Hướng dẫn khoa học cách khuấy chín bột sắn dây và ăn cháo gạo lứt rong biển ấm giúp bao tráng niêm mạc dạ dày, tránh sai lầm uống sắn dây sống.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-09-cover.jpg",
+    "cover_image_alt": "Bột sắn dây nấu chín ấm và cháo gạo lứt giúp làm dịu niêm mạc dạ dày",
+    "summary": "Hướng dẫn khoa học cách khuấy chín bột sắn dây và ăn cháo gạo lứt rong biển ấm giúp bao tráng niêm mạc dạ dày, tránh sai lầm uống sắn dây sống.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-09T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bot-san-day-460gr",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_product_handles": [
+      "bot-san-day-460gr",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_title": "Bộ Đôi Êm Dịu Dạ Dày",
+    "primary_keyword": "bột sắn dây nấu chín cho người đau dạ dày"
+  },
+  {
+    "id": 10,
+    "slug": "fucoidan-rong-bien-va-re-nguu-bang-ho-tro-giam-viem-man-tinh",
+    "title": "Fucoidan Trong Rong Biển & Rễ Ngưu Báng: Cặp Đôi Hỗ Trợ Giảm Viêm Mạn Tính Tự Nhiên",
+    "meta_title": "Rong Biển Giàu Fucoidan & Rễ Ngưu Báng Hỗ Trợ Giảm Viêm | Phúc Thọ",
+    "meta_description": "Tìm hiểu hoạt chất Fucoidan từ rong biển nâu và Arctigenin từ củ ngưu báng trong hỗ trợ điều hòa phản ứng viêm mạn tính và tăng sức đề kháng.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-10-cover.jpg",
+    "cover_image_alt": "Rong biển giàu Fucoidan và rễ ngưu báng hỗ trợ giảm viêm mạn tính",
+    "summary": "Tìm hiểu hoạt chất Fucoidan từ rong biển nâu và Arctigenin từ củ ngưu báng trong hỗ trợ điều hòa phản ứng viêm mạn tính và tăng sức đề kháng.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-10T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "1071825815",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "combo_product_handles": [
+      "1071825815",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Combo Kháng viêm & Dưỡng sinh mỗi ngày",
+    "primary_keyword": "rong biển fucoidan và ngưu báng giảm viêm"
+  },
+  {
+    "id": 11,
+    "slug": "che-do-an-ngu-coc-nguyen-cam-va-tra-thao-moc-ho-tro-gan-nhiem-mo",
+    "title": "Chế Độ Ăn Ngũ Cốc Nguyên Cám & Trà Rau Củ Hỗ Trợ Giảm Gan Nhiễm Mỡ Không Do Rượu",
+    "meta_title": "Chế Độ Ăn Thực Dưỡng Hỗ Trợ Gan Nhiễm Mỡ (MASLD/NAFLD) | Phúc Thọ",
+    "meta_description": "Giải pháp dinh dưỡng giảm tích tụ mỡ gan: cắt giảm đường fructose, thay tinh bột trắng bằng gạo lứt nâu nguyên cám và bổ sung trà rau củ thanh lọc.",
+    "cluster_id": 2,
+    "cluster_name": "Hỗ Trợ Bệnh Lý Mạn Tính",
+    "cover_image_url": "/blog-assets/bai-11-cover.jpg",
+    "cover_image_alt": "Chế độ ăn ngũ cốc nguyên cám và trà thảo mộc hỗ trợ giảm gan nhiễm mỡ",
+    "summary": "Giải pháp dinh dưỡng giảm tích tụ mỡ gan: cắt giảm đường fructose, thay tinh bột trắng bằng gạo lứt nâu nguyên cám và bổ sung trà rau củ thanh lọc.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-11T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_product_handles": [
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Lộ trình Thanh lọc Gan Nhiễm Mỡ",
+    "primary_keyword": "chế độ ăn thực dưỡng cho người gan nhiễm mỡ"
+  },
+  {
+    "id": 12,
+    "slug": "me-den-huu-co-va-tao-bien-bo-sung-canxi-magie-cho-xuong-khop",
+    "title": "Hạt Mè Đen Nguyên Vỏ & Tảo Biển: Bí Quyết Bổ Sung Canxi – Magie Thực Vật Cho Xương Khớp",
+    "meta_title": "Mè Đen Hữu Cơ & Tảo Biển Bổ Sung Canxi Cho Người Loãng Xương | Phúc Thọ",
+    "meta_description": "Phân tích hàm lượng Canxi, Magie, Sesamin trong mè đen nguyên vỏ và cách rang giã đúng kỹ thuật để cơ thể hấp thu tối đa khoáng chất cho xương.",
+    "cluster_id": 3,
+    "cluster_name": "Khoáng Chất, Chất Béo & Gia Vị Sạch",
+    "cover_image_url": "/blog-assets/bai-12-cover.jpg",
+    "cover_image_alt": "Hạt mè đen hữu cơ và tảo biển bổ sung khoáng chất cho xương khớp",
+    "summary": "Phân tích hàm lượng Canxi, Magie, Sesamin trong mè đen nguyên vỏ và cách rang giã đúng kỹ thuật để cơ thể hấp thu tối đa khoáng chất cho xương.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-12T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g",
+      "hat-me-vang-huu-co-c-lavie-200g",
+      "bot-nem-tao-bien-hu-350gr"
+    ],
+    "combo_product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g",
+      "hat-me-vang-huu-co-c-lavie-200g",
+      "bot-nem-tao-bien-hu-350gr"
+    ],
+    "combo_title": "Bộ Bổ sung Khoáng Thực vật Cho Xương Khớp",
+    "primary_keyword": "mè đen hữu cơ bổ sung canxi xương khớp"
+  },
+  {
+    "id": 13,
+    "slug": "dau-dua-ep-lanh-nguyen-chat-su-that-khoa-hoc-va-lieu-dung-an-toan",
+    "title": "Dầu Dừa Ép Lạnh Nguyên Chất: Sự Thật Khoa Học Về Acid Lauric & Liều Dùng An Toàn",
+    "meta_title": "Dầu Dừa Ép Lạnh Dùng Bao Nhiêu Là Tốt? Góc Nhìn Tim Mạch | Phúc Thọ",
+    "meta_description": "Đánh giá khách quan dầu dừa dưỡng sanh ép lạnh theo AHA: lợi ích của acid béo chuỗi trung bình (MCT/Lauric), điểm khói nấu nướng và giới hạn liều dùng chuẩn.",
+    "cluster_id": 3,
+    "cluster_name": "Khoáng Chất, Chất Béo & Gia Vị Sạch",
+    "cover_image_url": "/blog-assets/bai-13-cover.jpg",
+    "cover_image_alt": "Dầu dừa dưỡng sanh ép lạnh nguyên chất dùng đúng liều lượng",
+    "summary": "Đánh giá khách quan dầu dừa dưỡng sanh ép lạnh theo AHA: lợi ích của acid béo chuỗi trung bình (MCT/Lauric), điểm khói nấu nướng và giới hạn liều dùng chuẩn.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-13T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "combo_product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "combo_title": "Tư vấn sử dụng chất béo lành mạnh & gia vị sạch",
+    "primary_keyword": "dầu dừa ép lạnh dùng bao nhiêu mỗi ngày"
+  },
+  {
+    "id": 14,
+    "slug": "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who",
+    "title": "Muối Hồng Himalaya: Sự Thật Về Khoáng Vi Lượng & Nguyên Tắc Dưới 5g Muối/Ngày Theo WHO",
+    "meta_title": "Muối Hồng Himalaya Có Tốt Cho Người Huyết Áp Cao Không? | Phúc Thọ",
+    "meta_description": "Góc nhìn khoa học minh bạch về Muối Hồng Himalaya Vipep: 98% vẫn là NaCl, giá trị nằm ở độ tinh khiết không chất tẩy và cách kiểm soát dưới 5g/ngày theo WHO.",
+    "cluster_id": 3,
+    "cluster_name": "Khoáng Chất, Chất Béo & Gia Vị Sạch",
+    "cover_image_url": "/blog-assets/bai-14-cover.jpg",
+    "cover_image_alt": "Muối hồng Himalaya kiểm soát natri dưới 5g mỗi ngày theo WHO",
+    "summary": "Góc nhìn khoa học minh bạch về Muối Hồng Himalaya Vipep: 98% vẫn là NaCl, giá trị nằm ở độ tinh khiết không chất tẩy và cách kiểm soát dưới 5g/ngày theo WHO.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-14T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g",
+      "muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g",
+      "bot-nem-nguu-bang-200-g"
+    ],
+    "combo_product_handles": [
+      "muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g",
+      "muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g",
+      "bot-nem-nguu-bang-200-g"
+    ],
+    "combo_title": "Combo Gia vị Sạch Kiểm soát Huyết áp",
+    "primary_keyword": "muối hồng himalaya và huyết áp cao"
+  },
+  {
+    "id": 15,
+    "slug": "dinh-duong-thuc-duong-giau-folate-va-dam-sach-cho-me-bau-tre-nho",
+    "title": "Dinh Dưỡng Thực Dưỡng Giàu Folate & Đạm Sạch Cho Mẹ Bầu, Sau Sinh Và Trẻ Nhỏ",
+    "meta_title": "Dinh Dưỡng Thực Dưỡng An Toàn Cho Mẹ Bầu & Trẻ Nhỏ | Phúc Thọ",
+    "meta_description": "Hướng dẫn bổ sung Folate tự nhiên từ đậu lăng đỏ, đạm hạt nảy mầm TAMI và cháo gạo lứt mềm giúp mẹ bầu đủ dưỡng chất, tránh sai lầm ăn kiêng thiếu vi chất.",
+    "cluster_id": 3,
+    "cluster_name": "Khoáng Chất, Chất Béo & Gia Vị Sạch",
+    "cover_image_url": "/blog-assets/bai-15-cover.jpg",
+    "cover_image_alt": "Dinh dưỡng thực dưỡng giàu Folate và đạm sạch cho mẹ bầu và trẻ nhỏ",
+    "summary": "Hướng dẫn bổ sung Folate tự nhiên từ đậu lăng đỏ, đạm hạt nảy mầm TAMI và cháo gạo lứt mềm giúp mẹ bầu đủ dưỡng chất, tránh sai lầm ăn kiêng thiếu vi chất.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-15T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_product_handles": [
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_title": "Combo Dinh dưỡng Mẹ Bầu & Bé",
+    "primary_keyword": "dinh dưỡng thực dưỡng cho mẹ bầu và trẻ nhỏ"
+  },
+  {
+    "id": 16,
+    "slug": "bua-sang-thuc-duong-3-phut-cong-nghe-say-thang-hoa-giu-tron-vitamin",
+    "title": "Bữa Sáng Thực Dưỡng 3 Phút: Công Nghệ Sấy Thăng Hoa Giữ Trọn Vitamin Cho Người Bận Rộn",
+    "meta_title": "Bữa Sáng Thực Dưỡng 3 Phút Từ Thực Phẩm Sấy Thăng Hoa | Phúc Thọ",
+    "meta_description": "Vì sao thực phẩm sấy thăng hoa (freeze-drying) khác hoàn toàn mì gói chiên dầu? Gợi ý bữa sáng 3 phút từ canh rong biển, bún gạo lứt và cháo gạo lứt.",
+    "cluster_id": 4,
+    "cluster_name": "Thực Hành & Lộ Trình 7 Ngày",
+    "cover_image_url": "/blog-assets/bai-16-cover.jpg",
+    "cover_image_alt": "Bữa sáng thực dưỡng 3 phút từ thực phẩm sấy thăng hoa giữ trọn vitamin",
+    "summary": "Vì sao thực phẩm sấy thăng hoa (freeze-drying) khác hoàn toàn mì gói chiên dầu? Gợi ý bữa sáng 3 phút từ canh rong biển, bún gạo lứt và cháo gạo lứt.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-16T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "1071825815",
+      "bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_product_handles": [
+      "1071825815",
+      "bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_title": "Combo Văn phòng 3 Phút Lành mạnh",
+    "primary_keyword": "bữa sáng thực dưỡng 3 phút sấy thăng hoa"
+  },
+  {
+    "id": 17,
+    "slug": "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung",
+    "legacy_handles": [
+      "cong-dung-canh-duong-sinh-va-cu-nguu-bang"
+    ],
+    "title": "Canh Dưỡng Sinh 5 Loại Rau Củ Ngũ Hành: Phân Tích Hoạt Chất & Cách Chọn Dạng Túi Lọc Hay Hòa Tan",
+    "meta_title": "Canh Dưỡng Sinh 5 Loại Rau Củ: Thành Phần & Cách Uống Chuẩn | Phúc Thọ",
+    "meta_description": "Giải mã công thức 5 loại rau củ Ngũ Hành (củ cải trắng, lá củ cải, cà rốt, ngưu báng, nấm đông cô) và so sánh Canh Dưỡng Sinh túi lọc với dạng hòa tan.",
+    "cluster_id": 4,
+    "cluster_name": "Thực Hành & Lộ Trình 7 Ngày",
+    "cover_image_url": "/blog-assets/bai-17-cover.jpg",
+    "cover_image_alt": "5 loại rau củ trong Canh Dưỡng Sinh theo nguyên lý Ngũ Hành",
+    "summary": "Giải mã công thức 5 loại rau củ Ngũ Hành (củ cải trắng, lá củ cải, cà rốt, ngưu báng, nấm đông cô) và so sánh Canh Dưỡng Sinh túi lọc với dạng hòa tan.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-17T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "combo_product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "combo_title": "Chọn Trà túi lọc hoặc Tinh chất hòa tan Canh Dưỡng Sinh",
+    "primary_keyword": "canh dưỡng sinh 5 loại rau củ ngũ hành"
+  },
+  {
+    "id": 18,
+    "slug": "ky-thuat-ngam-va-nau-gao-lut-st25-mem-deo-khong-day-bung",
+    "legacy_handles": [
+      "cach-nau-gao-lut-st25-mem-deo-giu-tron-dinh-duong"
+    ],
+    "title": "Kỹ Thuật Ngâm & Nấu Gạo Lứt ST25 Mềm Dẻo Như Cơm Trắng, Không Bị Sượng Hay Đầy Bụng",
+    "meta_title": "Cách Ngâm & Nấu Gạo Lứt ST25 Mềm Dẻo Không Đầy Bụng | Phúc Thọ",
+    "meta_description": "Hướng dẫn chi tiết tỷ lệ nước, thời gian ngâm và bí quyết phối trộn Gạo Lứt ST25 cùng gạo trắng ST25 6 tháng giúp cả nhà ăn ngon từ tuần đầu tiên.",
+    "cluster_id": 4,
+    "cluster_name": "Thực Hành & Lộ Trình 7 Ngày",
+    "cover_image_url": "/blog-assets/bai-18-cover.jpg",
+    "cover_image_alt": "Hướng dẫn ngâm gạo lứt đúng cách giúp cơm mềm dẻo và dễ tiêu hóa",
+    "summary": "Hướng dẫn chi tiết tỷ lệ nước, thời gian ngâm và bí quyết phối trộn Gạo Lứt ST25 cùng gạo trắng ST25 6 tháng giúp cả nhà ăn ngon từ tuần đầu tiên.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-18T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_title": "Combo Chuyển đổi Gạo Lứt Không Đầy Bụng",
+    "primary_keyword": "cách nấu gạo lứt ST25 mềm dẻo không đầy bụng"
+  },
+  {
+    "id": 19,
+    "slug": "mat-dua-nuoc-co-dac-va-duong-mia-huu-co-giai-phap-tao-ngot-tu-nhien",
+    "title": "Mật Dừa Nước Cô Đặc & Đường Mía Hữu Cơ: Giải Pháp Tạo Ngọt Tự Nhiên Cho Gian Bếp Sạch",
+    "meta_title": "Mật Dừa Nước Cô Đặc VIETNIPA & Đường Mía Hữu Cơ: Chỉ Số GI & Cách Dùng | Phúc Thọ",
+    "meta_description": "So sánh Mật dừa nước cô đặc hữu cơ VIETNIPA, Đường mía thô C’Lavie và đường trắng tinh luyện; cách dùng chất tạo ngọt tự nhiên an toàn theo giới hạn WHO.",
+    "cluster_id": 4,
+    "cluster_name": "Thực Hành & Lộ Trình 7 Ngày",
+    "cover_image_url": "/blog-assets/bai-19-cover.jpg",
+    "cover_image_alt": "Mật dừa nước cô đặc hữu cơ và đường mía thô giàu khoáng chất",
+    "summary": "So sánh Mật dừa nước cô đặc hữu cơ VIETNIPA, Đường mía thô C’Lavie và đường trắng tinh luyện; cách dùng chất tạo ngọt tự nhiên an toàn theo giới hạn WHO.",
+    "reading_minutes": 5,
+    "published_at": "2026-04-19T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi",
+      "duong-mia-huu-co-c-lavie-vn-450g"
+    ],
+    "combo_product_handles": [
+      "mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi",
+      "duong-mia-huu-co-c-lavie-vn-450g"
+    ],
+    "combo_title": "Bộ Tạo ngọt Tự nhiên Gian Bếp",
+    "primary_keyword": "mật dừa nước cô đặc hữu cơ chỉ số GI"
+  },
+  {
+    "id": 20,
+    "slug": "lo-trinh-thanh-loc-thuc-duong-7-ngay-cho-nguoi-moi-bat-dau",
+    "title": "Lộ Trình Thanh Lọc Thực Dưỡng 7 Ngày Cho Người Mới: Thực Đơn Chi Tiết & Giỏ Thực Phẩm Chuẩn",
+    "meta_title": "Lộ Trình Thực Dưỡng 7 Ngày Cho Người Mới: Thực Đơn & Giỏ Hàng | Phúc Thọ",
+    "meta_description": "Kế hoạch 7 ngày làm quen Thực dưỡng Hiện đại từng bước không sốc cơ thể: thực đơn Sáng – Trưa – Tối chi tiết kèm trọn bộ 5 sản phẩm nền tảng tại Phúc Thọ.",
+    "cluster_id": 4,
+    "cluster_name": "Thực Hành & Lộ Trình 7 Ngày",
+    "cover_image_url": "/blog-assets/bai-20-cover.jpg",
+    "cover_image_alt": "Trọn bộ sản phẩm thực dưỡng hiện đại cho lộ trình thanh lọc 7 ngày",
+    "summary": "Kế hoạch 7 ngày làm quen Thực dưỡng Hiện đại từng bước không sốc cơ thể: thực đơn Sáng – Trưa – Tối chi tiết kèm trọn bộ 5 sản phẩm nền tảng tại Phúc Thọ.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bot-nem-nguu-bang-450g",
+      "1071825815",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bot-nem-nguu-bang-450g",
+      "1071825815"
+    ],
+    "combo_title": "Đặt Trọn Bộ Giỏ Hàng 7 Ngày Thực Dưỡng",
+    "primary_keyword": "lộ trình thực dưỡng 7 ngày cho người mới"
+  },
+  {
+    "id": 21,
+    "slug": "mat-ngu-man-tinh-nhip-sinh-hoc-tryptophan-magie-gaba-thuc-duong",
+    "title": "Mất Ngủ Mạn Tính & Nhịp Sinh Học — Cơ Chế Tryptophan, Magie, GABA Từ Ngũ Cốc Nguyên Hạt & Bữa Tối Thực Dưỡng Nhẹ",
+    "meta_title": "Mất Ngủ Mạn Tính & Nhịp Sinh Học: Tryptophan, Magie, GABA Từ Ngũ Cốc | Phúc Thọ",
+    "meta_description": "Khám phá cơ chế Tryptophan, Magie và GABA từ ngũ cốc nguyên hạt, gạo lứt nảy mầm giúp hỗ trợ giấc ngủ tự nhiên và điều hòa nhịp sinh học theo Đông – Tây y.",
+    "cluster_id": 5,
+    "cluster_name": "GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG",
+    "cover_image_url": "/r2/articles/batch2/bai-21-cover.webp",
+    "cover_image_alt": "Bữa tối thực dưỡng nhẹ nhàng giàu ngũ cốc nguyên hạt và trà rau củ ấm hỗ trợ nhịp sinh học tự nhiên",
+    "fallback_cover_url": "/blog-assets/bai-16-cover.jpg",
+    "summary": "Khám phá cơ chế Tryptophan, Magie và GABA từ ngũ cốc nguyên hạt, gạo lứt nảy mầm giúp hỗ trợ giấc ngủ tự nhiên và điều hòa nhịp sinh học theo Đông – Tây y.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-nau-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "combo_product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-nau-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Bộ 3 Thực Dưỡng Êm Dịu Buổi Tối (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Mất ngủ nhịp sinh học ngũ cốc nguyên hạt GABA"
+  },
+  {
+    "id": 22,
+    "slug": "stress-keo-dai-cortisol-cao-on-dinh-duong-huyet-beta-glucan-yen-mach",
+    "title": "Stress Kéo Dài & Cortisol Cao — Ổn Định Đường Huyết Bằng Beta-Glucan Yến Mạch Để Cắt Đứt Vòng Xoáy Căng Thẳng",
+    "meta_title": "Stress Kéo Dài & Cortisol Cao: Ổn Định Đường Huyết Bằng Beta-Glucan Yến Mạch | Phúc Thọ",
+    "meta_description": "Tìm hiểu mối liên hệ hai chiều giữa dao động đường huyết và hormone stress cortisol, cùng vai trò của beta-glucan yến mạch trong ổn định năng lượng thần kinh.",
+    "cluster_id": 5,
+    "cluster_name": "GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG",
+    "cover_image_url": "/r2/articles/batch2/bai-22-cover.webp",
+    "cover_image_alt": "Khởi đầu ngày mới bằng tinh bột chậm giàu beta-glucan giúp ổn định đường huyết và giảm áp lực trục căng thẳng HPA",
+    "fallback_cover_url": "/blog-assets/bai-17-cover.jpg",
+    "summary": "Tìm hiểu mối liên hệ hai chiều giữa dao động đường huyết và hormone stress cortisol, cùng vai trò của beta-glucan yến mạch trong ổn định năng lượng thần kinh.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "chao-yen-mach-tam-minh-goi-50g",
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "bot-ngu-coc-tami-green-300gr",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "bot-ngu-coc-tami-green-300gr",
+      "chao-yen-mach-tam-minh-goi-50g"
+    ],
+    "combo_title": "Bộ 3 Bữa Sáng Ổn Định Năng Lượng Thần Kinh (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Stress cortisol cao ổn định đường huyết beta-glucan yến mạch"
+  },
+  {
+    "id": 23,
+    "slug": "dinh-duong-cho-tuyen-giap-suy-giap-cuong-giap-iot-rong-bien-selen",
+    "title": "Dinh Dưỡng Cho Tuyến Giáp (Suy Giáp – Cường Giáp) — Hiểu Đúng Về I-ốt Rong Biển, Rau Họ Cải Nấu Chín & Selen",
+    "meta_title": "Dinh Dưỡng Tuyến Giáp (Suy Giáp – Cường Giáp): I-ốt Rong Biển, Rau Họ Cải & Selen | Phúc Thọ",
+    "meta_description": "Phân tích khoa học chuẩn WHO & NIH về ngưỡng I-ốt trong rong biển, sự thật về goitrogen trong rau họ cải khi nấu chín và vai trò của Selen cho người suy giáp, cường giáp.",
+    "cluster_id": 5,
+    "cluster_name": "GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG",
+    "cover_image_url": "/r2/articles/batch2/bai-23-cover.webp",
+    "cover_image_alt": "Rau họ cải nấu chín kỹ và lượng rong biển kiểm soát là chìa khóa dinh dưỡng an toàn cho người quan tâm tuyến giáp",
+    "fallback_cover_url": "/blog-assets/bai-12-cover.jpg",
+    "summary": "Phân tích khoa học chuẩn WHO & NIH về ngưỡng I-ốt trong rong biển, sự thật về goitrogen trong rau họ cải khi nấu chín và vai trò của Selen cho người suy giáp, cường giáp.",
+    "reading_minutes": 8,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "1071825815",
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "gao-lut-st25-export-tui-2kg",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g"
+    ],
+    "combo_product_handles": [
+      "1071825815",
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "combo_title": "Bộ 3 Nguyên Liệu Thực Dưỡng Cân Bằng Khoáng Chất (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Dinh dưỡng tuyến giáp suy giáp cường giáp i-ốt rong biển selen"
+  },
+  {
+    "id": 24,
+    "slug": "tien-man-kinh-can-bang-noi-tiet-nu-phytoestrogen-isoflavone-lignan",
+    "title": "Tiền Mãn Kinh & Cân Bằng Nội Tiết Nữ — Phytoestrogen (Isoflavone & Lignan) Dưới Góc Nhìn Thử Nghiệm Lâm Sàng",
+    "meta_title": "Tiền Mãn Kinh & Nội Tiết Nữ: Isoflavone Đậu Nành & Lignan Chuẩn Khoa Học | Phúc Thọ",
+    "meta_description": "Phân tích khách quan bằng chứng lâm sàng và đánh giá EFSA về Isoflavone đậu nành nguyên hạt và Lignan cho phụ nữ tiền mãn kinh: hiệu quả bốc hỏa, xương khớp và an toàn mô vú.",
+    "cluster_id": 5,
+    "cluster_name": "GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG",
+    "cover_image_url": "/r2/articles/batch2/bai-24-cover.webp",
+    "cover_image_alt": "Nguồn phytoestrogen tự nhiên từ đậu nành nguyên hạt và các loại đậu truyền thống đồng hành cùng phụ nữ giai đoạn tiền mãn kinh",
+    "fallback_cover_url": "/blog-assets/bai-15-cover.jpg",
+    "summary": "Phân tích khách quan bằng chứng lâm sàng và đánh giá EFSA về Isoflavone đậu nành nguyên hạt và Lignan cho phụ nữ tiền mãn kinh: hiệu quả bốc hỏa, xương khớp và an toàn mô vú.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "dau-nanh-huu-co-c-lavie-vn-450g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "gao-lut-den-huyen-ngoc-2kg"
+    ],
+    "combo_product_handles": [
+      "dau-nanh-huu-co-c-lavie-vn-450g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi"
+    ],
+    "combo_title": "Bộ 3 Dưỡng Âm & Cân Bằng Nội Tiết Nữ (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Tiền mãn kinh cân bằng nội tiết nữ phytoestrogen isoflavone đậu nành"
+  },
+  {
+    "id": 25,
+    "slug": "thieu-mau-thieu-sat-tay-chan-lanh-dau-lang-do-azuki-nep-cam",
+    "title": "Thiếu Máu Thiếu Sắt & Hội Chứng Tay Chân Lạnh — Cách Phối Đậu Lăng Đỏ, Đậu Đỏ Azuki, Nếp Cẩm & Vitamin C",
+    "meta_title": "Thiếu Máu Thiếu Sắt & Tay Chân Lạnh: Cách Phối Đậu Lăng Đỏ, Azuki & Nếp Cẩm | Phúc Thọ",
+    "meta_description": "Hướng dẫn tối ưu sinh khả dụng sắt không-heme từ đậu lăng đỏ, đậu đỏ Azuki và nếp cẩm nguyên cám bằng kỹ thuật ngâm ủ, ghép đôi Vitamin C và tránh bẫy trà đặc.",
+    "cluster_id": 5,
+    "cluster_name": "GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG",
+    "cover_image_url": "/r2/articles/batch2/bai-25-cover.webp",
+    "cover_image_alt": "Phối hợp đậu lăng đỏ, đậu đỏ Azuki, nếp cẩm nguyên cám cùng nguồn Vitamin C tự nhiên giúp tối ưu hấp thu sắt thực vật",
+    "fallback_cover_url": "/blog-assets/bai-03-cover.jpg",
+    "summary": "Hướng dẫn tối ưu sinh khả dụng sắt không-heme từ đậu lăng đỏ, đậu đỏ Azuki và nếp cẩm nguyên cám bằng kỹ thuật ngâm ủ, ghép đôi Vitamin C và tránh bẫy trà đặc.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "nep-cam-nguyen-cam-1kg",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "nep-cam-nguyen-cam-1kg",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g"
+    ],
+    "combo_title": "Bộ 3 Dưỡng Huyết & Ôn Ấm Tứ Chi (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Thiếu máu thiếu sắt thực dưỡng đậu lăng đỏ azuki nếp cẩm vitamin C"
+  },
+  {
+    "id": 26,
+    "slug": "giam-mo-noi-tang-khoa-hoc-khong-nhin-an-cuc-doan-chat-xo-glp1",
+    "title": "Giảm Mỡ Nội Tạng Khoa Học Không Nhịn Ăn Cực Đoan — Mật Độ Năng Lượng Thấp, Chất Xơ Hòa Tan & Hormone No GLP-1/PYY",
+    "meta_title": "Giảm Mỡ Nội Tạng Khoa Học: Chất Xơ Hòa Tan, GLP-1 & Đĩa Ăn 50-25-25 | Phúc Thọ",
+    "meta_description": "Phân tích khoa học từ Framingham Heart Study và IRAS về cách giảm mỡ nội tạng bền vững bằng thực phẩm mật độ năng lượng thấp, chất xơ hòa tan và đạm đậu Hà Lan.",
+    "cluster_id": 6,
+    "cluster_name": "CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA",
+    "cover_image_url": "/r2/articles/batch2/bai-26-cover.webp",
+    "cover_image_alt": "Quy tắc đĩa ăn mật độ năng lượng thấp giúp no lâu tự nhiên nhờ chất xơ hòa tan và đạm thực vật mà không cần nhịn ăn cực đoan",
+    "fallback_cover_url": "/blog-assets/bai-11-cover.jpg",
+    "summary": "Phân tích khoa học từ Framingham Heart Study và IRAS về cách giảm mỡ nội tạng bền vững bằng thực phẩm mật độ năng lượng thấp, chất xơ hòa tan và đạm đậu Hà Lan.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "pho-lut-do-500g",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bun-gao-lut-do"
+    ],
+    "combo_product_handles": [
+      "pho-lut-do-500g",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_title": "Bộ 3 Kiểm Soát Mỡ Nội Tạng No Lâu (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Giảm mỡ nội tạng khoa học chất xơ hòa tan GLP-1 phở lứt đỏ"
+  },
+  {
+    "id": 27,
+    "slug": "dinh-duong-bao-ve-chuc-nang-than-giai-doan-som-va-phong-ngua-soi-than",
+    "title": "Dinh Dưỡng Bảo Vệ Chức Năng Thận (Giai Đoạn Sớm) & Phòng Ngừa Sỏi Thận — Natri, Đạm Thực Vật & Cảnh Báo An Toàn CKD",
+    "meta_title": "Dinh Dưỡng Bảo Vệ Thận Giai Đoạn Sớm & Ngừa Sỏi Thận Chuẩn KDIGO 2024 | Phúc Thọ",
+    "meta_description": "Cập nhật hướng dẫn KDIGO 2024, WHO và NIH/NIDDK về kiểm soát Natri dưới 2.000 mg/ngày, lợi ích đạm thực vật cho thận giai đoạn sớm, quản lý oxalat và cảnh báo Kali/Phốt pho cho CKD 3–5.",
+    "cluster_id": 6,
+    "cluster_name": "CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA",
+    "cover_image_url": "/r2/articles/batch2/bai-27-cover.webp",
+    "cover_image_alt": "Kiểm soát Natri dưới 2.000 mg/ngày và lựa chọn nguồn đạm thực vật hợp lý là nền tảng bảo vệ chức năng thận giai đoạn sớm",
+    "fallback_cover_url": "/blog-assets/bai-14-cover.jpg",
+    "summary": "Cập nhật hướng dẫn KDIGO 2024, WHO và NIH/NIDDK về kiểm soát Natri dưới 2.000 mg/ngày, lợi ích đạm thực vật cho thận giai đoạn sớm, quản lý oxalat và cảnh báo Kali/Phốt pho cho CKD 3–5.",
+    "reading_minutes": 8,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "dau-trang-kidney-huu-co-clavievn-200g",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi"
+    ],
+    "combo_product_handles": [
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "dau-trang-kidney-huu-co-clavievn-200g"
+    ],
+    "combo_title": "Bộ 3 Thực Phẩm Thanh Đạm Giảm Muối (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Dinh dưỡng bảo vệ thận phòng ngừa sỏi thận KDIGO 2024 ít muối"
+  },
+  {
+    "id": 28,
+    "slug": "tang-cuong-mien-dich-duong-ho-hap-giao-mua-beta-glucan-yen-mach-nam-dong-co",
+    "title": "Tăng Cường Miễn Dịch Đường Hô Hấp Lúc Giao Mùa — Beta-Glucan Yến Mạch, Lentinan Nấm Đông Cô & Phép \"Bổ Phế Ích Khí\"",
+    "meta_title": "Miễn Dịch Hô Hấp Giao Mùa: Beta-Glucan Yến Mạch & Lentinan Nấm Đông Cô | Phúc Thọ",
+    "meta_description": "Phân biệt khoa học cấu trúc Beta-glucan trong nấm đông cô (Lentinan) và yến mạch qua thụ thể Dectin-1, kết hợp phép \"Bồi Thổ sinh Kim\" Đông y hỗ trợ miễn dịch đường hô hấp.",
+    "cluster_id": 6,
+    "cluster_name": "CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA",
+    "cover_image_url": "/r2/articles/batch2/bai-28-cover.webp",
+    "cover_image_alt": "Phối hợp beta-glucan từ yến mạch và nấm đông cô trong bữa ăn ấm nóng giúp hỗ trợ hàng rào miễn dịch hô hấp lúc giao mùa",
+    "fallback_cover_url": "/blog-assets/bai-17-cover.jpg",
+    "summary": "Phân biệt khoa học cấu trúc Beta-glucan trong nấm đông cô (Lentinan) và yến mạch qua thụ thể Dectin-1, kết hợp phép \"Bồi Thổ sinh Kim\" Đông y hỗ trợ miễn dịch đường hô hấp.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "chao-yen-mach-tam-minh-goi-50g",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi",
+      "bot-nem-nguu-bang-450g"
+    ],
+    "combo_product_handles": [
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "chao-yen-mach-tam-minh-goi-50g",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "combo_title": "Bộ 3 Ấm Phế & Hỗ Trợ Miễn Dịch Giao Mùa (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Miễn dịch đường hô hấp giao mùa beta-glucan yến mạch nấm đông cô"
+  },
+  {
+    "id": 29,
+    "slug": "hoi-chung-ruot-kich-thich-ibs-thuc-duong-chat-xo-hoa-tan-low-fodmap",
+    "title": "Hội Chứng Ruột Kích Thích (IBS) & Thực Dưỡng — Chọn Đúng Chất Xơ Hòa Tan, Nguyên Tắc Low-FODMAP & Cách Dùng Cháo Gạo Lứt, Sắn Dây",
+    "meta_title": "Hội Chứng Ruột Kích Thích (IBS) & Thực Dưỡng: Low-FODMAP, Cháo Gạo Lứt & Sắn Dây | Phúc Thọ",
+    "meta_description": "Giải mã vì sao nhiều người bị IBS ăn thực dưỡng lại đau bụng hơn: phân biệt chất xơ hòa tan vs. không hòa tan, nguyên tắc Low-FODMAP Đại học Monash và cách chọn cháo gạo lứt, bột sắn dây.",
+    "cluster_id": 6,
+    "cluster_name": "CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA",
+    "cover_image_url": "/r2/articles/batch2/bai-29-cover.webp",
+    "cover_image_alt": "Cháo gạo lứt nấu nhừ và bột sắn dây nấu chín ấm là lựa chọn êm dịu cho đường ruột nhạy cảm trong giai đoạn kiểm soát IBS",
+    "fallback_cover_url": "/blog-assets/bai-09-cover.jpg",
+    "summary": "Giải mã vì sao nhiều người bị IBS ăn thực dưỡng lại đau bụng hơn: phân biệt chất xơ hòa tan vs. không hòa tan, nguyên tắc Low-FODMAP Đại học Monash và cách chọn cháo gạo lứt, bột sắn dây.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "chao-gao-lut-rong-bien-45gr",
+      "bot-san-day-460gr",
+      "bun-gao-lut-do",
+      "pho-lut-do-500g"
+    ],
+    "combo_product_handles": [
+      "chao-gao-lut-rong-bien-45gr",
+      "bot-san-day-460gr",
+      "bun-gao-lut-do"
+    ],
+    "combo_title": "Bộ 3 Thực Dưỡng Êm Dịu Đường Ruột Nhạy Cảm (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Hội chứng ruột kích thích IBS thực dưỡng Low-FODMAP cháo gạo lứt sắn dây"
+  },
+  {
+    "id": 30,
+    "slug": "truc-ruot-da-lao-hoa-da-som-mun-viem-glycation-ages-gao-lut-den",
+    "title": "Trục Ruột – Da & Lão Hóa Da Sớm, Mụn Viêm Từ Bên Trong — Đường Huyết Cao, Glycation (AGEs) & Anthocyanin Gạo Lứt Đen",
+    "meta_title": "Trục Ruột – Da, Mụn Viêm & Lão Hóa Da: Low-GL, AGEs & Gạo Lứt Đen | Phúc Thọ",
+    "meta_description": "Tìm hiểu cách chế độ ăn tải đường huyết thấp và anthocyanin từ gạo lứt đen Huyền Ngọc giúp hạn chế phản ứng đường hóa collagen (AGEs) và hỗ trợ cải thiện mụn viêm từ bên trong.",
+    "cluster_id": 6,
+    "cluster_name": "CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA",
+    "cover_image_url": "/r2/articles/batch2/bai-30-cover.webp",
+    "cover_image_alt": "Chế độ ăn tải đường huyết thấp giàu anthocyanin từ gạo lứt đen giúp hạn chế phản ứng đường hóa collagen từ bên trong",
+    "fallback_cover_url": "/blog-assets/bai-02-cover.jpg",
+    "summary": "Tìm hiểu cách chế độ ăn tải đường huyết thấp và anthocyanin từ gạo lứt đen Huyền Ngọc giúp hạn chế phản ứng đường hóa collagen (AGEs) và hỗ trợ cải thiện mụn viêm từ bên trong.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-20",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-den-huyen-ngoc-2kg",
+      "bot-ngu-coc-tami-green-300gr",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "gao-lut-den-huyen-ngoc-2kg",
+      "bot-ngu-coc-tami-green-300gr",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Bộ 3 Dưỡng Da Sáng Khỏe & Chống Đường Hóa (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Lão hóa da sớm mụn viêm glycation AGEs anthocyanin gạo lứt đen"
+  },
+  {
+    "id": 31,
+    "slug": "phong-chong-teo-co-nguoi-lon-tuoi-sarcopenia-phoi-hop-dam-thuc-vat",
+    "title": "Phòng Chống Teo Cơ Ở Người Lớn Tuổi (Sarcopenia) & Người Tập Luyện — Nghệ Thuật Phối Hợp Đạm Thực Vật Đủ Axit Amin",
+    "meta_title": "Phòng Chống Teo Cơ (Sarcopenia) & Phối Hợp Đạm Thực Vật Đủ Axit Amin | Phúc Thọ",
+    "meta_description": "Cập nhật khuyến nghị ESPEN/PROT-AGE về nhu cầu đạm 1,0–1,2 g/kg cho người trên 65 tuổi và cách phối hợp họ đậu giàu Lysine với ngũ cốc giàu Methionine để giữ khối cơ bền vững.",
+    "cluster_id": 7,
+    "cluster_name": "THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI",
+    "cover_image_url": "/r2/articles/batch2/bai-31-cover.webp",
+    "cover_image_alt": "Phối hợp nhóm họ đậu giàu Lysine và ngũ cốc giàu Methionine giúp tối ưu chất lượng đạm thực vật bảo vệ khối cơ",
+    "fallback_cover_url": "/blog-assets/bai-04-cover.jpg",
+    "summary": "Cập nhật khuyến nghị ESPEN/PROT-AGE về nhu cầu đạm 1,0–1,2 g/kg cho người trên 65 tuổi và cách phối hợp họ đậu giàu Lysine với ngũ cốc giàu Methionine để giữ khối cơ bền vững.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "dau-trang-kidney-huu-co-clavievn-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g"
+    ],
+    "combo_product_handles": [
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "dau-trang-kidney-huu-co-clavievn-200g",
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi"
+    ],
+    "combo_title": "Bộ 3 Đạm Thực Vật Hoàn Chỉnh Chống Teo Cơ (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Phòng chống teo cơ người lớn tuổi sarcopenia phối hợp đạm thực vật"
+  },
+  {
+    "id": 32,
+    "slug": "thuc-duong-cho-dan-van-phong-chong-buon-ngu-sau-an-trua-food-coma",
+    "title": "Thực Dưỡng Cho Dân Văn Phòng Ngồi Nhiều — Chống \"Cơn Buồn Ngủ Sau Ăn Trưa\" (Food Coma) Bằng Bữa Ăn Sạch ≤3 Phút",
+    "meta_title": "Chống Buồn Ngủ Sau Ăn Trưa (Food Coma) Cho Dân Văn Phòng Với Bữa Ăn Sạch 3 Phút | Phúc Thọ",
+    "meta_description": "Giải mã cơ chế thần kinh Orexin và đỉnh Insulin gây buồn ngủ sau ăn trưa (Food Coma), cùng giải pháp thực dưỡng tiện lợi 3 phút giúp dân văn phòng tỉnh táo cả ngày.",
+    "cluster_id": 7,
+    "cluster_name": "THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI",
+    "cover_image_url": "/r2/articles/batch2/bai-32-cover.webp",
+    "cover_image_alt": "Bữa trưa giàu chất xơ hòa tan và bữa phụ 3 phút không đường giúp dân văn phòng duy trì tỉnh táo suốt buổi chiều",
+    "fallback_cover_url": "/blog-assets/bai-16-cover.jpg",
+    "summary": "Giải mã cơ chế thần kinh Orexin và đỉnh Insulin gây buồn ngủ sau ăn trưa (Food Coma), cùng giải pháp thực dưỡng tiện lợi 3 phút giúp dân văn phòng tỉnh táo cả ngày.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "chao-gao-lut-rong-bien-45gr",
+      "chao-yen-mach-tam-minh-goi-50g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "bot-ngu-coc-tami-green-300gr"
+    ],
+    "combo_product_handles": [
+      "chao-gao-lut-rong-bien-45gr",
+      "chao-yen-mach-tam-minh-goi-50g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_title": "Bộ 3 Ngăn Kéo Văn Phòng 3 Phút Tỉnh Táo (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Thực dưỡng cho dân văn phòng chống buồn ngủ sau ăn trưa food coma"
+  },
+  {
+    "id": 33,
+    "slug": "bun-pho-mi-lut-va-mi-y-huu-co-doi-mon-thuc-duong-cho-gia-dinh",
+    "title": "Bún – Phở – Mì Lứt & Mì Ý Hữu Cơ — Cách Đổi Món Thực Dưỡng Cho Cả Gia Đình Mà Không Chán Cơm Lứt",
+    "meta_title": "Bún Phở Lứt & Mì Ý Hữu Cơ: Đổi Món Thực Dưỡng GI Thấp Cho Cả Gia Đình | Phúc Thọ",
+    "meta_description": "Giải mã khoa học vì sao Mì Ý hữu cơ (GI ~46–55) và Bún/Phở gạo lứt có đáp ứng đường huyết dịu hơn mì tinh luyện, kèm thực đơn đổi món cả tuần cho gia đình.",
+    "cluster_id": 7,
+    "cluster_name": "THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI",
+    "cover_image_url": "/r2/articles/batch2/bai-33-cover.webp",
+    "cover_image_alt": "Đổi món thực dưỡng đa dạng cho cả gia đình với bún phở lứt đỏ, mì Ý hữu cơ và bột mì nguyên cám",
+    "fallback_cover_url": "/blog-assets/bai-18-cover.jpg",
+    "summary": "Giải mã khoa học vì sao Mì Ý hữu cơ (GI ~46–55) và Bún/Phở gạo lứt có đáp ứng đường huyết dịu hơn mì tinh luyện, kèm thực đơn đổi món cả tuần cho gia đình.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "mi-spaghetti-trang-huu-co-markal-500gr",
+      "pho-lut-do-500g",
+      "bot-mi-nguyen-cam-huu-co-le-centenarie-1kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_product_handles": [
+      "pho-lut-do-500g",
+      "mi-spaghetti-trang-huu-co-markal-500gr",
+      "bot-mi-nguyen-cam-huu-co-le-centenarie-1kg"
+    ],
+    "combo_title": "Bộ 3 Sợi & Bột Đổi Món Cả Gia Đình (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Bún phở lứt mì Ý hữu cơ đổi món thực dưỡng cho gia đình"
+  },
+  {
+    "id": 34,
+    "slug": "gao-trang-st25-vs-gao-lut-st25-vs-gao-lut-den-ty-le-phoi-tron",
+    "title": "Gạo Trắng ST25 6 Tháng vs. Gạo Lứt ST25 vs. Gạo Lứt Đen Huyền Ngọc — Tỷ Lệ Phối Trộn Vàng Cho Từng Độ Tuổi",
+    "meta_title": "So Sánh Gạo Trắng ST25, Gạo Lứt ST25 & Gạo Lứt Đen: Tỷ Lệ Phối Gạo Chuẩn | Phúc Thọ",
+    "meta_description": "Đối chiếu khoa học hàm lượng Phenolic, Anthocyanin, Axit phytic giữa gạo trắng ST25, gạo lứt ST25 và gạo lứt đen Huyền Ngọc, kèm bảng tỷ lệ phối gạo chuẩn cho từng độ tuổi.",
+    "cluster_id": 7,
+    "cluster_name": "THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI",
+    "cover_image_url": "/r2/articles/batch2/bai-34-cover.webp",
+    "cover_image_alt": "Ba dòng gạo chủ lực tại Phúc Thọ giúp gia đình dễ dàng phối trộn tỷ lệ phù hợp cho từng độ tuổi và hệ tiêu hóa",
+    "fallback_cover_url": "/blog-assets/bai-18-cover.jpg",
+    "summary": "Đối chiếu khoa học hàm lượng Phenolic, Anthocyanin, Axit phytic giữa gạo trắng ST25, gạo lứt ST25 và gạo lứt đen Huyền Ngọc, kèm bảng tỷ lệ phối gạo chuẩn cho từng độ tuổi.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "gao-lut-den-huyen-ngoc-2kg",
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "combo_product_handles": [
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "gao-lut-st25-export-tui-2kg",
+      "gao-lut-den-huyen-ngoc-2kg"
+    ],
+    "combo_title": "Bộ 3 Gạo Sạch Phối Trộn Cho Gia Đình 3 Thế Hệ (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Phối gạo ST25 gạo trắng gạo lứt đen tỷ lệ cho từng độ tuổi"
+  },
+  {
+    "id": 35,
+    "slug": "dinh-duong-phuc-hoi-sau-om-day-sau-phau-thuat-mem-am-phu-chinh",
+    "title": "Dinh Dưỡng Phục Hồi Sau Ốm Dậy & Sau Phẫu Thuật — Nguyên Tắc Tái Nuôi Dưỡng Mềm Ấm & Phép \"Phù Chính Cố Bản\"",
+    "meta_title": "Dinh Dưỡng Phục Hồi Sau Ốm & Sau Phẫu Thuật Chuẩn ESPEN 2025 | Phúc Thọ",
+    "meta_description": "Nguyên tắc tái nuôi dưỡng khoa học chuẩn ESPEN 2025 và WHO cho người sau ốm dậy, sau phẫu thuật kết hợp phép \"Phù chính cố bản, dưỡng Vị khí\" Đông y và cảnh báo Hội chứng nuôi ăn lại.",
+    "cluster_id": 7,
+    "cluster_name": "THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI",
+    "cover_image_url": "/r2/articles/batch2/bai-35-cover.webp",
+    "cover_image_alt": "Thực đơn mềm, chín ấm và dễ tiêu từ cháo gạo lứt, bột sắn dây nấu chín và canh dưỡng sinh hỗ trợ phục hồi nhẹ nhàng",
+    "fallback_cover_url": "/blog-assets/bai-17-cover.jpg",
+    "summary": "Nguyên tắc tái nuôi dưỡng khoa học chuẩn ESPEN 2025 và WHO cho người sau ốm dậy, sau phẫu thuật kết hợp phép \"Phù chính cố bản, dưỡng Vị khí\" Đông y và cảnh báo Hội chứng nuôi ăn lại.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi",
+      "chao-gao-lut-rong-bien-45gr",
+      "bot-san-day-460gr",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi"
+    ],
+    "combo_product_handles": [
+      "chao-gao-lut-rong-bien-45gr",
+      "bot-san-day-460gr",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi"
+    ],
+    "combo_title": "Bộ 3 Phục Hồi Mềm Ấm Sau Ốm Dậy (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Dinh dưỡng phục hồi sau ốm dậy sau phẫu thuật mềm ấm ESPEN"
+  },
+  {
+    "id": 36,
+    "slug": "nghe-thuat-doc-nhan-thanh-phan-thuc-pham-30-giay-duong-an-natri",
+    "title": "Nghệ Thuật Đọc Nhãn Thành Phần Thực Phẩm Trong 30 Giây — Nhận Diện Đường Ẩn, Trans Fat & Natri Ẩn Theo Chuẩn FDA/WHO",
+    "meta_title": "Cách Đọc Nhãn Thực Phẩm Trong 30 Giây: Đường Ẩn, Trans Fat & Natri | Phúc Thọ",
+    "meta_description": "Hướng dẫn quy tắc đọc bảng thành phần theo thứ tự khối lượng (FDA), nhận diện đường tự do, chất béo chuyển hóa và hơn 70% natri ẩn trong thực phẩm đóng gói theo chuẩn WHO.",
+    "cluster_id": 8,
+    "cluster_name": "BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA",
+    "cover_image_url": "/r2/articles/batch2/bai-36-cover.webp",
+    "cover_image_alt": "Hiểu đúng thứ tự bảng thành phần và chỉ số %DV giúp bạn chọn gia vị sạch 5 Không chỉ trong 30 giây",
+    "fallback_cover_url": "/blog-assets/bai-05-cover.jpg",
+    "summary": "Hướng dẫn quy tắc đọc bảng thành phần theo thứ tự khối lượng (FDA), nhận diện đường tự do, chất béo chuyển hóa và hơn 70% natri ẩn trong thực phẩm đóng gói theo chuẩn WHO.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "bot-nem-nguu-bang-450g",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "nhan-ban-tu-bot-nem-nguu-bang-1kg"
+    ],
+    "combo_product_handles": [
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "bot-nem-nguu-bang-450g",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "combo_title": "Bộ 3 Gia Vị Sạch 5 Không Minh Bạch Nhãn (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Đọc nhãn thành phần thực phẩm 30 giây đường ẩn natri ẩn bếp sạch 5 không"
+  },
+  {
+    "id": 37,
+    "slug": "duong-sinh-thuan-tu-nhien-theo-4-mua-xuan-ha-thu-dong-dong-tay-y",
+    "title": "Dưỡng Sinh Thuận Tự Nhiên Theo 4 Mùa (Xuân – Hạ – Thu – Đông) — Nhịp Sinh Học Hiện Đại & Học Thuyết Tứ Khí Ngũ Vị",
+    "meta_title": "Dưỡng Sinh 4 Mùa Xuân Hạ Thu Đông: Nhịp Sinh Học Hiện Đại & Tứ Khí Ngũ Vị | Phúc Thọ",
+    "meta_description": "Kết nối phát hiện trên Nature Communications về hơn 4.000 gen biến thiên theo mùa với học thuyết Tứ khí – Ngũ vị trong Hoàng Đế Nội Kinh để điều chỉnh thực đơn thực dưỡng quanh năm.",
+    "cluster_id": 8,
+    "cluster_name": "BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA",
+    "cover_image_url": "/r2/articles/batch2/bai-37-cover.webp",
+    "cover_image_alt": "Ăn uống thuận theo 4 mùa Xuân – Hạ – Thu – Đông giúp cơ thể thích nghi nhịp nhàng với biến thiên nhiệt độ và miễn dịch",
+    "fallback_cover_url": "/blog-assets/bai-01-cover.jpg",
+    "summary": "Kết nối phát hiện trên Nature Communications về hơn 4.000 gen biến thiên theo mùa với học thuyết Tứ khí – Ngũ vị trong Hoàng Đế Nội Kinh để điều chỉnh thực đơn thực dưỡng quanh năm.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "bot-san-day-460gr",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-nau-2kg",
+      "1071825815"
+    ],
+    "combo_product_handles": [
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "bot-san-day-460gr",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_title": "Bộ 3 Dưỡng Sinh Thanh Hòa Quanh Năm (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Dưỡng sinh 4 mùa Xuân Hạ Thu Đông thực dưỡng tứ khí ngũ vị"
+  },
+  {
+    "id": 38,
+    "slug": "nhiet-do-nau-an-an-toan-duong-chat-diem-khoi-dau-an-acrylamide-ages",
+    "title": "Nhiệt Độ Nấu Ăn & An Toàn Dưỡng Chất — Điểm Khói Dầu Ăn, Acrylamide (>120°C), AGEs & Kỹ Thuật Hấp – Hầm Giữ Polyphenol",
+    "meta_title": "Nhiệt Độ Nấu Ăn An Toàn: Điểm Khói Dầu, Acrylamide, AGEs & Hấp Hầm | Phúc Thọ",
+    "meta_description": "Phân tích khoa học từ EFSA, WHO và PubMed về độ bền oxy hóa nhiệt của dầu ăn, cơ chế sinh acrylamide và AGEs ở nhiệt cao >120°C so với kỹ thuật hấp – hầm bảo toàn polyphenol.",
+    "cluster_id": 8,
+    "cluster_name": "BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA",
+    "cover_image_url": "/r2/articles/batch2/bai-38-cover.webp",
+    "cover_image_alt": "Ưu tiên hấp, luộc và hầm nhỏ lửa giúp giảm mạnh AGEs, tránh acrylamide và giữ trọn polyphenol rau củ",
+    "fallback_cover_url": "/blog-assets/bai-13-cover.jpg",
+    "summary": "Phân tích khoa học từ EFSA, WHO và PubMed về độ bền oxy hóa nhiệt của dầu ăn, cơ chế sinh acrylamide và AGEs ở nhiệt cao >120°C so với kỹ thuật hấp – hầm bảo toàn polyphenol.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "bot-nem-nguu-bang-450g",
+      "dau-lang-do-huu-co-c-lavie-200g",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "combo_product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "bot-nem-nguu-bang-450g",
+      "dau-lang-do-huu-co-c-lavie-200g"
+    ],
+    "combo_title": "Bộ 3 Nấu Hấp – Hầm Chuẩn Bếp Sạch (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Nhiệt độ nấu ăn an toàn điểm khói dầu ăn acrylamide AGEs hấp hầm"
+  },
+  {
+    "id": 39,
+    "slug": "nuoc-dung-thuc-vat-15-phut-thay-nuoc-ham-xuong-cong-huong-umami",
+    "title": "Nước Dùng Thực Vật 15 Phút Thay Nước Hầm Xương — Giải Oan \"Hầm Xương Bổ Canxi\" & Cơ Chế Cộng Hưởng Umami Gấp 8 Lần",
+    "meta_title": "Nước Dùng Thực Vật 15 Phút Thay Nước Hầm Xương: Cộng Hưởng Umami Gấp 8 Lần | Phúc Thọ",
+    "meta_description": "Giải oan hiểu lầm \"uống nước hầm xương nhiều canxi\" bằng nghiên cứu PubMed, và khám phá công thức nước dùng thực vật 15 phút khuếch đại vị ngọt Umami tự nhiên gấp 8 lần.",
+    "cluster_id": 8,
+    "cluster_name": "BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA",
+    "cover_image_url": "/r2/articles/batch2/bai-39-cover.webp",
+    "cover_image_alt": "Nước dùng thực vật 15 phút từ nấm đông cô, ngưu báng và tảo biển cho vị ngọt thanh sâu mà không lo chất béo bão hòa",
+    "fallback_cover_url": "/blog-assets/bai-05-cover.jpg",
+    "summary": "Giải oan hiểu lầm \"uống nước hầm xương nhiều canxi\" bằng nghiên cứu PubMed, và khám phá công thức nước dùng thực vật 15 phút khuếch đại vị ngọt Umami tự nhiên gấp 8 lần.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "nhan-ban-tu-bot-nem-nguu-bang-1kg",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "bot-nem-nguu-bang-450g",
+      "1071825815",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "combo_product_handles": [
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "bot-nem-nguu-bang-450g",
+      "1071825815"
+    ],
+    "combo_title": "Bộ 3 Nấu Nước Dùng Thực Vật 15 Phút (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Nước dùng thực vật 15 phút thay nước hầm xương cộng hưởng umami"
+  },
+  {
+    "id": 40,
+    "slug": "tu-bep-thuc-duong-30-ngay-bao-quan-dau-hat-phong-ngua-aflatoxin",
+    "title": "Tự Thiết Kế \"Tủ Bếp Thực Dưỡng 30 Ngày\" Tiết Kiệm — Bảo Quản Đậu Hạt Hữu Cơ & Phòng Ngừa Nấm Mốc Aflatoxin Theo Chuẩn WHO/FAO",
+    "meta_title": "Tủ Bếp Thực Dưỡng 30 Ngày & Bảo Quản Đậu Hạt Ngừa Aflatoxin Chuẩn WHO/FAO | Phúc Thọ",
+    "meta_description": "Hướng dẫn khoa học chuẩn WHO/FAO phòng ngừa độc tố nấm mốc Aflatoxin trong gạo lứt, đậu hạt hữu cơ tại khí hậu nóng ẩm Việt Nam và cách lên giỏ hàng \"Tủ bếp thực dưỡng 30 ngày\" tiết kiệm.",
+    "cluster_id": 8,
+    "cluster_name": "BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA",
+    "cover_image_url": "/r2/articles/batch2/bai-40-cover.webp",
+    "cover_image_alt": "Tủ bếp thực dưỡng 30 ngày với hũ thủy tinh nắp gioăng kín khí và nguyên tắc bảo quản khô mát dưới ngưỡng ẩm 70%",
+    "fallback_cover_url": "/blog-assets/bai-20-cover.jpg",
+    "summary": "Hướng dẫn khoa học chuẩn WHO/FAO phòng ngừa độc tố nấm mốc Aflatoxin trong gạo lứt, đậu hạt hữu cơ tại khí hậu nóng ẩm Việt Nam và cách lên giỏ hàng \"Tủ bếp thực dưỡng 30 ngày\" tiết kiệm.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-21",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-nau-2kg",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "combo_product_handles": [
+      "gao-lut-nau-2kg",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_title": "Combo Tủ Bếp Thực Dưỡng 30 Ngày Chuẩn Tươi Mới (Mã COMBO8 giảm 8%)",
+    "primary_keyword": "Bảo quản đậu hạt hữu cơ phòng ngừa aflatoxin tủ bếp thực dưỡng 30 ngày"
+  },
+  {
+    "id": 41,
+    "slug": "dinh-duong-thuc-duong-cho-me-bau-3-tam-ca-nguyet-tieu-duong-thai-ky-gdm",
+    "title": "Dinh Dưỡng Thực Dưỡng Cho Mẹ Bầu 3 Tam Cá Nguyệt & Kiểm Soát Tiểu Đường Thai Kỳ (GDM)",
+    "meta_title": "Dinh Dưỡng Thực Dưỡng Cho Mẹ Bầu 3 Tam Cá Nguyệt & Tiểu Đường Thai Kỳ (GDM) | Phúc Thọ",
+    "meta_description": "Hướng dẫn dinh dưỡng thực dưỡng hiện đại cho mẹ bầu 3 tam cá nguyệt chuẩn WHO, NIH và ADA 2026: đủ folate, sắt, tối thiểu 175 g tinh bột chậm/ngày để hỗ trợ kiểm soát đường huyết thai kỳ an toàn.",
+    "cluster_id": 9,
+    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-41-cover.webp",
+    "cover_image_alt": "Khẩu phần thực dưỡng cân bằng giàu folate, sắt và tinh bột chậm giúp mẹ bầu ổn định đường huyết suốt 3 tam cá nguyệt",
+    "fallback_cover_url": "/blog-assets/bai-15-cover.jpg",
+    "summary": "Hướng dẫn dinh dưỡng thực dưỡng hiện đại cho mẹ bầu 3 tam cá nguyệt chuẩn WHO, NIH và ADA 2026: đủ folate, sắt, tối thiểu 175 g tinh bột chậm/ngày để hỗ trợ kiểm soát đường huyết thai kỳ an toàn.",
+    "reading_minutes": 8,
+    "published_at": "2026-04-22T08:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_title": "Bộ 3 Thực Dưỡng Ổn Định Đường Huyết Cho Mẹ Bầu (Mã COMBO8 -8%)",
+    "primary_keyword": "dinh dưỡng thực dưỡng mẹ bầu tiểu đường thai kỳ GDM"
+  },
+  {
+    "id": 42,
+    "slug": "loi-sua-phuc-hoi-sau-sinh-mong-gio-ham-so-voi-ngu-coc-nay-mam-ho-dau",
+    "title": "Lợi Sữa & Phục Hồi Sau Sinh Theo Đông – Tây Y — Sự Thật Về \"Móng Giò Hầm\" So Với Ngũ Cốc Nảy Mầm & Họ Đậu",
+    "meta_title": "Lợi Sữa & Phục Hồi Sau Sinh: Móng Giò Hầm So Với Ngũ Cốc Nảy Mầm & Họ Đậu | Phúc Thọ",
+    "meta_description": "Giải mã khoa học về canh móng giò hầm, cơ chế tắc tia sữa chuẩn ABM Protocol #36 và vai trò của ngũ cốc nảy mầm, đậu đỏ Azuki trong nuôi con bằng sữa mẹ theo Đông – Tây y.",
+    "cluster_id": 9,
+    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-42-cover.webp",
+    "cover_image_alt": "Ngũ cốc nảy mầm, đậu đỏ Azuki và nếp cẩm nguyên cám cung cấp năng lượng thanh lành, nhẹ bụng cho mẹ sau sinh",
+    "fallback_cover_url": "/blog-assets/bai-03-cover.jpg",
+    "summary": "Giải mã khoa học về canh móng giò hầm, cơ chế tắc tia sữa chuẩn ABM Protocol #36 và vai trò của ngũ cốc nảy mầm, đậu đỏ Azuki trong nuôi con bằng sữa mẹ theo Đông – Tây y.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T08:10:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "nep-cam-nguyen-cam-1kg"
+    ],
+    "combo_product_handles": [
+      "bot-ngu-coc-tami-900-g-18-g-x-50-goi",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "nep-cam-nguyen-cam-1kg"
+    ],
+    "combo_title": "Bộ 3 Thanh Bổ Sau Sinh & Đồng Hành Nuôi Con Sữa Mẹ (Mã COMBO8 -8%)",
+    "primary_keyword": "lợi sữa phục hồi sau sinh ngũ cốc nảy mầm đậu đỏ Azuki"
+  },
+  {
+    "id": 43,
+    "slug": "an-dam-dinh-duong-cho-tre-em-1-10-tuoi-thuc-duong-hien-dai-chat-xo-an-toan",
+    "title": "Ăn Dặm & Dinh Dưỡng Cho Trẻ Em (1–10 Tuổi) Theo Thực Dưỡng Hiện Đại — Ngưỡng Chất Xơ An Toàn Để Bé Không Chậm Tăng Cân",
+    "meta_title": "Ăn Dặm & Dinh Dưỡng Cho Trẻ 1–10 Tuổi Theo Thực Dưỡng Hiện Đại: Ngưỡng Chất Xơ An Toàn | Phúc Thọ",
+    "meta_description": "Hướng dẫn khoa học chuẩn EFSA, IOM và AAP về ngưỡng chất xơ cho trẻ 1–10 tuổi, lý do không nên cho bé ăn 100% gạo lứt thô quá sớm và lộ trình phối ngũ cốc mềm giúp bé phát triển khỏe mạnh.",
+    "cluster_id": 9,
+    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-43-cover.webp",
+    "cover_image_alt": "Thực dưỡng hiện đại cho trẻ nhỏ chú trọng kết cấu mềm dễ tiêu và mật độ dinh dưỡng cao thay vì ép bé ăn 100% gạo lứt thô",
+    "fallback_cover_url": "/blog-assets/bai-15-cover.jpg",
+    "summary": "Hướng dẫn khoa học chuẩn EFSA, IOM và AAP về ngưỡng chất xơ cho trẻ 1–10 tuổi, lý do không nên cho bé ăn 100% gạo lứt thô quá sớm và lộ trình phối ngũ cốc mềm giúp bé phát triển khỏe mạnh.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T08:20:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "mi-spaghetti-trang-huu-co-markal-500gr",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "gao-trang-st25-loai-6-thang-tui-5kg"
+    ],
+    "combo_product_handles": [
+      "yen-mach-can-mong-huu-co-markal-500g",
+      "mi-spaghetti-trang-huu-co-markal-500gr",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g"
+    ],
+    "combo_title": "Bộ 3 Thực Dưỡng Mềm Dễ Tiêu Cho Bé 1–10 Tuổi (Mã COMBO8 -8%)",
+    "primary_keyword": "ăn dặm thực dưỡng trẻ em 1-10 tuổi ngưỡng chất xơ an toàn"
+  },
+  {
+    "id": 44,
+    "slug": "bao-ve-mat-tri-nao-hoc-sinh-nguoi-dung-man-hinh-anthocyanin-lutein",
+    "title": "Bảo Vệ Mắt & Trí Não Cho Học Sinh, Người Dùng Màn Hình Nhiều — Anthocyanin, Lutein & Năng Lượng Bền Cho Não Bộ",
+    "meta_title": "Bảo Vệ Mắt & Trí Não Học Sinh, Dân Màn Hình: Anthocyanin, Lutein & Tinh Bột Chậm | Phúc Thọ",
+    "meta_description": "Cập nhật thử nghiệm lâm sàng 2024–2025 về anthocyanin (gạo lứt đen), lutein/zeaxanthin giảm mỏi mắt màn hình và vai trò của bữa sáng đều đặn giàu tinh bột chậm cho học sinh.",
+    "cluster_id": 9,
+    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-44-cover.webp",
+    "cover_image_alt": "Gạo lứt đen giàu anthocyanin C3G kết hợp rau lá xanh đậm hỗ trợ bảo vệ võng mạc và duy trì năng lượng bền cho người học tập, làm việc trước màn hình",
+    "fallback_cover_url": "/blog-assets/bai-11-cover.jpg",
+    "summary": "Cập nhật thử nghiệm lâm sàng 2024–2025 về anthocyanin (gạo lứt đen), lutein/zeaxanthin giảm mỏi mắt màn hình và vai trò của bữa sáng đều đặn giàu tinh bột chậm cho học sinh.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T08:30:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-den-huyen-ngoc-2kg",
+      "bot-ngu-coc-tami-green-300gr",
+      "chao-yen-mach-tam-minh-goi-50g"
+    ],
+    "combo_product_handles": [
+      "gao-lut-den-huyen-ngoc-2kg",
+      "bot-ngu-coc-tami-green-300gr",
+      "chao-yen-mach-tam-minh-goi-50g"
+    ],
+    "combo_title": "Bộ 3 Dưỡng Nhãn & Tỉnh Táo Học Tập – Văn Phòng (Mã COMBO8 -8%)",
+    "primary_keyword": "bảo vệ mắt trí não học sinh anthocyanin gạo lứt đen lutein"
+  },
+  {
+    "id": 45,
+    "slug": "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+    "title": "Dinh Dưỡng Cho Người Tiền Cao Huyết Áp & Khẩu Phần DASH Kiểu Việt — Cân Bằng Tỷ Lệ Kali : Natri Trong Bữa Cơm Thực Dưỡng",
+    "meta_title": "Dinh Dưỡng Tiền Cao Huyết Áp & Khẩu Phần DASH Kiểu Việt: Cân Bằng Kali : Natri | Phúc Thọ",
+    "meta_description": "Hướng dẫn áp dụng chế độ ăn DASH kiểu Việt chuẩn WHO và AHA/ACC 2025: giữ Natri <2.000 mg, tăng Kali tự nhiên từ họ đậu và rau xanh, thay gia vị mặn bằng nước tương ít muối.",
+    "cluster_id": 9,
+    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-45-cover.webp",
+    "cover_image_alt": "Khẩu phần DASH kiểu Việt cân bằng tỷ lệ Kali : Natri từ họ đậu, rau luộc và gia vị hữu cơ ít muối",
+    "fallback_cover_url": "/blog-assets/bai-14-cover.jpg",
+    "summary": "Hướng dẫn áp dụng chế độ ăn DASH kiểu Việt chuẩn WHO và AHA/ACC 2025: giữ Natri <2.000 mg, tăng Kali tự nhiên từ họ đậu và rau xanh, thay gia vị mặn bằng nước tương ít muối.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T08:40:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "dau-trang-kidney-huu-co-clavievn-200g"
+    ],
+    "combo_product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
+      "dau-trang-kidney-huu-co-clavievn-200g"
+    ],
+    "combo_title": "Bộ 3 Gia Vị Ít Muối & Đậu Giàu Kali Chuẩn DASH (Mã COMBO8 -8%)",
+    "primary_keyword": "tiền cao huyết áp khẩu phần DASH kiểu Việt cân bằng Kali Natri"
+  },
+  {
+    "id": 46,
+    "slug": "khoa-hoc-ngam-nay-mam-nau-cham-dau-hat-giam-axit-phytic-lectin-het-day-hoi",
+    "title": "Khoa Học Về Ngâm, Nảy Mầm & Nấu Chậm Đậu Hạt — Cách Giảm 40–70% Axit Phytic, Khử Lectin & Hết Đầy Hơi Khi Ăn Đậu",
+    "meta_title": "Khoa Học Ngâm, Nảy Mầm & Khử Lectin Đậu Hạt Chuẩn FDA: Giảm Axit Phytic & Hết Đầy Hơi | Phúc Thọ",
+    "meta_description": "Hướng dẫn khoa học chuẩn FDA & PMC về thời gian ngâm, nảy mầm giúp giảm 38–70% axit phytic và đường raffinose gây đầy hơi, cùng quy tắc đun sôi 100°C khử hoàn toàn lectin PHA ở đậu thận.",
+    "cluster_id": 10,
+    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-46-cover.webp",
+    "cover_image_alt": "Ngâm xả nước và ủ nảy mầm đúng kỹ thuật giúp giảm mạnh axit phytic, đường oligosaccharide gây đầy hơi và nâng cao khả năng tiêu hóa đạm đậu",
+    "fallback_cover_url": "/blog-assets/bai-03-cover.jpg",
+    "summary": "Hướng dẫn khoa học chuẩn FDA & PMC về thời gian ngâm, nảy mầm giúp giảm 38–70% axit phytic và đường raffinose gây đầy hơi, cùng quy tắc đun sôi 100°C khử hoàn toàn lectin PHA ở đậu thận.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T08:50:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "dau-trang-kidney-huu-co-clavievn-200g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "dau-nanh-huu-co-c-lavie-vn-450g",
+      "dau-ha-lan-huu-co-markal-xanh-vang-500g",
+      "dau-lang-do-cam-san-ho-huu-co-markal-500g"
+    ],
+    "combo_product_handles": [
+      "dau-trang-kidney-huu-co-clavievn-200g",
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "dau-nanh-huu-co-c-lavie-vn-450g"
+    ],
+    "combo_title": "Bộ 3 Đậu Hữu Cơ C’Lavie Sạch Chuẩn Ngâm Ủ (Mã COMBO8 -8%)",
+    "primary_keyword": "ngâm nảy mầm đậu hạt giảm axit phytic khử lectin PHA FDA"
+  },
+  {
+    "id": 47,
+    "slug": "giai-ma-tinh-bot-khang-rs3-tu-com-gao-lut-de-nguoi-ham-am-an-toan-bacillus-cereus",
+    "title": "Giải Mã \"Tinh Bột Kháng\" (Resistant Starch RS3) Từ Cơm Gạo Lứt Để Nguội & Hâm Ấm — Lợi Ích Đường Huyết & Quy Tắc An Toàn Bacillus cereus",
+    "meta_title": "Tinh Bột Kháng RS3 Từ Cơm Gạo Lứt Làm Lạnh & Quy Tắc An Toàn Bacillus cereus | Phúc Thọ",
+    "meta_description": "Tìm hiểu cơ chế thoái hóa tạo tinh bột kháng RS3 khi làm lạnh cơm gạo lứt ở 4°C rồi hâm nóng, lợi ích đường huyết – đại tràng và quy tắc phòng ngộ độc Bacillus cereus chuẩn FDA/USDA.",
+    "cluster_id": 10,
+    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-47-cover.webp",
+    "cover_image_alt": "Làm lạnh nhanh ở 4°C rồi hâm nóng kỹ trên 74°C giúp hình thành tinh bột kháng RS3 an toàn cho đường huyết và hệ vi sinh đại tràng",
+    "fallback_cover_url": "/blog-assets/bai-18-cover.jpg",
+    "summary": "Tìm hiểu cơ chế thoái hóa tạo tinh bột kháng RS3 khi làm lạnh cơm gạo lứt ở 4°C rồi hâm nóng, lợi ích đường huyết – đại tràng và quy tắc phòng ngộ độc Bacillus cereus chuẩn FDA/USDA.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T09:00:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "pho-lut-do-500g"
+    ],
+    "combo_product_handles": [
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "pho-lut-do-500g"
+    ],
+    "combo_title": "Bộ 3 Tinh Bột Nguyên Cám Giàu Tinh Bột Kháng RS3 (Mã COMBO8 -8%)",
+    "primary_keyword": "tinh bột kháng RS3 cơm gạo lứt làm lạnh an toàn Bacillus cereus"
+  },
+  {
+    "id": 48,
+    "slug": "khoa-hoc-nhai-ky-no-lau-he-enzyme-nuoc-bot-nen-tang-thuc-duong-hien-dai",
+    "title": "Khoa Học Về \"Nhai Kỹ No Lâu\" & Hệ Enzyme Nước Bọt — Nền Tảng Số 1 Của Thực Dưỡng Hiện Đại",
+    "meta_title": "Khoa Học Nhai Kỹ No Lâu & Enzyme Amylase Nước Bọt: Giảm 11,9% Calo Nạp | Phúc Thọ",
+    "meta_description": "Giải mã sinh lý học câu tục ngữ \"Nhai kỹ no lâu\" qua thử nghiệm RCT: tăng số nhịp nhai giúp giảm 11,9% năng lượng nạp, kích hoạt enzyme amylase nước bọt và hormone no GLP-1, CCK.",
+    "cluster_id": 10,
+    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-48-cover.webp",
+    "cover_image_alt": "Nhai kỹ và ăn chậm giúp enzyme amylase nước bọt khởi động tiêu hóa tinh bột ngay tại miệng và kích hoạt tín hiệu no tự nhiên GLP-1, CCK",
+    "fallback_cover_url": "/blog-assets/bai-01-cover.jpg",
+    "summary": "Giải mã sinh lý học câu tục ngữ \"Nhai kỹ no lâu\" qua thử nghiệm RCT: tăng số nhịp nhai giúp giảm 11,9% năng lượng nạp, kích hoạt enzyme amylase nước bọt và hormone no GLP-1, CCK.",
+    "reading_minutes": 6,
+    "published_at": "2026-04-22T09:10:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "bun-gao-lut-do",
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "combo_product_handles": [
+      "gao-lut-nau-2kg",
+      "gao-lut-st25-export-tui-2kg",
+      "bun-gao-lut-do"
+    ],
+    "combo_title": "Bộ 3 Gạo & Sợi Lứt Nguyên Bản Tập Nhai Chậm (Mã COMBO8 -8%)",
+    "primary_keyword": "nhai kỹ no lâu enzyme amylase nước bọt hormone no GLP-1"
+  },
+  {
+    "id": 49,
+    "slug": "nhin-an-gian-doan-16-8-14-10-thuc-duong-hien-dai-cach-pha-nhin-dung-khoa-hoc",
+    "title": "Nhịn Ăn Gián Đoạn (16:8 / 14:10) Kết Hợp Thực Dưỡng Hiện Đại — Cách \"Phá Nhịn\" (Break-Fast) Đúng Khoa Học Để Không Đau Dạ Dày",
+    "meta_title": "Nhịn Ăn Gián Đoạn 14:10 / 16:8 & Thực Dưỡng Hiện Đại: Cách Phá Nhịn Đúng Khoa Học | Phúc Thọ",
+    "meta_description": "Tổng hợp bằng chứng RCT về ăn giới hạn thời gian (14:10 / 16:8) thuận nhịp sinh học (eTRE), kỹ thuật phá nhịn bằng canh ấm – rau trước và 6 nhóm chống chỉ định tuyệt đối cần biết.",
+    "cluster_id": 10,
+    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-49-cover.webp",
+    "cover_image_alt": "Phá nhịn êm dịu bằng canh rau củ ấm hoặc cháo gạo lứt loãng giúp đánh thức Vị khí nhẹ nhàng mà không gây đỉnh đường huyết đột ngột",
+    "fallback_cover_url": "/blog-assets/bai-17-cover.jpg",
+    "summary": "Tổng hợp bằng chứng RCT về ăn giới hạn thời gian (14:10 / 16:8) thuận nhịp sinh học (eTRE), kỹ thuật phá nhịn bằng canh ấm – rau trước và 6 nhóm chống chỉ định tuyệt đối cần biết.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T09:20:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi",
+      "bot-san-day-460gr",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_product_handles": [
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi",
+      "bot-san-day-460gr",
+      "chao-gao-lut-rong-bien-45gr"
+    ],
+    "combo_title": "Bộ 3 Phá Nhịn Êm Dịu Bảo Vệ Dạ Dày (Mã COMBO8 -8%)",
+    "primary_keyword": "nhịn ăn gián đoạn 14:10 16:8 thực dưỡng phá nhịn canh dưỡng sinh"
+  },
+  {
+    "id": 50,
+    "slug": "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa",
+    "title": "Lộ Trình 14 Ngày Chuyển Sang Bếp Thực Dưỡng Hiện Đại Không Bị \"Sốc Tiêu Hóa\" — Hướng Dẫn Cho Người Mới Bắt Đầu",
+    "meta_title": "Lộ Trình 14 Ngày Chuyển Sang Bếp Thực Dưỡng Hiện Đại Không Sốc Tiêu Hóa | Phúc Thọ",
+    "meta_description": "Lộ trình khoa học 14 ngày chuyển sang bếp thực dưỡng hiện đại cho người mới: tăng dần chất xơ +5 g/tuần theo WHO, uống đủ 1,5–2,0 L nước và bộ 5 sản phẩm khởi đầu dễ ăn nhất cho cả gia đình.",
+    "cluster_id": 10,
+    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
+    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-50-cover.webp",
+    "cover_image_alt": "Bộ 5 nguyên liệu thực dưỡng thân thiện kết hợp uống đủ nước giúp gia đình chuyển đổi nhẹ nhàng trong 14 ngày không bị sốc tiêu hóa",
+    "fallback_cover_url": "/blog-assets/bai-20-cover.jpg",
+    "summary": "Lộ trình khoa học 14 ngày chuyển sang bếp thực dưỡng hiện đại cho người mới: tăng dần chất xơ +5 g/tuần theo WHO, uống đủ 1,5–2,0 L nước và bộ 5 sản phẩm khởi đầu dễ ăn nhất cho cả gia đình.",
+    "reading_minutes": 7,
+    "published_at": "2026-04-22T09:30:00Z",
+    "is_published": 1,
+    "product_handles": [
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "gao-lut-st25-export-tui-2kg",
+      "bot-nem-nguu-bang-450g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "pho-lut-do-500g"
+    ],
+    "combo_product_handles": [
+      "gao-trang-st25-loai-6-thang-tui-5kg",
+      "gao-lut-st25-export-tui-2kg",
+      "bot-nem-nguu-bang-450g"
+    ],
+    "combo_title": "Bộ 3 Khởi Đầu Bếp Thực Dưỡng 14 Ngày Dễ Ăn Nhất (Mã COMBO8 -8%)",
+    "primary_keyword": "lộ trình 14 ngày thực dưỡng hiện đại không sốc tiêu hóa"
+  }
+]

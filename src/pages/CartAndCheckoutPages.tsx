@@ -21,6 +21,7 @@ import type {
   PaymentMethod,
   Product,
   Promotion,
+  StoreSettings,
 } from '../types/commerce';
 import type { AddressDirectory, LegacyAddressNote } from '../utils/address/addressTypes';
 import { filterUnits } from '../utils/address/shippingAddress';
@@ -30,13 +31,16 @@ import {
   calculateOrderTotals,
   formatProductTitle,
 } from '../utils/commerceRules';
-import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
+import { getEffectiveCartRewards } from '../utils/cartRewards';
+import { FALLBACK_PRODUCT_IMAGE } from '../data/catalogMedia';
 import { computeReorderSchedule, evaluateCartV2 } from '../data/v2Catalog';
+import { track } from '../utils/analytics';
 import { PhucThoApi } from '../services/api';
 
 interface CartPageProps {
   cart: CartItem[];
   allProducts: Product[];
+  settings?: StoreSettings | null;
   onNavigate: (path: string) => void;
   onUpdateQty: (variantId: number, quantity: number) => void;
   onRemoveItem: (variantId: number) => void;
@@ -46,12 +50,16 @@ interface CartPageProps {
 export const CartPage: React.FC<CartPageProps> = ({
   cart,
   allProducts,
+  settings,
   onNavigate,
   onUpdateQty,
   onRemoveItem,
   onQuickAddProduct,
 }) => {
-  const evaluation = useMemo(() => evaluateCartV2(cart, allProducts), [cart, allProducts]);
+  const evaluation = useMemo(
+    () => evaluateCartV2(cart, allProducts, settings),
+    [cart, allProducts, settings]
+  );
   const subtotal = evaluation.subtotal;
   const progressPct = evaluation.progress_percent;
 
@@ -126,21 +134,37 @@ export const CartPage: React.FC<CartPageProps> = ({
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[#5C646D]">
-                  <span
-                    className={
-                      evaluation.gift_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
-                    }
-                  >
-                    350.000₫: Tặng {evaluation.gift_name}
-                  </span>
-                  <span
-                    className={
-                      evaluation.freeship_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
-                    }
-                  >
-                    500.000₫: Miễn phí vận chuyển
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C646D]">
+                  {evaluation.tiers && evaluation.tiers.length > 0 ? (
+                    evaluation.tiers.map((tier) => (
+                      <span
+                        key={tier.id}
+                        className={
+                          tier.unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                        }
+                      >
+                        {tier.unlocked ? '✓ ' : ''}
+                        {formatVND(tier.threshold)}: {tier.label}
+                      </span>
+                    ))
+                  ) : (
+                    <>
+                      <span
+                        className={
+                          evaluation.gift_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                        }
+                      >
+                        350.000₫: Tặng {evaluation.gift_name}
+                      </span>
+                      <span
+                        className={
+                          evaluation.freeship_unlocked ? 'font-bold text-[var(--color-primary)]' : ''
+                        }
+                      >
+                        500.000₫: Miễn phí vận chuyển
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 {!evaluation.freeship_unlocked && evaluation.upsell_suggestions.length > 0 && (
@@ -304,6 +328,7 @@ interface CheckoutPageProps {
   allProducts: Product[];
   customer: Customer | null;
   promotions: Promotion[];
+  settings?: StoreSettings | null;
   suggestedPromoCode?: string | null;
   onNavigate: (path: string) => void;
   onOrderSuccess: (order: Order) => void;
@@ -314,6 +339,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   allProducts,
   customer,
   promotions,
+  settings,
   suggestedPromoCode,
   onNavigate,
   onOrderSuccess,
@@ -375,13 +401,33 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  const checkoutTrackedRef = React.useRef(false);
+  useEffect(() => {
+    if (checkoutTrackedRef.current || cart.length === 0) return;
+    checkoutTrackedRef.current = true;
+    track('begin_checkout', {
+      currency: 'VND',
+      value: subtotal,
+      items: cart.map((item) => ({
+        item_id: item.sku || String(item.variant_id),
+        item_name: formatProductTitle(item.title),
+        price: item.price,
+        quantity: item.quantity,
+      })),
+    });
+  }, [cart, subtotal]);
+
+  const effectiveCartRewards = useMemo(() => getEffectiveCartRewards(settings), [settings]);
+
   const calcTotals = useMemo(() => {
     return calculateOrderTotals({
       subtotal,
       provinceCode,
       promo: appliedPromo,
+      freeshipThreshold: settings?.freeship_threshold,
+      cartRewards: effectiveCartRewards,
     });
-  }, [subtotal, provinceCode, appliedPromo]);
+  }, [subtotal, provinceCode, appliedPromo, settings?.freeship_threshold, effectiveCartRewards]);
 
   // Auto-apply suggested promo (e.g. COMBO8 when Smart Bundle was added)
   useEffect(() => {
@@ -394,6 +440,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       subtotal,
       provinceCode,
       promo: found,
+      freeshipThreshold: settings?.freeship_threshold,
+      cartRewards: effectiveCartRewards,
     });
     if (!check.promoError && check.discountAmount > 0) {
       setAppliedPromo(found);
@@ -402,7 +450,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         `Đã tự động áp dụng mã ${found.code} (Smart Bundle): Giảm ${formatVND(check.discountAmount)}`
       );
     }
-  }, [suggestedPromoCode, promotions, subtotal, provinceCode, appliedPromo]);
+  }, [
+    suggestedPromoCode,
+    promotions,
+    subtotal,
+    provinceCode,
+    appliedPromo,
+    settings?.freeship_threshold,
+    effectiveCartRewards,
+  ]);
 
   const handleProvinceChange = (newProvCode: string) => {
     setProvinceCode(newProvCode);
@@ -437,6 +493,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       subtotal,
       provinceCode,
       promo: found,
+      freeshipThreshold: settings?.freeship_threshold,
+      cartRewards: effectiveCartRewards,
     });
     if (check.promoError) {
       setAppliedPromo(null);
@@ -483,6 +541,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         })),
       });
       setCompletedOrder(res.order);
+      track('purchase', {
+        currency: 'VND',
+        transaction_id: res.order.order_code,
+        value: res.order.total_price,
+        payment_type: res.order.payment_method,
+        items: res.order.items
+          .filter((i) => !i.is_gift)
+          .map((i) => ({
+            item_id: i.sku_snapshot || String(i.variant_id),
+            item_name: formatProductTitle(i.title_snapshot),
+            price: i.unit_price,
+            quantity: i.quantity,
+          })),
+      });
       onOrderSuccess(res.order);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Không thể hoàn tất đơn hàng.');
@@ -976,7 +1048,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     type="radio"
                     name="payment_method"
                     checked={paymentMethod === 'COD'}
-                    onChange={() => setPaymentMethod('COD')}
+                    onChange={() => {
+                      setPaymentMethod('COD');
+                      track('add_payment_info', {
+                        currency: 'VND',
+                        value: calcTotals.totalPrice,
+                        payment_type: 'COD',
+                      });
+                    }}
                     className="mt-1 accent-[var(--color-primary)]"
                   />
                   <div className="text-sm">
@@ -1001,7 +1080,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     type="radio"
                     name="payment_method"
                     checked={paymentMethod === 'BANK_TRANSFER_VIETQR'}
-                    onChange={() => setPaymentMethod('BANK_TRANSFER_VIETQR')}
+                    onChange={() => {
+                      setPaymentMethod('BANK_TRANSFER_VIETQR');
+                      track('add_payment_info', {
+                        currency: 'VND',
+                        value: calcTotals.totalPrice,
+                        payment_type: 'BANK_TRANSFER_VIETQR',
+                      });
+                    }}
                     className="mt-1 accent-[var(--color-primary)]"
                   />
                   <div className="text-sm">
@@ -1117,6 +1203,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <div className="flex justify-between text-[var(--color-primary)]">
                       <span>Giảm giá khuyến mãi:</span>
                       <span className="font-bold">-{formatVND(calcTotals.discountAmount)}</span>
+                    </div>
+                  )}
+                  {(calcTotals.unlockedRewards || []).length > 0 && (
+                    <div className="pt-2 border-t border-[var(--border-subtle)]/70 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                        Ưu đãi đơn hàng đã mở khóa
+                      </p>
+                      {(calcTotals.unlockedRewards || []).map((rw) => (
+                        <div
+                          key={rw.id}
+                          className="flex items-center gap-1.5 text-xs text-[var(--color-primary)] font-semibold"
+                        >
+                          <Gift className="w-3.5 h-3.5 text-[var(--color-accent)] shrink-0" />
+                          <span>{rw.label}</span>
+                        </div>
+                      ))}
                     </div>
                   )}
                   <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-baseline">

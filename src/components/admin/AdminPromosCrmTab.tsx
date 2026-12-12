@@ -299,6 +299,17 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
   const [debtPayNote, setDebtPayNote] = useState('');
   const [savingDebt, setSavingDebt] = useState(false);
 
+  // Import external review modal state
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importSource, setImportSource] = useState<'zalo' | 'facebook' | 'shopee' | 'tiktok' | 'lazada' | 'google'>('zalo');
+  const [importAuthor, setImportAuthor] = useState('');
+  const [importLocation, setImportLocation] = useState('');
+  const [importProductId, setImportProductId] = useState<number>(0);
+  const [importRating, setImportRating] = useState<number>(5);
+  const [importContent, setImportContent] = useState('');
+  const [importEvidence, setImportEvidence] = useState('');
+  const [importingReview, setImportingReview] = useState(false);
+
   const openDebtModal = async (c: Customer) => {
     setDebtModalCustomer(c);
     setDebtPayAmount(String(c.debt_balance || 0));
@@ -368,6 +379,39 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
       await onReload();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Lỗi xóa đánh giá.');
+    }
+  };
+
+  const handleImportReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importAuthor.trim() || importContent.trim().length < 6 || importEvidence.trim().length < 10) {
+      onNotify('Vui lòng nhập đầy đủ tên khách, nội dung (≥ 6 ký tự) và ghi chú đối chứng (≥ 10 ký tự).');
+      return;
+    }
+    setImportingReview(true);
+    try {
+      await PhucThoApi.importAdminReview(adminToken, {
+        source: importSource,
+        author_name: importAuthor.trim(),
+        author_location: importLocation.trim() || undefined,
+        product_id: importProductId,
+        rating: importRating,
+        content: importContent.trim(),
+        evidence_note: importEvidence.trim(),
+      });
+      setImportAuthor('');
+      setImportLocation('');
+      setImportProductId(0);
+      setImportRating(5);
+      setImportContent('');
+      setImportEvidence('');
+      setImportModalOpen(false);
+      onNotify('Đã nhập đánh giá từ kênh ngoài và lưu nhật ký đối chứng.');
+      await onReload();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi nhập đánh giá từ kênh khác.');
+    } finally {
+      setImportingReview(false);
     }
   };
 
@@ -466,15 +510,41 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
       )}
 
       {subTab === 'reviews' && (
-        <div className="bg-white border border-[#E5E2DC] divide-y divide-[#F0ECE4]">
+        <div className="space-y-3">
+          <div className="bg-white border border-[#E5E2DC] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <p className="text-[#57534E]">
+              Quản lý đánh giá thật từ Website &amp; kênh ngoài. Chỉ đơn khớp mã đơn đã giao mới có nhãn <strong>Đã mua hàng</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setImportModalOpen(true)}
+              className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#1E4D3B] hover:bg-[#163B2D] text-white font-bold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nhập đánh giá từ kênh khác</span>
+            </button>
+          </div>
+          <div className="bg-white border border-[#E5E2DC] divide-y divide-[#F0ECE4]">
           {reviews.map((r) => {
-            const prod = products.find((p) => p.id === r.product_id);
+            const prod = r.product_id > 0 ? products.find((p) => p.id === r.product_id) : undefined;
             const replyText = reviewReplies[r.id] ?? r.admin_reply ?? '';
+            const sourceTag = (r.source || 'website').toUpperCase();
             return (
               <div key={r.id} className="p-4 space-y-2.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-[#2C2A26]">{r.author_name}</span>
+                    {r.author_location && (
+                      <span className="text-[#78716C]">({r.author_location})</span>
+                    )}
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase bg-[#FAF7F2] border border-[#E5E2DC] text-[#57534E]">
+                      {sourceTag}
+                    </span>
+                    {r.order_code && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#F3F4F6] text-[#374151]">
+                        Đơn: {r.order_code}
+                      </span>
+                    )}
                     {r.review_type === 'QA' ? (
                       <span className="px-2 py-0.5 text-[10px] font-bold bg-[#DBEAFE] text-[#1E40AF]">
                         HỎI ĐÁP
@@ -490,7 +560,12 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
                       </span>
                     )}
                     <span className="text-[#78716C]">
-                      · SP: <strong>{prod?.title || `#${r.product_id}`}</strong>
+                      · SP:{' '}
+                      <strong>
+                        {r.product_id === 0
+                          ? 'Cửa hàng nói chung'
+                          : prod?.title || r.product_title || `#${r.product_id}`}
+                      </strong>
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -558,6 +633,7 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
           {reviews.length === 0 && (
             <div className="p-8 text-center text-xs text-[#78716C]">Chưa có đánh giá nào.</div>
           )}
+          </div>
         </div>
       )}
 
@@ -742,6 +818,150 @@ export const AdminCrmTab: React.FC<AdminCrmTabProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Import External Channel Review Modal */}
+      {importModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D8D3C8] w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="px-5 py-3.5 bg-[#1E4D3B] text-white flex items-center justify-between">
+              <span className="text-xs font-extrabold uppercase">
+                Nhập đánh giá thật từ kênh ngoài
+              </span>
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="text-white/80 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleImportReview} className="p-4 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                    Kênh nguồn *
+                  </label>
+                  <select
+                    value={importSource}
+                    onChange={(e) => setImportSource(e.target.value as typeof importSource)}
+                    className="w-full h-9 px-2 border border-[#D8D3C8] bg-white"
+                  >
+                    <option value="zalo">Zalo</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="shopee">Shopee</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="lazada">Lazada</option>
+                    <option value="google">Google</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                    Số sao *
+                  </label>
+                  <select
+                    value={importRating}
+                    onChange={(e) => setImportRating(Number(e.target.value))}
+                    className="w-full h-9 px-2 border border-[#D8D3C8] bg-white"
+                  >
+                    {[5, 4, 3, 2, 1].map((s) => (
+                      <option key={s} value={s}>
+                        {s} sao
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                    Tên khách hàng *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={importAuthor}
+                    onChange={(e) => setImportAuthor(e.target.value)}
+                    placeholder="VD: Chị Minh Tâm"
+                    className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                    Khu vực (tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    value={importLocation}
+                    onChange={(e) => setImportLocation(e.target.value)}
+                    placeholder="VD: Quận 7, TP.HCM"
+                    className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                  Sản phẩm
+                </label>
+                <select
+                  value={importProductId}
+                  onChange={(e) => setImportProductId(Number(e.target.value))}
+                  className="w-full h-9 px-2 border border-[#D8D3C8] bg-white"
+                >
+                  <option value={0}>Cửa hàng Thực Dưỡng Phúc Thọ nói chung</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                  Nội dung đánh giá gốc *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  minLength={6}
+                  value={importContent}
+                  onChange={(e) => setImportContent(e.target.value)}
+                  placeholder="Sao chép nguyên văn đánh giá khách hàng gửi trên kênh..."
+                  className="w-full p-2.5 border border-[#D8D3C8]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#57534E] mb-1">
+                  Ghi chú đối chứng (bắt buộc ≥ 10 ký tự, lưu vào Audit Log) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={10}
+                  value={importEvidence}
+                  onChange={(e) => setImportEvidence(e.target.value)}
+                  placeholder="VD: Ảnh chụp tin nhắn Zalo ngày 10/04/2026 - đơn Shopee #2604..."
+                  className="w-full h-9 px-2.5 border border-[#D8D3C8]"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setImportModalOpen(false)}
+                  className="px-4 h-9 border border-[#D8D3C8] text-[#57534E] font-semibold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={importingReview}
+                  className="px-4 h-9 bg-[#1E4D3B] text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {importingReview ? 'Đang lưu...' : 'Lưu & Hiển thị công khai'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

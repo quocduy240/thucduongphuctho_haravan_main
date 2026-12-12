@@ -3,6 +3,7 @@ import { Home, LayoutGrid, MessageCircle, ShoppingBag, X, ArrowRight } from 'luc
 import type { Collection, StoreSettings } from '../types/commerce';
 import { cleanNavCollections } from '../utils/commerceRules';
 import { V2_HEALTH_GOALS } from '../data/v2Catalog';
+import { track } from '../utils/analytics';
 
 interface MobileBottomBarProps {
   currentPath: string;
@@ -166,10 +167,11 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             href={settings.zalo_url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track('generate_lead', { lead_source: 'mobile_bottom_zalo' })}
             className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--color-primary)] transition-colors"
           >
             <MessageCircle className="w-5 h-5 text-[var(--color-accent)]" />
-            <span>Tư vấn Zalo</span>
+            <span>Chat Zalo</span>
           </a>
 
           <button

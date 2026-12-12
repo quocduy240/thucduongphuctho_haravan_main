@@ -3,22 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   INITIAL_STORE_SETTINGS,
   INITIAL_PROMOTIONS,
   INITIAL_PAGES,
 } from './data/mockDb';
 import {
-  HEALTH_ARTICLES_20,
-  findHealthArticleBySlug,
-  toLegacyArticle,
-} from './data/healthArticles20';
-import {
-  CATALOG_COLLECTIONS,
-  CATALOG_PRODUCTS,
-  resolveProductImageSrc,
-} from './data/catalog';
+  HEALTH_ARTICLE_META,
+  findArticleMetaBySlug,
+  toLegacyArticleFromMeta,
+} from './data/healthArticlesMeta';
+import { resolveProductImageSrc } from './data/catalogMedia';
 import {
   HOMEPAGE_MEDIA_LIST,
   applyHomepageMedia,
@@ -46,24 +42,50 @@ import { PhucThoApi } from './services/api';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { OmniConsultationDock } from './components/OmniConsultationDock';
-import { OmniAdminDrawer } from './components/OmniAdminDrawer';
 import { CartDrawer } from './components/CartDrawer';
 import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
 import { MobileBottomBar } from './components/MobileBottomBar';
+import { ConsentBanner } from './components/ConsentBanner';
+import { PageSkeleton } from './components/PageSkeleton';
+import { initAnalytics, track } from './utils/analytics';
 import { THEME_BY_ID } from './data/themes';
 import { HomePage } from './pages/HomePage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CartPage, CheckoutPage } from './pages/CartAndCheckoutPages';
-import { PolicyAndContactPage, OrderTrackingPage } from './pages/ContentPages';
-import { HealthGuideListPage, HealthArticleDetailPage } from './pages/HealthGuidePages';
-import { VideoLibraryPage } from './pages/VideoLibraryPage';
 import { buildContextualZaloUrl } from './components/HealthConversionWidgets';
-import { AdminPage } from './pages/AdminPage';
+
+// Lazy-loaded heavy routes & admin modules (kept strictly out of main storefront bundle)
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const VideoLibraryPage = lazy(() =>
+  import('./pages/VideoLibraryPage').then((m) => ({ default: m.VideoLibraryPage }))
+);
+const HealthGuideListPage = lazy(() =>
+  import('./pages/HealthGuidePages').then((m) => ({ default: m.HealthGuideListPage }))
+);
+const HealthArticleDetailPage = lazy(() =>
+  import('./pages/HealthGuidePages').then((m) => ({ default: m.HealthArticleDetailPage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/CartAndCheckoutPages').then((m) => ({ default: m.CartPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CartAndCheckoutPages').then((m) => ({ default: m.CheckoutPage }))
+);
+const PolicyAndContactPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.PolicyAndContactPage }))
+);
+const OrderTrackingPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.OrderTrackingPage }))
+);
+const OmniAdminDrawer = lazy(() =>
+  import('./components/OmniAdminDrawer').then((m) => ({ default: m.OmniAdminDrawer }))
+);
 
 const INITIAL_HOMEPAGE_HYDRATED = applyHomepageMedia(
   INITIAL_STORE_SETTINGS,
-  CATALOG_COLLECTIONS,
+  [],
   HOMEPAGE_MEDIA_LIST
 );
 
@@ -87,22 +109,15 @@ export default function App() {
   const dynamicTheme = useDynamicTheme();
 
   const [settings, setSettings] = useState<StoreSettings>(INITIAL_HOMEPAGE_HYDRATED.settings);
-  const [collections, setCollections] = useState<Collection[]>(
-    INITIAL_HOMEPAGE_HYDRATED.collections
-  );
-  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>(
-    INITIAL_HOMEPAGE_HYDRATED.collections.filter((c) => c.is_featured_banner === 1)
-  );
-  const [allProducts, setAllProducts] = useState<Product[]>(CATALOG_PRODUCTS);
-  const [newProducts, setNewProducts] = useState<Product[]>(
-    CATALOG_PRODUCTS.filter((p) => p.is_new === 1).slice(0, 10)
-  );
-  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>(
-    CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10)
-  );
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [newProducts, setNewProducts] = useState<Product[]>([]);
+  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>([]);
+  const [isStorefrontLoading, setIsStorefrontLoading] = useState<boolean>(true);
   const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
   const [articles, setArticles] = useState<Article[]>(() =>
-    HEALTH_ARTICLES_20.map(toLegacyArticle)
+    HEALTH_ARTICLE_META.map(toLegacyArticleFromMeta)
   );
   const [pages, setPages] = useState<StaticPage[]>(INITIAL_PAGES);
 
@@ -165,16 +180,20 @@ export default function App() {
   }, []);
 
   const refreshStorefrontData = useCallback(async () => {
-    const data = await PhucThoApi.getHomeData();
-    setSettings(data.settings);
-    setCollections(data.collections);
-    setFeaturedBanners(data.featured_banners);
-    setAllProducts(data.all_products);
-    setNewProducts(data.new_products);
-    setBestSellingProducts(data.best_selling_products);
-    setPromotions(data.promotions);
-    setArticles(data.articles);
-    setPages(data.pages);
+    try {
+      const data = await PhucThoApi.getHomeData();
+      setSettings(data.settings);
+      setCollections(data.collections);
+      setFeaturedBanners(data.featured_banners);
+      setAllProducts(data.all_products);
+      setNewProducts(data.new_products);
+      setBestSellingProducts(data.best_selling_products);
+      setPromotions(data.promotions);
+      setArticles(data.articles);
+      setPages(data.pages);
+    } finally {
+      setIsStorefrontLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -254,6 +273,18 @@ export default function App() {
       });
 
       trackProductInteraction(product.handle, 8, product.title);
+      track('add_to_cart', {
+        currency: 'VND',
+        value: variant.price * quantity,
+        items: [
+          {
+            item_id: variant.sku || String(variant.id),
+            item_name: formatProductTitle(product.title),
+            price: variant.price,
+            quantity,
+          },
+        ],
+      });
 
       if (!silentToast) {
         showToast(`Đã thêm "${formatProductTitle(product.title)}" vào giỏ hàng`);
@@ -423,8 +454,15 @@ export default function App() {
   // Behavioral signal tracking for personalized customer reviews (100% client-side, deterministic)
   useEffect(() => {
     if (isAdminRoute) return;
-    trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLES_20);
+    trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLE_META);
   }, [pathname, searchParams, isAdminRoute, allProducts]);
+
+  // Deferred analytics loader (strictly gated by explicit cookie consent)
+  useEffect(() => {
+    if (!isAdminRoute) {
+      initAnalytics(settings.tracking);
+    }
+  }, [isAdminRoute, settings.tracking]);
 
   // Dynamic SEO & Schema.org JSON-LD updater on route changes
   useEffect(() => {
@@ -475,9 +513,7 @@ export default function App() {
     }
 
     if (isHealthGuideRoute) {
-      const art = healthArticleSlug
-        ? findHealthArticleBySlug(HEALTH_ARTICLES_20, healthArticleSlug)
-        : null;
+      const art = healthArticleSlug ? findArticleMetaBySlug(healthArticleSlug) : null;
       if (art) {
         updatePageSeo({
           title: art.meta_title,
@@ -485,16 +521,14 @@ export default function App() {
           canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
           ogType: 'article',
           ogImage: art.cover_image_url,
-          articleSchema: art,
         });
       } else {
         updatePageSeo({
-          title: `Cẩm Nang Sức Khỏe — ${HEALTH_ARTICLES_20.length} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
-          description:
-            `Hệ thống ${HEALTH_ARTICLES_20.length} bài viết thực dưỡng hiện đại (10 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, thai sản, huyết áp DASH, ngâm ủ đậu, tinh bột kháng RS3, nhịn ăn gián đoạn và lộ trình 14 ngày.`,
+          title: `Cẩm Nang Sức Khỏe — ${HEALTH_ARTICLE_META.length} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
+          description: `Hệ thống ${HEALTH_ARTICLE_META.length} bài viết thực dưỡng hiện đại (10 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, thai sản, huyết áp DASH, ngâm ủ đậu, tinh bột kháng RS3, nhịn ăn gián đoạn và lộ trình 14 ngày.`,
           canonicalPath: '/cam-nang-suc-khoe',
           ogType: 'website',
-          ogImage: HEALTH_ARTICLES_20[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
+          ogImage: HEALTH_ARTICLE_META[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
         });
       }
       return;
@@ -613,6 +647,7 @@ export default function App() {
         <CartPage
           cart={cart}
           allProducts={allProducts}
+          settings={settings}
           onNavigate={navigate}
           onUpdateQty={handleUpdateCartQty}
           onRemoveItem={handleRemoveCartItem}
@@ -630,6 +665,7 @@ export default function App() {
           allProducts={allProducts}
           customer={customer}
           promotions={promotions}
+          settings={settings}
           suggestedPromoCode={effectivePromo}
           onNavigate={navigate}
           onOrderSuccess={() => {
@@ -713,9 +749,7 @@ export default function App() {
         bestSellingProducts={bestSellingProducts}
         articles={articles}
         cart={cart}
-        adminToken={adminToken}
-        adminUser={adminUser}
-        onOpenAdminDrawer={handleOpenOmniDrawer}
+        isLoading={isStorefrontLoading}
         onNavigate={navigate}
         onRequestAddToCart={handleRequestAddToCart}
         onBatchAddToCart={handleBatchAddToCart}
@@ -808,7 +842,9 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1">{renderMainContent()}</main>
+      <main className="flex-1">
+        <Suspense fallback={<PageSkeleton />}>{renderMainContent()}</Suspense>
+      </main>
 
       {!isAdminRoute && (
         <>
@@ -832,7 +868,7 @@ export default function App() {
             zaloUrlOverride={
               healthArticleSlug
                 ? buildContextualZaloUrl(
-                    findHealthArticleBySlug(HEALTH_ARTICLES_20, healthArticleSlug)?.title ||
+                    findArticleMetaBySlug(healthArticleSlug)?.title ||
                       'Thực đơn thực dưỡng Phúc Thọ'
                   )
                 : undefined
@@ -844,18 +880,20 @@ export default function App() {
             onOpenAdminDrawer={() => handleOpenOmniDrawer('all')}
           />
           {adminToken && adminUser && (
-            <OmniAdminDrawer
-              isOpen={omniDrawerOpen}
-              initialChannel={omniDrawerChannel}
-              adminToken={adminToken}
-              adminUser={adminUser}
-              onClose={() => setOmniDrawerOpen(false)}
-              onNavigateAdminSettings={() => {
-                setOmniDrawerOpen(false);
-                navigate('/admin/omnichannel-settings');
-              }}
-              onUnreadCountChange={setOmniUnreadCount}
-            />
+            <Suspense fallback={null}>
+              <OmniAdminDrawer
+                isOpen={omniDrawerOpen}
+                initialChannel={omniDrawerChannel}
+                adminToken={adminToken}
+                adminUser={adminUser}
+                onClose={() => setOmniDrawerOpen(false)}
+                onNavigateAdminSettings={() => {
+                  setOmniDrawerOpen(false);
+                  navigate('/admin/omnichannel-settings');
+                }}
+                onUnreadCountChange={setOmniUnreadCount}
+              />
+            </Suspense>
           )}
           <MobileBottomBar
             currentPath={pathname}
@@ -866,6 +904,14 @@ export default function App() {
             onNavigate={navigate}
             onOpenCartDrawer={() => setCartDrawerOpen(true)}
           />
+          <ConsentBanner
+            onConsentChange={(choice) => {
+              if (choice === 'granted') {
+                initAnalytics(settings.tracking);
+              }
+            }}
+            onOpenPrivacyPolicy={() => navigate('/pages/chinh-sach-bao-mat')}
+          />
         </>
       )}
 
@@ -874,6 +920,7 @@ export default function App() {
         isOpen={cartDrawerOpen}
         cart={cart}
         allProducts={allProducts}
+        settings={settings}
         onClose={() => setCartDrawerOpen(false)}
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}

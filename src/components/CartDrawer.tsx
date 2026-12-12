@@ -11,9 +11,9 @@ import {
   CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
-import type { CartItem, Product } from '../types/commerce';
+import type { CartItem, Product, StoreSettings } from '../types/commerce';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
-import { FALLBACK_PRODUCT_IMAGE } from '../data/catalog';
+import { FALLBACK_PRODUCT_IMAGE } from '../data/catalogMedia';
 import { evaluateCartV2, type CartEvaluationV2 } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
 
@@ -21,6 +21,7 @@ interface CartDrawerProps {
   isOpen: boolean;
   cart: CartItem[];
   allProducts: Product[];
+  settings?: StoreSettings | null;
   onClose: () => void;
   onUpdateQty: (variantId: number, qty: number) => void;
   onRemoveItem: (variantId: number) => void;
@@ -32,6 +33,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   cart,
   allProducts,
+  settings,
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -39,8 +41,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onNavigate,
 }) => {
   const localEvaluation = useMemo(
-    () => evaluateCartV2(cart, allProducts),
-    [cart, allProducts]
+    () => evaluateCartV2(cart, allProducts, settings),
+    [cart, allProducts, settings]
   );
   const [evaluation, setEvaluation] = useState<CartEvaluationV2>(localEvaluation);
 
@@ -120,78 +122,99 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </button>
         </div>
 
-        {/* Positive Freeship & Gift Milestone Progress Bar (Replaces Negative Popup!) */}
+        {/* Dynamic Multi-Tier Rewards Progress Bar */}
         <div className="px-5 py-4 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] space-y-2.5 shrink-0">
-          <div className="flex items-start gap-2.5 text-[13px] leading-snug">
-            {evaluation.freeship_unlocked ? (
-              <CheckCircle2 className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            ) : evaluation.gift_unlocked ? (
-              <Truck className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
-            ) : (
-              <Gift className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
-            )}
+          {(() => {
+            const tiers = evaluation.tiers || [];
+            const unlockedCount = tiers.filter((t) => t.unlocked).length;
+            const allUnlocked = tiers.length > 0 ? unlockedCount === tiers.length : evaluation.freeship_unlocked;
+            const maxThreshold = tiers.length > 0 ? tiers[tiers.length - 1].threshold : 500000;
 
-            <div className="flex-1">
-              {evaluation.freeship_unlocked ? (
-                <p className="font-bold text-[var(--color-primary)]">
-                  Chúc mừng! Đơn hàng đã được Tặng kèm {evaluation.gift_name} &amp; Miễn phí vận chuyển toàn quốc.
-                </p>
-              ) : !evaluation.gift_unlocked ? (
-                <p className="text-[var(--text-main)]">
-                  Còn thiếu{' '}
-                  <strong className="text-[var(--color-accent)] tabular-nums">
-                    {formatVND(evaluation.remaining_for_gift)}
-                  </strong>{' '}
-                  để được <strong>Tặng kèm {evaluation.gift_name}</strong> (và thiếu{' '}
-                  <strong className="tabular-nums">
-                    {formatVND(evaluation.remaining_for_freeship)}
-                  </strong>{' '}
-                  để Freeship).
-                </p>
-              ) : (
-                <p className="text-[var(--text-main)]">
-                  Đã nhận quà <strong>{evaluation.gift_name}</strong>! Còn thiếu{' '}
-                  <strong className="text-[var(--color-accent)] tabular-nums">
-                    {formatVND(evaluation.remaining_for_freeship)}
-                  </strong>{' '}
-                  để được <strong>Miễn phí vận chuyển</strong>.
-                </p>
-              )}
-            </div>
-          </div>
+            return (
+              <>
+                <div className="flex items-start gap-2.5 text-[13px] leading-snug">
+                  {allUnlocked ? (
+                    <CheckCircle2 className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                  ) : evaluation.gift_unlocked ? (
+                    <Truck className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                  ) : (
+                    <Gift className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
+                  )}
 
-          {/* Dual Milestone Progress Track */}
-          <div className="space-y-1">
-            <div className="relative w-full h-2.5 bg-[#D4E2DB] overflow-hidden">
-              <div
-                className="h-full bg-[var(--color-primary)] transition-all duration-300"
-                style={{ width: `${evaluation.progress_percent}%` }}
-              />
-              {/* 350k Gift Milestone Marker (70%) */}
-              <span
-                className="absolute top-0 bottom-0 w-0.5 bg-white"
-                style={{ left: '70%' }}
-                aria-hidden="true"
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)] tabular-nums">
-              <span>0₫</span>
-              <span
-                className={
-                  evaluation.gift_unlocked ? 'text-[var(--color-primary)] font-bold' : ''
-                }
-              >
-                350K · Quà Trà Lá Sen
-              </span>
-              <span
-                className={
-                  evaluation.freeship_unlocked ? 'text-[var(--color-primary)] font-bold' : ''
-                }
-              >
-                500K · Freeship
-              </span>
-            </div>
-          </div>
+                  <div className="flex-1">
+                    {allUnlocked || evaluation.next_milestone_missing <= 0 ? (
+                      <p className="font-bold text-[var(--color-primary)]">
+                        {evaluation.next_milestone_label ||
+                          `Chúc mừng! Đơn hàng đã mở khóa toàn bộ ưu đãi giỏ hàng.`}
+                      </p>
+                    ) : (
+                      <p className="text-[var(--text-main)]">
+                        {unlockedCount > 0 && (
+                          <span className="font-semibold text-[var(--color-primary)]">
+                            Đã mở khóa {unlockedCount} ưu đãi!{' '}
+                          </span>
+                        )}
+                        Còn thiếu{' '}
+                        <strong className="text-[var(--color-accent)] tabular-nums">
+                          {formatVND(evaluation.next_milestone_missing)}
+                        </strong>{' '}
+                        để được <strong>{evaluation.next_milestone_label}</strong>.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Dynamic Milestone Progress Track */}
+                <div className="space-y-1.5">
+                  <div className="relative w-full h-2.5 bg-[#D4E2DB] overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--color-primary)] transition-all duration-300"
+                      style={{ width: `${evaluation.progress_percent}%` }}
+                    />
+                    {tiers.slice(0, -1).map((tier) => {
+                      const pct =
+                        maxThreshold > 0
+                          ? Math.min(96, Math.max(4, Math.round((tier.threshold / maxThreshold) * 100)))
+                          : 50;
+                      return (
+                        <span
+                          key={tier.id}
+                          className="absolute top-0 bottom-0 w-0.5 bg-white"
+                          style={{ left: `${pct}%` }}
+                          aria-hidden="true"
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-semibold text-[var(--text-muted)] tabular-nums">
+                    <span>0₫</span>
+                    {tiers.length > 0 ? (
+                      tiers.map((tier) => (
+                        <span
+                          key={tier.id}
+                          className={
+                            tier.unlocked ? 'text-[var(--color-primary)] font-bold' : ''
+                          }
+                        >
+                          {tier.unlocked ? '✓ ' : ''}
+                          {Math.round(tier.threshold / 1000)}K · {tier.label}
+                        </span>
+                      ))
+                    ) : (
+                      <>
+                        <span className={evaluation.gift_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
+                          350K · Quà Trà Lá Sen
+                        </span>
+                        <span className={evaluation.freeship_unlocked ? 'text-[var(--color-primary)] font-bold' : ''}>
+                          500K · Freeship
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </div>
 
         {/* Scrollable Body: Cart Items + 2 Quick Small-Ticket Upsells */}

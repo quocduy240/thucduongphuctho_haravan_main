@@ -32,7 +32,6 @@ import {
   type HomepageMediaItem,
 } from './src/data/homepageMedia';
 import {
-  INITIAL_ADMIN_USERS,
   SUPERADMIN_EMAIL,
   normalizeVnPhone,
   getRoleLabel,
@@ -41,10 +40,22 @@ import {
   isFullPrivilegedRole,
   type AdminUserRecord,
 } from './src/data/adminUsers';
+import { INITIAL_ADMIN_USERS } from './src/server-only/adminSeeds';
+import { isVerifiedPurchase } from './src/utils/reviewVerification';
+import {
+  checkRateLimit,
+  createKvRateLimitStore,
+  createMemoryRateLimitStore,
+  extractClientIp,
+  formatRateLimitMessage,
+} from './src/utils/rateLimit';
+import { validateTrackingSettings } from './src/utils/analytics';
+import { getEffectiveCartRewards, validateCartRewards } from './src/utils/cartRewards';
 import {
   filterAndSortProducts,
   validateProductPromoRequirement,
   calculateOrderTotals,
+  formatProductTitle,
   type PriceRangeKey,
   type SortOptionKey,
 } from './src/utils/commerceRules';
@@ -89,6 +100,16 @@ import {
   handleOmniAdminWorker,
   refreshExpiringOmniTokensD1,
 } from './src/omni/routes';
+import {
+  CANONICAL_ORIGIN,
+  buildArticleJsonLd,
+  buildProductJsonLd,
+  buildSitemapXml,
+  injectSeoIntoHtml,
+  stripHtml,
+  type EdgeSeoPayload,
+  type SitemapEntry,
+} from './src/seo/edgeSeo';
 import type {
   Product,
   ProductVariant,
@@ -130,6 +151,11 @@ export interface KVNamespace {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
   delete(key: string): Promise<void>;
+  list?(options?: {
+    prefix?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ keys: Array<{ name: string }>; list_complete: boolean; cursor?: string }>;
 }
 
 export interface R2ObjectBody {
@@ -826,6 +852,55 @@ async function ensureEnterpriseTables(env: Env): Promise<void> {
   ]);
 }
 
+let reviewAndOrderColsEnsured = false;
+
+async function ensureReviewAndOrderColumns(env: Env): Promise<void> {
+  if (reviewAndOrderColsEnsured || !env?.DB) return;
+  await ensureEnterpriseTables(env);
+  const statements = [
+    `ALTER TABLE product_reviews ADD COLUMN source TEXT NOT NULL DEFAULT 'website'`,
+    `ALTER TABLE product_reviews ADD COLUMN order_code TEXT`,
+    `ALTER TABLE product_reviews ADD COLUMN author_location TEXT`,
+    `CREATE INDEX IF NOT EXISTS idx_product_reviews_approved ON product_reviews(is_approved, product_id, id)`,
+    `ALTER TABLE orders ADD COLUMN rewards_json TEXT`,
+    `CREATE INDEX IF NOT EXISTS idx_orders_code ON orders(order_code)`,
+  ];
+  for (const sql of statements) {
+    try {
+      await env.DB.prepare(sql).run();
+    } catch {
+      // Column or index already exists
+    }
+  }
+  reviewAndOrderColsEnsured = true;
+}
+
+function sanitizePublicReview(
+  row: ProductReview,
+  productMap?: Map<number, { title: string; handle: string }>
+): ProductReview {
+  const prod = row.product_id > 0 ? productMap?.get(Number(row.product_id)) : undefined;
+  return {
+    id: Number(row.id),
+    product_id: Number(row.product_id),
+    product_title: row.product_title || prod?.title || undefined,
+    product_handle: row.product_handle || prod?.handle || undefined,
+    author_name: row.author_name,
+    rating: Number(row.rating) || 5,
+    title: row.title ?? null,
+    content: row.content,
+    review_type: row.review_type === 'QA' ? 'QA' : 'REVIEW',
+    is_verified_buyer: Number(row.is_verified_buyer) === 1 ? 1 : 0,
+    is_approved: Number(row.is_approved) === 1 ? 1 : 0,
+    is_pinned: Number(row.is_pinned) === 1 ? 1 : 0,
+    source: row.source || 'website',
+    author_location: row.author_location ?? null,
+    admin_reply: row.admin_reply ?? null,
+    replied_at: row.replied_at ?? null,
+    created_at: row.created_at,
+  };
+}
+
 async function recordAuditD1(
   env: Env,
   admin: AdminUser,
@@ -1234,22 +1309,68 @@ async function loadPages(env: Env): Promise<StaticPage[]> {
   }
 }
 
-async function loadHydratedOrders(env: Env): Promise<Order[]> {
+const workerFallbackRateLimitStore = createMemoryRateLimitStore();
+
+async function enforceWorkerRateLimit(
+  env: Env,
+  request: Request,
+  key: string,
+  max: number,
+  windowSec: number
+): Promise<Response | null> {
+  const store = env?.KV ? createKvRateLimitStore(env.KV) : workerFallbackRateLimitStore;
+  const res = await checkRateLimit(store, { key, max, windowSec });
+  if (!res.allowed) {
+    return jsonResponse(
+      { error: formatRateLimitMessage(res.retryAfterSec) },
+      429,
+      { 'Retry-After': String(res.retryAfterSec) }
+    );
+  }
+  return null;
+}
+
+async function loadHydratedOrders(
+  env: Env,
+  filter?: { orderCode?: string }
+): Promise<Order[]> {
   if (!env?.DB) return [];
   try {
-    const [ordersRes, itemsRes] = await Promise.all([
-      env.DB.prepare('SELECT * FROM orders ORDER BY id DESC').all<Record<string, unknown>>(),
-      env.DB.prepare('SELECT * FROM order_items ORDER BY id ASC').all<OrderItem>(),
-    ]);
+    const orderCode = filter?.orderCode?.trim().toUpperCase();
+    let orderRows: Record<string, unknown>[] = [];
+    let itemRows: OrderItem[] = [];
+
+    if (orderCode) {
+      const one = await env.DB.prepare(
+        'SELECT * FROM orders WHERE UPPER(order_code) = ? LIMIT 1'
+      )
+        .bind(orderCode)
+        .first<Record<string, unknown>>();
+      if (!one) return [];
+      orderRows = [one];
+      const itemsRes = await env.DB.prepare(
+        'SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC'
+      )
+        .bind(Number(one.id))
+        .all<OrderItem>();
+      itemRows = itemsRes.results || [];
+    } else {
+      const [ordersRes, itemsRes] = await Promise.all([
+        env.DB.prepare('SELECT * FROM orders ORDER BY id DESC').all<Record<string, unknown>>(),
+        env.DB.prepare('SELECT * FROM order_items ORDER BY id ASC').all<OrderItem>(),
+      ]);
+      orderRows = ordersRes.results || [];
+      itemRows = itemsRes.results || [];
+    }
 
     const itemsByOrder = new Map<number, OrderItem[]>();
-    for (const item of itemsRes.results) {
+    for (const item of itemRows) {
       const list = itemsByOrder.get(item.order_id) || [];
       list.push(item);
       itemsByOrder.set(item.order_id, list);
     }
 
-    return ordersRes.results.map((o) => {
+    return orderRows.map((o) => {
       const id = Number(o.id);
       const shippingJson = String(o.shipping_address_json || '{}');
       let parsedAddr: Order['shipping_address'];
@@ -1280,12 +1401,25 @@ async function loadHydratedOrders(env: Env): Promise<Order[]> {
         promo_code: (o.promo_code as string | null) || null,
         customer_note: (o.customer_note as string | null) || null,
         admin_note: (o.admin_note as string | null) || null,
+        rewards_json: (o.rewards_json as string | null) || null,
         created_at: String(o.created_at || new Date().toISOString()),
         items: itemsByOrder.get(id) || [],
       };
     });
   } catch {
     return [];
+  }
+}
+
+async function deleteKvPrefix(env: Env, prefix: string): Promise<void> {
+  if (!env?.KV?.list) return;
+  try {
+    const listed = await env.KV.list({ prefix, limit: 100 });
+    if (listed.keys.length > 0) {
+      await Promise.allSettled(listed.keys.map((k) => env.KV.delete(k.name)));
+    }
+  } catch {
+    // Non-blocking KV prefix cleanup
   }
 }
 
@@ -1296,6 +1430,9 @@ async function invalidateStorefrontCaches(env: Env): Promise<void> {
     env.KV.delete(PRODUCTS_CACHE_KEY),
     env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
     env.KV.delete('v2:health_goals:v1'),
+    env.KV.delete('cache:sitemap:v1'),
+    deleteKvPrefix(env, 'cache:reviews:'),
+    deleteKvPrefix(env, 'seo:'),
   ]);
 }
 
@@ -1597,8 +1734,41 @@ export default {
           return jsonResponse({ error: 'Không tìm thấy sản phẩm.' }, 404);
         }
 
-        const enriched = enrichProductV2(found);
-        const smartBundle = getSmartBundleForProduct(found, allProducts);
+        let productWithExpiry = found;
+        if (env?.DB && found.variants.length > 0) {
+          try {
+            const vIds = found.variants.map((v) => v.id);
+            const placeholders = vIds.map(() => '?').join(',');
+            const batchRows = await env.DB.prepare(
+              `SELECT variant_id, MIN(expiry_date) AS nearest_expiry_date
+               FROM inventory_batches
+               WHERE status = 'active'
+                 AND (on_hand_qty - reserved_qty) > 0
+                 AND expiry_date IS NOT NULL
+                 AND expiry_date > date('now')
+                 AND variant_id IN (${placeholders})
+               GROUP BY variant_id`
+            )
+              .bind(...vIds)
+              .all<{ variant_id: number; nearest_expiry_date: string | null }>();
+            const expMap = new Map<number, string | null>();
+            for (const row of batchRows.results || []) {
+              expMap.set(Number(row.variant_id), row.nearest_expiry_date || null);
+            }
+            productWithExpiry = {
+              ...found,
+              variants: found.variants.map((v) => ({
+                ...v,
+                nearest_expiry_date: expMap.get(v.id) ?? null,
+              })),
+            };
+          } catch {
+            // Optional inventory_batches table before WMS migration
+          }
+        }
+
+        const enriched = enrichProductV2(productWithExpiry);
+        const smartBundle = getSmartBundleForProduct(productWithExpiry, allProducts);
 
         return jsonResponse({
           product: enriched,
@@ -1619,7 +1789,10 @@ export default {
           items?: Array<{ product_id?: number; variant_id?: number; quantity?: number }>;
         }>(request);
         const rawItems = Array.isArray(body?.items) ? body.items.slice(0, 50) : [];
-        const allProducts = await loadHydratedProducts(env, true);
+        const [allProducts, storeSettings] = await Promise.all([
+          loadHydratedProducts(env, true),
+          loadStoreSettings(env),
+        ]);
 
         const verifiedItems: Array<{
           product_id: number;
@@ -1648,7 +1821,7 @@ export default {
           });
         }
 
-        const evaluation = evaluateCartV2(verifiedItems, allProducts);
+        const evaluation = evaluateCartV2(verifiedItems, allProducts, storeSettings);
         return jsonResponse(evaluation);
       }
 
@@ -1897,12 +2070,12 @@ export default {
         return new Response(JSON.stringify(computeThemeState(config)), {
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-store',
+            'Cache-Control': 'public, max-age=300',
           },
         });
       }
 
-      // GET /api/public/theme-stream — Pure Web Standard SSE snapshot stream
+      // GET /api/public/theme-stream — Deprecated SSE snapshot with 1h retry for legacy cached clients
       if (pathname === '/api/public/theme-stream' && method === 'GET') {
         let config: ThemeSchedulerConfig = INITIAL_THEME_SCHEDULER_CONFIG;
         try {
@@ -1912,7 +2085,7 @@ export default {
           config = INITIAL_THEME_SCHEDULER_CONFIG;
         }
         const payload = JSON.stringify(computeThemeState(config));
-        const body = `retry: 10000\nevent: theme-update\ndata: ${payload}\n\n`;
+        const body = `retry: 3600000\nevent: theme-update\ndata: ${payload}\n\n`;
         return new Response(body, {
           headers: {
             'Content-Type': 'text/event-stream; charset=utf-8',
@@ -2100,14 +2273,49 @@ export default {
                 companion_product: activeProducts.find((p) => p.id === c.companion_product_id),
               }))
               .filter((c) => Boolean(c.companion_product));
-            approvedReviews = reviewRes.results || [];
+            approvedReviews = (reviewRes.results || []).map((r) =>
+              sanitizePublicReview(r)
+            );
           } catch {
             // Tables optional before migration
           }
         }
 
+        let productWithExpiry = product;
+        if (env?.DB && product.variants.length > 0) {
+          try {
+            const vIds = product.variants.map((v) => v.id);
+            const placeholders = vIds.map(() => '?').join(',');
+            const batchRows = await env.DB.prepare(
+              `SELECT variant_id, MIN(expiry_date) AS nearest_expiry_date
+               FROM inventory_batches
+               WHERE status = 'active'
+                 AND (on_hand_qty - reserved_qty) > 0
+                 AND expiry_date IS NOT NULL
+                 AND expiry_date > date('now')
+                 AND variant_id IN (${placeholders})
+               GROUP BY variant_id`
+            )
+              .bind(...vIds)
+              .all<{ variant_id: number; nearest_expiry_date: string | null }>();
+            const expMap = new Map<number, string | null>();
+            for (const row of batchRows.results || []) {
+              expMap.set(Number(row.variant_id), row.nearest_expiry_date || null);
+            }
+            productWithExpiry = {
+              ...product,
+              variants: product.variants.map((v) => ({
+                ...v,
+                nearest_expiry_date: expMap.get(v.id) ?? null,
+              })),
+            };
+          } catch {
+            // Optional inventory_batches table before WMS migration
+          }
+        }
+
         return jsonResponse({
-          product: { ...product, companions, reviews: approvedReviews },
+          product: { ...productWithExpiry, companions, reviews: approvedReviews },
           related_products: related,
           gift_promotion: product.has_gift_promo ? activeGiftPromo || null : null,
           companions,
@@ -2162,10 +2370,13 @@ export default {
           }
         }
 
+        const settings = await loadStoreSettings(env);
         const totals = calculateOrderTotals({
           subtotal: Number(body.subtotal) || 0,
           provinceCode: String(body.province_code || '79'),
           promo,
+          freeshipThreshold: settings.freeship_threshold,
+          cartRewards: getEffectiveCartRewards(settings),
         });
 
         return jsonResponse({ ...totals, promotion: promo });
@@ -2173,6 +2384,14 @@ export default {
 
       // POST /api/storefront/orders (Server-Authoritative Totals + D1 Stock Decrement)
       if (pathname === '/api/storefront/orders' && method === 'POST') {
+        const rlOrder = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:order:ip:${extractClientIp(request.headers)}`,
+          10,
+          600
+        );
+        if (rlOrder) return rlOrder;
         const body = await parseJsonBody<{
           customer_name?: string;
           customer_phone?: string;
@@ -2279,11 +2498,19 @@ export default {
               .first<Promotion>()
           : null;
 
+        const settings = await loadStoreSettings(env);
+        const effectiveRewards = getEffectiveCartRewards(settings);
         const calc = calculateOrderTotals({
           subtotal,
           provinceCode: normalizedAddress.province_code,
           promo,
+          freeshipThreshold: settings.freeship_threshold,
+          cartRewards: effectiveRewards,
         });
+        const rewardsJson =
+          calc.unlockedRewards && calc.unlockedRewards.length > 0
+            ? JSON.stringify(calc.unlockedRewards)
+            : null;
 
         const validPayment: PaymentMethod =
           payment_method === 'BANK_TRANSFER_VIETQR' ? 'BANK_TRANSFER_VIETQR' : 'COD';
@@ -2295,8 +2522,8 @@ export default {
             order_code, customer_name, customer_phone, customer_email,
             shipping_address_json, subtotal_price, discount_amount, shipping_fee,
             total_price, payment_method, financial_status, fulfillment_status,
-            promo_code, customer_note
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unfulfilled', ?, ?)`
+            promo_code, customer_note, rewards_json
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unfulfilled', ?, ?, ?)`
         )
           .bind(
             orderCode,
@@ -2310,7 +2537,8 @@ export default {
             calc.totalPrice,
             validPayment,
             calc.appliedPromoCode,
-            typeof customer_note === 'string' ? customer_note.trim() : null
+            typeof customer_note === 'string' ? customer_note.trim() : null,
+            rewardsJson
           )
           .run();
 
@@ -2380,6 +2608,7 @@ export default {
           promo_code: calc.appliedPromoCode,
           customer_note: typeof customer_note === 'string' ? customer_note.trim() : null,
           admin_note: null,
+          rewards_json: rewardsJson,
           created_at: new Date().toISOString(),
           items: preparedItems.map((it, idx) => ({
             ...it,
@@ -2389,7 +2618,6 @@ export default {
         };
 
         if (validPayment === 'BANK_TRANSFER_VIETQR') {
-          const settings = await loadStoreSettings(env);
           createdOrder.vietqr_info = buildVietQrInfo({
             orderCode,
             customerPhone: customer_phone.trim(),
@@ -2404,6 +2632,15 @@ export default {
 
       // GET /api/storefront/orders/lookup?code=&phone=
       if (pathname === '/api/storefront/orders/lookup' && method === 'GET') {
+        const rlLookup = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:lookup:ip:${extractClientIp(request.headers)}`,
+          20,
+          600
+        );
+        if (rlLookup) return rlLookup;
+
         const code = (url.searchParams.get('code') || '').trim().toUpperCase();
         const phone = normalizeVnPhone(url.searchParams.get('phone') || '');
         if (!code || !phone || phone.length < 9) {
@@ -2413,11 +2650,11 @@ export default {
           );
         }
 
-        const [allOrders, settings] = await Promise.all([
-          loadHydratedOrders(env),
+        const [matchedOrders, settings] = await Promise.all([
+          loadHydratedOrders(env, { orderCode: code }),
           loadStoreSettings(env),
         ]);
-        const found = allOrders.find(
+        const found = matchedOrders.find(
           (o) => o.order_code.toUpperCase() === code && normalizeVnPhone(o.customer_phone) === phone
         );
         if (!found) {
@@ -2461,42 +2698,217 @@ export default {
         });
       }
 
+      // GET /api/storefront/reviews?scope=store|product|all&product_id=&page=1&limit=12
+      if (pathname === '/api/storefront/reviews' && method === 'GET') {
+        const rawScope = (url.searchParams.get('scope') || 'all').toLowerCase();
+        const scope =
+          rawScope === 'store' || rawScope === 'product' ? rawScope : 'all';
+        const prodIdParam = Number(url.searchParams.get('product_id') || 0);
+        const page = Math.max(1, Math.floor(Number(url.searchParams.get('page') || 1)));
+        const limit = Math.min(24, Math.max(1, Math.floor(Number(url.searchParams.get('limit') || 12))));
+        const cacheKey = `cache:reviews:${scope}:${prodIdParam}:${page}:${limit}`;
+
+        if (env?.KV) {
+          try {
+            const cached = await env.KV.get(cacheKey);
+            if (cached) {
+              return new Response(cached, {
+                status: 200,
+                headers: {
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Cache-Control': 'public, max-age=300',
+                },
+              });
+            }
+          } catch {
+            // Ignore KV read error
+          }
+        }
+
+        await ensureReviewAndOrderColumns(env);
+        let whereClause = `WHERE is_approved = 1 AND review_type = 'REVIEW'`;
+        const binds: unknown[] = [];
+        if (scope === 'store') {
+          whereClause += ` AND product_id = 0`;
+        } else if (scope === 'product' && Number.isFinite(prodIdParam) && prodIdParam > 0) {
+          whereClause += ` AND product_id = ?`;
+          binds.push(prodIdParam);
+        }
+
+        const summaryRow = await env.DB.prepare(
+          `SELECT COUNT(*) AS cnt, AVG(rating) AS avg_rating, SUM(CASE WHEN is_verified_buyer = 1 THEN 1 ELSE 0 END) AS verified_cnt
+           FROM product_reviews ${whereClause}`
+        )
+          .bind(...binds)
+          .first<{ cnt: number; avg_rating: number | null; verified_cnt: number | null }>();
+
+        const offset = (page - 1) * limit;
+        const rowsRes = await env.DB.prepare(
+          `SELECT id, product_id, author_name, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned, source, author_location, admin_reply, replied_at, created_at
+           FROM product_reviews ${whereClause}
+           ORDER BY is_pinned DESC, id DESC
+           LIMIT ? OFFSET ?`
+        )
+          .bind(...binds, limit + 1, offset)
+          .all<ProductReview>();
+
+        const allRows = rowsRes.results || [];
+        const hasMore = allRows.length > limit;
+        const pageRows = hasMore ? allRows.slice(0, limit) : allRows;
+
+        const productMap = new Map<number, { title: string; handle: string }>();
+        for (const p of CATALOG_PRODUCTS) {
+          productMap.set(p.id, { title: p.title, handle: p.handle });
+        }
+        try {
+          const prodRows = await env.DB.prepare('SELECT id, title, handle FROM products').all<{
+            id: number;
+            title: string;
+            handle: string;
+          }>();
+          for (const pr of prodRows.results || []) {
+            productMap.set(Number(pr.id), { title: pr.title, handle: pr.handle });
+          }
+        } catch {
+          // Fallback to catalog map
+        }
+
+        const payload = {
+          reviews: pageRows.map((r) => sanitizePublicReview(r, productMap)),
+          summary: {
+            count: Number(summaryRow?.cnt || 0),
+            average:
+              summaryRow?.avg_rating !== null && summaryRow?.avg_rating !== undefined
+                ? Number(Number(summaryRow.avg_rating).toFixed(2))
+                : 0,
+            verified_count: Number(summaryRow?.verified_cnt || 0),
+          },
+          page,
+          has_more: hasMore,
+        };
+
+        const serialized = JSON.stringify(payload);
+        if (env?.KV) {
+          try {
+            await env.KV.put(cacheKey, serialized, { expirationTtl: 300 });
+          } catch {
+            // Non-blocking KV write
+          }
+        }
+        return new Response(serialized, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+          },
+        });
+      }
+
       // POST /api/storefront/reviews
       if (pathname === '/api/storefront/reviews' && method === 'POST') {
+        const rlReview = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:review:ip:${extractClientIp(request.headers)}`,
+          5,
+          3600
+        );
+        if (rlReview) return rlReview;
         const body = await parseJsonBody<{
           product_id?: number;
           author_name?: string;
+          customer_name?: string;
           author_phone?: string;
+          customer_phone?: string;
+          author_location?: string;
+          order_code?: string;
           rating?: number;
           title?: string;
           content?: string;
+          comment?: string;
           review_type?: string;
+          is_question?: boolean;
         }>(request);
-        if (!body?.author_name?.trim() || !body?.content?.trim() || body.content.trim().length < 6) {
+        const rawAuthor = (body?.author_name ?? body?.customer_name ?? '').trim();
+        const rawContent = (body?.content ?? body?.comment ?? '').trim();
+        if (!rawAuthor || !rawContent || rawContent.length < 6) {
           return jsonResponse({ error: 'Vui lòng nhập họ tên và nội dung tối thiểu 6 ký tự.' }, 400);
         }
-        const prodId = Number(body.product_id);
-        if (!Number.isFinite(prodId)) {
+        const prodId = body?.product_id === undefined ? 0 : Number(body.product_id);
+        if (!Number.isFinite(prodId) || prodId < 0) {
           return jsonResponse({ error: 'Mã sản phẩm không hợp lệ.' }, 400);
         }
 
-        await ensureEnterpriseTables(env);
-        const cleanPhone = normalizeVnPhone(body.author_phone);
-        const reviewType = body.review_type === 'QA' ? 'QA' : 'REVIEW';
-        const safeRating = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
+        await ensureReviewAndOrderColumns(env);
+        if (prodId > 0) {
+          const existsInCatalog = CATALOG_PRODUCTS.some((p) => p.id === prodId);
+          if (!existsInCatalog) {
+            const existsInDb = await env.DB.prepare('SELECT id FROM products WHERE id = ?')
+              .bind(prodId)
+              .first<{ id: number }>();
+            if (!existsInDb) {
+              return jsonResponse({ error: 'Sản phẩm không tồn tại.' }, 404);
+            }
+          }
+        }
+
+        const cleanPhone = normalizeVnPhone(body?.author_phone ?? body?.customer_phone);
+        const cleanOrderCode = (body?.order_code || '').trim().toUpperCase().slice(0, 64);
+        const cleanLocation = (body?.author_location || '').trim().slice(0, 80) || null;
+        const reviewType =
+          body?.review_type === 'QA' || body?.is_question ? 'QA' : 'REVIEW';
+        const safeRating = Math.min(5, Math.max(1, Math.round(Number(body?.rating) || 5)));
+
+        let verifiedBuyer = 0;
+        if (cleanOrderCode && cleanPhone) {
+          try {
+            const orderRow = await env.DB.prepare(
+              'SELECT id, order_code, customer_phone, fulfillment_status, financial_status FROM orders WHERE UPPER(order_code) = ? LIMIT 1'
+            )
+              .bind(cleanOrderCode)
+              .first<{
+                id: number;
+                order_code: string;
+                customer_phone: string;
+                fulfillment_status: string;
+                financial_status: string;
+              }>();
+            if (orderRow) {
+              const itemsRes = await env.DB.prepare(
+                'SELECT product_id FROM order_items WHERE order_id = ?'
+              )
+                .bind(orderRow.id)
+                .all<{ product_id: number }>();
+              if (
+                isVerifiedPurchase({
+                  order: { ...orderRow, items: itemsRes.results || [] },
+                  phone: cleanPhone,
+                  productId: prodId,
+                })
+              ) {
+                verifiedBuyer = 1;
+              }
+            }
+          } catch {
+            verifiedBuyer = 0;
+          }
+        }
 
         const insertRes = await env.DB.prepare(
-          `INSERT INTO product_reviews (product_id, author_name, author_phone, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0)`
+          `INSERT INTO product_reviews (product_id, author_name, author_phone, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned, source, order_code, author_location)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'website', ?, ?)`
         )
           .bind(
             prodId,
-            body.author_name.trim().slice(0, 80),
+            rawAuthor.slice(0, 80),
             cleanPhone || null,
             safeRating,
-            body.title?.trim().slice(0, 140) || null,
-            body.content.trim().slice(0, 1200),
-            reviewType
+            body?.title?.trim().slice(0, 140) || null,
+            rawContent.slice(0, 1200),
+            reviewType,
+            verifiedBuyer,
+            cleanOrderCode || null,
+            cleanLocation
           )
           .run();
 
@@ -2505,11 +2917,15 @@ export default {
             review: {
               id: Number(insertRes.meta.last_row_id || 0),
               product_id: prodId,
-              author_name: body.author_name.trim(),
+              author_name: rawAuthor.slice(0, 80),
+              author_location: cleanLocation,
               rating: safeRating,
-              content: body.content.trim(),
+              content: rawContent.slice(0, 1200),
               review_type: reviewType,
+              is_verified_buyer: verifiedBuyer,
               is_approved: 0,
+              is_pinned: 0,
+              source: 'website',
               created_at: new Date().toISOString(),
             },
             message: 'Cảm ơn Quý khách! Nội dung đã được ghi nhận và sẽ hiển thị sau khi Phúc Thọ duyệt.',
@@ -2545,6 +2961,14 @@ export default {
 
       // POST /api/storefront/leads
       if (pathname === '/api/storefront/leads' && method === 'POST') {
+        const rlLead = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:lead:ip:${extractClientIp(request.headers)}`,
+          10,
+          3600
+        );
+        if (rlLead) return rlLead;
         const body = await parseJsonBody<{
           lead_type?: string;
           full_name?: string;
@@ -2604,6 +3028,14 @@ export default {
       // ======================================================================
 
       if (pathname === '/api/auth/register' && method === 'POST') {
+        const rlReg = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:register:ip:${extractClientIp(request.headers)}`,
+          5,
+          3600
+        );
+        if (rlReg) return rlReg;
         const body = await parseJsonBody<{
           full_name?: string;
           email?: string;
@@ -2660,6 +3092,14 @@ export default {
       }
 
       if (pathname === '/api/auth/login' && method === 'POST') {
+        const rlLogin = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:login:ip:${extractClientIp(request.headers)}`,
+          10,
+          900
+        );
+        if (rlLogin) return rlLogin;
         const body = await parseJsonBody<{ email?: string; password?: string }>(request);
         if (!body?.email || !body?.password) {
           return jsonResponse({ error: 'Vui lòng nhập email và mật khẩu.' }, 400);
@@ -2707,8 +3147,12 @@ export default {
         if (!body?.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
           return jsonResponse({ error: 'Vui lòng nhập địa chỉ email đã đăng ký.' }, 400);
         }
+        const settings = await loadStoreSettings(env);
+        const zaloUrl = settings.zalo_url || 'https://zalo.me/0767518592';
         return jsonResponse({
-          message: `Hướng dẫn khôi phục mật khẩu đã được gửi tới ${body.email.trim()}. Quý khách cũng có thể liên hệ Hotline 0767.518.592 để được hỗ trợ ngay.`,
+          message:
+            'Hiện hệ thống chưa gửi email tự động. Quý khách vui lòng nhắn Zalo hoặc gọi Hotline 0767.518.592 kèm SĐT đặt hàng để cửa hàng cấp lại mật khẩu trong 5 phút.',
+          zalo_url: zaloUrl,
         });
       }
 
@@ -2789,6 +3233,16 @@ export default {
       }
 
       if (pathname === '/api/admin/auth/login' && method === 'POST') {
+        const clientIp = extractClientIp(request.headers);
+        const rlAdminIp = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:adminlogin:ip:${clientIp}`,
+          5,
+          900
+        );
+        if (rlAdminIp) return rlAdminIp;
+
         const body = await parseJsonBody<{ identifier?: string; password?: string }>(request);
         const rawIdentifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';
         const rawPassword = typeof body?.password === 'string' ? body.password : '';
@@ -2799,6 +3253,15 @@ export default {
             400
           );
         }
+
+        const rlAdminId = await enforceWorkerRateLimit(
+          env,
+          request,
+          `rl:adminlogin:id:${rawIdentifier.toLowerCase().slice(0, 80)}`,
+          5,
+          900
+        );
+        if (rlAdminId) return rlAdminId;
 
         const normalizedEmail = rawIdentifier.toLowerCase();
         const normalizedPhone = normalizeVnPhone(rawIdentifier);
@@ -3650,6 +4113,29 @@ export default {
         if (pathname === '/api/admin/settings' && method === 'PUT') {
           const current = await loadStoreSettings(env);
           const body = (await parseJsonBody<Partial<StoreSettings>>(request)) || {};
+          let nextTracking = current.tracking;
+          if (body.tracking !== undefined) {
+            const trackingCheck = validateTrackingSettings(body.tracking);
+            if (!trackingCheck.ok) {
+              return jsonResponse({ error: trackingCheck.error }, 400);
+            }
+            nextTracking = trackingCheck.tracking;
+          }
+          let nextCartRewards = current.cart_rewards;
+          if (body.cart_rewards !== undefined) {
+            const rewardsCheck = validateCartRewards(body.cart_rewards);
+            if (!rewardsCheck.ok) {
+              return jsonResponse({ error: rewardsCheck.error }, 400);
+            }
+            nextCartRewards = rewardsCheck.rewards;
+          }
+          const activeFreeshipTier = nextCartRewards?.find((r) => r.is_active && r.type === 'freeship');
+          const nextFreeshipThreshold =
+            body.freeship_threshold !== undefined
+              ? Math.max(0, Math.round(Number(body.freeship_threshold) || 500000))
+              : activeFreeshipTier
+                ? activeFreeshipTier.threshold
+                : current.freeship_threshold ?? 500000;
           const updated: StoreSettings = {
             ...current,
             brand_name: body.brand_name?.trim() || current.brand_name,
@@ -3662,10 +4148,7 @@ export default {
             zalo_url: body.zalo_url?.trim() || current.zalo_url,
             messenger_url: body.messenger_url?.trim() || current.messenger_url,
             copyright_text: body.copyright_text?.trim() || current.copyright_text,
-            freeship_threshold:
-              body.freeship_threshold !== undefined
-                ? Math.max(0, Math.round(Number(body.freeship_threshold) || 500000))
-                : current.freeship_threshold ?? 500000,
+            freeship_threshold: nextFreeshipThreshold,
             bank_config: body.bank_config
               ? normalizeBankConfig(body.bank_config)
               : current.bank_config,
@@ -3673,6 +4156,8 @@ export default {
               Array.isArray(body.hero_slides) && body.hero_slides.length > 0
                 ? body.hero_slides
                 : current.hero_slides,
+            tracking: nextTracking,
+            cart_rewards: nextCartRewards,
           };
 
           if (env?.DB) {
@@ -4200,18 +4685,82 @@ export default {
           return jsonResponse({ lead: updated });
         }
 
-        // Reviews Moderation: GET / PUT / DELETE /api/admin/reviews
+        // Reviews Moderation: GET / POST import / PUT / DELETE /api/admin/reviews
         if (pathname === '/api/admin/reviews' && method === 'GET') {
-          await ensureEnterpriseTables(env);
+          await ensureReviewAndOrderColumns(env);
           const { results } = await env.DB.prepare('SELECT * FROM product_reviews ORDER BY id DESC').all<ProductReview>();
           return jsonResponse({ reviews: results || [] });
+        }
+        if (pathname === '/api/admin/reviews/import' && method === 'POST') {
+          if (!['superadmin', 'owner', 'admin', 'manager', 'editor'].includes(currentAdmin.role)) {
+            return jsonResponse({ error: 'Bạn không có quyền nhập đánh giá từ kênh khác.' }, 403);
+          }
+          await ensureReviewAndOrderColumns(env);
+          const b = (await parseJsonBody<{
+            source?: string;
+            author_name?: string;
+            author_location?: string;
+            product_id?: number;
+            rating?: number;
+            content?: string;
+            evidence_note?: string;
+          }>(request)) || {};
+          const allowedSources = ['zalo', 'facebook', 'shopee', 'tiktok', 'lazada', 'google'];
+          const source = String(b.source || '').trim().toLowerCase();
+          if (!allowedSources.includes(source)) {
+            return jsonResponse(
+              { error: 'Kênh nguồn không hợp lệ (chọn zalo, facebook, shopee, tiktok, lazada hoặc google).' },
+              400
+            );
+          }
+          const authorName = String(b.author_name || '').trim();
+          const content = String(b.content || '').trim();
+          const evidenceNote = String(b.evidence_note || '').trim();
+          if (!authorName || content.length < 6) {
+            return jsonResponse({ error: 'Vui lòng nhập tên khách hàng và nội dung tối thiểu 6 ký tự.' }, 400);
+          }
+          if (evidenceNote.length < 10) {
+            return jsonResponse({ error: 'Vui lòng nhập ghi chú đối chứng (tối thiểu 10 ký tự).' }, 400);
+          }
+          const prodId = Math.max(0, Math.floor(Number(b.product_id) || 0));
+          const safeRating = Math.min(5, Math.max(1, Math.round(Number(b.rating) || 5)));
+          const authorLocation = String(b.author_location || '').trim().slice(0, 80) || null;
+
+          const ins = await env.DB.prepare(
+            `INSERT INTO product_reviews (product_id, author_name, author_phone, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned, source, order_code, author_location)
+             VALUES (?, ?, NULL, ?, NULL, ?, 'REVIEW', 0, 1, 0, ?, NULL, ?)`
+          )
+            .bind(
+              prodId,
+              authorName.slice(0, 80),
+              safeRating,
+              content.slice(0, 1200),
+              source,
+              authorLocation
+            )
+            .run();
+          const newId = Number(ins.meta.last_row_id || 0);
+          await recordAuditD1(
+            env,
+            currentAdmin,
+            'REVIEW_IMPORT',
+            'review',
+            String(newId),
+            `Nhập đánh giá từ ${source} (${authorName}) · Đối chứng: ${evidenceNote.slice(0, 200)}`
+          );
+          await invalidateStorefrontCaches(env);
+          const created = await env.DB.prepare('SELECT * FROM product_reviews WHERE id = ?')
+            .bind(newId)
+            .first<ProductReview>();
+          return jsonResponse({ review: created }, 201);
         }
         const reviewIdMatch = pathname.match(/^\/api\/admin\/reviews\/(\d+)$/);
         if (reviewIdMatch) {
           const revId = Number(reviewIdMatch[1]);
-          await ensureEnterpriseTables(env);
+          await ensureReviewAndOrderColumns(env);
           if (method === 'DELETE') {
             await env.DB.prepare('DELETE FROM product_reviews WHERE id = ?').bind(revId).run();
+            await invalidateStorefrontCaches(env);
             return jsonResponse({ deleted_id: revId });
           }
           if (method === 'PUT' || method === 'PATCH') {
@@ -4226,6 +4775,7 @@ export default {
             )
               .bind(nextApp, nextPin, nextReply, nextReply, revId)
               .run();
+            await invalidateStorefrontCaches(env);
             const updated = await env.DB.prepare('SELECT * FROM product_reviews WHERE id = ?').bind(revId).first<ProductReview>();
             return jsonResponse({ review: updated });
           }
@@ -4605,7 +5155,261 @@ export default {
       }
 
       // ======================================================================
-      // 7. Static SPA Assets Fallback
+      // 7. Edge Sitemap XML & HTML SEO Injection (Products, Collections, Articles)
+      // ======================================================================
+      if (pathname === '/sitemap.xml' && method === 'GET') {
+        const sitemapCacheKey = 'cache:sitemap:v1';
+        try {
+          const cachedXml = await env.KV.get(sitemapCacheKey);
+          if (cachedXml) {
+            return new Response(cachedXml, {
+              headers: {
+                'Content-Type': 'application/xml; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600',
+              },
+            });
+          }
+        } catch {
+          // Ignore KV read failure
+        }
+
+        const [sitemapCols, sitemapProds, sitemapPages] = await Promise.all([
+          loadCollections(env),
+          loadHydratedProducts(env, true),
+          loadPages(env),
+        ]);
+
+        const entries: SitemapEntry[] = [
+          { loc: `${CANONICAL_ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
+          { loc: `${CANONICAL_ORIGIN}/collections/all`, changefreq: 'daily', priority: '0.9' },
+          { loc: `${CANONICAL_ORIGIN}/collections/combo-lieu-trinh`, changefreq: 'weekly', priority: '0.8' },
+          { loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe`, changefreq: 'weekly', priority: '0.9' },
+          { loc: `${CANONICAL_ORIGIN}/thu-vien-video-thuc-duong`, changefreq: 'weekly', priority: '0.7' },
+          { loc: `${CANONICAL_ORIGIN}/lien-he`, changefreq: 'monthly', priority: '0.6' },
+          { loc: `${CANONICAL_ORIGIN}/tra-cuu-don-hang`, changefreq: 'monthly', priority: '0.5' },
+        ];
+
+        for (const p of sitemapPages) {
+          if (p.is_published !== 0 && p.handle) {
+            entries.push({
+              loc: `${CANONICAL_ORIGIN}/pages/${encodeURIComponent(p.handle)}`,
+              changefreq: 'monthly',
+              priority: '0.6',
+            });
+          }
+        }
+
+        for (const c of sitemapCols) {
+          if (c.is_active !== 0 && c.is_public !== 0 && c.handle && c.handle !== 'all') {
+            entries.push({
+              loc: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(c.handle)}`,
+              changefreq: 'weekly',
+              priority: '0.8',
+            });
+          }
+        }
+
+        for (const prod of sitemapProds) {
+          if (prod.handle) {
+            entries.push({
+              loc: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
+              changefreq: 'weekly',
+              priority: '0.85',
+            });
+          }
+        }
+
+        for (const art of HEALTH_ARTICLES_20) {
+          if (art.is_published !== 0 && art.slug) {
+            entries.push({
+              loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
+              lastmod: art.published_at ? String(art.published_at).slice(0, 10) : undefined,
+              changefreq: 'monthly',
+              priority: '0.8',
+            });
+          }
+        }
+
+        const xml = buildSitemapXml(entries);
+        try {
+          await env.KV.put(sitemapCacheKey, xml, { expirationTtl: 3600 });
+        } catch {
+          // Ignore KV write failure
+        }
+
+        return new Response(xml, {
+          headers: {
+            'Content-Type': 'application/xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+          },
+        });
+      }
+
+      const isEdgeSeoRoute =
+        method === 'GET' &&
+        (pathname.startsWith('/products/') ||
+          pathname.startsWith('/collections/') ||
+          pathname.startsWith('/cam-nang-suc-khoe/') ||
+          pathname.startsWith('/blogs/cam-nang-suc-khoe/'));
+
+      if (isEdgeSeoRoute && env.ASSETS) {
+        try {
+          let seoType: 'product' | 'collection' | 'article' | null = null;
+          let slug = '';
+          if (pathname.startsWith('/products/')) {
+            seoType = 'product';
+            slug = decodeURIComponent(pathname.slice('/products/'.length).split('/')[0] || '').trim();
+          } else if (pathname.startsWith('/collections/')) {
+            seoType = 'collection';
+            slug = decodeURIComponent(pathname.slice('/collections/'.length).split('/')[0] || '').trim();
+          } else if (pathname.startsWith('/cam-nang-suc-khoe/')) {
+            seoType = 'article';
+            slug = decodeURIComponent(pathname.slice('/cam-nang-suc-khoe/'.length).split('/')[0] || '').trim();
+          } else if (pathname.startsWith('/blogs/cam-nang-suc-khoe/')) {
+            seoType = 'article';
+            slug = decodeURIComponent(
+              pathname.slice('/blogs/cam-nang-suc-khoe/'.length).split('/')[0] || ''
+            ).trim();
+          }
+
+          if (seoType && slug) {
+            const seoCacheKey = `seo:${seoType}:${slug.toLowerCase()}`;
+            try {
+              const cachedHtml = await env.KV.get(seoCacheKey);
+              if (cachedHtml) {
+                return new Response(cachedHtml, {
+                  status: 200,
+                  headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'public, max-age=300',
+                  },
+                });
+              }
+            } catch {
+              // Ignore KV error
+            }
+
+            const baseAssetResp = await env.ASSETS.fetch(
+              new Request(new URL('/index.html', url.origin), { method: 'GET' })
+            );
+            if (baseAssetResp.ok) {
+              const baseHtml = await baseAssetResp.text();
+              let status = 200;
+              let payload: EdgeSeoPayload | null = null;
+
+              if (seoType === 'product') {
+                const activeProds = await loadHydratedProducts(env, true);
+                const prod = activeProds.find((p) => p.handle.toLowerCase() === slug.toLowerCase()) || null;
+                if (prod) {
+                  const cleanName = formatProductTitle(prod.title);
+                  const bodySnippet = stripHtml(prod.body_html || '').slice(0, 155);
+                  payload = {
+                    title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
+                    description:
+                      bodySnippet ||
+                      `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫.`,
+                    canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
+                    ogType: 'product',
+                    ogImage: resolveProductImageSrc(prod.images?.[0]),
+                    jsonLd: [buildProductJsonLd(prod, CANONICAL_ORIGIN)],
+                  };
+                } else {
+                  status = 404;
+                  payload = {
+                    title: 'Không tìm thấy sản phẩm | Thực Dưỡng Phúc Thọ',
+                    description: 'Sản phẩm bạn tìm kiếm hiện không tồn tại hoặc đã ngừng kinh doanh.',
+                    canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
+                    noindex: true,
+                  };
+                }
+              } else if (seoType === 'collection') {
+                const lower = slug.toLowerCase();
+                if (lower === 'all' || lower === 'combo-lieu-trinh' || lower === 'chon-theo-nhu-cau') {
+                  const virtualTitle =
+                    lower === 'combo-lieu-trinh'
+                      ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
+                      : lower === 'chon-theo-nhu-cau'
+                        ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
+                        : 'Tất Cả Sản Phẩm Thực Dưỡng';
+                  payload = {
+                    title: `${virtualTitle} | Thực Dưỡng Phúc Thọ`,
+                    description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
+                    canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
+                    ogType: 'website',
+                    ogImage: '/blog-assets/bai-01-cover.jpg',
+                  };
+                } else {
+                  const cols = await loadCollections(env);
+                  const col = cols.find((c) => c.handle.toLowerCase() === lower && c.is_active !== 0) || null;
+                  if (col) {
+                    const desc = stripHtml(col.description || '').slice(0, 160);
+                    payload = {
+                      title: `${col.title} | Thực Dưỡng Phúc Thọ`,
+                      description:
+                        desc ||
+                        `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
+                      canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
+                      ogType: 'website',
+                      ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
+                    };
+                  } else {
+                    status = 404;
+                    payload = {
+                      title: 'Không tìm thấy danh mục | Thực Dưỡng Phúc Thọ',
+                      description: 'Danh mục sản phẩm bạn tìm kiếm không tồn tại.',
+                      canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(slug)}`,
+                      noindex: true,
+                    };
+                  }
+                }
+              } else if (seoType === 'article') {
+                const art = findHealthArticleBySlug(HEALTH_ARTICLES_20, slug);
+                if (art) {
+                  payload = {
+                    title: art.meta_title || `${art.title} | Thực Dưỡng Phúc Thọ`,
+                    description: art.meta_description,
+                    canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
+                    ogType: 'article',
+                    ogImage: art.cover_image_url,
+                    jsonLd: buildArticleJsonLd(art, CANONICAL_ORIGIN),
+                  };
+                } else {
+                  status = 404;
+                  payload = {
+                    title: 'Không tìm thấy bài viết | Thực Dưỡng Phúc Thọ',
+                    description: 'Bài viết Cẩm Nang Sức Khỏe bạn tìm kiếm không tồn tại.',
+                    canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(slug)}`,
+                    noindex: true,
+                  };
+                }
+              }
+
+              if (payload) {
+                const injected = injectSeoIntoHtml(baseHtml, payload);
+                if (status === 200) {
+                  try {
+                    await env.KV.put(seoCacheKey, injected, { expirationTtl: 600 });
+                  } catch {
+                    // Ignore KV write failure
+                  }
+                }
+                return new Response(injected, {
+                  status,
+                  headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': status === 200 ? 'public, max-age=300' : 'no-store',
+                  },
+                });
+              }
+            }
+          }
+        } catch {
+          // Graceful fallback to raw SPA asset on any edge SEO error
+        }
+      }
+
+      // ======================================================================
+      // 8. Static SPA Assets Fallback
       // ======================================================================
       if (env.ASSETS) {
         return env.ASSETS.fetch(request);

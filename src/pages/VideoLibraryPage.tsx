@@ -31,7 +31,7 @@ import {
   type VideoLibraryRecord,
   type VideoTopicCategory,
 } from '../data/videoLibrary12';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { trackProductInteraction } from '../utils/reviewPersonalization';
 

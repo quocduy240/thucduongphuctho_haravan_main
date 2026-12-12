@@ -141,49 +141,6 @@ export const CORE_CATEGORY_CARDS: CoreCategoryCard[] = [
   },
 ];
 
-export interface CustomerTestimonial {
-  id: number;
-  name: string;
-  location: string;
-  rating: number;
-  quote: string;
-  purchasedProduct: string;
-  productHandle: string;
-}
-
-export const CUSTOMER_TESTIMONIALS: CustomerTestimonial[] = [
-  {
-    id: 1,
-    name: 'Cô Minh Nguyệt',
-    location: 'Quận 7, TP.HCM',
-    rating: 5,
-    quote:
-      'Gạo lứt nâu nguyên cám ở Phúc Thọ hạt đều, ngâm 4 tiếng nấu nồi cơm điện rất mềm dẻo, thơm mùi cám mới chứ không bị hôi dầu. Gia đình mình ăn đều đặn hơn 6 tháng nay thấy nhẹ bụng hẳn.',
-    purchasedProduct: 'Gạo Lứt Nâu Nguyên Cám (2kg)',
-    productHandle: 'gao-lut-nau-nguyen-cam-2kg',
-  },
-  {
-    id: 2,
-    name: 'Anh Hoàng Tuấn',
-    location: 'Thủ Đức, TP.HCM',
-    rating: 5,
-    quote:
-      'Mình mua bột ngũ cốc TAMI không đường và bột nêm ngưu báng cho ba mẹ lớn tuổi. Shop tư vấn rất tận tâm, đóng gói cẩn thận giao nhanh trong ngày, hạn sử dụng mới tinh.',
-    purchasedProduct: 'Bột Ngũ Cốc TAMI Không Đường 900g',
-    productHandle: 'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi',
-  },
-  {
-    id: 3,
-    name: 'Chị Thảo Vy',
-    location: 'Biên Hòa, Đồng Nai',
-    rating: 5,
-    quote:
-      'Lần đầu tập ăn thực dưỡng được chị chủ hướng dẫn rất kỹ cách kết hợp gạo lứt ST25 với canh rong biển và muối mè. Món nào cũng thanh đạm, dễ nấu cho cả nhà có trẻ nhỏ.',
-    purchasedProduct: 'Gạo Lứt ST25 Export - Túi 2kg',
-    productHandle: 'gao-lut-st25-export-tui-2kg',
-  },
-];
-
 export interface CertBadgeItem {
   id: string;
   title: string;

@@ -1,4 +1,5 @@
-import type { Collection, Product, Promotion } from '../types/commerce';
+import type { CartReward, Collection, Product, Promotion } from '../types/commerce';
+import { evaluateCartRewards } from './cartRewards';
 
 export type PriceRangeKey = 'UNDER_100K' | '100K_300K' | '300K_500K' | 'OVER_500K';
 export type HealthNeedKey =
@@ -574,22 +575,43 @@ export interface OrderCalculationInput {
   subtotal: number;
   provinceCode: string;
   promo?: Promotion | null;
+  freeshipThreshold?: number;
+  cartRewards?: CartReward[];
 }
 
 export interface OrderCalculationResult {
   subtotal: number;
   shippingFee: number;
   discountAmount: number;
+  rewardDiscountAmount?: number;
   totalPrice: number;
   appliedPromoCode: string | null;
   promoError: string | null;
+  unlockedRewards?: CartReward[];
 }
 
 export function calculateOrderTotals(input: OrderCalculationInput): OrderCalculationResult {
   const subtotal = Math.max(0, Math.round(input.subtotal));
   const isHCM = input.provinceCode === '79' || input.provinceCode.toUpperCase() === 'HCM';
 
-  let shippingFee = subtotal >= 500000 ? 0 : isHCM ? 20000 : 30000;
+  const rewardsEval =
+    Array.isArray(input.cartRewards) && input.cartRewards.length > 0
+      ? evaluateCartRewards(subtotal, input.cartRewards)
+      : null;
+
+  const effectiveFreeshipThreshold = rewardsEval
+    ? rewardsEval.freeshipThreshold
+    : typeof input.freeshipThreshold === 'number' &&
+        Number.isFinite(input.freeshipThreshold) &&
+        input.freeshipThreshold >= 0
+      ? Math.round(input.freeshipThreshold)
+      : 500000;
+
+  const freeShippingFromRewards = rewardsEval
+    ? rewardsEval.hasFreeship
+    : subtotal >= effectiveFreeshipThreshold;
+
+  let shippingFee = freeShippingFromRewards ? 0 : isHCM ? 20000 : 30000;
   let discountAmount = 0;
   let appliedPromoCode: string | null = null;
   let promoError: string | null = null;
@@ -614,13 +636,18 @@ export function calculateOrderTotals(input: OrderCalculationInput): OrderCalcula
     }
   }
 
+  const rewardDiscountAmount = rewardsEval ? rewardsEval.discountAmount : 0;
+  discountAmount = Math.min(subtotal, discountAmount + rewardDiscountAmount);
+
   const totalPrice = Math.max(0, subtotal - discountAmount + shippingFee);
   return {
     subtotal,
     shippingFee,
     discountAmount,
+    rewardDiscountAmount,
     totalPrice,
     appliedPromoCode,
     promoError,
+    unlockedRewards: rewardsEval?.unlocked,
   };
 }

@@ -1,6 +1,11 @@
-import type { Product, CartItem } from '../types/commerce';
+import type { Product, CartItem, CartReward, StoreSettings } from '../types/commerce';
 import { formatProductTitle } from '../utils/commerceRules';
-import { resolveProductImageSrc } from './catalog';
+import {
+  evaluateCartRewards,
+  getEffectiveCartRewards,
+  type CartRewardTierStatus,
+} from '../utils/cartRewards';
+import { resolveProductImageSrc } from './catalogMedia';
 
 export type HealthGoalSlug =
   | 'kiem-soat-duong-huyet'
@@ -107,6 +112,8 @@ export interface CartEvaluationV2 {
   progress_percent: number;
   next_milestone_label: string;
   next_milestone_missing: number;
+  tiers?: CartRewardTierStatus[];
+  unlocked_rewards?: CartReward[];
   upsell_suggestions: CartUpsellSuggestion[];
 }
 
@@ -988,7 +995,8 @@ const PREFERRED_UPSELL_HANDLES: Array<{ handle: string; tagline: string }> = [
  */
 export function evaluateCartV2(
   cartItems: Array<Pick<CartItem, 'product_id' | 'variant_id' | 'price' | 'quantity'>>,
-  allProducts: Product[]
+  allProducts: Product[],
+  settings?: Partial<StoreSettings> | null
 ): CartEvaluationV2 {
   const subtotal = cartItems.reduce(
     (sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(0, Number(item.quantity) || 0),
@@ -999,25 +1007,24 @@ export function evaluateCartV2(
     0
   );
 
-  const gift_unlocked = subtotal >= CART_GIFT_THRESHOLD;
-  const freeship_unlocked = subtotal >= CART_FREESHIP_THRESHOLD;
-  const remaining_for_gift = Math.max(0, CART_GIFT_THRESHOLD - subtotal);
-  const remaining_for_freeship = Math.max(0, CART_FREESHIP_THRESHOLD - subtotal);
-  const progress_percent = Math.min(
-    100,
-    Math.round((subtotal / CART_FREESHIP_THRESHOLD) * 100)
-  );
+  const effectiveRewards = getEffectiveCartRewards(settings);
+  const rewardsEval = evaluateCartRewards(subtotal, effectiveRewards);
 
-  let next_milestone_label = 'Đã mở khóa trọn bộ Quà tặng Trà Lá Sen & Miễn phí vận chuyển!';
-  let next_milestone_missing = 0;
+  const primaryGiftTier = effectiveRewards.find((r) => r.type === 'gift');
+  const gift_threshold = primaryGiftTier ? primaryGiftTier.threshold : CART_GIFT_THRESHOLD;
+  const gift_name = primaryGiftTier ? primaryGiftTier.label : CART_GIFT_NAME;
+  const gift_unlocked = primaryGiftTier ? subtotal >= primaryGiftTier.threshold : false;
+  const remaining_for_gift = Math.max(0, gift_threshold - subtotal);
 
-  if (!gift_unlocked) {
-    next_milestone_label = `Tặng kèm ${CART_GIFT_NAME}`;
-    next_milestone_missing = remaining_for_gift;
-  } else if (!freeship_unlocked) {
-    next_milestone_label = 'Miễn phí vận chuyển toàn quốc';
-    next_milestone_missing = remaining_for_freeship;
-  }
+  const freeship_threshold = rewardsEval.freeshipThreshold;
+  const freeship_unlocked = rewardsEval.hasFreeship;
+  const remaining_for_freeship = Math.max(0, freeship_threshold - subtotal);
+  const progress_percent = rewardsEval.progressPercent;
+
+  const next_milestone_label = rewardsEval.nextTier
+    ? rewardsEval.nextTier.label
+    : 'Đã mở khóa trọn bộ ưu đãi giỏ hàng & Miễn phí vận chuyển!';
+  const next_milestone_missing = rewardsEval.amountToNext;
 
   const inCartProductIds = new Set(cartItems.map((i) => i.product_id));
   const activeByHandle = new Map(
@@ -1074,16 +1081,18 @@ export function evaluateCartV2(
   return {
     subtotal,
     item_count,
-    gift_threshold: CART_GIFT_THRESHOLD,
-    gift_name: CART_GIFT_NAME,
+    gift_threshold,
+    gift_name,
     gift_unlocked,
     remaining_for_gift,
-    freeship_threshold: CART_FREESHIP_THRESHOLD,
+    freeship_threshold,
     freeship_unlocked,
     remaining_for_freeship,
     progress_percent,
     next_milestone_label,
     next_milestone_missing,
+    tiers: rewardsEval.tiers,
+    unlocked_rewards: rewardsEval.unlocked,
     upsell_suggestions,
   };
 }

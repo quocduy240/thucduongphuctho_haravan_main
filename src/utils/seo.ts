@@ -1,6 +1,6 @@
 import type { Product } from '../types/commerce';
 import type { HealthArticleRecord } from '../data/healthArticles20';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 
 export interface PageSeoPayload {
   title: string;
@@ -58,6 +58,11 @@ function upsertDynamicJsonLd(id: string, data: Record<string, unknown> | null): 
 export function updatePageSeo(payload: PageSeoPayload): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
+  // Clear edge-injected JSON-LD scripts before client hydration writes fresh structured data
+  document
+    .querySelectorAll('script[id^="phuctho-jsonld-edge-"]')
+    .forEach((node) => node.remove());
+
   document.title = payload.title;
   const origin = window.location.origin;
   const cleanPath = payload.canonicalPath.startsWith('/')
@@ -114,11 +119,6 @@ export function updatePageSeo(payload: PageSeoPayload): void {
           '@type': 'Organization',
           name: 'Thực Dưỡng Hiện Đại Phúc Thọ',
         },
-      },
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        reviewCount: '24',
       },
     });
   } else {

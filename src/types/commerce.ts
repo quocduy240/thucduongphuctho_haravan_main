@@ -17,6 +17,7 @@ export interface ProductVariant {
   position: number;
   haravan_variant_id?: string;
   unit_spec?: string;
+  nearest_expiry_date?: string | null;
 }
 
 export interface ProductImage {
@@ -54,6 +55,9 @@ export interface ProductReview {
   is_verified_buyer: number;
   is_approved: number;
   is_pinned: number;
+  source?: string;
+  order_code?: string | null;
+  author_location?: string | null;
   admin_reply?: string | null;
   replied_at?: string | null;
   created_at: string;
@@ -222,6 +226,7 @@ export interface Order {
   kiotviet_order_id?: string | null;
   kiotviet_invoice_id?: string | null;
   sync_source?: string | null;
+  rewards_json?: string | null;
   created_at: string;
   items: OrderItem[];
   vietqr_info?: VietQrInfo;
@@ -639,6 +644,24 @@ export interface BankConfig {
   branch?: string;
 }
 
+export interface StoreTrackingSettings {
+  ga4_id?: string;
+  meta_pixel_id?: string;
+  tiktok_pixel_id?: string;
+  clarity_id?: string;
+}
+
+export interface CartReward {
+  id: string;
+  threshold: number;
+  type: 'gift' | 'freeship' | 'discount_amount';
+  label: string;
+  gift_product_handle?: string;
+  gift_value?: number;
+  discount_amount?: number;
+  is_active: boolean;
+}
+
 export interface StoreSettings {
   brand_name: string;
   legal_entity: string;
@@ -654,6 +677,8 @@ export interface StoreSettings {
   zalo_url: string;
   messenger_url: string;
   freeship_threshold?: number;
+  tracking?: StoreTrackingSettings;
+  cart_rewards?: CartReward[];
   bank_config?: BankConfig;
   hero_slides: HeroSlide[];
   about_heading: string;

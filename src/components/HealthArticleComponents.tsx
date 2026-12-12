@@ -23,7 +23,7 @@ import type {
   HealthArticleRecord,
 } from '../data/healthArticles20';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
-import { resolveProductImageSrc } from '../data/catalog';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import { enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND, normalizeVietnamese } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';
@@ -34,27 +34,21 @@ import {
 import {
   SevenDayMealPlan,
   MealPlanLeadMagnet,
-  ContextualSocialProof,
+  ArticleTrustStrip,
   ConversionBadgePill,
   buildContextualZaloUrl,
 } from './HealthConversionWidgets';
 import { computeContextualVideoInjections } from '../utils/contextualVideoEmbed';
 import { ContextualVideoMicroEmbed } from './ContextualVideoMicroEmbed';
 import { HealthInteractiveWidget } from './HealthInteractiveWidgets';
+import { resolveArticleImageSrc } from '../data/healthArticlesMeta';
+
+export { resolveArticleImageSrc };
 
 function normalizeMatchKey(input: string): string {
   return normalizeVietnamese(input)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-}
-
-export function resolveArticleImageSrc(rawUrl?: string): string {
-  if (!rawUrl) return '/blog-assets/bai-01-cover.jpg';
-  const trimmed = rawUrl.trim();
-  if (trimmed.startsWith('r2://phuctho-media/')) {
-    return `/r2/${trimmed.slice('r2://phuctho-media/'.length)}`;
-  }
-  return trimmed;
 }
 
 export function resolveProductByNameOrHandle(
@@ -1817,7 +1811,11 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
                   onOpenFiveNoModal={onOpenFiveNoModal}
                   onNavigate={onNavigate}
                 />
-                <ContextualSocialProof clusterId={article.cluster_id} />
+                <ArticleTrustStrip
+                  articleTitle={article.title}
+                  zaloUrl={buildContextualZaloUrl(article.title)}
+                  hotline="0767.518.592"
+                />
               </>
             )}
 
@@ -1899,7 +1897,11 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
                       onAddToCart={onAddToCart}
                       onNavigate={onNavigate}
                     />
-                    <ContextualSocialProof clusterId={article.cluster_id} />
+                    <ArticleTrustStrip
+                      articleTitle={article.title}
+                      zaloUrl={buildContextualZaloUrl(article.title)}
+                      hotline="0767.518.592"
+                    />
                   </>
                 );
               })()}

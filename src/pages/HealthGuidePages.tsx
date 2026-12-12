@@ -43,6 +43,7 @@ import {
 } from '../components/HealthConversionWidgets';
 import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
 import { formatVND } from '../utils/commerceRules';
+import { updatePageSeo } from '../utils/seo';
 
 const DISEASE_QUICK_CHIPS = [
   'Tiểu đường',
@@ -656,6 +657,19 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
       active = false;
     };
   }, [slug, localArticle, allProducts]);
+
+  // Apply full Article + FAQPage JSON-LD SEO metadata once full article record is loaded
+  useEffect(() => {
+    if (!article) return;
+    updatePageSeo({
+      title: article.meta_title,
+      description: article.meta_description,
+      canonicalPath: `/cam-nang-suc-khoe/${article.slug}`,
+      ogType: 'article',
+      ogImage: article.cover_image_url,
+      articleSchema: article,
+    });
+  }, [article]);
 
   const tocHeadings = useMemo(
     () => (article ? extractTocHeadings(article.content_markdown) : []),

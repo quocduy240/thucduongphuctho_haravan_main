@@ -34,10 +34,10 @@ export interface DynamicThemeController {
 }
 
 /**
- * Real-time deterministic Theme Runtime:
- * 1. Hydrates from /api/public/theme-state
- * 2. Listens to SSE /api/public/theme-stream for instant Admin broadcasts (no page reload)
- * 3. Schedules a deterministic setTimeout for next_switch_at so minute/hour/day/circadian transitions trigger on time
+ * Deterministic Theme Runtime:
+ * 1. Hydrates once on mount from /api/public/theme-state
+ * 2. Refetches on tab focus (visibilitychange) only if last fetch was > 15 minutes ago
+ * 3. Schedules a deterministic setTimeout for next_switch_at so scheduled transitions trigger on time
  * 4. Applies data-theme="..." to document.documentElement for smooth 1.2s CSS transitions
  */
 export function useDynamicTheme(): DynamicThemeController {
@@ -46,10 +46,12 @@ export function useDynamicTheme(): DynamicThemeController {
   );
   const [userOverride, setUserOverrideState] = useState<ThemeId | null>(readStoredUserOverride);
   const [adminPreviewTheme, setAdminPreviewTheme] = useState<ThemeId | null>(null);
+  const lastFetchedRef = useRef<number>(0);
 
   const refreshThemeState = useCallback(async () => {
     try {
       const next = await PhucThoApi.getPublicThemeState();
+      lastFetchedRef.current = Date.now();
       if (next && isValidThemeId(next.active_theme)) {
         setServerState(next);
       }
@@ -63,31 +65,20 @@ export function useDynamicTheme(): DynamicThemeController {
     refreshThemeState();
   }, [refreshThemeState]);
 
-  // Real-time SSE listener for instant Admin updates
+  // Refetch when user returns to tab only if stale (> 15 minutes)
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof EventSource === 'undefined') return;
-    let source: EventSource | null = null;
-    try {
-      source = new EventSource('/api/public/theme-stream');
-      const handleThemeEvent = (event: MessageEvent) => {
-        try {
-          const parsed = JSON.parse(event.data) as ComputedThemeState;
-          if (parsed && isValidThemeId(parsed.active_theme)) {
-            setServerState(parsed);
-          }
-        } catch {
-          // Ignore malformed SSE payload
-        }
-      };
-      source.addEventListener('theme-update', handleThemeEvent as EventListener);
-      source.onmessage = handleThemeEvent;
-    } catch {
-      // EventSource not available; timer polling remains active
-    }
-    return () => {
-      if (source) source.close();
+    if (typeof document === 'undefined') return;
+    const STALE_MS = 15 * 60 * 1000;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedRef.current > STALE_MS) {
+        refreshThemeState();
+      }
     };
-  }, []);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [refreshThemeState]);
 
   // Deterministic boundary timer for next_switch_at (no page reload required)
   useEffect(() => {

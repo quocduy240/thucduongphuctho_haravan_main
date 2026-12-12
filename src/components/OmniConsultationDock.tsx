@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { AdminUser, OmniPublicConfig, StoreSettings } from '../types/commerce';
 import { PhucThoApi } from '../services/api';
+import { track } from '../utils/analytics';
 
 interface OmniConsultationDockProps {
   settings: StoreSettings;
@@ -144,6 +145,7 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   }, [zaloQrOpen, primaryZaloPhone]);
 
   const handleZaloActionClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    track('generate_lead', { lead_source: 'floating_zalo' });
     // On desktop screens (>= 768px), open the inline QR + Zalo quick connect dialog
     if (window.innerWidth >= 768) {
       e.preventDefault();
@@ -171,6 +173,7 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
       phone,
       message,
     });
+    track('generate_lead', { lead_source: 'floating_contact_form' });
     setSubmitted(true);
     window.setTimeout(() => {
       setSubmitted(false);
@@ -250,11 +253,12 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
 
             <a
               href={`tel:${publicCfg.hotline_phone || settings.primary_phone}`}
-              className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
+              onClick={() => track('generate_lead', { lead_source: 'floating_hotline' })}
+              className="flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-surface)] hover:text-[var(--color-primary)] transition-colors"
             >
               <Phone className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
               <span className="tabular-nums">
-                Gọi {formatPhoneDisplay(publicCfg.hotline_phone || settings.primary_phone)}
+                Gọi ngay {formatPhoneDisplay(publicCfg.hotline_phone || settings.primary_phone)}
               </span>
             </a>
 
@@ -292,11 +296,10 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleZaloActionClick}
-              aria-label="Kết bạn Zalo tư vấn ngay"
-              className="h-11 px-3.5 bg-[#0068FF] hover:bg-[#0055D4] text-white shadow-lg flex items-center gap-2 transition-colors whitespace-nowrap"
+              aria-label="Chat Zalo tư vấn ngay"
+              className="min-h-[44px] px-3.5 bg-[#0068FF] hover:bg-[#0055D4] text-white shadow-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <span className="text-xs font-extrabold">Zalo</span>
-              <span className="text-xs font-semibold hidden md:inline">Kết bạn ngay</span>
+              <span className="text-xs font-extrabold">Chat Zalo</span>
             </a>
           )}
 
@@ -305,14 +308,14 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
             aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
-            className="h-11 px-3.5 sm:px-4 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] px-3.5 sm:px-4 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
           >
             {expanded ? (
               <X className="w-5 h-5" />
             ) : (
               <>
                 <Headphones className="w-4 h-4 shrink-0" />
-                <span className="text-xs font-semibold hidden sm:inline">Tư vấn</span>
+                <span className="text-xs font-semibold">Tư vấn</span>
               </>
             )}
           </button>

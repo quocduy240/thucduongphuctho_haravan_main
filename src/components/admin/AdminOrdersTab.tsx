@@ -9,9 +9,11 @@ import {
   X,
   CheckCircle2,
   Truck,
+  Gift,
 } from 'lucide-react';
 import type { Order, StoreSettings } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
+import { parseOrderRewardsSnapshot } from '../../utils/cartRewards';
 import { PhucThoApi } from '../../services/api';
 import { AdminShippingCodPanels } from './AdminShippingCodPanels';
 import { formatShippingAddress } from '../../utils/address/shippingAddress';
@@ -384,6 +386,28 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                                   Tổng thu: {formatVND(o.total_price)}
                                 </p>
                               </div>
+                              {(() => {
+                                const unlockedRewards = parseOrderRewardsSnapshot(o.rewards_json);
+                                if (unlockedRewards.length === 0) return null;
+                                return (
+                                  <div className="mt-3 p-2.5 bg-[#EAF3EE] border border-[#1E4D3B]/25 space-y-1">
+                                    <p className="text-[11px] font-bold uppercase text-[#1E4D3B] flex items-center gap-1.5">
+                                      <Gift className="w-3.5 h-3.5" />
+                                      <span>Ưu đãi / Quà tặng mở khóa theo thang đơn hàng (Nhớ đóng kèm)</span>
+                                    </p>
+                                    <ul className="list-disc pl-5 text-xs text-[#1E4D3B] space-y-0.5">
+                                      {unlockedRewards.map((rw, idx) => (
+                                        <li key={rw.id || idx} className="font-semibold">
+                                          {rw.label}
+                                          {rw.type === 'discount_amount' && rw.discount_amount
+                                            ? ` (-${formatVND(rw.discount_amount)})`
+                                            : ''}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                );
+                              })()}
                             </div>
                           </div>
 
@@ -620,6 +644,21 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                   ))}
                 </tbody>
               </table>
+
+              {(() => {
+                const slipRewards = parseOrderRewardsSnapshot(printOrder.rewards_json);
+                if (slipRewards.length === 0) return null;
+                return (
+                  <div className="p-2.5 border border-[#1E4D3B] bg-[#EAF3EE]/60 text-[11px] text-[#1E4D3B]">
+                    <p className="font-bold uppercase">
+                      Quà tặng &amp; Ưu đãi đi kèm (Kiểm tra trước khi niêm phong):
+                    </p>
+                    <p className="mt-0.5 font-semibold">
+                      {slipRewards.map((rw) => rw.label).join(' · ')}
+                    </p>
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center justify-between pt-2 text-[11px] text-[#4B5563]">
                 <span className="inline-flex items-center gap-1">

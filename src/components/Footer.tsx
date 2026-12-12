@@ -14,6 +14,7 @@ import {
 import type { StoreSettings, StaticPage, Collection } from '../types/commerce';
 import { cleanNavCollections } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';
+import { track } from '../utils/analytics';
 
 interface FooterProps {
   settings: StoreSettings;
@@ -49,6 +50,7 @@ export const Footer: React.FC<FooterProps> = ({
         email: newsletterEmail.trim(),
         interests: ['Thực đơn thực dưỡng 7 ngày', 'Cẩm nang sức khỏe', 'Ưu đãi thành viên'],
       });
+      track('generate_lead', { lead_source: 'footer_newsletter' });
       setNewsletterStatus('done');
       setNewsletterEmail('');
     } catch {
@@ -108,6 +110,7 @@ export const Footer: React.FC<FooterProps> = ({
               </span>
               <a
                 href={`tel:${settings.primary_phone}`}
+                onClick={() => track('generate_lead', { lead_source: 'footer_hotline_bar' })}
                 className="text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] tabular-nums"
               >
                 {settings.hotlines}
@@ -250,10 +253,11 @@ export const Footer: React.FC<FooterProps> = ({
                 href={settings.zalo_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Zalo Thực Dưỡng Phúc Thọ"
+                onClick={() => track('generate_lead', { lead_source: 'footer_zalo' })}
+                aria-label="Chat Zalo Thực Dưỡng Phúc Thọ"
                 className="px-3 py-1.5 bg-white/10 hover:bg-[var(--color-accent)] text-white text-xs font-medium transition-colors"
               >
-                Zalo
+                Chat Zalo
               </a>
               <a
                 href="https://www.tiktok.com"
@@ -290,6 +294,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <Phone className="w-4 h-4 text-[#E8C9A6] mt-0.5 shrink-0" />
                 <a
                   href={`tel:${settings.primary_phone}`}
+                  onClick={() => track('generate_lead', { lead_source: 'footer_hotline_contact' })}
                   className="hover:text-white font-semibold tabular-nums"
                 >
                   {settings.hotlines}

@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import type { Product, Collection, ProductVariant } from '../../types/commerce';
 import { formatVND } from '../../utils/commerceRules';
-import { resolveProductImageSrc } from '../../data/catalog';
+import { resolveProductImageSrc } from '../../data/catalogMedia';
 import { PhucThoApi } from '../../services/api';
 
 interface AdminProductsTabProps {

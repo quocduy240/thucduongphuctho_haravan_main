@@ -17,14 +17,23 @@ import {
   X,
   Star,
   MessageSquare,
+  CalendarCheck2,
 } from 'lucide-react';
-import type { Product, ProductReview, AdminUser, OmniThreadChannel } from '../types/commerce';
+import type {
+  Product,
+  ProductVariant,
+  ProductReview,
+  AdminUser,
+  OmniThreadChannel,
+} from '../types/commerce';
 import {
   formatVND,
   calculateDiscountPercent,
   formatProductTitle,
 } from '../utils/commerceRules';
-import { resolveProductImageSrc } from '../data/catalog';
+import { formatExpiryBadge } from '../utils/cartRewards';
+import { track } from '../utils/analytics';
+import { resolveProductImageSrc } from '../data/catalogMedia';
 import {
   enrichProductV2,
   getSmartBundleForProduct,
@@ -35,7 +44,7 @@ import {
 } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
-import { RelatedArticlesForProduct } from '../components/HealthArticleComponents';
+import { RelatedArticlesForProduct } from '../components/RelatedArticlesForProduct';
 import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
@@ -101,16 +110,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [selectedBundleIds, setSelectedBundleIds] = useState<number[]>([]);
   const [comboJustAdded, setComboJustAdded] = useState(false);
   const [showFullHtmlDesc, setShowFullHtmlDesc] = useState(false);
+  const [liveVariants, setLiveVariants] = useState<ProductVariant[] | null>(null);
   const [liveReviews, setLiveReviews] = useState<ProductReview[]>([]);
   const [reviewName, setReviewName] = useState('');
   const [reviewPhone, setReviewPhone] = useState('');
+  const [reviewOrderCode, setReviewOrderCode] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewIsQuestion, setReviewIsQuestion] = useState(false);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
 
-  // Fetch authoritative /api/v2/products/:slug detail + Smart Bundle + Live Reviews
+  // Fetch authoritative /api/v2/products/:slug detail + Smart Bundle + Live Reviews + Batch Expiry
   useEffect(() => {
     let active = true;
     setSelectedImageIdx(0);
@@ -118,6 +129,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setComboJustAdded(false);
     setShowFullHtmlDesc(false);
     setReviewFeedback(null);
+    setLiveVariants(null);
 
     if (product?.variants[0]?.id) {
       setSelectedVariantId(product.variants[0].id);
@@ -140,6 +152,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           clean_ingredients: res.clean_ingredients,
           smart_bundle: res.smart_bundle,
         });
+        if (Array.isArray(res.product?.variants) && res.product.variants.length > 0) {
+          setLiveVariants(res.product.variants);
+        }
         setSelectedBundleIds(res.smart_bundle.items.map((i) => i.product.id));
       })
       .catch(() => {
@@ -150,6 +165,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       .then((res) => {
         if (!active) return;
         setLiveReviews(Array.isArray(res.reviews) ? res.reviews : []);
+        if (Array.isArray(res.product?.variants) && res.product.variants.length > 0) {
+          setLiveVariants((prev) => prev || res.product.variants);
+        }
       })
       .catch(() => {
         if (active) setLiveReviews([]);
@@ -160,6 +178,24 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     };
   }, [productHandle, product?.id]);
 
+  // Track view_item once per product load (strictly consent-gated)
+  useEffect(() => {
+    if (!product) return;
+    const primaryVariant = product.variants[0];
+    track('view_item', {
+      currency: 'VND',
+      value: primaryVariant?.price ?? 0,
+      items: [
+        {
+          item_id: primaryVariant?.sku || String(product.id),
+          item_name: formatProductTitle(product.title),
+          price: primaryVariant?.price ?? 0,
+          quantity: 1,
+        },
+      ],
+    });
+  }, [product?.id]);
+
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!product || !reviewName.trim() || !reviewComment.trim()) return;
@@ -168,15 +204,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     try {
       const res = await PhucThoApi.submitProductReview({
         product_id: product.id,
-        customer_name: reviewName.trim(),
-        customer_phone: reviewPhone.trim() || undefined,
+        author_name: reviewName.trim(),
+        author_phone: reviewPhone.trim() || undefined,
+        order_code: reviewOrderCode.trim() || undefined,
         rating: reviewRating,
-        comment: reviewComment.trim(),
-        is_question: reviewIsQuestion,
+        content: reviewComment.trim(),
+        review_type: reviewIsQuestion ? 'QA' : 'REVIEW',
       });
       setReviewFeedback(res.message);
       setReviewName('');
       setReviewPhone('');
+      setReviewOrderCode('');
       setReviewComment('');
       setReviewRating(5);
     } catch (err) {
@@ -208,8 +246,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     );
   }
 
+  const effectiveVariants = liveVariants && liveVariants.length > 0 ? liveVariants : product.variants;
   const activeVariant =
-    product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
+    effectiveVariants.find((v) => v.id === selectedVariantId) || effectiveVariants[0];
+  const expiryBadgeText = formatExpiryBadge(activeVariant?.nearest_expiry_date);
   const price = activeVariant?.price ?? 0;
   const compareAt = activeVariant?.compare_at_price ?? null;
   const discountPct = calculateDiscountPercent(price, compareAt);
@@ -443,6 +483,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     Mã: {activeVariant?.sku || product.sku} · Còn hàng
                   </span>
                 </div>
+                {expiryBadgeText && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EAF3EE] border border-[#1E4D3B]/20 text-xs font-semibold text-[#1E4D3B] tabular-nums">
+                    <CalendarCheck2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{expiryBadgeText}</span>
+                  </div>
+                )}
                 <p className="text-xs sm:text-[13px] font-medium text-[#2D4A3E] flex items-center gap-1.5 flex-wrap">
                   <span>Không chất bảo quản</span>
                   <span aria-hidden="true" className="text-[#B8863B]">·</span>
@@ -919,6 +965,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
             </div>
           )}
+
+          {/* Fixed Food Compliance Disclaimer */}
+          <p className="text-xs text-[#57534E] bg-[#FAF8F4] border border-[#E7E1D5] px-4 py-3 leading-relaxed">
+            <strong>Lưu ý về thực phẩm:</strong> Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh. Người đang điều trị bệnh nên tham khảo ý kiến bác sĩ trước khi thay đổi chế độ ăn.
+          </p>
         </section>
 
         {/* Reverse-linked Scientific Health Guide Articles */}
@@ -1067,13 +1118,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 placeholder="Họ và tên của bạn *"
                 className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
               />
-              <input
-                type="tel"
-                value={reviewPhone}
-                onChange={(e) => setReviewPhone(e.target.value)}
-                placeholder="Số điện thoại (để xác thực đơn hàng đã mua - bảo mật)"
-                className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  value={reviewOrderCode}
+                  onChange={(e) => setReviewOrderCode(e.target.value)}
+                  placeholder="Mã đơn hàng (tùy chọn — xác thực đã mua)"
+                  className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                />
+                <input
+                  type="tel"
+                  value={reviewPhone}
+                  onChange={(e) => setReviewPhone(e.target.value)}
+                  placeholder="Số điện thoại đặt hàng (bảo mật)"
+                  className="w-full h-10 px-3 bg-white border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                />
+              </div>
               <textarea
                 rows={3}
                 required
