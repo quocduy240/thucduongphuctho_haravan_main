@@ -1,0 +1,1661 @@
+# Nâng cấp checkout: Địa chỉ hành chính 2 cấp (34 tỉnh) + ghi chú địa chỉ cũ cho shipper
+
+> **Dành cho Google AI Studio** — dán toàn bộ file này vào AI Studio và yêu cầu: *"Thực hiện đúng kế hoạch nâng cấp trong tài liệu này, giữ nguyên các nguyên tắc kiến trúc của dự án."*
+>
+> Dự án: `thucduongphuctho-commerce` (React 19 + Vite 8 + Tailwind 4, Cloudflare Workers + D1/KV/R2, server local `server.ts`).
+> Bản đã kiểm thử: nhánh `feat/dia-chi-2-cap-ghi-chu-dia-chi-cu`, commit `5ef7824`, PR #1.
+
+---
+
+## 1. Vì sao cần nâng cấp
+
+- Từ **01/07/2025**, Việt Nam còn **34 tỉnh/thành**, **bỏ cấp Quận/Huyện**, cấp xã còn **3.321** phường/xã/đặc khu.
+- Checkout hiện tại (`src/data/vnLocations.ts`) chỉ có **5 tỉnh**, vài quận, khoảng 30 phường, theo mô hình 3 cấp cũ, và **mã phường sai** (vd. mã `27595` ghi là "Xã Bình Hưng" nhưng thực tế là "Thị trấn Tân Túc"). Khách ở 29 tỉnh còn lại **không đặt hàng được**.
+- Nhiều khách và shipper vẫn quen địa chỉ cũ. Cần: **lấy địa chỉ mới làm chuẩn**, nhưng cho khách ghi kèm địa chỉ cũ để hàng vẫn tới nơi, shipper vẫn hiểu.
+
+## 2. Yêu cầu chức năng
+
+1. **Form địa chỉ mới (bắt buộc):** Tỉnh/Thành (34) → Phường/Xã/Đặc khu. Không còn ô Quận/Huyện. Có ô **tìm phường/xã không dấu** (gõ "ben thanh" ra "Phường Bến Thành").
+2. **Mục "Bạn quen dùng địa chỉ cũ (trước 01/07/2025)?"** (thu gọn, tùy chọn):
+   - Chọn Tỉnh cũ → Quận/Huyện cũ → Phường/Xã cũ, **hoặc** tự ghi địa chỉ cũ theo cách khách nhớ.
+   - Hệ thống **gợi ý phường/xã mới** theo bảng quy đổi chính thức, áp dụng 1 chạm. Nếu khách chưa chọn phường/xã mới thì **tự điền** gợi ý.
+   - Phường cũ **bị chia** cho nhiều phường mới → hiện gợi ý chính + các lựa chọn khác, kèm câu: "Không chắc phần nào? Cứ giữ gợi ý — shipper sẽ đối chiếu thêm địa chỉ cũ bạn đã chọn."
+   - Gợi ý có thể đổi cả tỉnh (vd. Bình Dương cũ → TP. Hồ Chí Minh mới).
+3. **Đơn luôn giao theo địa chỉ mới.** Địa chỉ cũ lưu kèm đơn ở trường `legacy_address` và hiển thị tại:
+   - Danh sách đơn trong Admin (khung xanh riêng).
+   - **Phiếu giao A5** (in đậm, viền nét đứt): `Địa chỉ cũ (khách quen dùng): …`
+   - Trang tra cứu đơn của khách.
+4. **Server (`worker.ts` và `server.ts` phải giống nhau):** kiểm tra phường/xã thuộc đúng tỉnh; **lấy tên tỉnh/phường từ danh mục chuẩn, không tin tên client gửi**; làm sạch ghi chú địa chỉ cũ (bỏ ký tự điều khiển, tối đa 300 ký tự); trả lỗi tiếng Việt, HTTP 400.
+5. **Đơn cũ** (địa chỉ 3 cấp có `district_name`) vẫn hiển thị đúng.
+
+## 3. Nguyên tắc bắt buộc (theo README dự án)
+
+- **Dual-runtime parity:** mọi thay đổi API ở `server.ts` phải có bản giống hệt ở `worker.ts`.
+- `worker.ts` là Pure Web Standard: **không** `node:*`, `fs`, `path`, `Buffer`. Gói dữ liệu dùng dưới đây thuần JS nên an toàn.
+- **Không** dùng `window.alert` / `window.confirm` / `window.open`.
+- **Không** gọi AI/LLM trong luồng nghiệp vụ.
+- Logic nghiệp vụ thuần TypeScript, không phụ thuộc dữ liệu: các module nghiệp vụ chỉ phụ thuộc **interface** (`AddressDirectory`, `LegacyAddressDirectory`), dữ liệu thật cắm vào qua adapter (Dependency Injection).
+
+## 4. Nguồn dữ liệu
+
+- Gói npm **`vn-local-divisions@1.0.1`** (giấy phép MIT, dữ liệu Tổng cục Thống kê, **không có dependency**). Có 3 subpath:
+  - `vn-local-divisions/current`: 34 tỉnh, 3.321 phường/xã (khoảng 88 KB).
+  - `vn-local-divisions/legacy`: 63 tỉnh cũ, 3 cấp (khoảng 315 KB).
+  - `vn-local-divisions/convert`: bảng quy đổi cũ → mới, trạng thái `exact` / `divided` / `district_only` / `province_only` / `not_found`.
+- Cài: `bun add vn-local-divisions@1.0.1 --exact` (repo dùng `bun.lock`; nếu dùng npm thì thêm `--legacy-peer-deps` vì repo đang có xung đột peer vite/esbuild).
+- Giao diện **tải lười** bằng `import()`: danh mục mới chỉ tải ở trang thanh toán (khoảng 28 KB nén); danh mục cũ chỉ tải khi khách mở mục địa chỉ cũ (khoảng 126 KB nén).
+
+Đã kiểm chứng với dữ liệu thật: Phường Bến Nghé (mã cũ `26740`, Quận 1) → **Phường Sài Gòn**; Xã Bình Hưng (mã cũ `27619`, Huyện Bình Chánh) → **Xã Bình Hưng**; Phường Bến Thành (`26743`) → **Phường Bến Thành**.
+
+## 5. Danh sách thay đổi
+
+| Loại | File |
+| --- | --- |
+| Thêm | `src/utils/address/addressTypes.ts` |
+| Thêm | `src/utils/address/shippingAddress.ts` |
+| Thêm | `src/utils/address/vnCurrentDirectory.ts` |
+| Thêm | `src/utils/address/vnLegacyDirectory.ts` |
+| Thêm | `src/components/LegacyAddressHelper.tsx` |
+| Thêm | `src/utils/address/shippingAddress.test.ts` (10 unit test) |
+| Thêm | `src/utils/address/vnDirectories.test.ts` (5 test trên dữ liệu thật) |
+| Sửa | `src/pages/CartAndCheckoutPages.tsx` |
+| Sửa | `src/types/commerce.ts` |
+| Sửa | `worker.ts`, `server.ts` |
+| Sửa | `src/components/admin/AdminOrdersTab.tsx`, `src/pages/ContentPages.tsx` |
+| Sửa | `package.json`, `bun.lock` (thêm `vn-local-divisions`) |
+| Xóa | `src/data/vnLocations.ts` |
+
+## 6. Thứ tự thực hiện
+
+1. Cài gói `vn-local-divisions@1.0.1`.
+2. Tạo 4 file trong `src/utils/address/` (mục 7.1 – 7.4).
+3. Tạo `src/components/LegacyAddressHelper.tsx` (mục 7.5).
+4. Sửa `src/types/commerce.ts`, `CartAndCheckoutPages.tsx`, `worker.ts`, `server.ts`, `AdminOrdersTab.tsx`, `ContentPages.tsx` theo diff ở mục 8.
+5. Xóa `src/data/vnLocations.ts`.
+6. Thêm 2 file test (mục 9), chạy `node --import tsx --test src/utils/address/*.test.ts`, rồi `npm run lint` và `npm run build`.
+7. Kiểm thử thủ công theo mục 10.
+
+---
+
+## 7. Code các file mới (dùng nguyên văn)
+
+### 7.1 `src/utils/address/addressTypes.ts`
+
+Kiểu dữ liệu và interface (không import dữ liệu).
+
+```ts
+// src/utils/address/addressTypes.ts
+/**
+ * Kiểu dữ liệu địa chỉ giao hàng theo mô hình hành chính 2 cấp (Tỉnh → Phường/Xã)
+ * áp dụng từ 01/07/2025, kèm ghi chú "địa chỉ cũ" (3 cấp) để shipper vẫn hiểu
+ * khi khách quen dùng địa chỉ trước sáp nhập.
+ *
+ * File này không import dữ liệu hành chính: các lớp nghiệp vụ chỉ phụ thuộc vào
+ * các interface dưới đây, còn dữ liệu thật được cắm vào qua adapter.
+ */
+
+export interface AdminUnit {
+  code: string;
+  name: string;
+}
+
+export interface CurrentWard extends AdminUnit {
+  provinceCode: string;
+}
+
+/** Danh mục hành chính hiện hành (34 tỉnh/thành, 3.321 phường/xã/đặc khu). */
+export interface AddressDirectory {
+  getProvinces(): AdminUnit[];
+  getProvince(code: string): AdminUnit | undefined;
+  getWardsByProvince(provinceCode: string): CurrentWard[];
+  getWard(code: string): CurrentWard | undefined;
+}
+
+export type LegacyConversionStatus =
+  | 'exact' // phường/xã cũ nằm trọn trong 1 phường/xã mới
+  | 'divided' // phường/xã cũ bị chia cho nhiều phường/xã mới
+  | 'district_only' // chỉ biết quận/huyện cũ
+  | 'province_only' // chỉ biết tỉnh cũ
+  | 'not_found';
+
+export interface LegacyConversion {
+  status: LegacyConversionStatus;
+  province: AdminUnit | null;
+  /** Gợi ý mặc định (phần chứa phần lớn diện tích phường/xã cũ). */
+  suggested: CurrentWard | null;
+  /** Mọi phường/xã mới có thể khớp; rỗng khi không xác định được. */
+  candidates: CurrentWard[];
+}
+
+/** Danh mục hành chính cũ (63 tỉnh, 3 cấp) + bảng quy đổi cũ → mới. */
+export interface LegacyAddressDirectory {
+  getProvinces(): AdminUnit[];
+  getDistricts(provinceCode: string): AdminUnit[];
+  getWards(districtCode: string): AdminUnit[];
+  convert(input: { provinceCode?: string; districtCode?: string; wardCode?: string }): LegacyConversion;
+}
+
+/** Ghi chú địa chỉ cũ lưu kèm đơn để in cho shipper. Không dùng để tính phí hay định tuyến. */
+export interface LegacyAddressNote {
+  /** Câu hiển thị cho shipper, ví dụ "Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh". */
+  text: string;
+  province_code?: string;
+  district_code?: string;
+  ward_code?: string;
+}
+
+/** Địa chỉ giao hàng chuẩn (phiên bản 2) lưu trong orders.shipping_address_json. */
+export interface ShippingAddressV2 {
+  address_version: 2;
+  recipient_name: string;
+  phone: string;
+  province_code: string;
+  province_name: string;
+  ward_code: string;
+  ward_name: string;
+  street_address: string;
+  legacy_address?: LegacyAddressNote;
+}
+
+/** Hình dạng thô gửi lên từ trình duyệt (chưa tin cậy). */
+export interface ShippingAddressInput {
+  recipient_name?: unknown;
+  phone?: unknown;
+  province_code?: unknown;
+  ward_code?: unknown;
+  street_address?: unknown;
+  legacy_address?: {
+    text?: unknown;
+    province_code?: unknown;
+    district_code?: unknown;
+    ward_code?: unknown;
+  } | null;
+}
+
+/** Địa chỉ đã lưu ở đơn cũ (trước nâng cấp) vẫn có cấp quận/huyện. */
+export interface StoredShippingAddress {
+  address_version?: number;
+  recipient_name?: string;
+  phone?: string;
+  province_name?: string;
+  district_name?: string;
+  ward_name?: string;
+  street_address?: string;
+  legacy_address?: LegacyAddressNote;
+}
+
+export type AddressResult<T> = { ok: true; value: T } | { ok: false; error: string };
+```
+
+### 7.2 `src/utils/address/shippingAddress.ts`
+
+Nghiệp vụ thuần: chuẩn hóa, kiểm tra, định dạng, tìm không dấu. Dùng chung cho worker, server và giao diện.
+
+```ts
+// src/utils/address/shippingAddress.ts
+/**
+ * Nghiệp vụ địa chỉ giao hàng — thuần TypeScript, không phụ thuộc runtime
+ * (dùng chung cho worker.ts, server.ts và giao diện).
+ *
+ * Nguyên tắc:
+ *  - Địa chỉ MỚI (Tỉnh + Phường/Xã 2 cấp) là bắt buộc và là căn cứ tính phí, giao hàng.
+ *  - Địa chỉ CŨ là ghi chú tùy chọn, chỉ để in cho shipper đối chiếu.
+ *  - Tên tỉnh/phường luôn lấy từ danh mục phía server, không tin tên client gửi lên.
+ */
+import type {
+  AddressDirectory,
+  AddressResult,
+  AdminUnit,
+  LegacyAddressNote,
+  ShippingAddressInput,
+  ShippingAddressV2,
+  StoredShippingAddress,
+} from './addressTypes';
+
+export const LEGACY_NOTE_MAX_LENGTH = 300;
+export const STREET_MIN_LENGTH = 3;
+export const STREET_MAX_LENGTH = 250;
+
+const CONTROL_CHARS = /[\u0000-\u001F\u007F]+/g;
+
+function cleanText(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(CONTROL_CHARS, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+}
+
+function cleanCode(value: unknown): string | undefined {
+  if (typeof value !== 'string' && typeof value !== 'number') return undefined;
+  const code = String(value).trim();
+  return /^\d{2,5}$/.test(code) ? code : undefined;
+}
+
+/**
+ * Ghép câu địa chỉ cũ cho shipper.
+ * - Có chọn từ danh sách: "Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh".
+ * - Có ghi tay: dùng nguyên văn khách ghi.
+ * - Có cả hai: "<từ danh sách> — khách ghi: <nguyên văn>".
+ */
+export function buildLegacyAddressText(parts: {
+  ward?: AdminUnit | null;
+  district?: AdminUnit | null;
+  province?: AdminUnit | null;
+  freeText?: string;
+}): string {
+  const picked = [parts.ward?.name, parts.district?.name, parts.province?.name]
+    .filter((s): s is string => Boolean(s && s.trim()))
+    .join(', ');
+  const free = cleanText(parts.freeText, LEGACY_NOTE_MAX_LENGTH);
+  if (picked && free && !free.toLowerCase().includes(picked.toLowerCase())) {
+    return `${picked} — khách ghi: ${free}`.slice(0, LEGACY_NOTE_MAX_LENGTH);
+  }
+  return (free || picked).slice(0, LEGACY_NOTE_MAX_LENGTH);
+}
+
+function normalizeLegacyNote(raw: ShippingAddressInput['legacy_address']): LegacyAddressNote | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const text = cleanText(raw.text, LEGACY_NOTE_MAX_LENGTH);
+  if (!text) return undefined;
+  const note: LegacyAddressNote = { text };
+  const provinceCode = cleanCode(raw.province_code);
+  const districtCode = cleanCode(raw.district_code);
+  const wardCode = cleanCode(raw.ward_code);
+  if (provinceCode) note.province_code = provinceCode;
+  if (districtCode) note.district_code = districtCode;
+  if (wardCode) note.ward_code = wardCode;
+  return note;
+}
+
+/**
+ * Kiểm tra và chuẩn hóa địa chỉ giao hàng gửi lên khi tạo đơn.
+ * Trả về lỗi tiếng Việt để hiển thị thẳng cho khách.
+ */
+export function normalizeShippingAddressInput(
+  raw: ShippingAddressInput | null | undefined,
+  directory: AddressDirectory,
+  fallback: { recipientName: string; phone: string }
+): AddressResult<ShippingAddressV2> {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: 'Vui lòng nhập địa chỉ giao hàng.' };
+  }
+
+  const provinceCode = cleanCode(raw.province_code);
+  const province = provinceCode ? directory.getProvince(provinceCode) : undefined;
+  if (!province) {
+    return { ok: false, error: 'Vui lòng chọn Tỉnh/Thành phố (theo danh mục 34 tỉnh/thành mới).' };
+  }
+
+  const wardCode = cleanCode(raw.ward_code);
+  const ward = wardCode ? directory.getWard(wardCode) : undefined;
+  if (!ward) {
+    return { ok: false, error: 'Vui lòng chọn Phường/Xã theo địa chỉ mới.' };
+  }
+  if (ward.provinceCode !== province.code) {
+    return {
+      ok: false,
+      error: `${ward.name} không thuộc ${province.name}. Vui lòng chọn lại Phường/Xã.`,
+    };
+  }
+
+  const street = cleanText(raw.street_address, STREET_MAX_LENGTH);
+  if (street.length < STREET_MIN_LENGTH) {
+    return { ok: false, error: 'Vui lòng nhập số nhà, tên đường, ấp/khu phố.' };
+  }
+
+  const value: ShippingAddressV2 = {
+    address_version: 2,
+    recipient_name: cleanText(raw.recipient_name, 120) || fallback.recipientName,
+    phone: cleanText(raw.phone, 20) || fallback.phone,
+    province_code: province.code,
+    province_name: province.name,
+    ward_code: ward.code,
+    ward_name: ward.name,
+    street_address: street,
+  };
+
+  const legacy = normalizeLegacyNote(raw.legacy_address);
+  if (legacy) value.legacy_address = legacy;
+
+  return { ok: true, value };
+}
+
+export interface FormattedShippingAddress {
+  /** Địa chỉ dùng để giao: số nhà + phường/xã + tỉnh (đơn cũ có thêm quận/huyện). */
+  primary: string;
+  /** Câu in cho shipper, null nếu khách không ghi địa chỉ cũ. */
+  legacyHint: string | null;
+}
+
+/** Hiển thị địa chỉ cho trang tra cứu đơn, danh sách đơn và phiếu giao A5. */
+export function formatShippingAddress(
+  addr: StoredShippingAddress | null | undefined
+): FormattedShippingAddress {
+  if (!addr) return { primary: '', legacyHint: null };
+  const parts =
+    addr.address_version === 2
+      ? [addr.street_address, addr.ward_name, addr.province_name]
+      : [addr.street_address, addr.ward_name, addr.district_name, addr.province_name];
+  const primary = parts.filter((s) => typeof s === 'string' && s.trim()).join(', ');
+  const legacyText = addr.legacy_address?.text?.trim();
+  return {
+    primary,
+    legacyHint: legacyText ? `Địa chỉ cũ (khách quen dùng): ${legacyText}` : null,
+  };
+}
+
+/** Một dòng đầy đủ để gửi kèm sang đơn vị vận chuyển/KiotViet trong trường ghi chú. */
+export function formatShippingAddressForCarrier(addr: StoredShippingAddress | null | undefined): string {
+  const { primary, legacyHint } = formatShippingAddress(addr);
+  return legacyHint ? `${primary} (${legacyHint})` : primary;
+}
+
+const VN_ACCENTS = /[̀-ͯ]/g;
+
+/** Chuẩn hóa để tìm kiếm không dấu: "Bến Nghé" ~ "ben nghe", "Hoà" ~ "Hòa". */
+export function toSearchKey(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(VN_ACCENTS, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Lọc danh sách đơn vị hành chính theo từ khóa không dấu. */
+export function filterUnits<T extends AdminUnit>(units: T[], query: string): T[] {
+  const key = toSearchKey(query);
+  if (!key) return units;
+  return units.filter((u) => toSearchKey(u.name).includes(key));
+}
+```
+
+### 7.3 `src/utils/address/vnCurrentDirectory.ts`
+
+Adapter danh mục mới (34 tỉnh).
+
+```ts
+// src/utils/address/vnCurrentDirectory.ts
+/**
+ * Adapter: danh mục hành chính hiện hành (34 tỉnh/thành, 2 cấp, từ 01/07/2025)
+ * lấy từ gói `vn-local-divisions` (MIT, dữ liệu GSO, không phụ thuộc runtime nào).
+ * Dùng được trong Cloudflare Worker, Node và trình duyệt.
+ */
+import { getProvinceByCode, getProvinces, getWardByCode, getWardsByProvinceCode } from 'vn-local-divisions/current';
+import type { AddressDirectory, AdminUnit, CurrentWard } from './addressTypes';
+
+let provinceCache: AdminUnit[] | null = null;
+
+export const vnCurrentDirectory: AddressDirectory = {
+  getProvinces(): AdminUnit[] {
+    if (provinceCache) return provinceCache;
+    const provinces: AdminUnit[] = getProvinces()
+      .map((p) => ({ code: p.code, name: p.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    provinceCache = provinces;
+    return provinces;
+  },
+  getProvince(code: string): AdminUnit | undefined {
+    const p = getProvinceByCode(code);
+    return p ? { code: p.code, name: p.name } : undefined;
+  },
+  getWardsByProvince(provinceCode: string): CurrentWard[] {
+    return getWardsByProvinceCode(provinceCode)
+      .map((w) => ({ code: w.code, name: w.name, provinceCode: w.provinceCode }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi', { numeric: true }));
+  },
+  getWard(code: string): CurrentWard | undefined {
+    const w = getWardByCode(code);
+    return w ? { code: w.code, name: w.name, provinceCode: w.provinceCode } : undefined;
+  },
+};
+```
+
+### 7.4 `src/utils/address/vnLegacyDirectory.ts`
+
+Adapter danh mục cũ + quy đổi (chỉ tải khi cần).
+
+```ts
+// src/utils/address/vnLegacyDirectory.ts
+/**
+ * Adapter: danh mục hành chính CŨ (63 tỉnh, 3 cấp, trước 01/07/2025) và bảng quy đổi
+ * cũ → mới từ gói `vn-local-divisions`.
+ *
+ * Gói dữ liệu này khá lớn (~440 KB chưa nén), nên giao diện chỉ tải bằng
+ * `import()` khi khách bấm "Tôi quen dùng địa chỉ cũ".
+ */
+import { toCurrent } from 'vn-local-divisions/convert';
+import { getDistrictsByProvinceCode, getProvinces, getWardsByDistrictCode } from 'vn-local-divisions/legacy';
+import type { AdminUnit, CurrentWard, LegacyAddressDirectory, LegacyConversion } from './addressTypes';
+
+const byName = (a: AdminUnit, b: AdminUnit) => a.name.localeCompare(b.name, 'vi', { numeric: true });
+
+export const vnLegacyDirectory: LegacyAddressDirectory = {
+  getProvinces(): AdminUnit[] {
+    return getProvinces().map((p) => ({ code: p.code, name: p.name })).sort(byName);
+  },
+  getDistricts(provinceCode: string): AdminUnit[] {
+    return getDistrictsByProvinceCode(provinceCode)
+      .filter((d) => !d.retired)
+      .map((d) => ({ code: d.code, name: d.name }))
+      .sort(byName);
+  },
+  getWards(districtCode: string): AdminUnit[] {
+    return getWardsByDistrictCode(districtCode)
+      .filter((w) => !w.retired)
+      .map((w) => ({ code: w.code, name: w.name }))
+      .sort(byName);
+  },
+  convert(input): LegacyConversion {
+    const r = toCurrent({
+      provinceCode: input.provinceCode || null,
+      districtCode: input.districtCode || null,
+      wardCode: input.wardCode || null,
+    });
+    const toWard = (w: { code: string; name: string; provinceCode: string }): CurrentWard => ({
+      code: w.code,
+      name: w.name,
+      provinceCode: w.provinceCode,
+    });
+    const candidates = r.candidates.map(toWard);
+    const suggested = r.ward ? toWard(r.ward) : null;
+    if (suggested && !candidates.some((c) => c.code === suggested.code)) {
+      candidates.unshift(suggested);
+    }
+    return {
+      status: r.status,
+      province: r.province ? { code: r.province.code, name: r.province.name } : null,
+      suggested,
+      candidates,
+    };
+  },
+};
+```
+
+### 7.5 `src/components/LegacyAddressHelper.tsx`
+
+Component "Bạn quen dùng địa chỉ cũ?".
+
+```tsx
+// src/components/LegacyAddressHelper.tsx
+/**
+ * "Tôi quen dùng địa chỉ cũ" — dành cho khách (và shipper) vẫn nhớ địa chỉ trước
+ * 01/07/2025 (còn cấp Quận/Huyện).
+ *
+ *  1. Khách chọn Tỉnh → Quận/Huyện → Phường/Xã CŨ, hoặc tự ghi theo cách mình nhớ.
+ *  2. Hệ thống gợi ý Phường/Xã MỚI tương ứng (bảng quy đổi chính thức) và cho áp dụng 1 chạm.
+ *  3. Địa chỉ cũ được lưu kèm đơn như ghi chú, in trên phiếu giao để shipper đối chiếu.
+ *
+ * Dữ liệu cũ (~440 KB) chỉ được tải khi khách mở phần này.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, History, MapPin } from 'lucide-react';
+import type {
+  AdminUnit,
+  CurrentWard,
+  LegacyAddressDirectory,
+  LegacyAddressNote,
+  LegacyConversion,
+} from '../utils/address/addressTypes';
+import { buildLegacyAddressText } from '../utils/address/shippingAddress';
+
+interface LegacyAddressHelperProps {
+  /** Phường/xã MỚI khách đang chọn ở form chính ('' nếu chưa chọn). */
+  currentWardCode: string;
+  /** Áp dụng gợi ý vào form địa chỉ mới. */
+  onApplyNewAddress: (provinceCode: string, wardCode: string) => void;
+  /** Ghi chú địa chỉ cũ để gửi kèm đơn (null = không có). */
+  onNoteChange: (note: LegacyAddressNote | null) => void;
+}
+
+const MAX_CANDIDATES_SHOWN = 24;
+
+const selectClass =
+  'w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)] disabled:bg-[#F7F5F0]';
+
+export const LegacyAddressHelper: React.FC<LegacyAddressHelperProps> = ({
+  currentWardCode,
+  onApplyNewAddress,
+  onNoteChange,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [directory, setDirectory] = useState<LegacyAddressDirectory | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [provinceCode, setProvinceCode] = useState('');
+  const [districtCode, setDistrictCode] = useState('');
+  const [wardCode, setWardCode] = useState('');
+  const [freeText, setFreeText] = useState('');
+
+  useEffect(() => {
+    if (!open || directory) return;
+    let alive = true;
+    import('../utils/address/vnLegacyDirectory')
+      .then((m) => {
+        if (alive) setDirectory(m.vnLegacyDirectory);
+      })
+      .catch(() => {
+        if (alive) setLoadError('Không tải được danh mục địa chỉ cũ. Bạn vẫn có thể tự ghi địa chỉ cũ bên dưới.');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, directory]);
+
+  const provinces = useMemo<AdminUnit[]>(() => directory?.getProvinces() ?? [], [directory]);
+  const districts = useMemo<AdminUnit[]>(
+    () => (directory && provinceCode ? directory.getDistricts(provinceCode) : []),
+    [directory, provinceCode]
+  );
+  const wards = useMemo<AdminUnit[]>(
+    () => (directory && districtCode ? directory.getWards(districtCode) : []),
+    [directory, districtCode]
+  );
+
+  const province = provinces.find((p) => p.code === provinceCode) ?? null;
+  const district = districts.find((d) => d.code === districtCode) ?? null;
+  const ward = wards.find((w) => w.code === wardCode) ?? null;
+
+  const conversion = useMemo<LegacyConversion | null>(() => {
+    if (!directory || !provinceCode) return null;
+    return directory.convert({ provinceCode, districtCode, wardCode });
+  }, [directory, provinceCode, districtCode, wardCode]);
+
+  // Đồng bộ ghi chú địa chỉ cũ lên form cha mỗi khi khách chọn/ghi.
+  useEffect(() => {
+    const text = buildLegacyAddressText({ ward, district, province, freeText });
+    if (!text) {
+      onNoteChange(null);
+      return;
+    }
+    onNoteChange({
+      text,
+      ...(province ? { province_code: province.code } : {}),
+      ...(district ? { district_code: district.code } : {}),
+      ...(ward ? { ward_code: ward.code } : {}),
+    });
+    // onNoteChange do cha truyền vào, chỉ chạy lại khi lựa chọn thay đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ward?.code, district?.code, province?.code, freeText]);
+
+  // Khách chưa chọn phường/xã mới → tự điền gợi ý chắc chắn (khớp trọn hoặc phần lớn).
+  useEffect(() => {
+    if (!conversion?.suggested || currentWardCode) return;
+    if (conversion.status === 'exact' || conversion.status === 'divided') {
+      onApplyNewAddress(conversion.suggested.provinceCode, conversion.suggested.code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversion?.suggested?.code, conversion?.status]);
+
+  const applyWard = (w: CurrentWard) => onApplyNewAddress(w.provinceCode, w.code);
+
+  return (
+    <div className="border border-dashed border-[#D8D2C4] bg-[#FBFAF6]">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="legacy-address-panel"
+        className="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left"
+      >
+        <span className="flex items-start gap-2">
+          <History className="w-4 h-4 mt-0.5 text-[var(--color-primary)] shrink-0" aria-hidden="true" />
+          <span>
+            <span className="block text-xs font-semibold text-[#22252A]">
+              Bạn quen dùng địa chỉ cũ (trước 01/07/2025)?
+            </span>
+            <span className="block text-[11px] text-[#6B6457]">
+              Chọn địa chỉ cũ để được gợi ý phường/xã mới. Địa chỉ cũ sẽ in kèm cho shipper dễ tìm.
+            </span>
+          </span>
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-[#6B6457] transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <div id="legacy-address-panel" className="px-3.5 pb-4 space-y-3">
+          {loadError && <p className="text-[11px] text-[#9A3412]">{loadError}</p>}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label htmlFor="legacy-province" className="block text-[11px] font-semibold text-[#22252A] mb-1">
+                Tỉnh/Thành cũ
+              </label>
+              <select
+                id="legacy-province"
+                value={provinceCode}
+                disabled={!directory}
+                onChange={(e) => {
+                  setProvinceCode(e.target.value);
+                  setDistrictCode('');
+                  setWardCode('');
+                }}
+                className={selectClass}
+              >
+                <option value="">{directory ? '— Chọn tỉnh cũ —' : 'Đang tải…'}</option>
+                {provinces.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="legacy-district" className="block text-[11px] font-semibold text-[#22252A] mb-1">
+                Quận/Huyện cũ
+              </label>
+              <select
+                id="legacy-district"
+                value={districtCode}
+                disabled={!provinceCode}
+                onChange={(e) => {
+                  setDistrictCode(e.target.value);
+                  setWardCode('');
+                }}
+                className={selectClass}
+              >
+                <option value="">— Chọn quận/huyện —</option>
+                {districts.map((d) => (
+                  <option key={d.code} value={d.code}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="legacy-ward" className="block text-[11px] font-semibold text-[#22252A] mb-1">
+                Phường/Xã cũ
+              </label>
+              <select
+                id="legacy-ward"
+                value={wardCode}
+                disabled={!districtCode}
+                onChange={(e) => setWardCode(e.target.value)}
+                className={selectClass}
+              >
+                <option value="">— Chọn phường/xã —</option>
+                {wards.map((w) => (
+                  <option key={w.code} value={w.code}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {conversion && <ConversionSuggestion conversion={conversion} currentWardCode={currentWardCode} onApply={applyWard} />}
+
+          <div>
+            <label htmlFor="legacy-free-text" className="block text-[11px] font-semibold text-[#22252A] mb-1">
+              Hoặc ghi địa chỉ cũ theo cách bạn nhớ (tùy chọn)
+            </label>
+            <input
+              id="legacy-free-text"
+              type="text"
+              maxLength={300}
+              value={freeText}
+              onChange={(e) => setFreeText(e.target.value)}
+              placeholder="Ví dụ: Phường Bến Nghé, Quận 1 — gần chợ Bến Thành"
+              className="w-full h-10 px-3 text-sm border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
+            />
+          </div>
+
+          <p className="text-[11px] text-[#6B6457] leading-relaxed">
+            Đơn hàng vẫn giao theo <strong>địa chỉ mới</strong> ở trên. Địa chỉ cũ chỉ in kèm trên phiếu giao để
+            shipper đối chiếu khi cần.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ConversionSuggestion: React.FC<{
+  conversion: LegacyConversion;
+  currentWardCode: string;
+  onApply: (ward: CurrentWard) => void;
+}> = ({ conversion, currentWardCode, onApply }) => {
+  const { status, suggested, candidates, province } = conversion;
+
+  if (status === 'not_found') {
+    return (
+      <p className="text-[11px] text-[#9A3412]">
+        Chưa tìm thấy địa chỉ mới tương ứng. Bạn hãy chọn phường/xã mới ở trên và ghi địa chỉ cũ bên dưới.
+      </p>
+    );
+  }
+
+  if (status === 'province_only') {
+    return (
+      <p className="text-[11px] text-[#22252A]">
+        Tỉnh cũ này nay thuộc <strong>{province?.name}</strong>. Chọn thêm quận/huyện và phường/xã cũ để được gợi ý
+        chính xác.
+      </p>
+    );
+  }
+
+  const shown = candidates.slice(0, MAX_CANDIDATES_SHOWN);
+  const heading =
+    status === 'exact'
+      ? 'Địa chỉ cũ này nay thuộc:'
+      : status === 'divided'
+        ? `Phường/xã cũ này đã được chia cho ${candidates.length} phường/xã mới. Gợi ý (phần lớn diện tích):`
+        : 'Quận/huyện cũ này nay gồm các phường/xã mới sau. Chọn thêm phường/xã cũ để được gợi ý chính xác, hoặc chọn trực tiếp:';
+
+  return (
+    <div className="bg-white border border-[var(--border-subtle)] p-3 space-y-2" aria-live="polite">
+      <p className="text-[11px] text-[#22252A]">{heading}</p>
+      {suggested && status !== 'district_only' && (
+        <WardChoice ward={suggested} provinceName={province?.name} active={currentWardCode === suggested.code} primary onApply={onApply} />
+      )}
+      {(status === 'divided' || status === 'district_only') && (
+        <div className="flex flex-wrap gap-1.5">
+          {shown
+            .filter((w) => status === 'district_only' || w.code !== suggested?.code)
+            .map((w) => (
+              <WardChoice key={w.code} ward={w} active={currentWardCode === w.code} onApply={onApply} />
+            ))}
+          {candidates.length > shown.length && (
+            <span className="text-[11px] text-[#6B6457] self-center">
+              … và {candidates.length - shown.length} phường/xã khác (dùng ô tìm phường/xã mới ở trên)
+            </span>
+          )}
+        </div>
+      )}
+      {status === 'divided' && (
+        <p className="text-[11px] text-[#6B6457]">
+          Không chắc phần nào? Cứ giữ gợi ý — shipper sẽ đối chiếu thêm địa chỉ cũ bạn đã chọn.
+        </p>
+      )}
+    </div>
+  );
+};
+
+const WardChoice: React.FC<{
+  ward: CurrentWard;
+  provinceName?: string;
+  active: boolean;
+  primary?: boolean;
+  onApply: (ward: CurrentWard) => void;
+}> = ({ ward, provinceName, active, primary, onApply }) => (
+  <button
+    type="button"
+    onClick={() => onApply(ward)}
+    aria-pressed={active}
+    className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs transition-colors ${
+      active
+        ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+        : 'border-[var(--border-subtle)] bg-white text-[#22252A] hover:border-[var(--color-primary)]'
+    } ${primary ? 'font-semibold' : ''}`}
+  >
+    <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+    {ward.name}
+    {provinceName ? `, ${provinceName}` : ''}
+    <span className={`ml-1 text-[10px] ${active ? 'text-white/80' : 'text-[var(--color-primary)]'}`}>
+      {active ? 'Đang dùng' : 'Dùng địa chỉ này'}
+    </span>
+  </button>
+);
+```
+
+---
+
+## 8. Thay đổi ở các file hiện có
+
+Diff theo định dạng unified (`-` là dòng bỏ, `+` là dòng thêm), so với nhánh `main` tại commit `a712cbd`. Nếu code trong AI Studio đã khác, áp dụng theo **ý nghĩa** của từng thay đổi.
+
+### 8.1 `src/types/commerce.ts`
+
+`CustomerAddress`: quận/huyện thành tùy chọn; thêm `address_version` và `legacy_address`.
+
+```diff
+diff --git a/src/types/commerce.ts b/src/types/commerce.ts
+index 0362369..17c694a 100644
+--- a/src/types/commerce.ts
++++ b/src/types/commerce.ts
+@@ -120,11 +120,21 @@ export interface CustomerAddress {
+   phone: string;
+   province_code: string;
+   province_name: string;
+-  district_code: string;
+-  district_name: string;
++  /** Chỉ có ở đơn trước nâng cấp địa chỉ 2 cấp (01/07/2025 bỏ cấp Quận/Huyện). */
++  district_code?: string;
++  district_name?: string;
+   ward_code: string;
+   ward_name: string;
+   street_address: string;
++  /** 2 = địa chỉ hành chính mới (Tỉnh → Phường/Xã). Không có = đơn cũ 3 cấp. */
++  address_version?: 2;
++  /** Địa chỉ cũ khách quen dùng, chỉ để in kèm cho shipper. */
++  legacy_address?: {
++    text: string;
++    province_code?: string;
++    district_code?: string;
++    ward_code?: string;
++  };
+   is_default?: number;
+ }
+ 
+```
+
+### 8.2 `src/pages/CartAndCheckoutPages.tsx`
+
+Bỏ `VN_PROVINCES` và state quận/huyện; tải danh mục mới bằng `import()`; ô tìm phường/xã; gắn `LegacyAddressHelper`; gửi `address_version: 2` và `legacy_address`.
+
+```diff
+diff --git a/src/pages/CartAndCheckoutPages.tsx b/src/pages/CartAndCheckoutPages.tsx
+index dd277e2..795dec9 100644
+--- a/src/pages/CartAndCheckoutPages.tsx
++++ b/src/pages/CartAndCheckoutPages.tsx
+@@ -22,7 +22,9 @@ import type {
+   Product,
+   Promotion,
+ } from '../types/commerce';
+-import { VN_PROVINCES } from '../data/vnLocations';
++import type { AddressDirectory, LegacyAddressNote } from '../utils/address/addressTypes';
++import { filterUnits } from '../utils/address/shippingAddress';
++import { LegacyAddressHelper } from '../components/LegacyAddressHelper';
+ import {
+   formatVND,
+   calculateOrderTotals,
+@@ -320,9 +322,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+   const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
+   const [customerEmail, setCustomerEmail] = useState(customer?.email || '');
+ 
++  // Địa chỉ mới 2 cấp (Tỉnh → Phường/Xã), áp dụng từ 01/07/2025.
++  const [addressDirectory, setAddressDirectory] = useState<AddressDirectory | null>(null);
++  const [addressLoadError, setAddressLoadError] = useState<string | null>(null);
+   const [provinceCode, setProvinceCode] = useState('79');
+-  const [districtCode, setDistrictCode] = useState('785');
+-  const [wardCode, setWardCode] = useState('27595');
++  const [wardCode, setWardCode] = useState('');
++  const [wardQuery, setWardQuery] = useState('');
++  const [legacyAddress, setLegacyAddress] = useState<LegacyAddressNote | null>(null);
+   const [streetAddress, setStreetAddress] = useState('');
+   const [customerNote, setCustomerNote] = useState('');
+ 
+@@ -338,23 +344,34 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+   const [copiedReorderLink, setCopiedReorderLink] = useState(false);
+ 
+-  const activeProvince = useMemo(
+-    () => VN_PROVINCES.find((p) => p.code === provinceCode) || VN_PROVINCES[0],
+-    [provinceCode]
+-  );
+-
+-  const activeDistrict = useMemo(
+-    () =>
+-      activeProvince.districts.find((d) => d.code === districtCode) ||
+-      activeProvince.districts[0],
+-    [activeProvince, districtCode]
+-  );
++  // Danh mục 34 tỉnh / 3.321 phường-xã chỉ tải khi vào trang thanh toán.
++  useEffect(() => {
++    let alive = true;
++    import('../utils/address/vnCurrentDirectory')
++      .then((m) => {
++        if (alive) setAddressDirectory(m.vnCurrentDirectory);
++      })
++      .catch(() => {
++        if (alive) setAddressLoadError('Không tải được danh mục địa chỉ. Vui lòng tải lại trang.');
++      });
++    return () => {
++      alive = false;
++    };
++  }, []);
+ 
+-  const activeWard = useMemo(
+-    () =>
+-      activeDistrict.wards.find((w) => w.code === wardCode) || activeDistrict.wards[0],
+-    [activeDistrict, wardCode]
++  const provinceOptions = useMemo(() => addressDirectory?.getProvinces() ?? [], [addressDirectory]);
++  const wardOptions = useMemo(
++    () => addressDirectory?.getWardsByProvince(provinceCode) ?? [],
++    [addressDirectory, provinceCode]
+   );
++  const filteredWardOptions = useMemo(() => {
++    const filtered = filterUnits(wardOptions, wardQuery);
++    // Luôn giữ phường/xã đang chọn trong danh sách để <select> không bị trống.
++    const selected = wardOptions.find((w) => w.code === wardCode);
++    return selected && !filtered.includes(selected) ? [selected, ...filtered] : filtered;
++  }, [wardOptions, wardQuery, wardCode]);
++  const selectedProvince = provinceOptions.find((p) => p.code === provinceCode) ?? null;
++  const activeWard = wardOptions.find((w) => w.code === wardCode) ?? null;
+ 
+   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+ 
+@@ -389,21 +406,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+ 
+   const handleProvinceChange = (newProvCode: string) => {
+     setProvinceCode(newProvCode);
+-    const prov = VN_PROVINCES.find((p) => p.code === newProvCode);
+-    if (prov && prov.districts[0]) {
+-      setDistrictCode(prov.districts[0].code);
+-      if (prov.districts[0].wards[0]) {
+-        setWardCode(prov.districts[0].wards[0].code);
+-      }
+-    }
++    setWardCode('');
++    setWardQuery('');
+   };
+ 
+-  const handleDistrictChange = (newDistCode: string) => {
+-    setDistrictCode(newDistCode);
+-    const dist = activeProvince.districts.find((d) => d.code === newDistCode);
+-    if (dist && dist.wards[0]) {
+-      setWardCode(dist.wards[0].code);
+-    }
++  /** Áp dụng gợi ý từ địa chỉ cũ (có thể đổi cả tỉnh, ví dụ Bình Dương cũ → TP.HCM). */
++  const handleApplyNewAddress = (newProvCode: string, newWardCode: string) => {
++    setProvinceCode(newProvCode);
++    setWardCode(newWardCode);
++    setWardQuery('');
+   };
+ 
+   const handleApplyPromoCode = (codeToApply?: string) => {
+@@ -440,6 +451,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+   const handlePlaceOrder = async (e: React.FormEvent) => {
+     e.preventDefault();
+     setSubmitError(null);
++    const activeProvince = selectedProvince;
++    if (!activeProvince || !activeWard) {
++      setSubmitError('Vui lòng chọn Tỉnh/Thành phố và Phường/Xã theo địa chỉ mới.');
++      return;
++    }
+     setSubmitting(true);
+     try {
+       const res = await PhucThoApi.createOrder({
+@@ -447,15 +463,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+         customer_phone: customerPhone,
+         customer_email: customerEmail,
+         shipping_address: {
++          address_version: 2,
+           recipient_name: customerName,
+           phone: customerPhone,
+           province_code: activeProvince.code,
+           province_name: activeProvince.name,
+-          district_code: activeDistrict.code,
+-          district_name: activeDistrict.name,
+           ward_code: activeWard.code,
+           ward_name: activeWard.name,
+           street_address: streetAddress,
++          ...(legacyAddress ? { legacy_address: legacyAddress } : {}),
+         },
+         payment_method: paymentMethod,
+         promo_code: appliedPromo?.code || null,
+@@ -829,7 +845,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+                   />
+                 </div>
+ 
+-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
++                <p className="text-[11px] leading-relaxed text-[#6B6457] bg-[#F7F5F0] px-3 py-2">
++                  Địa chỉ theo đơn vị hành chính mới (từ 01/07/2025): 34 tỉnh/thành, không còn cấp Quận/Huyện.
++                  Nếu bạn chỉ nhớ địa chỉ cũ, dùng mục &quot;Bạn quen dùng địa chỉ cũ?&quot; bên dưới để được gợi ý.
++                </p>
++
++                {addressLoadError && <p className="text-xs text-[#9A3412]">{addressLoadError}</p>}
++
++                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                   <div>
+                     <label
+                       htmlFor="checkout-province"
+@@ -839,11 +862,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+                     </label>
+                     <select
+                       id="checkout-province"
++                      required
+                       value={provinceCode}
++                      disabled={!addressDirectory}
+                       onChange={(e) => handleProvinceChange(e.target.value)}
+                       className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
+                     >
+-                      {VN_PROVINCES.map((prov) => (
++                      {!addressDirectory && <option value={provinceCode}>Đang tải danh mục…</option>}
++                      {provinceOptions.map((prov) => (
+                         <option key={prov.code} value={prov.code}>
+                           {prov.name}
+                         </option>
+@@ -851,41 +877,38 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+                     </select>
+                   </div>
+ 
+-                  <div>
+-                    <label
+-                      htmlFor="checkout-district"
+-                      className="block text-xs font-semibold text-[#22252A] mb-1"
+-                    >
+-                      Quận / Huyện *
+-                    </label>
+-                    <select
+-                      id="checkout-district"
+-                      value={activeDistrict.code}
+-                      onChange={(e) => handleDistrictChange(e.target.value)}
+-                      className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
+-                    >
+-                      {activeProvince.districts.map((dist) => (
+-                        <option key={dist.code} value={dist.code}>
+-                          {dist.name}
+-                        </option>
+-                      ))}
+-                    </select>
+-                  </div>
+-
+                   <div>
+                     <label
+                       htmlFor="checkout-ward"
+                       className="block text-xs font-semibold text-[#22252A] mb-1"
+                     >
+-                      Phường / Xã *
++                      Phường / Xã / Đặc khu *
+                     </label>
++                    <input
++                      id="checkout-ward-search"
++                      type="search"
++                      value={wardQuery}
++                      disabled={!addressDirectory}
++                      onChange={(e) => setWardQuery(e.target.value)}
++                      placeholder="Gõ để tìm nhanh, không cần dấu (vd: ben thanh)"
++                      aria-label="Tìm phường, xã"
++                      aria-controls="checkout-ward"
++                      className="w-full h-9 px-3 mb-1.5 text-xs border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
++                    />
+                     <select
+                       id="checkout-ward"
+-                      value={activeWard.code}
++                      required
++                      value={wardCode}
++                      disabled={!addressDirectory}
+                       onChange={(e) => setWardCode(e.target.value)}
+                       className="w-full h-10 px-2.5 text-xs font-medium border border-[var(--border-subtle)] bg-white focus:outline-none focus:border-[var(--color-primary)]"
+                     >
+-                      {activeDistrict.wards.map((ward) => (
++                      <option value="">
++                        {wardQuery && filteredWardOptions.length === 0
++                          ? 'Không thấy phường/xã phù hợp'
++                          : `— Chọn phường/xã (${filteredWardOptions.length}) —`}
++                      </option>
++                      {filteredWardOptions.map((ward) => (
+                         <option key={ward.code} value={ward.code}>
+                           {ward.name}
+                         </option>
+@@ -894,6 +917,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+                   </div>
+                 </div>
+ 
++                <LegacyAddressHelper
++                  currentWardCode={wardCode}
++                  onApplyNewAddress={handleApplyNewAddress}
++                  onNoteChange={setLegacyAddress}
++                />
++
+                 <div>
+                   <label
+                     htmlFor="checkout-street"
+@@ -1076,7 +1105,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
+                   </div>
+                   <div className="flex justify-between">
+                     <span className="text-[#5C646D]">
+-                      Phí vận chuyển ({activeProvince.name}):
++                      Phí vận chuyển{selectedProvince ? ` (${selectedProvince.name})` : ''}:
+                     </span>
+                     <span className="font-semibold text-[var(--color-primary)]">
+                       {calcTotals.shippingFee === 0
+```
+
+### 8.3 `worker.ts`
+
+Thay kiểm tra địa chỉ cũ bằng `normalizeShippingAddressInput(...)`; lưu `normalizedAddress`.
+
+```diff
+diff --git a/worker.ts b/worker.ts
+index 4d500f3..578274e 100644
+--- a/worker.ts
++++ b/worker.ts
+@@ -7,6 +7,9 @@
+  * - R2 Bucket (R2): thucduongphuctho-r2
+  */
+ 
++import { normalizeShippingAddressInput } from './src/utils/address/shippingAddress';
++import type { ShippingAddressInput } from './src/utils/address/addressTypes';
++import { vnCurrentDirectory } from './src/utils/address/vnCurrentDirectory';
+ import {
+   INITIAL_STORE_SETTINGS,
+   INITIAL_ARTICLES,
+@@ -2116,17 +2119,7 @@ export default {
+           customer_name?: string;
+           customer_phone?: string;
+           customer_email?: string;
+-          shipping_address?: {
+-            recipient_name?: string;
+-            phone?: string;
+-            province_code?: string;
+-            province_name?: string;
+-            district_code?: string;
+-            district_name?: string;
+-            ward_code?: string;
+-            ward_name?: string;
+-            street_address?: string;
+-          };
++          shipping_address?: ShippingAddressInput;
+           payment_method?: string;
+           promo_code?: string | null;
+           customer_note?: string;
+@@ -2158,20 +2151,14 @@ export default {
+         ) {
+           return jsonResponse({ error: 'Vui lòng nhập số điện thoại hợp lệ (9-15 chữ số).' }, 400);
+         }
+-        if (
+-          !shipping_address ||
+-          !shipping_address.province_code ||
+-          !shipping_address.district_code ||
+-          !shipping_address.ward_code ||
+-          !shipping_address.street_address?.trim()
+-        ) {
+-          return jsonResponse(
+-            {
+-              error: 'Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã và địa chỉ số nhà, tên đường.',
+-            },
+-            400
+-          );
++        const addressCheck = normalizeShippingAddressInput(shipping_address, vnCurrentDirectory, {
++          recipientName: customer_name.trim(),
++          phone: customer_phone.trim(),
++        });
++        if (!addressCheck.ok) {
++          return jsonResponse({ error: addressCheck.error }, 400);
+         }
++        const normalizedAddress = addressCheck.value;
+         if (!Array.isArray(items) || items.length === 0) {
+           return jsonResponse({ error: 'Giỏ hàng đang trống, không thể tạo đơn hàng.' }, 400);
+         }
+@@ -2236,14 +2223,14 @@ export default {
+ 
+         const calc = calculateOrderTotals({
+           subtotal,
+-          provinceCode: String(shipping_address.province_code),
++          provinceCode: normalizedAddress.province_code,
+           promo,
+         });
+ 
+         const validPayment: PaymentMethod =
+           payment_method === 'BANK_TRANSFER_VIETQR' ? 'BANK_TRANSFER_VIETQR' : 'COD';
+         const orderCode = `PT2026${randomDigits(4)}${Date.now().toString().slice(-2)}`;
+-        const shippingJson = JSON.stringify(shipping_address);
++        const shippingJson = JSON.stringify(normalizedAddress);
+ 
+         const orderInsert = await env.DB.prepare(
+           `INSERT INTO orders (
+@@ -2322,7 +2309,7 @@ export default {
+           customer_phone: customer_phone.trim(),
+           customer_email: typeof customer_email === 'string' ? customer_email.trim() : '',
+           shipping_address_json: shippingJson,
+-          shipping_address: shipping_address as Order['shipping_address'],
++          shipping_address: normalizedAddress,
+           subtotal_price: calc.subtotal,
+           discount_amount: calc.discountAmount,
+           shipping_fee: calc.shippingFee,
+```
+
+### 8.4 `server.ts`
+
+Giống hệt `worker.ts` (dual-runtime parity).
+
+```diff
+diff --git a/server.ts b/server.ts
+index a970549..254e084 100644
+--- a/server.ts
++++ b/server.ts
+@@ -4,6 +4,8 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { createServer as createViteServer } from 'vite';
++import { normalizeShippingAddressInput } from './src/utils/address/shippingAddress';
++import { vnCurrentDirectory } from './src/utils/address/vnCurrentDirectory';
+ import {
+   INITIAL_STORE_SETTINGS,
+   INITIAL_PROMOTIONS,
+@@ -1165,18 +1167,15 @@ async function startServer() {
+       res.status(400).json({ error: 'Vui lòng nhập số điện thoại hợp lệ (9-15 chữ số).' });
+       return;
+     }
+-    if (
+-      !shipping_address ||
+-      !shipping_address.province_code ||
+-      !shipping_address.district_code ||
+-      !shipping_address.ward_code ||
+-      !shipping_address.street_address?.trim()
+-    ) {
+-      res.status(400).json({
+-        error: 'Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã và địa chỉ số nhà, tên đường.',
+-      });
++    const addressCheck = normalizeShippingAddressInput(shipping_address, vnCurrentDirectory, {
++      recipientName: customer_name.trim(),
++      phone: customer_phone.trim(),
++    });
++    if (!addressCheck.ok) {
++      res.status(400).json({ error: addressCheck.error });
+       return;
+     }
++    const normalizedAddress = addressCheck.value;
+     if (!Array.isArray(items) || items.length === 0) {
+       res.status(400).json({ error: 'Giỏ hàng đang trống, không thể tạo đơn hàng.' });
+       return;
+@@ -1270,7 +1269,7 @@ async function startServer() {
+ 
+     const calc = calculateOrderTotals({
+       subtotal,
+-      provinceCode: String(shipping_address.province_code),
++      provinceCode: normalizedAddress.province_code,
+       promo,
+     });
+ 
+@@ -1288,8 +1287,8 @@ async function startServer() {
+       customer_name: customer_name.trim(),
+       customer_phone: customer_phone.trim(),
+       customer_email: typeof customer_email === 'string' ? customer_email.trim() : '',
+-      shipping_address_json: JSON.stringify(shipping_address),
+-      shipping_address,
++      shipping_address_json: JSON.stringify(normalizedAddress),
++      shipping_address: normalizedAddress,
+       subtotal_price: calc.subtotal,
+       discount_amount: calc.discountAmount,
+       shipping_fee: calc.shippingFee,
+```
+
+### 8.5 `src/components/admin/AdminOrdersTab.tsx`
+
+Danh sách đơn và phiếu A5 dùng `formatShippingAddress`, in dòng địa chỉ cũ cho shipper.
+
+```diff
+diff --git a/src/components/admin/AdminOrdersTab.tsx b/src/components/admin/AdminOrdersTab.tsx
+index bcfea69..dc037de 100644
+--- a/src/components/admin/AdminOrdersTab.tsx
++++ b/src/components/admin/AdminOrdersTab.tsx
+@@ -14,6 +14,7 @@ import type { Order, StoreSettings } from '../../types/commerce';
+ import { formatVND } from '../../utils/commerceRules';
+ import { PhucThoApi } from '../../services/api';
+ import { AdminShippingCodPanels } from './AdminShippingCodPanels';
++import { formatShippingAddress } from '../../utils/address/shippingAddress';
+ 
+ interface AdminOrdersTabProps {
+   adminToken: string;
+@@ -319,13 +320,19 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
+                           <div className="lg:col-span-2 bg-white border border-[#E5E2DC] p-3.5 space-y-3">
+                             <div>
+                               <p className="text-[11px] font-bold uppercase text-[#2D4A3E] mb-1">
+-                                Địa chỉ giao hàng (3 cấp)
++                                Địa chỉ giao hàng
+                               </p>
+                               {o.shipping_address ? (
+-                                <p className="text-xs text-[#2C2A26]">
+-                                  {o.shipping_address.street_address}, {o.shipping_address.ward_name},{' '}
+-                                  {o.shipping_address.district_name}, {o.shipping_address.province_name}
+-                                </p>
++                                <>
++                                  <p className="text-xs text-[#2C2A26]">
++                                    {formatShippingAddress(o.shipping_address).primary}
++                                  </p>
++                                  {formatShippingAddress(o.shipping_address).legacyHint && (
++                                    <p className="text-xs text-[#1E40AF] bg-[#DBEAFE]/60 px-2.5 py-1.5 mt-1.5">
++                                      {formatShippingAddress(o.shipping_address).legacyHint}
++                                    </p>
++                                  )}
++                                </>
+                               ) : (
+                                 <p className="text-xs text-[#78716C]">{o.shipping_address_json}</p>
+                               )}
+@@ -565,12 +572,14 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
+                   <p className="font-bold text-sm text-[#111827]">{printOrder.customer_name}</p>
+                   <p className="font-semibold">{printOrder.customer_phone}</p>
+                   {printOrder.shipping_address && (
+-                    <p className="mt-1">
+-                      {printOrder.shipping_address.street_address},{' '}
+-                      {printOrder.shipping_address.ward_name},{' '}
+-                      {printOrder.shipping_address.district_name},{' '}
+-                      {printOrder.shipping_address.province_name}
+-                    </p>
++                    <>
++                      <p className="mt-1">{formatShippingAddress(printOrder.shipping_address).primary}</p>
++                      {formatShippingAddress(printOrder.shipping_address).legacyHint && (
++                        <p className="mt-1 font-semibold border border-dashed border-[#111827] px-1.5 py-1">
++                          {formatShippingAddress(printOrder.shipping_address).legacyHint}
++                        </p>
++                      )}
++                    </>
+                   )}
+                 </div>
+                 <div className="text-right">
+```
+
+### 8.6 `src/pages/ContentPages.tsx`
+
+Trang tra cứu đơn dùng `formatShippingAddress`.
+
+```diff
+diff --git a/src/pages/ContentPages.tsx b/src/pages/ContentPages.tsx
+index 267ba9a..67954cc 100644
+--- a/src/pages/ContentPages.tsx
++++ b/src/pages/ContentPages.tsx
+@@ -21,6 +21,7 @@ import { resolveProductImageSrc } from '../data/catalog';
+ import { ARTICLE_SHOPPABLE_HANDLES, enrichProductV2 } from '../data/v2Catalog';
+ import { formatProductTitle, formatVND } from '../utils/commerceRules';
+ import { PhucThoApi } from '../services/api';
++import { formatShippingAddress } from '../utils/address/shippingAddress';
+ 
+ interface BlogPageProps {
+   articles: Article[];
+@@ -734,10 +735,14 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ settings,
+                 <p className="font-bold text-[var(--color-primary)]">Thông tin người nhận</p>
+                 <p className="font-semibold">{foundOrder.customer_name} · {foundOrder.customer_phone}</p>
+                 {foundOrder.shipping_address && (
+-                  <p className="text-[#5C646D]">
+-                    {foundOrder.shipping_address.street_address}, {foundOrder.shipping_address.ward_name},{' '}
+-                    {foundOrder.shipping_address.district_name}, {foundOrder.shipping_address.province_name}
+-                  </p>
++                  <>
++                    <p className="text-[#5C646D]">{formatShippingAddress(foundOrder.shipping_address).primary}</p>
++                    {formatShippingAddress(foundOrder.shipping_address).legacyHint && (
++                      <p className="text-[#5C646D] italic">
++                        {formatShippingAddress(foundOrder.shipping_address).legacyHint}
++                      </p>
++                    )}
++                  </>
+                 )}
+               </div>
+               <div className="space-y-1">
+```
+
+### 8.7 `package.json`
+
+Thêm vào `dependencies`:
+
+```json
+"vn-local-divisions": "1.0.1"
+```
+
+### 8.8 Xóa `src/data/vnLocations.ts`
+
+File không còn được dùng (chỉ 5 tỉnh, mã phường sai).
+
+---
+
+## 9. Test
+
+Chạy: `node --import tsx --test src/utils/address/*.test.ts` (dự án dùng `node:test` sẵn có).
+
+### 9.1 `src/utils/address/shippingAddress.test.ts`
+
+10 unit test với danh mục giả lập (không cần dữ liệu thật).
+
+```ts
+// src/utils/address/shippingAddress.test.ts
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { AddressDirectory, CurrentWard } from './addressTypes';
+import {
+  buildLegacyAddressText,
+  filterUnits,
+  formatShippingAddress,
+  formatShippingAddressForCarrier,
+  normalizeShippingAddressInput,
+  toSearchKey,
+} from './shippingAddress';
+
+// Danh mục giả lập: chỉ cần đủ để kiểm tra luật nghiệp vụ, không phụ thuộc dữ liệu thật.
+const PROVINCES = [
+  { code: '79', name: 'Thành phố Hồ Chí Minh' },
+  { code: '01', name: 'Thành phố Hà Nội' },
+];
+const WARDS: CurrentWard[] = [
+  { code: '26734', name: 'Phường Sài Gòn', provinceCode: '79' },
+  { code: '27595', name: 'Xã Bình Hưng', provinceCode: '79' },
+  { code: '00070', name: 'Phường Hoàn Kiếm', provinceCode: '01' },
+];
+const fakeDirectory: AddressDirectory = {
+  getProvinces: () => PROVINCES,
+  getProvince: (code) => PROVINCES.find((p) => p.code === code),
+  getWardsByProvince: (code) => WARDS.filter((w) => w.provinceCode === code),
+  getWard: (code) => WARDS.find((w) => w.code === code),
+};
+const fallback = { recipientName: 'Nguyễn Văn An', phone: '0908123456' };
+
+test('chuẩn hóa địa chỉ mới hợp lệ và lấy tên từ danh mục, không tin tên client', () => {
+  const res = normalizeShippingAddressInput(
+    {
+      province_code: '79',
+      ward_code: '26734',
+      street_address: '  12   Lê Lợi  ',
+      // tên giả mạo từ client phải bị bỏ qua
+      ...({ ward_name: 'Phường Giả' } as object),
+    },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, true);
+  if (!res.ok) return;
+  assert.equal(res.value.address_version, 2);
+  assert.equal(res.value.ward_name, 'Phường Sài Gòn');
+  assert.equal(res.value.province_name, 'Thành phố Hồ Chí Minh');
+  assert.equal(res.value.street_address, '12 Lê Lợi');
+  assert.equal(res.value.recipient_name, 'Nguyễn Văn An');
+  assert.equal(res.value.legacy_address, undefined);
+});
+
+test('từ chối phường/xã không thuộc tỉnh đã chọn', () => {
+  const res = normalizeShippingAddressInput(
+    { province_code: '79', ward_code: '00070', street_address: '12 Lê Lợi' },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, false);
+  if (res.ok) return;
+  assert.match(res.error, /không thuộc/);
+});
+
+test('từ chối mã tỉnh cũ không còn trong danh mục mới (ví dụ Bình Dương 74)', () => {
+  const res = normalizeShippingAddressInput(
+    { province_code: '74', ward_code: '26734', street_address: '12 Lê Lợi' },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, false);
+});
+
+test('bắt buộc số nhà, tên đường', () => {
+  const res = normalizeShippingAddressInput(
+    { province_code: '79', ward_code: '26734', street_address: ' ' },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, false);
+});
+
+test('giữ ghi chú địa chỉ cũ, làm sạch ký tự điều khiển và mã không hợp lệ', () => {
+  const res = normalizeShippingAddressInput(
+    {
+      province_code: '79',
+      ward_code: '26734',
+      street_address: '12 Lê Lợi',
+      legacy_address: {
+        text: 'Phường Bến Nghé,\n Quận 1, TP. Hồ Chí Minh',
+        province_code: '79',
+        district_code: '760',
+        ward_code: 'DROP TABLE',
+      },
+    },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, true);
+  if (!res.ok) return;
+  assert.deepEqual(res.value.legacy_address, {
+    text: 'Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+    province_code: '79',
+    district_code: '760',
+  });
+});
+
+test('bỏ ghi chú địa chỉ cũ rỗng', () => {
+  const res = normalizeShippingAddressInput(
+    { province_code: '79', ward_code: '26734', street_address: '12 Lê Lợi', legacy_address: { text: '   ' } },
+    fakeDirectory,
+    fallback
+  );
+  assert.equal(res.ok, true);
+  if (!res.ok) return;
+  assert.equal(res.value.legacy_address, undefined);
+});
+
+test('ghép câu địa chỉ cũ từ danh sách, ghi tay, hoặc cả hai', () => {
+  const ward = { code: '26734', name: 'Phường Bến Nghé' };
+  const district = { code: '760', name: 'Quận 1' };
+  const province = { code: '79', name: 'Thành phố Hồ Chí Minh' };
+  assert.equal(
+    buildLegacyAddressText({ ward, district, province }),
+    'Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh'
+  );
+  assert.equal(buildLegacyAddressText({ freeText: 'P. Bến Nghé, Q1' }), 'P. Bến Nghé, Q1');
+  assert.equal(
+    buildLegacyAddressText({ ward, district, province, freeText: 'gần chợ Bến Thành' }),
+    'Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh — khách ghi: gần chợ Bến Thành'
+  );
+  assert.equal(buildLegacyAddressText({}), '');
+});
+
+test('hiển thị địa chỉ mới kèm dòng địa chỉ cũ cho shipper', () => {
+  const formatted = formatShippingAddress({
+    address_version: 2,
+    street_address: '12 Lê Lợi',
+    ward_name: 'Phường Sài Gòn',
+    province_name: 'Thành phố Hồ Chí Minh',
+    legacy_address: { text: 'Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh' },
+  });
+  assert.equal(formatted.primary, '12 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh');
+  assert.equal(formatted.legacyHint, 'Địa chỉ cũ (khách quen dùng): Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh');
+  assert.equal(
+    formatShippingAddressForCarrier({
+      address_version: 2,
+      street_address: '12 Lê Lợi',
+      ward_name: 'Phường Sài Gòn',
+      province_name: 'Thành phố Hồ Chí Minh',
+      legacy_address: { text: 'Phường Bến Nghé, Quận 1' },
+    }),
+    '12 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh (Địa chỉ cũ (khách quen dùng): Phường Bến Nghé, Quận 1)'
+  );
+});
+
+test('đơn cũ (trước nâng cấp) vẫn hiển thị đủ quận/huyện', () => {
+  const formatted = formatShippingAddress({
+    street_address: 'Số 128 Đường số 5',
+    ward_name: 'Xã Bình Hưng',
+    district_name: 'Huyện Bình Chánh',
+    province_name: 'TP. Hồ Chí Minh',
+  });
+  assert.equal(formatted.primary, 'Số 128 Đường số 5, Xã Bình Hưng, Huyện Bình Chánh, TP. Hồ Chí Minh');
+  assert.equal(formatted.legacyHint, null);
+});
+
+test('tìm kiếm không dấu', () => {
+  assert.equal(toSearchKey('Phường Bến Nghé'), 'phuong ben nghe');
+  assert.equal(toSearchKey('Hoà Bình'), toSearchKey('Hòa Bình'));
+  assert.equal(toSearchKey('Đà Nẵng'), 'da nang');
+  assert.deepEqual(
+    filterUnits(WARDS, 'binh hung').map((w) => w.code),
+    ['27595']
+  );
+  assert.equal(filterUnits(WARDS, '').length, WARDS.length);
+});
+```
+
+### 9.2 `src/utils/address/vnDirectories.test.ts`
+
+5 test tích hợp trên dữ liệu thật.
+
+```ts
+// src/utils/address/vnDirectories.test.ts
+/** Kiểm tra tích hợp: adapter + dữ liệu hành chính thật từ vn-local-divisions. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { vnCurrentDirectory } from './vnCurrentDirectory';
+import { vnLegacyDirectory } from './vnLegacyDirectory';
+import { normalizeShippingAddressInput } from './shippingAddress';
+
+test('danh mục mới có 34 tỉnh/thành và không còn mã tỉnh Bình Dương (74)', () => {
+  const provinces = vnCurrentDirectory.getProvinces();
+  assert.equal(provinces.length, 34);
+  assert.ok(vnCurrentDirectory.getProvince('79'));
+  assert.equal(vnCurrentDirectory.getProvince('74'), undefined);
+  const total = provinces.reduce((n, p) => n + vnCurrentDirectory.getWardsByProvince(p.code).length, 0);
+  assert.equal(total, 3321);
+});
+
+test('mọi phường/xã mới đều thuộc đúng tỉnh của nó', () => {
+  for (const p of vnCurrentDirectory.getProvinces()) {
+    for (const w of vnCurrentDirectory.getWardsByProvince(p.code)) {
+      assert.equal(w.provinceCode, p.code);
+    }
+  }
+});
+
+test('gợi ý địa chỉ mới từ địa chỉ cũ của cửa hàng (Xã Bình Hưng, Huyện Bình Chánh)', () => {
+  const r = vnLegacyDirectory.convert({ provinceCode: '79', districtCode: '785', wardCode: '27619' });
+  assert.equal(r.status, 'exact');
+  assert.ok(r.suggested);
+  assert.equal(r.suggested?.provinceCode, '79');
+  assert.match(r.suggested?.name ?? '', /Bình Hưng/);
+});
+
+test('Bình Dương cũ được gợi ý sang TP. Hồ Chí Minh mới', () => {
+  const district = vnLegacyDirectory.getDistricts('74')[0];
+  assert.ok(district);
+  const r = vnLegacyDirectory.convert({ provinceCode: '74', districtCode: district.code });
+  assert.equal(r.province?.code, '79');
+  assert.ok(r.candidates.length > 0);
+});
+
+test('gợi ý từ địa chỉ cũ luôn qua được kiểm tra địa chỉ phía server', () => {
+  const r = vnLegacyDirectory.convert({ provinceCode: '79', districtCode: '760', wardCode: '26740' });
+  assert.equal(r.suggested?.name, 'Phường Sài Gòn', 'Phường Bến Nghé cũ nay thuộc Phường Sài Gòn');
+  const res = normalizeShippingAddressInput(
+    {
+      province_code: r.suggested!.provinceCode,
+      ward_code: r.suggested!.code,
+      street_address: '12 Lê Lợi',
+      legacy_address: { text: 'Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh', ward_code: '26740' },
+    },
+    vnCurrentDirectory,
+    { recipientName: 'Khách', phone: '0908123456' }
+  );
+  assert.equal(res.ok, true);
+});
+```
+
+
+---
+
+## 10. Kiểm thử thủ công và tiêu chí nghiệm thu
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Vào `/checkout` trên điện thoại | Ô Tỉnh/Thành có 34 lựa chọn, mặc định TP. Hồ Chí Minh; ô Phường/Xã hiện "— Chọn phường/xã (168) —"; không còn ô Quận/Huyện |
+| 2 | Gõ "ben thanh" vào ô tìm phường/xã | Danh sách chỉ còn "Phường Bến Thành" |
+| 3 | Mở "Bạn quen dùng địa chỉ cũ?", chọn TP. Hồ Chí Minh → Quận 1 → Phường Bến Nghé | Hiện "Địa chỉ cũ này nay thuộc: Phường Sài Gòn, Thành phố Hồ Chí Minh"; ô Phường/Xã mới tự chọn **Phường Sài Gòn** |
+| 4 | Chọn một quận/huyện cũ ở Bình Dương | Gợi ý các phường/xã thuộc **TP. Hồ Chí Minh** mới; bấm một gợi ý thì đổi cả tỉnh |
+| 5 | Ghi thêm "gần chợ Bến Thành", đặt hàng | Đơn tạo thành công; `shipping_address.legacy_address.text` = "Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh — khách ghi: gần chợ Bến Thành" |
+| 6 | Mở đơn trong Admin và in phiếu A5 | Có dòng "Địa chỉ cũ (khách quen dùng): …" in đậm, viền nét đứt |
+| 7 | Gọi API tạo đơn với `province_code: "01"` và một phường của TP.HCM | HTTP 400: "Phường … không thuộc Thành phố Hà Nội. Vui lòng chọn lại Phường/Xã." |
+| 8 | Gọi API với `province_code: "74"` (Bình Dương cũ) | HTTP 400: yêu cầu chọn tỉnh theo danh mục 34 tỉnh |
+| 9 | Mở một đơn cũ có `district_name` | Vẫn hiển thị đủ số nhà, phường, quận, tỉnh |
+
+Kết quả đã đạt trên bản tham chiếu (commit `5ef7824`): 15/15 test; `tsc --noEmit` sạch; `vite build` và `wrangler deploy --dry-run` đạt; chạy thử trên Chromium (màn hình di động) đúng các mục 1, 2, 3, 5, 7.
+
+## 11. Lưu ý vận hành
+
+- **Phí ship:** `calculateOrderTotals` tính phí nội thành 20.000₫ cho mã tỉnh `79`. Sau sáp nhập, khách ở Bình Dương và Bà Rịa – Vũng Tàu cũ cũng thuộc mã 79 nên được tính 20.000₫ thay vì 30.000₫. Nếu muốn tách riêng, cần dựa vào mã phường/xã thay vì mã tỉnh. Chưa thay đổi trong bản này.
+- **Cloudflare Workers Builds:** build nhánh phụ chạy `wrangler preview` và báo lỗi thiếu mục `previews` trong `wrangler.toml`. Nhánh `main` dùng `wrangler deploy` nên không bị ảnh hưởng. **Không** khai báo `previews` trỏ vào D1/KV/R2 thật; hoặc tắt build nhánh phụ trong Settings → Builds, hoặc tạo bộ D1/KV/R2 riêng cho preview.
+- **KiotViet / đơn vị vận chuyển:** hiện đơn đẩy sang KiotViet chưa kèm địa chỉ. Khi nối, dùng `formatShippingAddressForCarrier(order.shipping_address)` để gửi một dòng "địa chỉ mới (Địa chỉ cũ …)" vào trường ghi chú.
+- Test cũ `formatVND` trong `src/utils/commerceRules.test.ts` đã lỗi từ trước (môi trường in `352.000₫` thay vì `352,000₫`), không liên quan đến nâng cấp này.
