@@ -97,7 +97,13 @@
     │       ├── AdminShippingCodPanels.tsx       # Shipments (GHN/GHTK/VTP/VNPost/Self) & COD Reconciliation
     │       ├── AdminPromosCrmTab.tsx            # Modules 6 & 7: Promotions, Customers, Debt Ledger/Collection, Leads, Reviews
     │       ├── AdminCmsSettingsTab.tsx          # Modules 8 & 10: CMS, Live R2 Explorer & Bundled Sync, VietQR, RBAC, Audit
-    │       └── AdminKiotVietTab.tsx             # KiotViet Module: 2-Way Sync Config, Manual Triggers, Retry/Dead-Letter Jobs, Webhooks
+    │       ├── AdminKiotVietTab.tsx             # KiotViet Module: 2-Way Sync Config, Manual Triggers, Retry/Dead-Letter Jobs, Webhooks
+    │       └── AdminOmnichannelSettingsTab.tsx  # Omnichannel Module: 7 Channels, Webhook URLs/Secrets, Test Webhook & Logs
+    ├── omni/
+    │   ├── shared.ts                  # Pure Web Standard omnichannel defaults, HMAC/SHA-256, secret masking & SSRF guard
+    │   ├── routes.ts                  # Cloudflare Workers D1+KV routes (/api/omni/*, /api/webhooks/*, /api/admin/omni/*)
+    │   ├── expressRoutes.ts           # Express dev/preview parity routes for Omnichannel
+    │   └── adapters/                  # Zalo OA, Facebook, Pancake Bridge, Shopee, Lazada & TikTok Shop adapters
     ├── data/
     │   ├── catalog.ts                 # Product loader, resolveProductImageSrc(), fallback media mapper
     │   ├── products-catalog.json      # 54 macrobiotic products with variants, tags, and R2 keys
@@ -109,11 +115,11 @@
     │   ├── customerReviews200.ts      # 200 authentic macrobiotic customer reviews (2022–present)
     │   ├── videoLibrary12.ts          # 12 instructional macrobiotic videos
     │   ├── themes.ts                  # 14 seasonal/Vietnamese cultural theme definitions + scheduler
-    │   ├── adminUsers.ts              # 6-role RBAC matrix & permission helpers (including pos & kiotviet)
+    │   ├── adminUsers.ts              # 6-role RBAC matrix & permission helpers (including pos, kiotviet & omnichannel)
     │   ├── mockDb.ts                  # Default store settings, promotions, articles, static pages
-    │   ├── upgradeContent.ts          # Copywriting & trust strip constants
-    │   └── vnLocations.ts             # Vietnam provinces & shipping zones
+    │   └── upgradeContent.ts          # Copywriting & trust strip constants
     ├── utils/
+    │   ├── address/                   # 34-province VN current/legacy address directory & server-side normalization
     │   ├── commerceRules.ts           # Deterministic pricing, freeship (>= 500,000₫), promo validation
     │   ├── posWmsKiotViet.ts          # Pure Web Standard engine: Weighted Cost, FEFO, CSV Preview/Export, HMAC-SHA256, KiotViet OAuth2
     │   ├── vietqr.ts                  # Napas BIDV VietQR payload & QR URL builder (970418 / 8610312888)
