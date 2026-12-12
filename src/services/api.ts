@@ -1284,7 +1284,7 @@ export const PhucThoApi = {
       slug: string;
       title: string;
       meta_description: string;
-      cluster_id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+      cluster_id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
       cluster_name: string;
       cover_image_url: string;
       cover_image_alt: string;
@@ -1300,7 +1300,7 @@ export const PhucThoApi = {
           slug: string;
           title: string;
           meta_description: string;
-          cluster_id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+          cluster_id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
           cluster_name: string;
           cover_image_url: string;
           cover_image_alt: string;

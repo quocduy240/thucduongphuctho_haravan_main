@@ -2086,6 +2086,568 @@ const Starter14DayRoadmapWidget: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
+// ============================================================================
+// GÓI 4 (BÀI 51–60) INTERACTIVE WIDGETS
+// ============================================================================
+
+// 31. Bài 51: Bảng kiểm tra thói quen PCOS chuẩn Guideline 2023
+const PcosLifestyleChecklistWidget: React.FC<{ title: string }> = ({ title }) => {
+  const items = [
+    'Thay trà sữa / bánh trắng bằng tinh bột chậm GI thấp (Yến mạch Markal, Gạo lứt ST25, TAMI Không Đường).',
+    'Nạp ≥25 g chất xơ/ngày từ rau lá xanh, đậu hạt và ngũ cốc nguyên cám (ăn rau trước khi ăn cơm).',
+    'Duy trì 2–3 bữa/tuần thực phẩm từ Đậu Nành Hữu Cơ không đường giàu isoflavone tự nhiên.',
+    'Vận động 150–300 phút/tuần aerobic kết hợp ít nhất 2 buổi/tuần tập kháng lực tăng độ nhạy insulin cơ.',
+    'Ngủ đủ giấc trước 23h và KHÔNG cắt calo cực đoan hay tự ý bỏ thuốc bác sĩ Sản – Nội tiết kê đơn.',
+  ];
+  const [checked, setChecked] = useState<boolean[]>([true, true, false, false, false]);
+  const done = checked.filter(Boolean).length;
+
+  return (
+    <Shell badge="Guideline PCOS Quốc Tế 2023" title={title}>
+      <div className="space-y-2">
+        {items.map((text, idx) => (
+          <label
+            key={text}
+            className="flex items-start gap-2.5 bg-white border border-[#E5DEC9] px-3.5 py-2.5 cursor-pointer hover:border-[#2D5A27] transition-colors"
+          >
+            <input
+              type="checkbox"
+              checked={checked[idx]}
+              onChange={() =>
+                setChecked((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+              }
+              className="mt-0.5 accent-[#2D5A27]"
+            />
+            <span className="text-[13.5px] text-[#1F2937] leading-snug">{text}</span>
+          </label>
+        ))}
+      </div>
+      <div className="bg-[#EEF5EC] border border-[#2D5A27]/30 px-3.5 py-2.5 text-xs text-[#2D5A27] flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>Mức đạt chuẩn PCOS 2023:</strong> {done} / {items.length} trụ cột lối sống.
+        </span>
+        <span className="font-semibold">
+          {done >= 4
+            ? 'Nền tảng ổn định insulin rất tốt — duy trì tái khám OGTT & mỡ máu định kỳ.'
+            : 'Hãy ưu tiên thêm bữa phụ không đường và 2 buổi tập kháng lực mỗi tuần.'}
+        </span>
+      </div>
+    </Shell>
+  );
+};
+
+// 32. Bài 52: Checklist sức khỏe Tim mạch – Tuyến tiền liệt nam giới 40+
+const Mens40PlusProstateCardioChecklistWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [ageBand, setAgeBand] = useState<'40-54' | '55-69' | '70+'>('40-54');
+  const [familyRisk, setFamilyRisk] = useState(false);
+
+  const guidance =
+    ageBand === '40-54'
+      ? familyRisk
+        ? 'Có tiền sử gia đình (cha/anh em ruột): nên trao đổi sớm với bác sĩ Tiết niệu về kế hoạch theo dõi PSA từ tuổi 45–50.'
+        : 'Tập trung kiểm soát huyết áp, LDL-C, vòng eo và xây dựng thói quen ăn 90 g ngũ cốc nguyên hạt + cà chua chín + đậu nành + hạt bí.'
+      : ageBand === '55-69'
+        ? 'Nhóm tuổi khuyến nghị USPSTF nên thảo luận cá thể hóa với bác sĩ về lợi ích – rủi ro của xét nghiệm tầm soát PSA.'
+        : 'Không tầm soát PSA đại trà theo khuyến nghị chung; chỉ xét nghiệm và theo dõi khi có triệu chứng đường tiểu dưới (IPSS) hoặc chỉ định bác sĩ.';
+
+  return (
+    <Shell badge="Tim Mạch & Tuyến Tiền Liệt Nam 40+" title={title}>
+      <div className="flex flex-wrap gap-2">
+        {(['40-54', '55-69', '70+'] as const).map((band) => (
+          <button
+            key={band}
+            type="button"
+            onClick={() => setAgeBand(band)}
+            className={`px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              ageBand === band
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            Độ tuổi {band}
+          </button>
+        ))}
+        <label className="inline-flex items-center gap-2 px-3 py-2 text-xs bg-white border border-[#E5DEC9] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={familyRisk}
+            onChange={(e) => setFamilyRisk(e.target.checked)}
+            className="accent-[#2D5A27]"
+          />
+          <span>Có cha/anh em ruột từng mắc bệnh tuyến tiền liệt</span>
+        </label>
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-3.5 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p><strong>Khuyến nghị tầm soát (USPSTF):</strong> {guidance}</p>
+        <p className="text-xs text-[#374151]">
+          <strong>Bộ 4 thực phẩm chuẩn mỗi tuần:</strong> Cà chua nấu chín kèm dầu thực vật (lycopene) · 10 g hạt bí ngô / Bột TAMI (kẽm) · Đậu Nành Hữu Cơ không đường (không làm giảm testosterone) · 90 g/ngày ngũ cốc nguyên hạt (Gạo Lứt Đen Huyền Ngọc / ST25).
+        </p>
+      </div>
+    </Shell>
+  );
+};
+
+// 33. Bài 53: Bảng chọn thực phẩm kháng viêm thực vật & giới hạn SFA ≤10% WHO
+const AntiInflammatoryJointGuideWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [group, setGroup] = useState<'polyphenol' | 'fats' | 'warm'>('polyphenol');
+  const data = {
+    polyphenol: {
+      heading: 'Nhóm Polyphenol & Tinh Bột Chậm (Plants for Joints)',
+      pick: 'Gạo Lứt Đen Huyền Ngọc giàu anthocyanin, yến mạch nguyên cám, đậu lăng đỏ, bông cải xanh và rau lá xanh đậm.',
+      avoid: 'Đường tinh luyện, bánh kẹo ngọt, nước ngọt có ga và cơm trắng khẩu phần quá lớn dễ kích hoạt CRP & IL-6.',
+      tip: 'Giảm 1 kg cân nặng giúp giảm ~3–4 kg lực tải trực tiếp lên ổ khớp gối mỗi bước đi.',
+    },
+    fats: {
+      heading: 'Nhóm Chất Béo Chuẩn WHO 2023 (SFA ≤10% năng lượng)',
+      pick: 'Dầu mè, dầu ô liu ép lạnh, hạt óc chó/hạt lanh giàu omega-3 ALA; dùng Dầu Dừa Ép Lạnh lượng nhỏ (1–2 thìa cà phê/bữa) để áp chảo hoặc tạo hương thơm.',
+      avoid: 'Mỡ động vật chiên đi chiên lại, đồ chiên ngập dầu nhiệt cao và chất béo chuyển hóa công nghiệp.',
+      tip: 'Với người có LDL-C cao, ưu tiên dầu thực vật không bão hòa là chủ lực và giữ tổng chất béo bão hòa dưới 10% calo ngày.',
+    },
+    warm: {
+      heading: 'Nhóm Gia Vị Ấm & Thức Uống Giao Mùa (Ôn Thông Kinh Lạc)',
+      pick: 'Gừng tươi, nghệ tươi, tiêu đen nhẹ, Trà Rau Củ Túi Lọc và Canh Dưỡng Sinh uống ấm.',
+      avoid: 'Rượu bia, nước đá lạnh và thực phẩm đông y trôi nổi không nhãn mác dễ trộn corticoid.',
+      tip: 'Khẩu phần kháng viêm đồng hành cùng vận động nhẹ — tuyệt đối KHÔNG tự bỏ thuốc DMARDs/sinh học của bác sĩ.',
+    },
+  }[group];
+
+  return (
+    <Shell badge="Kháng Viêm Thực Vật · Chuẩn WHO" title={title}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {[
+          { key: 'polyphenol' as const, label: '1. Polyphenol & Ngũ cốc' },
+          { key: 'fats' as const, label: '2. Chất béo ≤10% WHO' },
+          { key: 'warm' as const, label: '3. Gia vị & Đồ uống ấm' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setGroup(tab.key)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              group === tab.key
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p className="font-bold text-[#2D5A27]">{data.heading}</p>
+        <p><strong className="text-[#2D5A27]">Ưu tiên:</strong> {data.pick}</p>
+        <p><strong className="text-[#991B1B]">Hạn chế:</strong> {data.avoid}</p>
+        <p className="text-xs bg-[#FAF7F2] border border-[#E5DEC9] px-3 py-2 text-[#4B5563]">
+          <strong>Ghi nhớ thực hành:</strong> {data.tip}
+        </p>
+      </div>
+    </Shell>
+  );
+};
+
+// 34. Bài 54: Nhật ký tác nhân đau đầu 4 tuần & Bảng dấu hiệu đỏ SNNOOP10
+const MigraineDiaryRedflagsWidget: React.FC<{ title: string }> = ({ title }) => {
+  const triggers = [
+    'Bỏ bữa sáng / để bụng đói quá 4–5 giờ',
+    'Uống thiếu nước (<1,5 L/ngày)',
+    'Thiếu ngủ hoặc lệch giờ ngủ cuối tuần',
+    'Thức ăn siêu chế biến nhiều muối/nitrat/rượu vang',
+    'Căng thẳng kéo dài / thay đổi caffeine đột ngột',
+  ];
+  const [selected, setSelected] = useState<boolean[]>([true, false, false, false, false]);
+  const [showRedFlags, setShowRedFlags] = useState(true);
+
+  return (
+    <Shell badge="Nhật Ký Migraine & SNNOOP10" title={title}>
+      <div className="space-y-2">
+        <p className="text-xs font-bold text-[#374151] uppercase tracking-wider">
+          Tích chọn yếu tố bạn thường gặp trước cơn đau đầu:
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {triggers.map((item, idx) => (
+            <label
+              key={item}
+              className="flex items-start gap-2 bg-white border border-[#E5DEC9] px-3 py-2 text-xs text-[#1F2937] cursor-pointer hover:border-[#2D5A27]"
+            >
+              <input
+                type="checkbox"
+                checked={selected[idx]}
+                onChange={() =>
+                  setSelected((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                }
+                className="mt-0.5 accent-[#2D5A27]"
+              />
+              <span>{item}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <span className="text-xs text-[#2D5A27] font-semibold">
+          Đã đánh dấu {selected.filter(Boolean).length} tác nhân cần ưu tiên ổn định trong 4 tuần tới.
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowRedFlags((v) => !v)}
+          className="px-3 py-1.5 text-xs font-bold border border-[#B91C1C] text-[#991B1B] bg-[#FEF2F2] cursor-pointer"
+        >
+          {showRedFlags ? 'Ẩn dấu hiệu đỏ SNNOOP10' : 'Xem dấu hiệu đỏ SNNOOP10'}
+        </button>
+      </div>
+      {showRedFlags && (
+        <div className="bg-[#FEF2F2] border border-[#FECACA] p-3.5 text-xs text-[#7F1D1D] space-y-1">
+          <p className="font-bold uppercase tracking-wider">
+            Cấp cứu Thần kinh ngay nếu có bất kỳ dấu hiệu SNNOOP10 nào:
+          </p>
+          <p>• Đau đầu "sét đánh" đạt cực đại trong &lt;1 phút · Sốt kèm cứng cổ · Yếu liệt tay chân, nói khó, nhìn đôi.</p>
+          <p>• Đau đầu kiểu mới sau tuổi 50 · Đau sau chấn thương đầu · Đau khi mang thai/hậu sản hoặc có bệnh ác tính/suy miễn dịch.</p>
+        </div>
+      )}
+    </Shell>
+  );
+};
+
+// 35. Bài 55: Checklist 4 trụ cột nuôi nang tóc & Cảnh báo Biotin FDA
+const HairNailNutritionChecklistWidget: React.FC<{ title: string }> = ({ title }) => {
+  const pillars = [
+    {
+      label: 'Đủ Đạm sạch mỗi bữa (tạo Keratin)',
+      detail: 'Đậu Đỏ Azuki, Đậu Lăng Đỏ, Bột Ngũ Cốc TAMI — không ăn kiêng ép cân chỉ ăn rau luộc.',
+    },
+    {
+      label: 'Dự trữ Sắt (Ferritin) + Vitamin C',
+      detail: 'Nếp Cẩm Nguyên Cám + đậu đỏ kèm trái cây giàu Vitamin C; tách trà đặc xa bữa ăn 1–2 giờ.',
+    },
+    {
+      label: 'Kẽm tự nhiên từ hạt',
+      detail: 'Hạt bí ngô, ngũ cốc nảy mầm — tránh tự uống viên kẽm >40 mg/ngày kéo dài.',
+    },
+    {
+      label: 'An toàn Biotin theo FDA (30 mcg sinh lý)',
+      detail: 'KHÔNG lạm dụng viên biotin 20–100 mg; báo bác sĩ và ngưng biotin trước khi xét nghiệm Troponin tim mạch hoặc tuyến giáp (TSH/FT4).',
+    },
+  ];
+  const [checked, setChecked] = useState<boolean[]>([true, false, false, true]);
+
+  return (
+    <Shell badge="Nuôi Nang Tóc & Cảnh Báo FDA Biotin" title={title}>
+      <div className="space-y-2">
+        {pillars.map((p, idx) => (
+          <label
+            key={p.label}
+            className="flex items-start gap-2.5 bg-white border border-[#E5DEC9] px-3.5 py-2.5 cursor-pointer hover:border-[#2D5A27]"
+          >
+            <input
+              type="checkbox"
+              checked={checked[idx]}
+              onChange={() =>
+                setChecked((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+              }
+              className="mt-1 accent-[#2D5A27]"
+            />
+            <span className="text-xs sm:text-[13.5px] text-[#1F2937]">
+              <strong className="text-[#2D5A27]">{p.label}:</strong> {p.detail}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2">
+        <strong>Nhịp phục hồi sinh học:</strong> Sau khi đủ đạm – sắt – kẽm và ổn định stress, rụng tóc Telogen Effluvium thường giảm sau 2–3 tháng và tóc con mọc rõ sau 4–6 tháng.
+      </p>
+    </Shell>
+  );
+};
+
+// 36. Bài 56: Checklist Vali Thực dưỡng 3 phút & Mẹo gọi món sạch khi đi công tác
+const TravelMacrobioticPacklistWidget: React.FC<{ title: string }> = ({ title }) => {
+  const packItems = [
+    '3–5 ly Cháo Gạo Lứt Rong Biển (45g) — khô gọn, mang lên hành lý xách tay dễ dàng.',
+    '2–3 gói Cháo Yến Mạch Tâm Minh (50g) cho bữa sáng giàu chất xơ hòa tan tại khách sạn.',
+    '5–7 gói lẻ Bột Ngũ Cốc TAMI Không Đường (18g) chống đói giờ họp / chờ sân bay.',
+    'Bình nước cá nhân — duy trì đủ 1,5–2,0 lít nước sạch đóng chai mỗi ngày di chuyển.',
+    'Quy tắc nhà hàng: gọi 1 đĩa rau luộc/hấp ăn trước, chọn món hấp/luộc, giảm 1/2 nước chấm.',
+  ];
+  const [packed, setPacked] = useState<boolean[]>([true, true, true, false, false]);
+  const count = packed.filter(Boolean).length;
+
+  return (
+    <Shell badge="Vali Thực Dưỡng 3 Phút · Không Táo Bón" title={title}>
+      <div className="space-y-2">
+        {packItems.map((item, idx) => (
+          <label
+            key={item}
+            className="flex items-start gap-2.5 bg-white border border-[#E5DEC9] px-3.5 py-2.5 cursor-pointer hover:border-[#2D5A27]"
+          >
+            <input
+              type="checkbox"
+              checked={packed[idx]}
+              onChange={() =>
+                setPacked((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+              }
+              className="mt-0.5 accent-[#2D5A27]"
+            />
+            <span className="text-[13.5px] text-[#1F2937]">{item}</span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs font-semibold text-[#2D5A27] bg-[#EEF5EC] border border-[#2D5A27]/30 px-3.5 py-2">
+        Đã sẵn sàng {count} / {packItems.length} hạng mục cho chuyến công tác / du lịch êm bụng!
+      </p>
+    </Shell>
+  );
+};
+
+// 37. Bài 57: Thực đơn tương tác Reset nhẹ bụng 3 ngày sau Lễ Tết
+const PostHoliday3DayResetWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [day, setDay] = useState<0 | 1 | 2>(0);
+  const plan = [
+    {
+      label: 'Ngày 1 · Giải Tải Tỳ Vị',
+      morning: '1 ly Bột Sắn Dây nấu chín trong suốt (ấm, không đường) hoặc cháo gạo lứt loãng.',
+      main: 'Rau củ hấp (củ cải trắng, cà rốt, bông cải xanh) + 1/2 bát cơm Gạo Lứt ST25 nhai kỹ.',
+      drink: '2 tách Canh Dưỡng Sinh Hòa Tan uống ấm vào sáng sớm và giữa chiều.',
+    },
+    {
+      label: 'Ngày 2 · Khôi Phục Chất Xơ',
+      morning: '1 bát Cháo Yến Mạch Tâm Minh ấm nóng giàu beta-glucan.',
+      main: 'Phở Lứt Đỏ nấu nước dùng rau củ nấm đông cô thanh ngọt, nhiều rau xanh ăn trước.',
+      drink: 'Nước lọc ấm rải đều + Trà Rau Củ Túi Lọc không đường.',
+    },
+    {
+      label: 'Ngày 3 · Trở Về Nhịp Cân Bằng',
+      morning: '1 ly Bột Ngũ Cốc TAMI Không Đường pha ấm.',
+      main: 'Cơm Gạo Lứt ST25 + Đậu Lăng Đỏ hầm mềm + rau lá xanh luộc (áp dụng thứ tự Rau → Đạm → Cơm).',
+      drink: 'Đủ 1,5–2,0 L nước/ngày + đi bộ nhẹ 20 phút sau ăn.',
+    },
+  ][day];
+
+  return (
+    <Shell badge="Reset 3 Ngày Sau Lễ Tết · Không Nhịn Đói" title={title}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {['Ngày 1 · Giải tải', 'Ngày 2 · Khôi phục xơ', 'Ngày 3 · Cân bằng'].map((lbl, idx) => (
+          <button
+            key={lbl}
+            type="button"
+            onClick={() => setDay(idx as 0 | 1 | 2)}
+            className={`px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+              day === idx
+                ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+                : 'bg-white text-[#1F2937] border-[#DCE4DC] hover:border-[#2D5A27]'
+            }`}
+          >
+            {lbl}
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+        <p className="font-bold text-[#2D5A27]">{plan.label}</p>
+        <p><strong>Bữa sáng nhẹ bụng:</strong> {plan.morning}</p>
+        <p><strong>Bữa trưa &amp; tối thanh đạm:</strong> {plan.main}</p>
+        <p><strong>Thức uống &amp; vận động:</strong> {plan.drink}</p>
+      </div>
+    </Shell>
+  );
+};
+
+// 38. Bài 58: Công cụ ước tính nhu cầu nước chuẩn EFSA/IOM & Thang màu nước tiểu
+const HydrationUrineColorGuideWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [sex, setSex] = useState<'female' | 'male'>('female');
+  const [urine, setUrine] = useState<'clear' | 'straw' | 'dark'>('straw');
+
+  const efsa = sex === 'female' ? '2,0 lít/ngày' : '2,5 lít/ngày';
+  const iom = sex === 'female' ? '2,7 lít/ngày' : '3,7 lít/ngày';
+  const drinksTarget = sex === 'female' ? '1,6 – 2,0 lít' : '2,0 – 2,5 lít';
+
+  const urineAdvice = {
+    clear: {
+      badge: 'Trong vắt liên tục',
+      note: 'Có thể bạn đang uống hơi dư hoặc uống dồn quá nhanh. Giảm tốc độ uống, tránh ép uống 3–4+ L gây loãng natri máu.',
+      tone: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]',
+    },
+    straw: {
+      badge: 'Vàng rơm nhạt · Đạt chuẩn',
+      note: 'Mức hydrat hóa lý tưởng! Duy trì uống từng ngụm nhỏ nước ấm hoặc Trà Rau Củ không caffeine rải đều cả ngày.',
+      tone: 'bg-[#EEF5EC] border-[#2D5A27]/30 text-[#2D5A27]',
+    },
+    dark: {
+      badge: 'Vàng đậm / Sẫm màu · Đang thiếu nước',
+      note: 'Bổ sung dần từng ngụm 150–200 ml nước ấm hoặc canh thanh; rất cần thiết khi ăn gạo lứt giàu chất xơ để ngừa táo bón.',
+      tone: 'bg-[#FEF3C7] border-[#F59E0B]/50 text-[#92400E]',
+    },
+  }[urine];
+
+  return (
+    <Shell badge="Chuẩn EFSA / IOM & Thang Màu Nước Tiểu" title={title}>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setSex('female')}
+          className={`px-3.5 py-2 text-xs font-bold border cursor-pointer ${
+            sex === 'female'
+              ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+              : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+          }`}
+        >
+          Nữ trưởng thành
+        </button>
+        <button
+          type="button"
+          onClick={() => setSex('male')}
+          className={`px-3.5 py-2 text-xs font-bold border cursor-pointer ${
+            sex === 'male'
+              ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+              : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+          }`}
+        >
+          Nam trưởng thành
+        </button>
+      </div>
+      <div className="bg-white border border-[#E5DEC9] p-3.5 text-xs sm:text-[13.5px] text-[#1F2937] space-y-1.5">
+        <p><strong>Tổng lượng nước chuẩn EFSA:</strong> {efsa} · <strong>Chuẩn IOM:</strong> {iom} (gồm ~20–30% từ canh, cháo, rau củ).</p>
+        <p><strong>Phần đồ uống trực tiếp (nước ấm, Trà Rau Củ):</strong> khoảng <strong className="text-[#2D5A27]">{drinksTarget}/ngày</strong>.</p>
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs font-bold text-[#374151]">Kiểm tra nhanh theo màu nước tiểu:</p>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { key: 'clear' as const, label: 'Trong vắt', swatch: 'bg-[#F8FAFC]' },
+            { key: 'straw' as const, label: 'Vàng rơm nhạt', swatch: 'bg-[#FEF9C3]' },
+            { key: 'dark' as const, label: 'Vàng đậm/sẫm', swatch: 'bg-[#D97706]' },
+          ].map((u) => (
+            <button
+              key={u.key}
+              type="button"
+              onClick={() => setUrine(u.key)}
+              className={`p-2 text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer ${
+                urine === u.key
+                  ? 'border-[#2D5A27] ring-1 ring-[#2D5A27] bg-white'
+                  : 'border-[#E5DEC9] bg-white'
+              }`}
+            >
+              <span className={`w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 ${u.swatch}`} />
+              <span>{u.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className={`border px-3.5 py-2.5 text-xs ${urineAdvice.tone}`}>
+          <strong>{urineAdvice.badge}:</strong> {urineAdvice.note}
+        </div>
+      </div>
+    </Shell>
+  );
+};
+
+// 39. Bài 59: Sơ đồ đối chiếu Cơ chế Gan Pha I – Pha II sinh lý vs. Bẫy Detox cực đoan
+const LiverDetoxMythVsScienceWidget: React.FC<{ title: string }> = ({ title }) => {
+  const [view, setView] = useState<'science' | 'myths'>('science');
+
+  return (
+    <Shell badge="Giải Ảo Detox · Sinh Hóa Gan Pha I–II" title={title}>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => setView('science')}
+          className={`px-3 py-2 text-xs font-bold border cursor-pointer ${
+            view === 'science'
+              ? 'bg-[#2D5A27] text-white border-[#2D5A27]'
+              : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+          }`}
+        >
+          Gan Pha I – Pha II Sinh Lý (Khoa học)
+        </button>
+        <button
+          type="button"
+          onClick={() => setView('myths')}
+          className={`px-3 py-2 text-xs font-bold border cursor-pointer ${
+            view === 'myths'
+              ? 'bg-[#991B1B] text-white border-[#991B1B]'
+              : 'bg-white text-[#1F2937] border-[#DCE4DC]'
+          }`}
+        >
+          Bẫy Detox Cực Đoan &amp; Thụt Tháo
+        </button>
+      </div>
+      {view === 'science' ? (
+        <div className="bg-white border border-[#E5DEC9] p-4 space-y-2 text-[13.5px] text-[#1F2937]">
+          <p><strong className="text-[#2D5A27]">Pha I (CYP450):</strong> Gan biến đổi hợp chất tan trong dầu thành dạng trung gian; cần polyphenol từ rau họ cải (bông cải xanh, cải bắp) &amp; Canh Dưỡng Sinh.</p>
+          <p><strong className="text-[#2D5A27]">Pha II (Liên hợp thải trừ):</strong> Gắn glutathione, glycine, cysteine để thải qua mật &amp; thận — bắt buộc cần đủ đạm sạch từ Đậu Hà Lan Markal, đậu lăng, ngũ cốc.</p>
+          <p><strong className="text-[#2D5A27]">Đầu ra đại tràng:</strong> Chất xơ tự nhiên ≥25 g/ngày (Tami Green, gạo lứt, rau củ) gắn axit mật và đào thải đều đặn an toàn.</p>
+        </div>
+      ) : (
+        <div className="bg-[#FEF2F2] border border-[#FECACA] p-4 space-y-2 text-[13.5px] text-[#7F1D1D]">
+          <p><strong>Thụt tháo cà phê (CẤM TUYỆT ĐỐI):</strong> Y văn PMC7145153 ghi nhận ca viêm đại trực tràng xuất huyết cấp, bỏng niêm mạc, thủng ruột và nhiễm trùng huyết.</p>
+          <p><strong>Nhịn ăn chỉ uống nước ép / chanh ớt 7 ngày:</strong> Không có RCT chứng minh thải độc (Klein &amp; Kiat 2015); gây thiếu axit amin cho Gan Pha II, mất nước và tụt đường huyết.</p>
+          <p><strong>Trà xổ detox không kiểm định:</strong> Nguy cơ tổn thương gan do thảo dược (DILI) và rối loạn điện giải.</p>
+        </div>
+      )}
+    </Shell>
+  );
+};
+
+// 40. Bài 60: Bảng tự kiểm tra 7 Hiểu lầm Thực dưỡng — Ăn lành khoa học hay cực đoan?
+const ModernMacrobiotics7MythsQuizWidget: React.FC<{ title: string }> = ({ title }) => {
+  const myths = [
+    {
+      q: '1. Gạo lứt muối mè có thể chữa khỏi ung thư mà không cần phẫu thuật/hóa trị?',
+      fact: 'SAI — PMC6220645 & AICR khẳng định không có bằng chứng thực dưỡng chữa khỏi ung thư; thực dưỡng chỉ hỗ trợ dự phòng và đồng hành cùng bác sĩ.',
+    },
+    {
+      q: '2. Đã ăn thực dưỡng là bắt buộc ăn 100% gạo lứt khô cứng quanh năm?',
+      fact: 'SAI — Có thể phối linh hoạt Gạo Trắng ST25 + Gạo Lứt ST25, cháo yến mạch, bún phở lứt tùy lứa tuổi và dạ dày.',
+    },
+    {
+      q: '3. Thực dưỡng cấm tuyệt đối trái cây, trứng và cá sạch?',
+      fact: 'SAI — Thực dưỡng Hiện đại mang tính plant-forward linh hoạt (70–80% thực vật nguyên bản), không giáo điều cực đoan.',
+    },
+    {
+      q: '4. Nêm thật nhiều tương tamari và muối mè mặn mới "dương hóa" cơ thể?',
+      fact: 'SAI — Ăn mặn làm tăng huyết áp và hại thận; luôn giữ Natri <2.000 mg/ngày theo chuẩn WHO.',
+    },
+    {
+      q: '5. Trẻ sơ sinh và trẻ nhỏ ăn thực dưỡng hà khắc càng sớm càng khỏe?',
+      fact: 'SAI — PubMed 2801586 cảnh báo nguy cơ thiếu B12, sắt, vitamin D, canxi và suy dinh dưỡng nặng ở trẻ nhỏ.',
+    },
+    {
+      q: '6. Sụt cân nhanh, rụng tóc, mất kinh khi ăn kiêng là "phản ứng thải độc tốt"?',
+      fact: 'SAI — Đó là dấu hiệu báo động suy dinh dưỡng và thiếu hụt năng lượng/vi chất, cần điều chỉnh và đi khám ngay.',
+    },
+    {
+      q: '7. Thực dưỡng rất tốn thời gian, người đi làm bận rộn không theo nổi?',
+      fact: 'SAI — Cháo sấy thăng hoa, ngũ cốc nảy mầm gói lẻ và bột nêm rau củ sạch giúp chuẩn bị bữa lành trong 3–15 phút.',
+    },
+  ];
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  return (
+    <Shell badge="Tuyên Ngôn Thực Dưỡng Hiện Đại · 60 Bài" title={title}>
+      <div className="space-y-2">
+        {myths.map((m, idx) => {
+          const isOpen = openIdx === idx;
+          return (
+            <div key={m.q} className="bg-white border border-[#E5DEC9]">
+              <button
+                type="button"
+                onClick={() => setOpenIdx(isOpen ? null : idx)}
+                className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs sm:text-[13.5px] font-bold text-[#1F2937] hover:text-[#2D5A27] cursor-pointer"
+              >
+                <span>{m.q}</span>
+                <span className="text-[11px] font-bold text-[#9A7221] shrink-0">
+                  {isOpen ? 'Thu gọn' : 'Giải mã'}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="px-3.5 pb-3 pt-1 text-xs sm:text-[13px] text-[#2D5A27] bg-[#F9FBF8] border-t border-[#EEF2EB]">
+                  {m.fact}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+};
+
 export const HealthInteractiveWidget: React.FC<HealthInteractiveWidgetProps> = ({
   type,
   title,
@@ -2154,7 +2716,28 @@ export const HealthInteractiveWidget: React.FC<HealthInteractiveWidgetProps> = (
       return <IntermittentFastingSafetyScreenWidget title={displayTitle} />;
     case 'starter_14day_roadmap':
       return <Starter14DayRoadmapWidget title={displayTitle} />;
+    case 'pcos_lifestyle_checklist':
+      return <PcosLifestyleChecklistWidget title={displayTitle} />;
+    case 'mens_40plus_prostate_cardio_checklist':
+      return <Mens40PlusProstateCardioChecklistWidget title={displayTitle} />;
+    case 'anti_inflammatory_joint_guide':
+      return <AntiInflammatoryJointGuideWidget title={displayTitle} />;
+    case 'migraine_diary_redflags':
+      return <MigraineDiaryRedflagsWidget title={displayTitle} />;
+    case 'hair_nail_nutrition_checklist':
+      return <HairNailNutritionChecklistWidget title={displayTitle} />;
+    case 'travel_macrobiotic_packlist':
+      return <TravelMacrobioticPacklistWidget title={displayTitle} />;
+    case 'post_holiday_3day_reset':
+      return <PostHoliday3DayResetWidget title={displayTitle} />;
+    case 'hydration_urine_color_guide':
+      return <HydrationUrineColorGuideWidget title={displayTitle} />;
+    case 'liver_detox_myth_vs_science':
+      return <LiverDetoxMythVsScienceWidget title={displayTitle} />;
+    case 'modern_macrobiotics_7myths_quiz':
+      return <ModernMacrobiotics7MythsQuizWidget title={displayTitle} />;
     default:
       return null;
   }
 };
+

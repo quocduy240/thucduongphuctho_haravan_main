@@ -1,7 +1,7 @@
 import type { Article } from '../types/commerce';
 import rawMeta from './healthArticlesMeta.generated.json';
 
-export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export interface HealthClusterDefinition {
   id: HealthClusterId;
@@ -124,6 +124,24 @@ export const HEALTH_CLUSTERS: HealthClusterDefinition[] = [
     description:
       'Kỹ thuật ngâm nảy mầm và đun sôi đậu hạt giảm lectin PHA/phytate, tạo tinh bột kháng RS3 an toàn tránh Bacillus cereus, nhai kỹ kích hoạt hormone no, nhịn ăn gián đoạn 14:10 và lộ trình 14 ngày không sốc tiêu hóa.',
     articleRange: 'Bài 46 – 50',
+  },
+  {
+    id: 11,
+    slug: 'chuyen-hoa-viem-man-tinh-nam-nu',
+    name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
+    shortName: 'Chuyển hóa, Viêm & Nam – Nữ',
+    description:
+      'Dinh dưỡng hỗ trợ kiểm soát kháng insulin ở phụ nữ PCOS, bảo vệ tim mạch – tuyến tiền liệt nam giới 40+, khẩu phần kháng viêm xương khớp, phòng ngừa tác nhân đau nửa đầu và nuôi nang tóc – móng an toàn.',
+    articleRange: 'Bài 51 – 55',
+  },
+  {
+    id: 12,
+    slug: 'ung-dung-doi-song-du-lich-le-tet',
+    name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
+    shortName: 'Đời sống, Lễ Tết & Giải ảo',
+    description:
+      'Thực hành thực dưỡng khi đi du lịch – công tác, thực đơn Reset 3 ngày sau Lễ Tết, uống nước đúng chuẩn EFSA/IOM, giải mã khoa học giải độc gan Pha I–II và 7 hiểu lầm phổ biến về thực dưỡng.',
+    articleRange: 'Bài 56 – 60',
   },
 ];
 

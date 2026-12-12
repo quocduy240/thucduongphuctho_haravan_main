@@ -4244,9 +4244,9 @@ export default {
             request
           );
           const incoming = Array.isArray(body?.articles) ? body.articles : [];
-          if (incoming.length === 0 || incoming.length > 50) {
+          if (incoming.length === 0 || incoming.length > 60) {
             return jsonResponse(
-              { error: 'Danh sách bài viết import phải có từ 1 đến 50 bài.' },
+              { error: 'Danh sách bài viết import phải có từ 1 đến 60 bài.' },
               400
             );
           }
@@ -4291,7 +4291,7 @@ export default {
                   String(raw.meta_title || raw.title).trim().slice(0, 240),
                   String(raw.meta_description || '').trim().slice(0, 320),
                   String(raw.primary_keyword || cleanSlug).trim().slice(0, 120),
-                  [1, 2, 3, 4, 5, 6, 7, 8].includes(Number(raw.cluster_id)) ? Number(raw.cluster_id) : 1,
+                  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(Number(raw.cluster_id)) ? Number(raw.cluster_id) : 1,
                   String(raw.cluster_name || 'Nền Tảng Thực Dưỡng Khoa Học').trim(),
                   String(raw.cover_image_r2_key || 'blog-assets/bai-01-cover.webp').trim(),
                   String(raw.cover_image_alt || raw.title).trim(),

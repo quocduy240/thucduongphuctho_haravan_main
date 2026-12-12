@@ -525,7 +525,7 @@ export default function App() {
       } else {
         updatePageSeo({
           title: `Cẩm Nang Sức Khỏe — ${HEALTH_ARTICLE_META.length} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
-          description: `Hệ thống ${HEALTH_ARTICLE_META.length} bài viết thực dưỡng hiện đại (10 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, thai sản, huyết áp DASH, ngâm ủ đậu, tinh bột kháng RS3, nhịn ăn gián đoạn và lộ trình 14 ngày.`,
+          description: `Hệ thống ${HEALTH_ARTICLE_META.length} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
           canonicalPath: '/cam-nang-suc-khoe',
           ogType: 'website',
           ogImage: HEALTH_ARTICLE_META[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
@@ -697,7 +697,7 @@ export default function App() {
       }
       const clusterParam = Number(searchParams.get('cluster') || '');
       const initialClusterId =
-        Number.isInteger(clusterParam) && clusterParam >= 1 && clusterParam <= 10
+        Number.isInteger(clusterParam) && clusterParam >= 1 && clusterParam <= 12
           ? clusterParam
           : null;
       const initialBatchNew = searchParams.get('batch') === 'new';

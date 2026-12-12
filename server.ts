@@ -3314,8 +3314,8 @@ async function startServer() {
   // POST /api/admin/articles/import — Bulk upsert Health Guide articles
   app.post('/api/admin/articles/import', requireAdminAuth, requireModuleAccess('cms'), (req: AdminAuthedRequest, res: Response) => {
     const incoming = Array.isArray(req.body?.articles) ? req.body.articles : [];
-    if (incoming.length === 0 || incoming.length > 50) {
-      res.status(400).json({ error: 'Danh sách bài viết import phải có từ 1 đến 50 bài.' });
+    if (incoming.length === 0 || incoming.length > 60) {
+      res.status(400).json({ error: 'Danh sách bài viết import phải có từ 1 đến 60 bài.' });
       return;
     }
 
@@ -3336,9 +3336,9 @@ async function startServer() {
         meta_title: String(raw.meta_title || raw.title).trim().slice(0, 240),
         meta_description: String(raw.meta_description || base.meta_description).trim().slice(0, 320),
         primary_keyword: String(raw.primary_keyword || base.primary_keyword).trim().slice(0, 120),
-        cluster_id: ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(Number(raw.cluster_id))
+        cluster_id: ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(Number(raw.cluster_id))
           ? Number(raw.cluster_id)
-          : 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10,
+          : 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,
         cluster_name: String(raw.cluster_name || base.cluster_name).trim(),
         cover_image_r2_key: String(raw.cover_image_r2_key || base.cover_image_r2_key).trim(),
         cover_image_alt: String(raw.cover_image_alt || raw.title).trim(),

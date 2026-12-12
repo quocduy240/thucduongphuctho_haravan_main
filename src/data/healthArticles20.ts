@@ -3,6 +3,7 @@ import { normalizeVietnamese } from '../utils/commerceRules';
 import { HEALTH_ARTICLES_BATCH2 } from './healthArticlesBatch2';
 import { HEALTH_ARTICLES_BATCH2_PART2 } from './healthArticlesBatch2Part2';
 import { HEALTH_ARTICLES_BATCH3_PART1 } from './healthArticlesBatch3Part1';
+import { HEALTH_ARTICLES_BATCH3_PART2 } from './healthArticlesBatch3Part2';
 import {
   HEALTH_CLUSTERS,
   type HealthClusterId,
@@ -1637,6 +1638,7 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
   ...HEALTH_ARTICLES_BATCH2,
   ...HEALTH_ARTICLES_BATCH2_PART2,
   ...HEALTH_ARTICLES_BATCH3_PART1,
+  ...HEALTH_ARTICLES_BATCH3_PART2,
 ];
 
 export const HEALTH_ARTICLES_ALL: HealthArticleRecord[] = HEALTH_ARTICLES_20;

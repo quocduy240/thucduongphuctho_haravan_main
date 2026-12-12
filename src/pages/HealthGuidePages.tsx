@@ -85,6 +85,16 @@ const DISEASE_QUICK_CHIPS = [
   'Nhai kỹ no lâu',
   'Nhịn ăn gián đoạn',
   'Lộ trình 14 ngày',
+  'Buồng trứng đa nang',
+  'Sức khỏe nam giới 40+',
+  'Viêm khớp kháng viêm',
+  'Đau nửa đầu',
+  'Rụng tóc sau stress',
+  'Thực dưỡng du lịch',
+  'Reset sau Lễ Tết',
+  'Uống nước đúng cách',
+  'Giải ảo Detox',
+  '7 hiểu lầm thực dưỡng',
 ];
 
 function formatViDate(iso: string): string {
@@ -159,8 +169,8 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
       : articles;
     const copy = [...base];
     if (sortOrder === 'newest' && selectedCluster === null) {
-      // Surface Gói 3 (Bài 41–50) first, then Gói 1–2 (Bài 21–40), followed by Bài 01–20
-      const tier = (id: number) => (id >= 41 ? 0 : id >= 21 ? 1 : 2);
+      // Surface Gói 4 (Bài 51–60) first, then Gói 3 (Bài 41–50), Gói 1–2 (Bài 21–40), followed by Bài 01–20
+      const tier = (id: number) => (id >= 51 ? 0 : id >= 41 ? 1 : id >= 21 ? 2 : 3);
       copy.sort((a, b) => {
         const diff = tier(a.id) - tier(b.id);
         if (diff !== 0) return diff;
@@ -221,7 +231,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường thai kỳ, lợi sữa, huyết áp DASH, tinh bột kháng RS3, lộ trình 14 ngày)..."
+                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: PCOS, nam giới 40+, viêm khớp, đau nửa đầu, reset Lễ Tết, giải ảo detox)..."
                 aria-label="Tìm kiếm bài viết Cẩm Nang Sức Khỏe"
                 className="w-full h-12 pl-11 pr-10 bg-white border border-[#C89B3C]/70 focus:border-[#2D5A27] focus:outline-none text-sm sm:text-[15px] text-[#1F2937]"
               />
@@ -260,16 +270,16 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             </div>
           </div>
 
-          {/* Cluster Filter Tabs — Row 1: All + 30 Mới + Cụm 1–4; Row 2: Cụm 5–10 */}
+          {/* Cluster Filter Tabs — Row 1: All + 40 Mới + Cụm 1–4; Row 2: Cụm 5–12 (cuộn ngang mượt trên mobile) */}
           <div className="space-y-2.5 pt-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1.5 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-6 [-webkit-overflow-scrolling:touch]">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCluster(null);
                   setOnlyNewBatch(false);
                 }}
-                className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                className={`min-w-[185px] sm:min-w-0 snap-start p-3.5 text-left border transition-colors cursor-pointer shrink-0 ${
                   selectedCluster === null && !onlyNewBatch
                     ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
                     : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
@@ -289,7 +299,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                   setSelectedCluster(null);
                   setOnlyNewBatch(true);
                 }}
-                className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                className={`min-w-[195px] sm:min-w-0 snap-start p-3.5 text-left border transition-colors cursor-pointer shrink-0 ${
                   selectedCluster === null && onlyNewBatch
                     ? 'bg-[#9A7221] border-[#9A7221] text-white'
                     : 'bg-[#FFFDF7] border-[#C89B3C] text-[#1F2937] hover:border-[#2D5A27]'
@@ -300,10 +310,10 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                     selectedCluster === null && onlyNewBatch ? 'text-[#FEF3C7]' : 'text-[#9A7221]'
                   }`}
                 >
-                  Mới xuất bản · Cụm 5–10
+                  Mới xuất bản · Cụm 5–12
                 </span>
                 <span className="block text-sm font-bold mt-0.5">
-                  30 bài mới (21 – 50)
+                  40 bài mới (21 – 60)
                 </span>
               </button>
 
@@ -317,7 +327,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       setSelectedCluster(cluster.id);
                       setOnlyNewBatch(false);
                     }}
-                    className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                    className={`min-w-[195px] sm:min-w-0 snap-start p-3.5 text-left border transition-colors cursor-pointer shrink-0 ${
                       isActive
                         ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
                         : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
@@ -338,16 +348,18 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               })}
             </div>
 
-            {/* Separated Expanded Clusters: Cụm 5, Cụm 6, Cụm 7, Cụm 8, Cụm 9 & Cụm 10 */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {/* Separated Expanded Clusters: Cụm 5 đến Cụm 12 (cuộn ngang mượt trên mobile, lưới 4 cột desktop) */}
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1.5 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 [-webkit-overflow-scrolling:touch]">
               {HEALTH_CLUSTERS.filter((c) => c.id >= 5).map((cluster) => {
                 const isActive = selectedCluster === cluster.id;
                 const badgeLabel =
-                  cluster.id >= 9
-                    ? 'Gói 3 · Mới'
-                    : cluster.id >= 7
-                      ? 'Gói 2'
-                      : 'Gói 1';
+                  cluster.id >= 11
+                    ? 'Gói 4 · Mới'
+                    : cluster.id >= 9
+                      ? 'Gói 3'
+                      : cluster.id >= 7
+                        ? 'Gói 2'
+                        : 'Gói 1';
                 return (
                   <button
                     key={cluster.id}
@@ -356,10 +368,10 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       setSelectedCluster(cluster.id);
                       setOnlyNewBatch(false);
                     }}
-                    className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                    className={`min-w-[245px] sm:min-w-0 snap-start p-3.5 text-left border transition-colors cursor-pointer shrink-0 ${
                       isActive
                         ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
-                        : cluster.id >= 9
+                        : cluster.id >= 11
                           ? 'bg-[#FFFDF7] border-[#C89B3C] text-[#1F2937] hover:border-[#2D5A27]'
                           : 'bg-white border-[#C89B3C]/65 text-[#1F2937] hover:border-[#2D5A27]'
                     }`}
@@ -376,7 +388,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                         className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${
                           isActive
                             ? 'bg-white/15 border-white/30 text-[#F5D98E]'
-                            : cluster.id >= 9
+                            : cluster.id >= 11
                               ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
                               : 'bg-[#FAF7F2] border-[#C89B3C]/50 text-[#8F6322]'
                         }`}
@@ -410,7 +422,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               {activeClusterMeta
                 ? `Cụm ${activeClusterMeta.id}: ${activeClusterMeta.name}`
                 : onlyNewBatch
-                  ? '30 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21 – 50)'
+                  ? '40 Chuyên Đề Thực Dưỡng Mới Xuất Bản (Bài 21 – 60)'
                   : 'Tất cả Chuyên đề Sức Khỏe'}
             </h2>
             {activeClusterMeta && (
