@@ -1054,7 +1054,7 @@ async function startServer() {
   app.get('/api/articles', (req: Request, res: Response) => {
     const rawCluster = typeof req.query.cluster === 'string' ? Number(req.query.cluster) : NaN;
     const clusterId =
-      Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 10 ? rawCluster : null;
+      Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 12 ? rawCluster : null;
     const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
 
     const filtered = filterHealthArticles(healthArticles, { clusterId, q });

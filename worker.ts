@@ -1906,7 +1906,7 @@ export default {
       if (pathname === '/api/articles' && method === 'GET') {
         const rawCluster = Number(url.searchParams.get('cluster') || '');
         const clusterId =
-          Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 10 ? rawCluster : null;
+          Number.isInteger(rawCluster) && rawCluster >= 1 && rawCluster <= 12 ? rawCluster : null;
         const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
 
         const filtered = filterHealthArticles(HEALTH_ARTICLES_20, { clusterId, q });
@@ -1952,6 +1952,7 @@ export default {
             cluster_id: m.article.cluster_id,
             cluster_name: m.article.cluster_name,
             cover_image_url: m.article.cover_image_url,
+            fallback_cover_url: m.article.fallback_cover_url || null,
             cover_image_alt: m.article.cover_image_alt,
             reading_minutes: m.article.reading_minutes,
             custom_badge: m.custom_badge || null,

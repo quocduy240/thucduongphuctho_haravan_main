@@ -22,12 +22,12 @@ export const HEALTH_ARTICLES_BATCH3_PART2: HealthArticleRecord[] = [
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
     cover_image_r2_key: 'articles/batch3/bai-51-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-51-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-06-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-51-cover.jpg',
     cover_image_alt:
       'Bữa ăn chỉ số đường huyết thấp giàu chất xơ hòa tan và đậu nành nguyên bản đồng hành cùng phụ nữ PCOS kiểm soát kháng insulin',
     infographic_r2_key: 'articles/batch3/bai-51-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-51-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-06-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/03.webp',
     infographic_alt:
       'Bộ nền dinh dưỡng hỗ trợ độ nhạy insulin: chất xơ hòa tan từ yến mạch, magie từ ngũ cốc nguyên hạt và isoflavone tự nhiên từ đậu nành',
     infographic_caption:
@@ -187,12 +187,12 @@ Hội chứng buồng trứng đa nang (PCOS) ảnh hưởng khoảng **10–13%
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
     cover_image_r2_key: 'articles/batch3/bai-52-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-52-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-07-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-52-cover.jpg',
     cover_image_alt:
       'Bộ tứ thực phẩm thân thiện với sức khỏe tim mạch và tuyến tiền liệt nam giới sau tuổi 40: cà chua chín, hạt bí, đậu nành và gạo lứt',
     infographic_r2_key: 'articles/batch3/bai-52-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-52-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-07-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/03.webp',
     infographic_alt:
       'Phối hợp lycopene từ cà chua nấu chín kèm dầu thực vật, kẽm từ hạt bí và isoflavone đậu nành trong khẩu phần nam giới tuổi trung niên',
     infographic_caption:
@@ -351,12 +351,12 @@ Nhiều nam giới sau tuổi 40 thường tránh xa đậu nành vì tin đồn
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
     cover_image_r2_key: 'articles/batch3/bai-53-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-53-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-12-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-53-cover.jpg',
     cover_image_alt:
       'Khẩu phần kháng viêm thực vật giàu polyphenol, gừng nghệ ấm và ngũ cốc nguyên hạt hỗ trợ giảm cứng khớp khi thời tiết giao mùa',
     infographic_r2_key: 'articles/batch3/bai-53-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-53-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-12-infographic.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/03.webp',
     infographic_alt:
       'Chuyển dịch từ đường tinh luyện và dầu chiên nhiệt cao sang nhóm thực phẩm giàu polyphenol, chất xơ và chất béo không bão hòa',
     infographic_caption:
@@ -515,12 +515,12 @@ Khi thời tiết chuyển lạnh ẩm, sự thay đổi áp suất khí quyển
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
     cover_image_r2_key: 'articles/batch3/bai-54-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-54-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_cover_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/03.webp',
     cover_image_alt:
       'Ăn đúng giờ không bỏ bữa, bổ sung thực phẩm giàu magie – vitamin B2 và tránh gia vị siêu chế biến giúp giảm tác nhân khởi phát cơn đau nửa đầu',
     infographic_r2_key: 'articles/batch3/bai-54-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-54-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-14-infographic.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/04.webp',
     infographic_alt:
       'Nguồn Magie và Vitamin B2 tự nhiên từ yến mạch, gạo lứt, nấm đông cô và hạt bí kết hợp lịch ăn đều đặn ổn định đường huyết não bộ',
     infographic_caption:
@@ -674,12 +674,12 @@ Khác với đau đầu căng cơ thông thường, não bộ người mắc Mig
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
     cover_image_r2_key: 'articles/batch3/bai-55-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-55-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_cover_url: '/media/products/xich-tieu-dau-song-1-kg/01.webp',
     cover_image_alt:
       'Nuôi dưỡng nang tóc và móng từ bên trong bằng đủ đạm thực vật, sắt, kẽm từ nếp cẩm nguyên cám, đậu đỏ và ngũ cốc nảy mầm',
     infographic_r2_key: 'articles/batch3/bai-55-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-55-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-03-infographic.jpg',
+    fallback_infographic_url: '/media/products/nep-cam-nguyen-cam-1kg/02.webp',
     infographic_alt:
       'Nang tóc cấu tạo chủ yếu từ keratin: cần cung cấp đều đạm, sắt (ferritin) và kẽm từ thực phẩm thay vì lạm dụng viên uống biotin liều cao',
     infographic_caption:
@@ -826,12 +826,12 @@ Không ít người hoảng hốt khi thấy tóc rụng đột ngột dù hiệ
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
     cover_image_r2_key: 'articles/batch3/bai-56-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-56-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-16-cover.jpg',
+    fallback_cover_url: '/media/products/chao-gao-lut-rong-bien-45gr/01.webp',
     cover_image_alt:
       'Bộ thực dưỡng du lịch – công tác gọn nhẹ 3 phút giúp duy trì chất xơ hòa tan và nhịp tiêu hóa êm ái dù di chuyển xa',
     infographic_r2_key: 'articles/batch3/bai-56-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-56-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-16-infographic.jpg',
+    fallback_infographic_url: '/media/products/chao-gao-lut-rong-bien-45gr/02.webp',
     infographic_alt:
       'Nguyên tắc ăn hàng quán không đầy bụng: ưu tiên món hấp/luộc, gọi thêm đĩa rau xanh trước và uống đủ nước sạch đóng chai',
     infographic_caption:
@@ -969,12 +969,12 @@ Rất nhiều người ở nhà tiêu hóa rất đều đặn nhưng cứ bư�
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
     cover_image_r2_key: 'articles/batch3/bai-57-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-57-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-57-cover.jpg',
     cover_image_alt:
       'Thực đơn Reset nhẹ bụng 3 ngày sau Lễ Tết bằng canh dưỡng sinh ấm, bột sắn dây nấu chín và phở gạo lứt đỏ thanh đạm',
     infographic_r2_key: 'articles/batch3/bai-57-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-57-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-17-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-san-day-460gr/03.webp',
     infographic_alt:
       'Lộ trình 3 ngày tiêu thực đạo trệ êm dịu sau tiệc tùng — không nhịn đói cực đoan, không dùng thuốc xổ thải độc',
     infographic_caption:
@@ -1112,12 +1112,12 @@ Sau nhiều bữa tiệc giàu thịt mỡ, rượu ngọt, Đông y gọi tình
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
     cover_image_r2_key: 'articles/batch3/bai-58-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-58-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_cover_url: '/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/01.webp',
     cover_image_alt:
       'Uống đủ nước rải đều cả ngày kết hợp trà rau củ ấm và canh thanh giúp tối ưu tiêu hóa, tuần hoàn và nhu động ruột',
     infographic_r2_key: 'articles/batch3/bai-58-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-58-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-18-infographic.jpg',
+    fallback_infographic_url: '/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/02.webp',
     infographic_alt:
       'Tổng lượng nước hằng ngày đến từ cả nước lọc, trà thảo mộc không đường, canh rau củ và thực phẩm tươi (~20–30%)',
     infographic_caption:
@@ -1262,12 +1262,12 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
     cover_image_r2_key: 'articles/batch3/bai-59-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-59-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-11-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-59-cover.jpg',
     cover_image_alt:
       'Hỗ trợ cơ chế giải độc sinh lý Pha I – Pha II tự nhiên của gan bằng rau họ cải, chất xơ gắn mật và đạm thực vật sạch',
     infographic_r2_key: 'articles/batch3/bai-59-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-59-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-11-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-green-300gr/01.webp',
     infographic_alt:
       'Ba nhóm dưỡng chất nuôi hệ enzyme giải độc tự nhiên của gan và thận — khoa học, an toàn, không cần nhịn ăn hay thụt tháo cực đoan',
     infographic_caption:
@@ -1415,12 +1415,12 @@ Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
     cover_image_r2_key: 'articles/batch3/bai-60-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-60-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-01-cover.jpg',
+    fallback_cover_url: '/blog-assets/bai-60-cover.jpg',
     cover_image_alt:
       'Thực Dưỡng Hiện Đại Phúc Thọ: linh hoạt, đủ chất, có bằng chứng Đông – Tây y và luôn đồng hành tôn trọng y học hiện đại',
     infographic_r2_key: 'articles/batch3/bai-60-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-60-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-01-infographic.jpg',
+    fallback_infographic_url: '/media/homepage/about-ve-chung-toi.webp',
     infographic_alt:
       'Đối chiếu Thực dưỡng cực đoan (đơn điệu, dễ thiếu vi chất) và Thực dưỡng Hiện đại cân bằng, đa dạng, bền vững cho cả gia đình',
     infographic_caption:

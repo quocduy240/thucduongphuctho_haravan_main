@@ -24,12 +24,12 @@ export const HEALTH_ARTICLES_BATCH2: HealthArticleRecord[] = [
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-21-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-21-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-16-cover.jpg',
+    fallback_cover_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/01.webp',
     cover_image_alt:
       'Bữa tối thực dưỡng nhẹ nhàng giàu ngũ cốc nguyên hạt và trà rau củ ấm hỗ trợ nhịp sinh học tự nhiên',
     infographic_r2_key: 'articles/batch2/bai-21-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-21-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/02.webp',
     infographic_alt:
       'Bộ ba dưỡng chất Tryptophan – Magie – GABA trong ngũ cốc nguyên hạt và gạo lứt nảy mầm',
     infographic_caption:
@@ -195,12 +195,12 @@ Trong Đông y, mất ngủ (*Thất miên*) gắn chặt với Tâm (tàng Th�
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-22-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-22-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_cover_url: '/media/products/chao-yen-mach-tam-minh-goi-50g/01.webp',
     cover_image_alt:
       'Khởi đầu ngày mới bằng tinh bột chậm giàu beta-glucan giúp ổn định đường huyết và giảm áp lực trục căng thẳng HPA',
     infographic_r2_key: 'articles/batch2/bai-22-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-22-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-06-cover.jpg',
+    fallback_infographic_url: '/media/products/chao-yen-mach-tam-minh-goi-50g/02.webp',
     infographic_alt:
       'So sánh bữa sáng giàu đường tinh luyện và bữa sáng yến mạch giàu beta-glucan',
     infographic_caption:
@@ -364,12 +364,12 @@ Nhiều người làm việc trí óc thường chọn bánh ngọt, trà sữa 
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-23-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-23-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-12-cover.jpg',
+    fallback_cover_url: '/media/products/1071825815/01.webp',
     cover_image_alt:
       'Rau họ cải nấu chín kỹ và lượng rong biển kiểm soát là chìa khóa dinh dưỡng an toàn cho người quan tâm tuyến giáp',
     infographic_r2_key: 'articles/batch2/bai-23-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-23-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_infographic_url: '/media/products/1071825815/02.webp',
     infographic_alt: 'So sánh hàm lượng I-ốt giữa các loài rong biển Kombu, Wakame và Nori',
     infographic_caption:
       'Hàm lượng i-ốt chênh lệch rất lớn giữa các loại rong biển: cần phân biệt rõ để tránh vượt ngưỡng an toàn.',
@@ -533,12 +533,12 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-24-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-24-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-15-cover.jpg',
+    fallback_cover_url: '/media/products/dau-nanh-huu-co-c-lavie-vn-450g/01.webp',
     cover_image_alt:
       'Nguồn phytoestrogen tự nhiên từ đậu nành nguyên hạt và các loại đậu truyền thống đồng hành cùng phụ nữ giai đoạn tiền mãn kinh',
     infographic_r2_key: 'articles/batch2/bai-24-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-24-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-04-cover.jpg',
+    fallback_infographic_url: '/media/products/dau-nanh-huu-co-c-lavie-vn-450g/02.webp',
     infographic_alt:
       'Nhóm đậu hạt nguyên bản giàu phytoestrogen tự nhiên cho phụ nữ tiền mãn kinh',
     infographic_caption:
@@ -702,12 +702,12 @@ Theo *Hoàng Đế Nội Kinh*, quanh tuổi 49 mạch Nhâm hư, mạch Xung su
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-25-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-25-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_cover_url: '/media/products/nep-cam-nguyen-cam-1kg/01.webp',
     cover_image_alt:
       'Phối hợp đậu lăng đỏ, đậu đỏ Azuki, nếp cẩm nguyên cám cùng nguồn Vitamin C tự nhiên giúp tối ưu hấp thu sắt thực vật',
     infographic_r2_key: 'articles/batch2/bai-25-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-25-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-05-cover.jpg',
+    fallback_infographic_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/02.webp',
     infographic_alt:
       'Nguyên tắc ghép đôi Vitamin C và tách trà đặc để tăng hấp thu sắt từ đậu lăng đỏ',
     infographic_caption:
@@ -865,12 +865,12 @@ Hội chứng tay chân lạnh kéo dài đi kèm sắc mặt nhợt nhạt thu�
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-26-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-26-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-11-cover.jpg',
+    fallback_cover_url: '/media/products/pho-lut-do-500g/01.webp',
     cover_image_alt:
       'Quy tắc đĩa ăn mật độ năng lượng thấp giúp no lâu tự nhiên nhờ chất xơ hòa tan và đạm thực vật mà không cần nhịn ăn cực đoan',
     infographic_r2_key: 'articles/batch2/bai-26-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-26-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-06-cover.jpg',
+    fallback_infographic_url: '/media/products/pho-lut-do-500g/02.webp',
     infographic_alt:
       'So sánh mật độ năng lượng giữa bữa ăn giàu xơ và đồ ăn nhanh tinh chế',
     infographic_caption:
@@ -1025,12 +1025,12 @@ Cắt giảm năng lượng đột ngột hoặc nhịn ăn kéo dài không có
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-27-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-27-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_cover_url: '/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/01.webp',
     cover_image_alt:
       'Kiểm soát Natri dưới 2.000 mg/ngày và lựa chọn nguồn đạm thực vật hợp lý là nền tảng bảo vệ chức năng thận giai đoạn sớm',
     infographic_r2_key: 'articles/batch2/bai-27-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-27-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_infographic_url: '/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/02.webp',
     infographic_alt: 'Giới hạn dưới 5g muối mỗi ngày và uống đủ nước bảo vệ chức năng thận',
     infographic_caption:
       'Giới hạn dưới 5 g muối mỗi ngày theo khuyến cáo WHO/KDIGO kết hợp uống đủ nước giúp giảm gánh nặng lọc cho thận.',
@@ -1183,12 +1183,12 @@ Trong thực hành chăm sóc sức khỏe, thận là cơ quan đòi hỏi sự
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-28-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-28-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_cover_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/01.webp',
     cover_image_alt:
       'Phối hợp beta-glucan từ yến mạch và nấm đông cô trong bữa ăn ấm nóng giúp hỗ trợ hàng rào miễn dịch hô hấp lúc giao mùa',
     infographic_r2_key: 'articles/batch2/bai-28-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-28-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-10-cover.jpg',
+    fallback_infographic_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/02.webp',
     infographic_alt:
       'Phối hợp nấm đông cô, yến mạch và rau củ Ngũ Hành hỗ trợ miễn dịch giao mùa',
     infographic_caption:
@@ -1343,12 +1343,12 @@ Khi trời chuyển mùa, cụm từ "beta-glucan tăng đề kháng" xuất hi�
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-29-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-29-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-09-cover.jpg',
+    fallback_cover_url: '/media/products/bot-san-day-460gr/01.webp',
     cover_image_alt:
       'Cháo gạo lứt nấu nhừ và bột sắn dây nấu chín ấm là lựa chọn êm dịu cho đường ruột nhạy cảm trong giai đoạn kiểm soát IBS',
     infographic_r2_key: 'articles/batch2/bai-29-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-29-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-16-cover.jpg',
+    fallback_infographic_url: '/media/products/bot-san-day-460gr/02.webp',
     infographic_alt:
       'Phân biệt nhóm tinh bột Low-FODMAP êm ruột và nhóm đậu nguyên vỏ cần tránh khi IBS bùng phát',
     infographic_caption:
@@ -1501,12 +1501,12 @@ Nhiều người mắc Hội chứng ruột kích thích (IBS) nghe khuyên "ăn
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-30-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-30-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-02-cover.jpg',
+    fallback_cover_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/01.webp',
     cover_image_alt:
       'Chế độ ăn tải đường huyết thấp giàu anthocyanin từ gạo lứt đen giúp hạn chế phản ứng đường hóa collagen từ bên trong',
     infographic_r2_key: 'articles/batch2/bai-30-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-30-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/02.webp',
     infographic_alt:
       'So sánh phương pháp hấp luộc giàu anthocyanin và đồ chiên nướng sinh nhiều AGEs đường hóa',
     infographic_caption:

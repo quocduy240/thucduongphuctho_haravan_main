@@ -822,8 +822,10 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
           <figure className="pt-1">
             <div className="relative aspect-[16/9] overflow-hidden bg-[#F9F6F0] border border-[#E5DEC9]">
               <img
+                key={`${article.id}-${article.cover_image_url}`}
                 src={resolveArticleImageSrc(article.cover_image_url)}
                 alt={article.cover_image_alt}
+                referrerPolicy="no-referrer"
                 onError={(e) => {
                   const img = e.currentTarget;
                   if (img.dataset.fallbackApplied) return;

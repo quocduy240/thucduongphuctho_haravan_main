@@ -22,12 +22,12 @@ export const HEALTH_ARTICLES_BATCH3_PART1: HealthArticleRecord[] = [
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
     cover_image_r2_key: 'articles/batch3/bai-41-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-41-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-15-cover.jpg',
+    fallback_cover_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/01.webp',
     cover_image_alt:
       'Khẩu phần thực dưỡng cân bằng giàu folate, sắt và tinh bột chậm giúp mẹ bầu ổn định đường huyết suốt 3 tam cá nguyệt',
     infographic_r2_key: 'articles/batch3/bai-41-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-41-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-06-infographic.jpg',
+    fallback_infographic_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/03.webp',
     infographic_alt:
       'Nguyên tắc phân bổ khẩu phần cho mẹ bầu cần kiểm soát đường huyết thai kỳ: tinh bột chậm vừa đủ, không kiêng cực đoan',
     infographic_caption:
@@ -186,12 +186,12 @@ Nhiều mẹ bầu khi nhận kết quả tăng đường huyết thai kỳ (GDM
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
     cover_image_r2_key: 'articles/batch3/bai-42-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-42-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_cover_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/01.webp',
     cover_image_alt:
       'Ngũ cốc nảy mầm, đậu đỏ Azuki và nếp cẩm nguyên cám cung cấp năng lượng thanh lành, nhẹ bụng cho mẹ sau sinh',
     infographic_r2_key: 'articles/batch3/bai-42-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-42-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-03-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/02.webp',
     infographic_alt:
       'So sánh giữa canh móng giò giàu chất béo bão hòa dễ gây đầy bụng và thực đơn thanh bổ từ đậu hạt nảy mầm, ngũ cốc nguyên cám',
     infographic_caption:
@@ -355,12 +355,12 @@ Từ xưa, nhiều gia đình tin rằng mẹ mới sinh phải ăn thật nhi�
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
     cover_image_r2_key: 'articles/batch3/bai-43-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-43-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-15-cover.jpg',
+    fallback_cover_url: '/media/products/gao-trang-st25-loai-6-thang-tui-5kg/01.webp',
     cover_image_alt:
       'Thực dưỡng hiện đại cho trẻ nhỏ chú trọng kết cấu mềm dễ tiêu và mật độ dinh dưỡng cao thay vì ép bé ăn 100% gạo lứt thô',
     infographic_r2_key: 'articles/batch3/bai-43-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-43-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-15-infographic.jpg',
+    fallback_infographic_url: '/media/products/gao-trang-st25-loai-6-thang-tui-5kg/02.webp',
     infographic_alt:
       'Lộ trình tăng dần tỷ lệ ngũ cốc nguyên hạt theo độ tuổi giúp bảo vệ hấp thu sắt, kẽm và tốc độ tăng trưởng của trẻ',
     infographic_caption:
@@ -520,12 +520,12 @@ Nhi khoa Đông y có câu *"Tiểu nhi tạng phủ kiều nộn, Tỳ thườn
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
     cover_image_r2_key: 'articles/batch3/bai-44-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-44-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-11-cover.jpg',
+    fallback_cover_url: '/media/products/gao-lut-tim-than-export-1kg/01.webp',
     cover_image_alt:
       'Gạo lứt đen giàu anthocyanin C3G kết hợp rau lá xanh đậm hỗ trợ bảo vệ võng mạc và duy trì năng lượng bền cho người học tập, làm việc trước màn hình',
     infographic_r2_key: 'articles/batch3/bai-44-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-44-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-11-infographic.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-tim-than-export-1kg/02.webp',
     infographic_alt:
       'Sự kết hợp giữa anthocyanin (gạo lứt đen), lutein (rau lá xanh) và tinh bột chậm tạo bộ đệm bảo vệ mắt và sự tỉnh táo',
     infographic_caption:
@@ -687,12 +687,12 @@ Học sinh ôn thi và nhân viên văn phòng hiện nay thường nhìn màn h
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
     cover_image_r2_key: 'articles/batch3/bai-45-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-45-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_cover_url: '/media/homepage/banner-01-gia-vi-tu-nhien.webp',
     cover_image_alt:
       'Khẩu phần DASH kiểu Việt cân bằng tỷ lệ Kali : Natri từ họ đậu, rau luộc và gia vị hữu cơ ít muối',
     infographic_r2_key: 'articles/batch3/bai-45-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-45-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-14-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-nem-tao-bien-hu-350gr/01.webp',
     infographic_alt:
       'Chuyển đổi từ gia vị nhiều natri ẩn sang thảo mộc tươi, nước tương ít muối và nhóm đậu giàu kali theo khuyến nghị WHO/AHA',
     infographic_caption:
@@ -853,12 +853,12 @@ Kinh điển *Hoàng Đế Nội Kinh* đã cảnh báo *"Vị hàm nhập Thậ
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
     cover_image_r2_key: 'articles/batch3/bai-46-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-46-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_cover_url: '/media/products/dau-trang-kidney-huu-co-clavievn-200g/01.webp',
     cover_image_alt:
       'Ngâm xả nước và ủ nảy mầm đúng kỹ thuật giúp giảm mạnh axit phytic, đường oligosaccharide gây đầy hơi và nâng cao khả năng tiêu hóa đạm đậu',
     infographic_r2_key: 'articles/batch3/bai-46-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-46-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-03-infographic.jpg',
+    fallback_infographic_url: '/media/products/dau-trang-kidney-huu-co-clavievn-200g/02.webp',
     infographic_alt:
       'Quy trình 3 bước an toàn với họ đậu: ngâm đủ giờ → đổ bỏ nước ngâm → đun sôi kỹ ở 100°C (tối thiểu 30 phút với đậu thận)',
     infographic_caption:
@@ -1030,12 +1030,12 @@ Họ đậu là kho báu đạm thực vật, chất xơ hòa tan và khoáng ch
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
     cover_image_r2_key: 'articles/batch3/bai-47-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-47-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_cover_url: '/media/products/gao-lut-dinh-duong-phuc-tho-1kg/01.webp',
     cover_image_alt:
       'Làm lạnh nhanh ở 4°C rồi hâm nóng kỹ trên 74°C giúp hình thành tinh bột kháng RS3 an toàn cho đường huyết và hệ vi sinh đại tràng',
     infographic_r2_key: 'articles/batch3/bai-47-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-47-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-18-infographic.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/03.webp',
     infographic_alt:
       'Quy tắc an toàn Bacillus cereus khi tạo tinh bột kháng RS3: chia khay nông làm lạnh sớm ≤2 giờ, giữ ≤4°C và chỉ hâm nóng 1 lần đạt ≥74°C',
     infographic_caption:
@@ -1185,12 +1185,12 @@ Gần đây, mẹo nấu cơm rồi để tủ lạnh qua đêm ăn lại để 
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
     cover_image_r2_key: 'articles/batch3/bai-48-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-48-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-01-cover.jpg',
+    fallback_cover_url: '/media/products/bun-gao-lut-do/01.webp',
     cover_image_alt:
       'Nhai kỹ và ăn chậm giúp enzyme amylase nước bọt khởi động tiêu hóa tinh bột ngay tại miệng và kích hoạt tín hiệu no tự nhiên GLP-1, CCK',
     infographic_r2_key: 'articles/batch3/bai-48-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-48-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-01-infographic.jpg',
+    fallback_infographic_url: '/media/products/bun-gao-lut-do/02.webp',
     infographic_alt:
       'Kết cấu tự nhiên giàu chất xơ của gạo lứt và rau củ nguyên bản giúp kéo dài nhịp nhai tự nhiên mà không cần ép buộc cứng nhắc',
     infographic_caption:
@@ -1349,12 +1349,12 @@ Bạn đã bao giờ để ý rằng khi nhai kỹ một miếng cơm gạo lứ
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
     cover_image_r2_key: 'articles/batch3/bai-49-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-49-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_cover_url: '/media/products/tra-la-sen-20-goi/01.webp',
     cover_image_alt:
       'Phá nhịn êm dịu bằng canh rau củ ấm hoặc cháo gạo lứt loãng giúp đánh thức Vị khí nhẹ nhàng mà không gây đỉnh đường huyết đột ngột',
     infographic_r2_key: 'articles/batch3/bai-49-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-49-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-17-infographic.jpg',
+    fallback_infographic_url: '/media/products/tra-la-sen-20-goi/02.webp',
     infographic_alt:
       'Thứ tự ăn phá nhịn chuẩn khoa học: canh ấm & rau xanh trước → đạm thực vật → tinh bột nguyên cám sau cùng để làm phẳng đường huyết',
     infographic_caption:
@@ -1515,12 +1515,12 @@ Theo học thuyết **Tý Ngọ Lưu Chú**, giờ Thìn (7h–9h) là giờ kin
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
     cover_image_r2_key: 'articles/batch3/bai-50-cover.webp',
     cover_image_url: 'r2://phuctho-media/articles/batch3/bai-50-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-20-cover.jpg',
+    fallback_cover_url: '/media/homepage/banner-02-gao-sach-huu-co.webp',
     cover_image_alt:
       'Bộ 5 nguyên liệu thực dưỡng thân thiện kết hợp uống đủ nước giúp gia đình chuyển đổi nhẹ nhàng trong 14 ngày không bị sốc tiêu hóa',
     infographic_r2_key: 'articles/batch3/bai-50-diagram.webp',
     infographic_url: 'r2://phuctho-media/articles/batch3/bai-50-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-20-infographic.jpg',
+    fallback_infographic_url: '/media/products/bot-nem-nguu-bang-200-g/01.webp',
     infographic_alt:
       'Lộ trình 14 ngày tăng dần chất xơ (+5 g/tuần) và uống đủ 1,5–2,0 lít nước giúp hệ vi sinh đường ruột thích nghi êm ái',
     infographic_caption:

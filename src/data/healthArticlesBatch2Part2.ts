@@ -24,12 +24,12 @@ export const HEALTH_ARTICLES_BATCH2_PART2: HealthArticleRecord[] = [
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-31-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-31-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-04-cover.jpg',
+    fallback_cover_url: '/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/01.webp',
     cover_image_alt:
       'Phối hợp nhóm họ đậu giàu Lysine và ngũ cốc giàu Methionine giúp tối ưu chất lượng đạm thực vật bảo vệ khối cơ',
     infographic_r2_key: 'articles/batch2/bai-31-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-31-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-03-cover.jpg',
+    fallback_infographic_url: '/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/02.webp',
     infographic_alt: 'Nguyên lý phối hợp axit amin bổ trợ giữa họ đậu và ngũ cốc nguyên cám',
     infographic_caption:
       'Nguyên lý axit amin bổ trợ: họ đậu cung cấp Lysine kết hợp ngũ cốc và hạt cung cấp Methionine – Leucine.',
@@ -182,12 +182,12 @@ Rất nhiều người bước qua tuổi 60 tự cắt giảm gần hết ngu�
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-32-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-32-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-16-cover.jpg',
+    fallback_cover_url: '/media/products/chao-yen-mach-ly/01.webp',
     cover_image_alt:
       'Bữa trưa giàu chất xơ hòa tan và bữa phụ 3 phút không đường giúp dân văn phòng duy trì tỉnh táo suốt buổi chiều',
     infographic_r2_key: 'articles/batch2/bai-32-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-32-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_infographic_url: '/media/products/chao-yen-mach-ly/02.webp',
     infographic_alt:
       'So sánh bữa ăn văn phòng gây buồn ngủ và bữa ăn thực dưỡng 3 phút giữ tỉnh táo',
     infographic_caption:
@@ -341,12 +341,12 @@ Ngồi nhiều làm khí huyết ứ trệ ở trung tiêu (*Tỳ khí hư, th�
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-33-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-33-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_cover_url: '/media/products/mi-spaghetti-trang-huu-co-markal-500gr/01.webp',
     cover_image_alt:
       'Đổi món thực dưỡng đa dạng cho cả gia đình với bún phở lứt đỏ, mì Ý hữu cơ và bột mì nguyên cám',
     infographic_r2_key: 'articles/batch2/bai-33-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-33-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-02-cover.jpg',
+    fallback_infographic_url: '/media/products/mi-spaghetti-trang-huu-co-markal-500gr/02.webp',
     infographic_alt: 'So sánh cấu trúc sợi mì Ý hữu cơ và phở gạo lứt đỏ nguyên cám',
     infographic_caption:
       'Cấu trúc mạng gluten chặt của mì Ý và lớp cám nguyên vẹn của phở lứt giúp làm chậm tốc độ thủy phân tinh bột.',
@@ -498,12 +498,12 @@ Lúa mì (*Tiểu mạch*) vị ngọt, tính mát giúp dưỡng Tâm ích Tỳ
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-34-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-34-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-18-cover.jpg',
+    fallback_cover_url: '/media/products/gao-lut-st25-export-tui-2kg/01.webp',
     cover_image_alt:
       'Ba dòng gạo chủ lực tại Phúc Thọ giúp gia đình dễ dàng phối trộn tỷ lệ phù hợp cho từng độ tuổi và hệ tiêu hóa',
     infographic_r2_key: 'articles/batch2/bai-34-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-34-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-02-cover.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-st25-export-tui-2kg/02.webp',
     infographic_alt:
       'Tỷ lệ phối trộn gạo trắng ST25, gạo lứt ST25 và gạo lứt đen theo từng độ tuổi',
     infographic_caption:
@@ -662,12 +662,12 @@ Theo Ngũ sắc – Ngũ tạng: Gạo trắng (sắc trắng) quy kinh **Phế*
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-35-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-35-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_cover_url: '/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/01.webp',
     cover_image_alt:
       'Thực đơn mềm, chín ấm và dễ tiêu từ cháo gạo lứt, bột sắn dây nấu chín và canh dưỡng sinh hỗ trợ phục hồi nhẹ nhàng',
     infographic_r2_key: 'articles/batch2/bai-35-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-35-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-09-cover.jpg',
+    fallback_infographic_url: '/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/02.webp',
     infographic_alt: 'Lộ trình tái nuôi dưỡng 3 giai đoạn từ lỏng đến sệt và mềm đặc sau ốm',
     infographic_caption:
       'Lộ trình tái nuôi dưỡng êm dịu từ lỏng → sệt → mềm đặc giúp bảo vệ Vị khí và đường tiêu hóa sau ốm.',
@@ -829,12 +829,12 @@ Sau ốm dậy là trạng thái *Khí huyết lưỡng hư, Tỳ Vị khí như
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-36-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-36-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-05-cover.jpg',
+    fallback_cover_url: '/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/01.webp',
     cover_image_alt:
       'Hiểu đúng thứ tự bảng thành phần và chỉ số %DV giúp bạn chọn gia vị sạch 5 Không chỉ trong 30 giây',
     infographic_r2_key: 'articles/batch2/bai-36-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-36-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_infographic_url: '/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/02.webp',
     infographic_alt:
       'So sánh nhãn thành phần nguyên liệu thật 5 Không và thực phẩm siêu chế biến',
     infographic_caption:
@@ -994,12 +994,12 @@ Nhiều sản phẩm gắn mác "tự nhiên", "không cholesterol" hay "ít bé
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-37-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-37-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-01-cover.jpg',
+    fallback_cover_url: '/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/01.webp',
     cover_image_alt:
       'Ăn uống thuận theo 4 mùa Xuân – Hạ – Thu – Đông giúp cơ thể thích nghi nhịp nhàng với biến thiên nhiệt độ và miễn dịch',
     infographic_r2_key: 'articles/batch2/bai-37-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-37-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-17-cover.jpg',
+    fallback_infographic_url: '/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/02.webp',
     infographic_alt: 'Bản đồ nguyên liệu thực dưỡng xoay vòng theo 4 mùa Xuân Hạ Thu Đông',
     infographic_caption:
       'Phối hợp Tứ khí – Ngũ vị cùng nhu cầu điện giải mùa nóng và dưỡng chất miễn dịch mùa lạnh.',
@@ -1164,12 +1164,12 @@ Học thuyết *Thiên nhân hợp nhất* (PMC9009849) chỉ rõ cách điều 
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-38-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-38-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-13-cover.jpg',
+    fallback_cover_url: '/media/products/bot-nem-nguu-bang-450g/01.webp',
     cover_image_alt:
       'Ưu tiên hấp, luộc và hầm nhỏ lửa giúp giảm mạnh AGEs, tránh acrylamide và giữ trọn polyphenol rau củ',
     infographic_r2_key: 'articles/batch2/bai-38-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-38-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-10-cover.jpg',
+    fallback_infographic_url: '/media/products/bot-nem-nguu-bang-450g/02.webp',
     infographic_alt:
       'So sánh mức sinh AGEs và bảo toàn polyphenol giữa hấp hầm và chiên nướng nhiệt cao',
     infographic_caption:
@@ -1335,12 +1335,12 @@ Rất nhiều người cẩn thận chọn rau củ sạch, gạo hữu cơ và 
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-39-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-39-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-05-cover.jpg',
+    fallback_cover_url: '/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/01.webp',
     cover_image_alt:
       'Nước dùng thực vật 15 phút từ nấm đông cô, ngưu báng và tảo biển cho vị ngọt thanh sâu mà không lo chất béo bão hòa',
     infographic_r2_key: 'articles/batch2/bai-39-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-39-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-14-cover.jpg',
+    fallback_infographic_url: '/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/02.webp',
     infographic_alt:
       'Cơ chế cộng hưởng vị Umami tự nhiên từ tảo biển, nấm đông cô và rễ ngưu báng',
     infographic_caption:
@@ -1500,12 +1500,12 @@ Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), t
     author: AUTHOR_NAME,
     cover_image_r2_key: 'articles/batch2/bai-40-cover.webp',
     cover_image_url: '/r2/articles/batch2/bai-40-cover.webp',
-    fallback_cover_url: '/blog-assets/bai-20-cover.jpg',
+    fallback_cover_url: '/media/products/gao-lut-nau-2kg/01.webp',
     cover_image_alt:
       'Tủ bếp thực dưỡng 30 ngày với hũ thủy tinh nắp gioăng kín khí và nguyên tắc bảo quản khô mát dưới ngưỡng ẩm 70%',
     infographic_r2_key: 'articles/batch2/bai-40-diagram.webp',
     infographic_url: '/r2/articles/batch2/bai-40-diagram.webp',
-    fallback_infographic_url: '/blog-assets/bai-19-cover.jpg',
+    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/02.webp',
     infographic_alt:
       'Tủ bếp thực dưỡng 30 ngày bảo quản bằng hũ thủy tinh nắp kín và ghi ngày mở túi',
     infographic_caption:
