@@ -19,11 +19,13 @@ import type { Product } from '../types/commerce';
 import type {
   ArticleComboCta,
   ArticleProductLink,
+  ArticleSafetyBox,
   HealthArticleRecord,
 } from '../data/healthArticles20';
+import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { resolveProductImageSrc } from '../data/catalog';
 import { enrichProductV2 } from '../data/v2Catalog';
-import { formatProductTitle, formatVND } from '../utils/commerceRules';
+import { formatProductTitle, formatVND, normalizeVietnamese } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';
 import {
   PhucThoWatermarkSeal,
@@ -38,6 +40,81 @@ import {
 } from './HealthConversionWidgets';
 import { computeContextualVideoInjections } from '../utils/contextualVideoEmbed';
 import { ContextualVideoMicroEmbed } from './ContextualVideoMicroEmbed';
+import { HealthInteractiveWidget } from './HealthInteractiveWidgets';
+
+function normalizeMatchKey(input: string): string {
+  return normalizeVietnamese(input)
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function resolveArticleImageSrc(rawUrl?: string): string {
+  if (!rawUrl) return '/blog-assets/bai-01-cover.jpg';
+  const trimmed = rawUrl.trim();
+  if (trimmed.startsWith('r2://phuctho-media/')) {
+    return `/r2/${trimmed.slice('r2://phuctho-media/'.length)}`;
+  }
+  return trimmed;
+}
+
+export function resolveProductByNameOrHandle(
+  query: string,
+  allProducts: Product[]
+): Product | null {
+  const clean = query.trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+
+  // 1. Exact handle match
+  const exactHandle = allProducts.find((p) => p.handle.toLowerCase() === lower);
+  if (exactHandle) return exactHandle;
+
+  const normQuery = normalizeMatchKey(clean);
+  if (!normQuery) return null;
+
+  // 2. Exact normalized title match
+  const exactTitle = allProducts.find((p) => normalizeMatchKey(p.title) === normQuery);
+  if (exactTitle) return exactTitle;
+
+  // 3. Contains match (either direction)
+  const containsMatch = allProducts.find((p) => {
+    const nt = normalizeMatchKey(p.title);
+    return nt.includes(normQuery) || normQuery.includes(nt);
+  });
+  if (containsMatch) return containsMatch;
+
+  // 4. Token overlap scoring for slight variant differences (e.g. 300g vs 300gr)
+  const queryTokens = normQuery
+    .replace(/\b(\d+)gr\b/g, '$1g')
+    .split(' ')
+    .filter((t) => t.length >= 2);
+  let best: Product | null = null;
+  let bestScore = 0;
+  for (const prod of allProducts) {
+    const prodNorm = normalizeMatchKey(prod.title).replace(/\b(\d+)gr\b/g, '$1g');
+    const prodTokens = new Set(prodNorm.split(' '));
+    let hits = 0;
+    for (const tok of queryTokens) {
+      if (prodTokens.has(tok)) hits += 1;
+    }
+    const score = queryTokens.length > 0 ? hits / queryTokens.length : 0;
+    if (score > bestScore && score >= 0.6) {
+      bestScore = score;
+      best = prod;
+    }
+  }
+  return best;
+}
+
+function parseShortcodeAttrs(attrStr: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const regex = /(\w+)="([^"]*)"/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(attrStr)) !== null) {
+    attrs[match[1]] = match[2];
+  }
+  return attrs;
+}
 
 // ============================================================================
 // 1. <ProductEmbedCard /> & <ProductEmbedGrid />
@@ -684,6 +761,8 @@ export const ConsultationCTA: React.FC<ConsultationCTAProps> = ({
 interface PhucThoPracticeBoxProps {
   product: Product;
   customBadge?: string;
+  tip?: string;
+  articleTitle?: string;
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onNavigate: (path: string) => void;
 }
@@ -691,6 +770,8 @@ interface PhucThoPracticeBoxProps {
 export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
   product,
   customBadge,
+  tip,
+  articleTitle,
   onAddToCart,
   onNavigate,
 }) => {
@@ -704,9 +785,12 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
   const imgSrc = resolveProductImageSrc(product.images[0]);
   const enriched = useMemo(() => enrichProductV2(product), [product]);
   const firstStep = enriched.v2.prep_steps[0];
-  const shortGuide = firstStep
+  const shortGuide = tip?.trim()
+    ? tip.trim()
+    : firstStep
     ? `${firstStep.title}: ${firstStep.detail}`
     : `Chế biến nhanh trong khoảng ${enriched.v2.prep_minutes} phút, phù hợp áp dụng ngay vào thực đơn thực dưỡng hằng ngày.`;
+  const zaloHref = buildContextualZaloUrl(articleTitle || cleanTitle);
 
   const handleQuickAdd = async () => {
     if (!inStock || adding) return;
@@ -779,7 +863,7 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
           >
             {cleanTitle}
           </a>
-          <p className="text-[13.5px] text-[#4B5563] leading-relaxed line-clamp-2">
+          <p className={`text-[13.5px] text-[#4B5563] leading-relaxed ${tip ? '' : 'line-clamp-2'}`}>
             {shortGuide}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -788,11 +872,11 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
                 {price > 0 ? formatVND(price) : 'Liên hệ'}
               </span>
               <span className="block text-[11px] text-[#2D4A3E]/80">
-                Không chất bảo quản · Tư vấn Zalo 0767.518.592
+                Không chất bảo quản · Đồng kiểm toàn quốc
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={!inStock || adding}
@@ -811,6 +895,15 @@ export const PhucThoPracticeBox: React.FC<PhucThoPracticeBoxProps> = ({
                   </>
                 )}
               </button>
+              <a
+                href={zaloHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] px-3 bg-white hover:bg-[#EDF3F0] border border-[#2D4A3E]/40 text-[#2D4A3E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#2D5A27]" />
+                <span>Zalo 0767.518.592</span>
+              </a>
               <a
                 href={`/products/${product.handle}`}
                 onClick={(e) => {
@@ -982,11 +1075,331 @@ function renderInlineMarkdown(
   });
 }
 
+// ============================================================================
+// 3c. <SafetyWarningBox /> — Mandatory YMYL Safety Box in H2.4
+// ============================================================================
+
+export const SafetyWarningBox: React.FC<{ safetyBox: ArticleSafetyBox }> = ({ safetyBox }) => (
+  <aside
+    aria-label={safetyBox.title}
+    className="my-7 bg-[#FFFBEB] border border-[#D97706]/55 border-l-4 border-l-[#B45309] p-5 space-y-3"
+  >
+    <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9A3412] inline-flex items-center gap-2">
+      <ShieldAlert className="w-4 h-4 text-[#B45309] shrink-0" />
+      <span>{safetyBox.title}</span>
+    </p>
+    <ul className="space-y-2 text-[13.5px] sm:text-[14.5px] text-[#78350F] leading-relaxed">
+      {safetyBox.points.map((pt, idx) => (
+        <li key={idx} className="flex items-start gap-2.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#B45309] shrink-0 mt-2" />
+          <span>{pt}</span>
+        </li>
+      ))}
+    </ul>
+  </aside>
+);
+
+// ============================================================================
+// 3d. <KitchenCombo8Box /> — Renders [kitchen_combo8 products="...|...|..." bundle_title="..."]
+// ============================================================================
+
+const KitchenCombo8Box: React.FC<{
+  bundleTitle: string;
+  products: Product[];
+  onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onBuyComboCheckout?: (items: { product: Product; quantity: number }[]) => void;
+  onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onNavigate: (path: string) => void;
+}> = ({
+  bundleTitle,
+  products,
+  onBatchAddToCart,
+  onBuyComboCheckout,
+  onAddToCart,
+  onNavigate,
+}) => {
+  const [addedCombo, setAddedCombo] = useState(false);
+  if (products.length === 0) return null;
+
+  const originalTotal = products.reduce((sum, p) => sum + (p.variants[0]?.price || 0), 0);
+  const qualifies = products.length >= 3;
+  const discountedTotal = qualifies ? Math.round(originalTotal * 0.92) : originalTotal;
+  const savings = originalTotal - discountedTotal;
+
+  const handleAddAll = () => {
+    if (onBatchAddToCart) {
+      onBatchAddToCart(
+        products.map((p) => ({ product: p, quantity: 1 })),
+        qualifies
+      );
+    } else {
+      products.forEach((p) => onAddToCart(p, 1, p.variants[0]?.id));
+    }
+    setAddedCombo(true);
+    window.setTimeout(() => setAddedCombo(false), 2000);
+  };
+
+  return (
+    <section
+      aria-label={bundleTitle}
+      className="my-7 bg-[#2D4A3E] text-white border border-[#C89B3C] p-5 sm:p-6 space-y-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5D98E] inline-flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Combo Gian Bếp Thực Hành · Tự Động Áp Mã COMBO8</span>
+          </p>
+          <h3 className="font-editorial text-lg sm:text-xl font-bold leading-snug">
+            {bundleTitle}
+          </h3>
+        </div>
+        {qualifies && (
+          <div className="bg-white/10 border border-[#C89B3C]/60 px-3 py-1.5 text-right tabular-nums">
+            <span className="block text-[11px] line-through text-white/70">
+              {formatVND(originalTotal)}
+            </span>
+            <span className="block text-base font-bold text-[#F5D98E]">
+              {formatVND(discountedTotal)}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {products.map((p) => (
+          <a
+            key={p.id}
+            href={`/products/${p.handle}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`/products/${p.handle}`);
+            }}
+            className="bg-white text-[#1F2937] p-3 border border-[#E5DEC9] hover:border-[#C89B3C] transition-colors flex items-center gap-3"
+          >
+            <img
+              src={resolveProductImageSrc(p.images[0])}
+              alt={formatProductTitle(p.title)}
+              loading="lazy"
+              className="w-14 h-14 object-contain bg-[#FAF7F2] border border-[#E5DEC9] p-1 shrink-0"
+            />
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs font-bold text-[#2D4A3E] line-clamp-2 leading-snug">
+                {formatProductTitle(p.title)}
+              </p>
+              <p className="text-xs font-bold text-[#C85A32] tabular-nums">
+                {formatVND(p.variants[0]?.price || 0)}
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <button
+          type="button"
+          onClick={handleAddAll}
+          className="min-h-[44px] px-4 py-2 bg-[#C89B3C] hover:bg-[#B2882E] text-[#1A2420] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          {addedCombo ? (
+            <>
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Đã thêm trọn bộ vào giỏ!</span>
+            </>
+          ) : (
+            <>
+              <ShoppingCart className="w-4 h-4" />
+              <span>
+                {qualifies
+                  ? `Thêm bộ 3 món (${formatVND(discountedTotal)} · Tiết kiệm ${formatVND(savings)})`
+                  : `Thêm bộ (${products.length} món)`}
+              </span>
+            </>
+          )}
+        </button>
+
+        {onBuyComboCheckout && (
+          <button
+            type="button"
+            onClick={() =>
+              onBuyComboCheckout(products.map((p) => ({ product: p, quantity: 1 })))
+            }
+            className="min-h-[44px] px-4 py-2 bg-white hover:bg-[#FAF7F2] text-[#2D4A3E] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>Thanh toán ngay (COMBO8)</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ============================================================================
+// 3e. <FreeshipBundleBox /> — Renders [freeship_bundle products="SP1|SP2" goal="..."]
+// ============================================================================
+
+const FreeshipBundleBox: React.FC<{
+  goal: string;
+  products: Product[];
+  onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
+  onNavigate: (path: string) => void;
+}> = ({ goal, products, onBatchAddToCart, onAddToCart, onNavigate }) => {
+  const [addedIds, setAddedIds] = useState<number[]>([]);
+  const [addedPair, setAddedPair] = useState(false);
+  if (products.length === 0) return null;
+
+  const pairTotal = products.reduce((sum, p) => sum + (p.variants[0]?.price || 0), 0);
+  const progressPct = Math.min(100, Math.round((pairTotal / 500000) * 100));
+  const unlockedGift = pairTotal >= 350000;
+  const unlockedFreeship = pairTotal >= 500000;
+
+  const handleAddPair = () => {
+    if (onBatchAddToCart) {
+      onBatchAddToCart(
+        products.map((p) => ({ product: p, quantity: 1 })),
+        false
+      );
+    } else {
+      products.forEach((p) => onAddToCart(p, 1, p.variants[0]?.id));
+    }
+    setAddedPair(true);
+    window.setTimeout(() => setAddedPair(false), 2000);
+  };
+
+  return (
+    <section
+      aria-label="Gợi ý nâng giỏ Freeship và Quà tặng"
+      className="my-6 bg-[#F9F6F0] border border-[#C89B3C]/65 p-4 sm:p-5 space-y-3.5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-0.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A7221] inline-flex items-center gap-1.5">
+            <Truck className="w-3.5 h-3.5 text-[#2D5A27]" />
+            <span>Gợi Ý Nâng Giỏ Tiết Kiệm Phí Vận Chuyển</span>
+          </p>
+          <p className="font-editorial text-base font-bold text-[#2D5A27]">{goal}</p>
+        </div>
+        <div className="flex items-center gap-2 text-[11px] font-bold">
+          <span
+            className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
+              unlockedGift
+                ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
+                : 'bg-white text-[#6B7280] border-[#DCE4DC]'
+            }`}
+          >
+            <Gift className="w-3 h-3" />
+            <span>Quà 350K</span>
+          </span>
+          <span
+            className={`px-2 py-0.5 border inline-flex items-center gap-1 ${
+              unlockedFreeship
+                ? 'bg-[#EEF5EC] text-[#2D5A27] border-[#2D5A27]/40'
+                : 'bg-white text-[#6B7280] border-[#DCE4DC]'
+            }`}
+          >
+            <Truck className="w-3 h-3" />
+            <span>Freeship 500K</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <div className="w-full h-2 bg-[#E5DEC9] overflow-hidden">
+          <div
+            className="h-full bg-[#2D5A27] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+        <div className="flex items-center justify-between text-[11px] text-[#5C646D] tabular-nums">
+          <span>Tổng cặp gợi ý: <strong className="text-[#2D5A27]">{formatVND(pairTotal)}</strong></span>
+          <span>
+            {unlockedFreeship
+              ? 'Đủ điều kiện Freeship 500K + Tặng Trà Lá Sen!'
+              : `Thêm ${formatVND(500000 - pairTotal)} nữa để Freeship toàn quốc`}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {products.map((p) => {
+          const isAdded = addedIds.includes(p.id);
+          return (
+            <div
+              key={p.id}
+              className="bg-white border border-[#E5DEC9] p-3 flex items-center gap-3"
+            >
+              <a
+                href={`/products/${p.handle}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/products/${p.handle}`);
+                }}
+                className="w-12 h-12 shrink-0 bg-[#FAF7F2] border border-[#E5DEC9] p-1 block"
+              >
+                <img
+                  src={resolveProductImageSrc(p.images[0])}
+                  alt={formatProductTitle(p.title)}
+                  loading="lazy"
+                  className="w-full h-full object-contain"
+                />
+              </a>
+              <div className="flex-1 min-w-0">
+                <a
+                  href={`/products/${p.handle}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/products/${p.handle}`);
+                  }}
+                  className="block text-xs font-bold text-[#2D4A3E] hover:underline line-clamp-1"
+                >
+                  {formatProductTitle(p.title)}
+                </a>
+                <p className="text-xs font-bold text-[#C85A32] tabular-nums">
+                  {formatVND(p.variants[0]?.price || 0)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(p, 1, p.variants[0]?.id);
+                  setAddedIds((prev) => (prev.includes(p.id) ? prev : [...prev, p.id]));
+                }}
+                className={`min-h-[34px] px-2.5 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer ${
+                  isAdded
+                    ? 'bg-[#EEF5EC] text-[#2D5A27] border border-[#2D5A27]/40'
+                    : 'bg-[#2D5A27] hover:bg-[#23471E] text-white'
+                }`}
+              >
+                <Plus className="w-3 h-3" />
+                <span>{isAdded ? 'Đã thêm' : 'Thêm'}</span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="pt-0.5">
+        <button
+          type="button"
+          onClick={handleAddPair}
+          className="min-h-[40px] px-4 bg-[#2D5A27] hover:bg-[#23471E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <ShoppingCart className="w-3.5 h-3.5" />
+          <span>{addedPair ? 'Đã thêm cặp sản phẩm vào giỏ!' : `Thêm nhanh cặp ${products.length} món (${formatVND(pairTotal)})`}</span>
+        </button>
+      </div>
+    </section>
+  );
+};
+
 interface MarkdownArticleRendererProps {
   article: HealthArticleRecord;
   allProducts: Product[];
   onAddToCart: (product: Product, quantity: number, variantId?: number) => void;
   onBatchAddToCart?: (items: { product: Product; quantity: number }[], isCombo?: boolean) => void;
+  onBuyComboCheckout?: (items: { product: Product; quantity: number }[]) => void;
   onOpenFiveNoModal?: () => void;
   onNavigate: (path: string) => void;
 }
@@ -996,6 +1409,7 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
   allProducts,
   onAddToCart,
   onBatchAddToCart,
+  onBuyComboCheckout,
   onOpenFiveNoModal,
   onNavigate,
 }) => {
@@ -1010,6 +1424,12 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
       | { type: 'ol'; items: string[] }
       | { type: 'table'; headers: string[]; rows: string[][] }
       | { type: 'embed'; handles: string[]; title: string }
+      | { type: 'image'; alt: string; src: string }
+      | { type: 'product_practice'; productName: string; tip: string }
+      | { type: 'interactive_widget'; widgetType: string; title: string }
+      | { type: 'safety_box' }
+      | { type: 'kitchen_combo8'; productNames: string[]; bundleTitle: string }
+      | { type: 'freeship_bundle'; productNames: string[]; goal: string }
     > = [];
 
     let i = 0;
@@ -1030,6 +1450,77 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
           .filter(Boolean);
         const title = embedMatch[2] || 'Giải pháp gợi ý từ Phúc Thọ';
         parsed.push({ type: 'embed', handles, title });
+        i += 1;
+        continue;
+      }
+
+      // Markdown Image: ![alt](src)
+      const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
+      if (imgMatch) {
+        parsed.push({ type: 'image', alt: imgMatch[1].trim(), src: imgMatch[2].trim() });
+        i += 1;
+        continue;
+      }
+
+      // Shortcode: [product_practice product_name="..." tip="..."]
+      if (line.startsWith('[product_practice ') && line.endsWith(']')) {
+        const attrs = parseShortcodeAttrs(line);
+        parsed.push({
+          type: 'product_practice',
+          productName: attrs.product_name || '',
+          tip: attrs.tip || '',
+        });
+        i += 1;
+        continue;
+      }
+
+      // Shortcode: [interactive_widget type="..." title="..."]
+      if (line.startsWith('[interactive_widget ') && line.endsWith(']')) {
+        const attrs = parseShortcodeAttrs(line);
+        parsed.push({
+          type: 'interactive_widget',
+          widgetType: attrs.type || '',
+          title: attrs.title || '',
+        });
+        i += 1;
+        continue;
+      }
+
+      // Shortcode: [safety_box]
+      if (line === '[safety_box]') {
+        parsed.push({ type: 'safety_box' });
+        i += 1;
+        continue;
+      }
+
+      // Shortcode: [kitchen_combo8 products="SP1|SP2|SP3" bundle_title="..."]
+      if (line.startsWith('[kitchen_combo8 ') && line.endsWith(']')) {
+        const attrs = parseShortcodeAttrs(line);
+        const productNames = (attrs.products || '')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        parsed.push({
+          type: 'kitchen_combo8',
+          productNames,
+          bundleTitle: attrs.bundle_title || 'Combo 3 món giảm 8% với mã COMBO8',
+        });
+        i += 1;
+        continue;
+      }
+
+      // Shortcode: [freeship_bundle products="SP1|SP2" goal="..."]
+      if (line.startsWith('[freeship_bundle ') && line.endsWith(']')) {
+        const attrs = parseShortcodeAttrs(line);
+        const productNames = (attrs.products || '')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        parsed.push({
+          type: 'freeship_bundle',
+          productNames,
+          goal: attrs.goal || 'Mở khóa quà Trà Lá Sen (350K) & Freeship (500K)',
+        });
         i += 1;
         continue;
       }
@@ -1113,6 +1604,12 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
         !rawLines[i].trim().startsWith('|') &&
         !rawLines[i].trim().startsWith('- ') &&
         !rawLines[i].trim().startsWith('[[PRODUCT_EMBED:') &&
+        !rawLines[i].trim().startsWith('![') &&
+        !rawLines[i].trim().startsWith('[product_practice ') &&
+        !rawLines[i].trim().startsWith('[interactive_widget ') &&
+        !rawLines[i].trim().startsWith('[kitchen_combo8 ') &&
+        !rawLines[i].trim().startsWith('[freeship_bundle ') &&
+        rawLines[i].trim() !== '[safety_box]' &&
         !/^\d+\.\s+/.test(rawLines[i].trim())
       ) {
         paraLines.push(rawLines[i].trim());
@@ -1152,11 +1649,15 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
   }, [blocks, article.title, article.primary_keyword, article.cluster_name]);
 
   // Insert mid-article "Góc Thực Hành Phúc Thọ" before section-2 (or midpoint)
-  // and contextual 4:3 detail photography right before section-3 for editorial pacing
+  // and contextual 4:3 detail photography right before section-3 for Batch 1 articles
+  // (Batch 2 articles place [product_practice] and ![...](...) explicitly via shortcodes)
+  const hasExplicitPractice = blocks.some((b) => b.type === 'product_practice');
+  const hasExplicitDiagram = blocks.some((b) => b.type === 'image');
+  const hasExplicitSafetyBox = blocks.some((b) => b.type === 'safety_box');
   const hasSection2 = blocks.some((b) => b.type === 'h2' && b.id === 'section-2');
   const fallbackPracticeIdx = Math.max(2, Math.floor(blocks.length * 0.4));
-  let practiceInserted = false;
-  let detailInserted = false;
+  let practiceInserted = hasExplicitPractice;
+  let detailInserted = hasExplicitDiagram;
 
   return (
     <div className="space-y-5 text-[16px] sm:text-[17px] text-[#1F2937] leading-[1.78]">
@@ -1180,6 +1681,7 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               <PhucThoPracticeBox
                 product={practicePick.product}
                 customBadge={practicePick.badge}
+                articleTitle={article.title}
                 onAddToCart={onAddToCart}
                 onNavigate={onNavigate}
               />
@@ -1189,9 +1691,18 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
                 <div className="relative aspect-[4/3] overflow-hidden bg-white">
                   <img
-                    src={article.infographic_url}
+                    src={resolveArticleImageSrc(article.infographic_url)}
                     alt={article.infographic_alt}
                     loading="lazy"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied) return;
+                      img.dataset.fallbackApplied = '1';
+                      img.src =
+                        article.fallback_infographic_url ||
+                        article.fallback_cover_url ||
+                        '/blog-assets/bai-01-cover.jpg';
+                    }}
                     className="w-full h-full object-cover"
                   />
                   <PhucThoWatermarkSeal
@@ -1310,6 +1821,105 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               </>
             )}
 
+            {block.type === 'image' && (
+              <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
+                <div className="relative aspect-[4/3] overflow-hidden bg-white">
+                  <img
+                    src={resolveArticleImageSrc(block.src)}
+                    alt={block.alt || article.infographic_alt}
+                    loading="lazy"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied) return;
+                      img.dataset.fallbackApplied = '1';
+                      img.src =
+                        article.fallback_infographic_url ||
+                        article.fallback_cover_url ||
+                        '/blog-assets/bai-01-cover.jpg';
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                  <PhucThoWatermarkSeal
+                    variant="seal"
+                    position="bottom-right"
+                    opacity={0.18}
+                    tone="cream"
+                    size={56}
+                  />
+                </div>
+                <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">
+                  <strong className="text-[#2D5A27]">Minh họa chuyên môn:</strong>{' '}
+                  {block.alt || article.infographic_caption}
+                </figcaption>
+              </figure>
+            )}
+
+            {block.type === 'product_practice' &&
+              (() => {
+                const matched =
+                  resolveProductByNameOrHandle(block.productName, allProducts) ||
+                  practicePick?.product ||
+                  null;
+                if (!matched) return null;
+                const badge = article.product_links.find(
+                  (l) => l.product_handle.toLowerCase() === matched.handle.toLowerCase()
+                )?.custom_badge;
+                return (
+                  <PhucThoPracticeBox
+                    product={matched}
+                    customBadge={badge || 'Gợi ý thực hành chuẩn khoa học'}
+                    tip={block.tip}
+                    articleTitle={article.title}
+                    onAddToCart={onAddToCart}
+                    onNavigate={onNavigate}
+                  />
+                );
+              })()}
+
+            {block.type === 'interactive_widget' && (
+              <HealthInteractiveWidget type={block.widgetType} title={block.title} />
+            )}
+
+            {block.type === 'safety_box' && article.safety_box && (
+              <SafetyWarningBox safetyBox={article.safety_box} />
+            )}
+
+            {block.type === 'kitchen_combo8' &&
+              (() => {
+                const resolved = block.productNames
+                  .map((name) => resolveProductByNameOrHandle(name, allProducts))
+                  .filter((p): p is Product => Boolean(p));
+                return (
+                  <>
+                    <KitchenCombo8Box
+                      bundleTitle={block.bundleTitle}
+                      products={resolved}
+                      onBatchAddToCart={onBatchAddToCart}
+                      onBuyComboCheckout={onBuyComboCheckout}
+                      onAddToCart={onAddToCart}
+                      onNavigate={onNavigate}
+                    />
+                    <ContextualSocialProof clusterId={article.cluster_id} />
+                  </>
+                );
+              })()}
+
+            {block.type === 'freeship_bundle' &&
+              (() => {
+                const resolved = block.productNames
+                  .map((name) => resolveProductByNameOrHandle(name, allProducts))
+                  .filter((p): p is Product => Boolean(p));
+                return (
+                  <FreeshipBundleBox
+                    goal={block.goal}
+                    products={resolved}
+                    onBatchAddToCart={onBatchAddToCart}
+                    onAddToCart={onAddToCart}
+                    onNavigate={onNavigate}
+                  />
+                );
+              })()}
+
             {videoInjection && (
               <ContextualVideoMicroEmbed
                 injection={videoInjection}
@@ -1321,6 +1931,10 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
           </React.Fragment>
         );
       })}
+
+      {!hasExplicitSafetyBox && article.safety_box && (
+        <SafetyWarningBox safetyBox={article.safety_box} />
+      )}
     </div>
   );
 };
@@ -1385,7 +1999,7 @@ export const RelatedArticlesForProduct: React.FC<RelatedArticlesForProductProps>
           onClick={() => onNavigate('/cam-nang-suc-khoe')}
           className="text-xs font-bold text-[#2D5A27] hover:text-[#9A7221] inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>Xem tất cả 20 bài chuyên môn</span>
+          <span>Xem tất cả {HEALTH_ARTICLES_20.length} bài chuyên môn</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -1406,9 +2020,16 @@ export const RelatedArticlesForProduct: React.FC<RelatedArticlesForProductProps>
                 className="block aspect-[16/9] bg-[#FAF9F6] overflow-hidden"
               >
                 <img
-                  src={art.cover_image_url}
+                  src={resolveArticleImageSrc(art.cover_image_url)}
                   alt={art.cover_image_alt}
                   loading="lazy"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.dataset.fallbackApplied) return;
+                    img.dataset.fallbackApplied = '1';
+                    const localMatch = HEALTH_ARTICLES_20.find((a) => a.id === art.id);
+                    img.src = localMatch?.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                  }}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                 />
               </a>

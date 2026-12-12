@@ -648,7 +648,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
-            <span>Xem tất cả 20 bài chuyên môn</span>
+            <span>Xem tất cả {HEALTH_ARTICLES_20.length} bài chuyên môn</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>

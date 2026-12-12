@@ -1,8 +1,11 @@
 import type { Article } from '../types/commerce';
 import { normalizeVietnamese } from '../utils/commerceRules';
+import { HEALTH_ARTICLES_BATCH2 } from './healthArticlesBatch2';
+
+export type HealthClusterId = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface HealthClusterDefinition {
-  id: 1 | 2 | 3 | 4;
+  id: HealthClusterId;
   slug: string;
   name: string;
   shortName: string;
@@ -35,6 +38,11 @@ export interface ArticleComboCta {
   collection_href: string;
 }
 
+export interface ArticleSafetyBox {
+  title: string;
+  points: string[];
+}
+
 export interface HealthArticleRecord {
   id: number;
   slug: string;
@@ -43,17 +51,21 @@ export interface HealthArticleRecord {
   meta_title: string;
   meta_description: string;
   primary_keyword: string;
-  cluster_id: 1 | 2 | 3 | 4;
+  cluster_id: HealthClusterId;
   cluster_name: string;
   author: string;
   cover_image_r2_key: string;
   cover_image_url: string;
+  fallback_cover_url?: string;
   cover_image_alt: string;
   infographic_r2_key: string;
   infographic_url: string;
+  fallback_infographic_url?: string;
   infographic_alt: string;
   infographic_caption: string;
+  tags?: string[];
   summary_points: [string, string, string];
+  safety_box?: ArticleSafetyBox;
   content_markdown: string;
   medical_disclaimer: string;
   reading_minutes: number;
@@ -101,6 +113,24 @@ export const HEALTH_CLUSTERS: HealthClusterDefinition[] = [
     description:
       'Công nghệ sấy thăng hoa 3 phút, Canh Dưỡng Sinh Ngũ Hành, kỹ thuật ngâm nấu gạo lứt ST25 mềm dẻo, tạo ngọt tự nhiên và lộ trình 7 ngày.',
     articleRange: 'Bài 16 – 20',
+  },
+  {
+    id: 5,
+    slug: 'giac-ngu-than-kinh-noi-tiet',
+    name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
+    shortName: 'Giấc ngủ & Nội tiết',
+    description:
+      'Dinh dưỡng hỗ trợ giấc ngủ tự nhiên (Tryptophan – Magie – GABA), ổn định đường huyết cắt vòng xoáy stress, tuyến giáp (suy giáp – cường giáp), tiền mãn kinh và thiếu máu thiếu sắt.',
+    articleRange: 'Bài 21 – 25',
+  },
+  {
+    id: 6,
+    slug: 'can-nang-than-tieu-hoa-lan-da',
+    name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
+    shortName: 'Cân nặng, Thận & Làn da',
+    description:
+      'Giảm mỡ nội tạng bền vững theo cơ chế GLP-1, bảo vệ chức năng thận chuẩn KDIGO 2024, miễn dịch hô hấp giao mùa, kiểm soát ruột kích thích IBS và chống đường hóa AGEs cho làn da.',
+    articleRange: 'Bài 26 – 30',
   },
 ];
 
@@ -1663,7 +1693,10 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
       { question: 'Giỏ hàng 7 ngày có được miễn phí vận chuyển không?', answer: 'Có. Đơn hàng trọn bộ 7 ngày đạt trên 500.000₫ sẽ được tự động Miễn phí vận chuyển toàn quốc và Tặng kèm Trà Lá Sen 20 gói.' },
     ],
   },
+  ...HEALTH_ARTICLES_BATCH2,
 ];
+
+export const HEALTH_ARTICLES_ALL: HealthArticleRecord[] = HEALTH_ARTICLES_20;
 
 /**
  * Resolves a health article by slug OR any legacy blog handle (zero 404s).
@@ -1699,7 +1732,7 @@ export function filterHealthArticles(
     .filter((a) => {
       if (!query) return true;
       const haystack = normalizeVietnamese(
-        `${a.title} ${a.primary_keyword} ${a.meta_description} ${a.cluster_name} ${a.summary_points.join(' ')} ${a.content_markdown}`
+        `${a.title} ${a.primary_keyword} ${a.meta_description} ${a.cluster_name} ${(a.tags || []).join(' ')} ${a.summary_points.join(' ')} ${a.content_markdown}`
       );
       return haystack.includes(query);
     })

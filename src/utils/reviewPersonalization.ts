@@ -138,6 +138,8 @@ const ARTICLE_CLUSTER_TO_GOAL: Record<number, string> = {
   2: 'thanh-loc-duong-sinh',
   3: 'ho-tro-tieu-hoa',
   4: 'bua-sang-nhanh-3-phut',
+  5: 'thanh-loc-duong-sinh',
+  6: 'ho-tro-tieu-hoa',
 };
 
 // Module-level session singleton so React StrictMode doesn't double-increment visitCount on the same page load

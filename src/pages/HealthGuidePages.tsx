@@ -32,6 +32,7 @@ import {
   ConsultationCTA,
   ArticleVerificationSeal,
   extractTocHeadings,
+  resolveArticleImageSrc,
 } from '../components/HealthArticleComponents';
 import {
   EditorialAuthorBox,
@@ -53,6 +54,16 @@ const DISEASE_QUICK_CHIPS = [
   'Loãng xương',
   'Mẹ bầu',
   '3 phút',
+  'Mất ngủ',
+  'Stress',
+  'Tuyến giáp',
+  'Tiền mãn kinh',
+  'Thiếu máu',
+  'Giảm mỡ nội tạng',
+  'Bảo vệ thận',
+  'Miễn dịch giao mùa',
+  'Ruột kích thích IBS',
+  'Lão hóa da',
 ];
 
 function formatViDate(iso: string): string {
@@ -131,7 +142,9 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             Trang chủ
           </a>
           <span className="text-[#A8A196]">/</span>
-          <span className="text-[#2D5A27] font-bold">Cẩm Nang Sức Khỏe (20 Bài Chuyên Môn)</span>
+          <span className="text-[#2D5A27] font-bold">
+            Cẩm Nang Sức Khỏe ({HEALTH_ARTICLES_20.length} Bài Chuyên Môn)
+          </span>
         </div>
       </div>
 
@@ -141,26 +154,26 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#2D5A27] text-white text-[11px] font-bold uppercase tracking-[0.12em]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#F5D98E]" />
-              <span>Chuẩn Khoa Học · Dẫn Nguồn PubMed / WHO / ADA / AHA</span>
+              <span>Chuẩn Khoa Học · Dẫn Nguồn PubMed / WHO / NIH / EFSA / KDIGO</span>
             </div>
             <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-[#2D5A27] leading-tight">
               Cẩm Nang Sức Khỏe Thực Dưỡng Hiện Đại
             </h1>
             <p className="text-[15.5px] sm:text-[16.5px] text-[#374151] leading-relaxed">
-              Thư viện 20 chuyên đề dinh dưỡng bằng chứng y học kết hợp Đông – Tây y, kèm sản phẩm
-              chọn lọc và hướng dẫn thực hành an toàn cho gia đình Việt.
+              Thư viện {HEALTH_ARTICLES_20.length} chuyên đề dinh dưỡng bằng chứng y học kết hợp
+              Đông – Tây y, kèm sản phẩm chọn lọc và hướng dẫn thực hành an toàn cho gia đình Việt.
             </p>
           </div>
 
           {/* Search Bar by Disease / Keyword */}
-          <div className="max-w-2xl space-y-3">
+          <div className="max-w-3xl space-y-3">
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[#2D5A27] absolute left-4 pointer-events-none" />
               <input
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, bệnh Gút, dạ dày, gạo lứt ST25)..."
+                placeholder="Tìm theo bệnh lý hoặc nguyên liệu (VD: tiểu đường, mất ngủ, tuyến giáp, bảo vệ thận, IBS)..."
                 aria-label="Tìm kiếm bài viết Cẩm Nang Sức Khỏe"
                 className="w-full h-12 pl-11 pr-10 bg-white border border-[#C89B3C]/70 focus:border-[#2D5A27] focus:outline-none text-sm sm:text-[15px] text-[#1F2937]"
               />
@@ -199,54 +212,106 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             </div>
           </div>
 
-          {/* 4 Cluster Filter Tabs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={() => setSelectedCluster(null)}
-              className={`p-3.5 text-left border transition-colors cursor-pointer ${
-                selectedCluster === null
-                  ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
-                  : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
-              }`}
-            >
-              <span className="block text-[11px] font-bold uppercase tracking-wider opacity-85">
-                Toàn bộ thư viện
-              </span>
-              <span className="block text-sm font-bold mt-0.5">Tất cả 20 bài viết</span>
-            </button>
+          {/* Cluster Filter Tabs — Batch 1 (Cụm 1–4) + Separated Batch 2 Tabs (Cụm 5 & Cụm 6) */}
+          <div className="space-y-2.5 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setSelectedCluster(null)}
+                className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                  selectedCluster === null
+                    ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                    : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
+                }`}
+              >
+                <span className="block text-[11px] font-bold uppercase tracking-wider opacity-85">
+                  Toàn bộ thư viện
+                </span>
+                <span className="block text-sm font-bold mt-0.5">
+                  Tất cả {HEALTH_ARTICLES_20.length} bài viết
+                </span>
+              </button>
 
-            {HEALTH_CLUSTERS.map((cluster) => {
-              const isActive = selectedCluster === cluster.id;
-              return (
-                <button
-                  key={cluster.id}
-                  type="button"
-                  onClick={() => setSelectedCluster(cluster.id)}
-                  className={`p-3.5 text-left border transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
-                      : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
-                  }`}
-                >
-                  <span
-                    className={`block text-[11px] font-bold uppercase tracking-wider ${
-                      isActive ? 'text-[#F5D98E]' : 'text-[#9A7221]'
+              {HEALTH_CLUSTERS.filter((c) => c.id <= 4).map((cluster) => {
+                const isActive = selectedCluster === cluster.id;
+                return (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    onClick={() => setSelectedCluster(cluster.id)}
+                    className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                        : 'bg-white border-[#E5DEC9] text-[#1F2937] hover:border-[#2D5A27]'
                     }`}
                   >
-                    Cụm {cluster.id} · {cluster.articleRange}
-                  </span>
-                  <span className="block text-sm font-bold mt-0.5 leading-snug">
-                    {cluster.shortName}
-                  </span>
-                </button>
-              );
-            })}
+                    <span
+                      className={`block text-[11px] font-bold uppercase tracking-wider ${
+                        isActive ? 'text-[#F5D98E]' : 'text-[#9A7221]'
+                      }`}
+                    >
+                      Cụm {cluster.id} · {cluster.articleRange}
+                    </span>
+                    <span className="block text-sm font-bold mt-0.5 leading-snug">
+                      {cluster.shortName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Separated Batch 2 Clusters: Cụm 5 (Bài 21–25) & Cụm 6 (Bài 26–30) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {HEALTH_CLUSTERS.filter((c) => c.id >= 5).map((cluster) => {
+                const isActive = selectedCluster === cluster.id;
+                return (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    onClick={() => setSelectedCluster(cluster.id)}
+                    className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#2D5A27] border-[#2D5A27] text-white'
+                        : 'bg-white border-[#C89B3C]/65 text-[#1F2937] hover:border-[#2D5A27]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isActive ? 'text-[#F5D98E]' : 'text-[#9A7221]'
+                        }`}
+                      >
+                        CỤM {cluster.id} · {cluster.articleRange.toUpperCase()}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${
+                          isActive
+                            ? 'bg-white/15 border-white/30 text-[#F5D98E]'
+                            : 'bg-[#FAF7F2] border-[#C89B3C]/50 text-[#8F6322]'
+                        }`}
+                      >
+                        Chuyên đề mới
+                      </span>
+                    </div>
+                    <span className="block text-sm sm:text-[15px] font-bold mt-1 leading-snug">
+                      {cluster.shortName}
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 line-clamp-1 ${
+                        isActive ? 'text-white/85' : 'text-[#5C646D]'
+                      }`}
+                    >
+                      {cluster.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Results Header & 20-Article Grid */}
+      {/* Results Header & Article Grid */}
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] pb-3">
           <div>
@@ -262,7 +327,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
             )}
           </div>
           <span className="text-xs font-bold text-[#2D5A27] bg-[#F9F6F0] px-3 py-1.5 border border-[#E5DEC9] tabular-nums">
-            Hiển thị {articles.length} / 20 bài viết
+            Hiển thị {articles.length} / {HEALTH_ARTICLES_20.length} bài viết
           </span>
         </div>
 
@@ -280,7 +345,7 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
               }}
               className="px-5 py-2.5 bg-[#2D5A27] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
-              Xem lại toàn bộ 20 bài viết
+              Xem lại toàn bộ {HEALTH_ARTICLES_20.length} bài viết
             </button>
           </div>
         ) : (
@@ -300,9 +365,15 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                     className="block relative aspect-[16/9] overflow-hidden bg-[#F9F6F0]"
                   >
                     <img
-                      src={article.cover_image_url}
+                      src={resolveArticleImageSrc(article.cover_image_url)}
                       alt={article.cover_image_alt}
                       loading="lazy"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied) return;
+                        img.dataset.fallbackApplied = '1';
+                        img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#2D5A27]/95 text-white text-[10px] font-bold uppercase tracking-wider">
@@ -599,8 +670,14 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
           <figure className="pt-1">
             <div className="relative aspect-[16/9] overflow-hidden bg-[#F9F6F0] border border-[#E5DEC9]">
               <img
-                src={article.cover_image_url}
+                src={resolveArticleImageSrc(article.cover_image_url)}
                 alt={article.cover_image_alt}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallbackApplied) return;
+                  img.dataset.fallbackApplied = '1';
+                  img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                }}
                 className="w-full h-full object-cover"
               />
               <PhucThoWatermarkSeal
@@ -665,12 +742,13 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
           </nav>
         )}
 
-        {/* 4 & 5. Scientific Body + 7-Day Plan + Checklist + Social Proof */}
+        {/* 4 & 5. Scientific Body + 7-Day Plan + Checklist + Shortcodes + Social Proof */}
         <MarkdownArticleRenderer
           article={article}
           allProducts={allProducts}
           onAddToCart={onRequestAddToCart}
           onBatchAddToCart={onBatchAddToCart}
+          onBuyComboCheckout={onBuyComboCheckout}
           onOpenFiveNoModal={() => setFiveNoOpen(true)}
           onNavigate={onNavigate}
         />
@@ -770,7 +848,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
               onClick={() => onNavigate('/cam-nang-suc-khoe')}
               className="text-xs font-bold uppercase tracking-wider text-[#2D5A27] hover:text-[#9A7221] inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>Xem toàn bộ 20 bài</span>
+              <span>Xem toàn bộ {HEALTH_ARTICLES_20.length} bài</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -791,9 +869,15 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
                     className="block aspect-[16/9] bg-[#F9F6F0] overflow-hidden"
                   >
                     <img
-                      src={rel.cover_image_url}
+                      src={resolveArticleImageSrc(rel.cover_image_url)}
                       alt={rel.cover_image_alt}
                       loading="lazy"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied) return;
+                        img.dataset.fallbackApplied = '1';
+                        img.src = rel.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                      }}
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                     />
                   </a>

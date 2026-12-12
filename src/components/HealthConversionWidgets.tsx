@@ -741,6 +741,58 @@ const REVIEWS_BY_CLUSTER: Record<number, ReviewItem[]> = {
       verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
     },
   ],
+  5: [
+    {
+      name: 'Chị Nguyễn Lan Anh (47 tuổi)',
+      location: 'TP. Thủ Đức, TP.HCM',
+      productTag: 'Bột Ngũ Cốc TAMI Không Đường & Trà Rau Củ',
+      quote:
+        'Chuyển bữa tối ăn nhẹ sớm với TAMI không đường và uống tách trà rau củ ấm, 3 tuần nay tôi vào giấc nhẹ nhàng hơn hẳn, không còn tỉnh giấc 2h sáng.',
+      verifiedDate: 'Đã mua lại lần 2 · 04/2026',
+    },
+    {
+      name: 'Chị Trần Minh Thư (44 tuổi)',
+      location: 'Đà Nẵng',
+      productTag: 'Đậu Nành Hữu Cơ C’Lavie & Đậu Đỏ Azuki',
+      quote:
+        'Đậu nành hữu cơ hạt đều, nấu sữa thơm bùi không bị tanh. Phối thêm đậu đỏ Azuki hầm mềm mỗi tuần giúp cơ thể êm dịu hơn nhiều giai đoạn tiền mãn kinh.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+    {
+      name: 'Anh Lê Quốc Hưng (36 tuổi)',
+      location: 'Quận 3, TP.HCM',
+      productTag: 'Cháo Yến Mạch Tâm Minh & Tami Green',
+      quote:
+        'Bỏ thói quen ăn bánh ngọt sáng, chuyển sang cháo yến mạch 3 phút và Tami Green buổi chiều, đỡ hẳn cảm giác run tay và cáu gắt lúc 10h30.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+  ],
+  6: [
+    {
+      name: 'Chị Phạm Thanh Vân (39 tuổi)',
+      location: 'Hà Nội',
+      productTag: 'Phở Lứt Đỏ Mai Xuân & Đậu Hà Lan Markal',
+      quote:
+        'Áp dụng đĩa ăn 50-25-25 với Phở Lứt Đỏ và Đậu Hà Lan hầm, ăn no tới chiều mà vòng bụng gọn nhẹ dần sau hơn 1 tháng, không hề mệt lả như hồi nhịn ăn.',
+      verifiedDate: 'Đã mua lại lần 3 · 04/2026',
+    },
+    {
+      name: 'Chú Hoàng Văn Dũng (61 tuổi)',
+      location: 'Bình Dương',
+      productTag: 'Gạo Trắng ST25 6 Tháng & Nước Tương JoySpring',
+      quote:
+        'Bác sĩ dặn ăn nhạt giảm muối bảo vệ thận, đổi sang nước tương ít muối JoySpring và gạo ST25 6 tháng thấy vị thanh nhẹ, cả nhà đều ăn được.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+    {
+      name: 'Chị Võ Ngọc Huyền (33 tuổi)',
+      location: 'Cần Thơ',
+      productTag: 'Cháo Gạo Lứt Rong Biển & Bột Sắn Dây',
+      quote:
+        'Bụng mình rất nhạy cảm (hay bị IBS), ăn cháo gạo lứt mềm với bột sắn dây khuấy chín thêm lát gừng thấy êm bụng rõ rệt, không còn đầy hơi khó chịu.',
+      verifiedDate: 'Đã mua tại Phúc Thọ · 04/2026',
+    },
+  ],
 };
 
 export const ContextualSocialProof: React.FC<{ clusterId: number }> = ({ clusterId }) => {

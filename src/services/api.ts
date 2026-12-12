@@ -1201,7 +1201,7 @@ export const PhucThoApi = {
       slug: string;
       title: string;
       meta_description: string;
-      cluster_id: 1 | 2 | 3 | 4;
+      cluster_id: 1 | 2 | 3 | 4 | 5 | 6;
       cluster_name: string;
       cover_image_url: string;
       cover_image_alt: string;
@@ -1217,7 +1217,7 @@ export const PhucThoApi = {
           slug: string;
           title: string;
           meta_description: string;
-          cluster_id: 1 | 2 | 3 | 4;
+          cluster_id: 1 | 2 | 3 | 4 | 5 | 6;
           cluster_name: string;
           cover_image_url: string;
           cover_image_alt: string;
