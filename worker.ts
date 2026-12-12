@@ -416,6 +416,38 @@ function extractBearerToken(request: Request): string | null {
   return token;
 }
 
+const ADMIN_SESSION_COOKIE_NAME = 'pt_admin_session';
+
+function extractAdminToken(request: Request): string | null {
+  const bearer = extractBearerToken(request);
+  if (bearer) return bearer;
+  const cookieHeader = request.headers.get('Cookie') || '';
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === ADMIN_SESSION_COOKIE_NAME) {
+      const val = decodeURIComponent(part.slice(idx + 1).trim());
+      if (val && val.length >= 32) return val;
+    }
+  }
+  return null;
+}
+
+function buildAdminSessionCookie(token: string, requestUrl: URL, maxAgeSeconds: number): string {
+  const isHttps = requestUrl.protocol === 'https:';
+  const parts = [
+    `${ADMIN_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    'Path=/',
+    `Max-Age=${maxAgeSeconds}`,
+  ];
+  if (isHttps) parts.push('Secure');
+  return parts.join('; ');
+}
+
 const memoryAdminSessions = new Map<string, { user: AdminUser; expiresAt: number }>();
 const memoryCustomerSessions = new Map<string, { customerId: number; expiresAt: number }>();
 
@@ -523,7 +555,7 @@ async function ensureCustomersTable(env: Env): Promise<void> {
 }
 
 async function getAdminSession(request: Request, env: Env): Promise<AdminUser | null> {
-  const token = extractBearerToken(request);
+  const token = extractAdminToken(request);
   if (!token) return null;
 
   const parseAdmin = (raw: string | null): AdminUser | null => {
@@ -2734,7 +2766,9 @@ export default {
         const token = randomHex(32);
         await saveAdminSession(env, token, sessionUser);
 
-        return jsonResponse({ token, admin: sessionUser });
+        return jsonResponse({ token, admin: sessionUser }, 200, {
+          'Set-Cookie': buildAdminSessionCookie(token, url, ADMIN_SESSION_TTL_SECONDS),
+        });
       }
 
       if (pathname === '/api/admin/auth/login' && method === 'POST') {
@@ -2801,7 +2835,9 @@ export default {
 
         const token = randomHex(32);
         await saveAdminSession(env, token, sessionUser);
-        return jsonResponse({ token, admin: sessionUser });
+        return jsonResponse({ token, admin: sessionUser }, 200, {
+          'Set-Cookie': buildAdminSessionCookie(token, url, ADMIN_SESSION_TTL_SECONDS),
+        });
       }
 
       // ======================================================================
@@ -2825,6 +2861,16 @@ export default {
           },
         });
         if (webhookRes) return webhookRes;
+      }
+
+      // Safe non-401 session check for Storefront Admin Overlay across tabs
+      if (pathname === '/api/omni/session-status' && method === 'GET') {
+        const activeAdmin = await getAdminSession(request, env);
+        return jsonResponse(
+          { authenticated: Boolean(activeAdmin), admin: activeAdmin },
+          200,
+          { 'Cache-Control': 'no-store' }
+        );
       }
 
       // Omnichannel Public Storefront API & Multi-Platform Webhooks
@@ -2852,18 +2898,20 @@ export default {
           return jsonResponse({ error: 'Phiên đăng nhập quản trị không hợp lệ hoặc đã hết hạn.' }, 401);
         }
 
-        // GET /api/admin/auth/me
-        if (pathname === '/api/admin/auth/me' && method === 'GET') {
+        // GET /api/admin/auth/me (and /api/admin/me alias)
+        if ((pathname === '/api/admin/auth/me' || pathname === '/api/admin/me') && method === 'GET') {
           return jsonResponse({ admin: currentAdmin });
         }
 
         // POST /api/admin/auth/logout
         if (pathname === '/api/admin/auth/logout' && method === 'POST') {
-          const token = extractBearerToken(request);
+          const token = extractAdminToken(request);
           if (token) {
             await deleteAdminSession(env, token);
           }
-          return jsonResponse({ ok: true });
+          return jsonResponse({ ok: true }, 200, {
+            'Set-Cookie': buildAdminSessionCookie('', url, 0),
+          });
         }
 
         // POS, WMS FEFO, Shipments/COD, Customer Debt & KiotViet 2-Way Sync Admin Routes

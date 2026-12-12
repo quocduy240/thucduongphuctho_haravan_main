@@ -129,6 +129,7 @@ const CART_STORAGE_KEY = 'phuctho_cart_v1';
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    credentials: 'same-origin',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1788,6 +1789,16 @@ export const PhucThoApi = {
   // ============================================================================
   // OMNICHANNEL 2-WAY CONSULTATION & MULTI-PLATFORM COMMENTS API
   // ============================================================================
+
+  async getOmniSessionStatus(): Promise<{ authenticated: boolean; admin: AdminUser | null }> {
+    try {
+      return await fetchJson<{ authenticated: boolean; admin: AdminUser | null }>(
+        '/api/omni/session-status'
+      );
+    } catch {
+      return { authenticated: false, admin: null };
+    }
+  },
 
   async getOmniPublicConfig(): Promise<OmniPublicConfig> {
     try {

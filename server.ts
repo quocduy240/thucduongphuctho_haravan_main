@@ -405,13 +405,42 @@ interface AdminAuthedRequest extends Request {
   adminToken?: string;
 }
 
-function requireAdminAuth(req: AdminAuthedRequest, res: Response, next: NextFunction): void {
+const ADMIN_SESSION_COOKIE_NAME = 'pt_admin_session';
+
+function extractAdminTokenFromReq(req: Request): string | null {
   const authHeader = req.headers.authorization || '';
-  if (!authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Yêu cầu xác thực quản trị viên (Missing Bearer token).' });
-    return;
+  if (authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (token && token.length >= 32) return token;
   }
-  const token = authHeader.slice('Bearer '.length).trim();
+  const cookieHeader = req.headers.cookie || '';
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    if (part.slice(0, idx).trim() === ADMIN_SESSION_COOKIE_NAME) {
+      const val = decodeURIComponent(part.slice(idx + 1).trim());
+      if (val && val.length >= 32) return val;
+    }
+  }
+  return null;
+}
+
+function setAdminSessionCookieExpress(req: Request, res: Response, token: string, maxAgeSeconds: number): void {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const parts = [
+    `${ADMIN_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    'Path=/',
+    `Max-Age=${maxAgeSeconds}`,
+  ];
+  if (isHttps) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function requireAdminAuth(req: AdminAuthedRequest, res: Response, next: NextFunction): void {
+  const token = extractAdminTokenFromReq(req);
   const session = token ? activeAdminSessions.get(token) : undefined;
   if (!token || !session) {
     res.status(401).json({ error: 'Phiên đăng nhập quản trị không hợp lệ hoặc đã hết hạn.' });
@@ -1642,6 +1671,7 @@ async function startServer() {
     const sessionUser = sanitizeAdminUser(matched);
     const token = crypto.randomBytes(32).toString('hex');
     activeAdminSessions.set(token, sessionUser);
+    setAdminSessionCookieExpress(req, res, token, 43200);
     res.json({ token, admin: sessionUser });
   });
 
@@ -1693,10 +1723,22 @@ async function startServer() {
     const sessionUser = sanitizeAdminUser(matched);
     const token = crypto.randomBytes(32).toString('hex');
     activeAdminSessions.set(token, sessionUser);
+    setAdminSessionCookieExpress(req, res, token, 43200);
     res.json({ token, admin: sessionUser });
   });
 
+  app.get('/api/omni/session-status', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const token = extractAdminTokenFromReq(req);
+    const session = token ? activeAdminSessions.get(token) || null : null;
+    res.json({ authenticated: Boolean(session), admin: session });
+  });
+
   app.get('/api/admin/auth/me', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
+    res.json({ admin: req.adminUser });
+  });
+
+  app.get('/api/admin/me', requireAdminAuth, (req: AdminAuthedRequest, res: Response) => {
     res.json({ admin: req.adminUser });
   });
 
@@ -1704,6 +1746,7 @@ async function startServer() {
     if (req.adminToken) {
       activeAdminSessions.delete(req.adminToken);
     }
+    setAdminSessionCookieExpress(req, res, '', 0);
     res.json({ ok: true });
   });
 

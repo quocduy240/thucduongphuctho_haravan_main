@@ -117,6 +117,21 @@ export default function App() {
     setAdminUser(user);
   }, []);
 
+  // Auto-detect active HttpOnly Admin session across tabs without 401 console noise for public visitors
+  useEffect(() => {
+    let alive = true;
+    PhucThoApi.getOmniSessionStatus().then((res) => {
+      if (!alive) return;
+      if (res.authenticated && res.admin) {
+        setAdminUser((prev) => prev || res.admin);
+        setAdminToken((prev) => prev || '__cookie_session__');
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // Toast notification positioned bottom-left so it never covers Header Account/Cart
   const [cartToast, setCartToast] = useState<string | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
