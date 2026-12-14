@@ -1002,18 +1002,92 @@ export async function refreshExpiringOmniTokensD1(env: OmniWorkerEnv): Promise<v
   if (!env.DB) return;
   await ensureOmniD1Tables(env.DB);
   const configs = await loadAllConfigsD1(env.DB);
-  const soonThreshold = Date.now() + 60 * 60 * 1000;
+  const soonThreshold = Date.now() + 2 * 60 * 60 * 1000;
 
   for (const cfg of configs) {
-    if (cfg.is_enabled !== 1 || !cfg.refresh_token || !cfg.token_expires_at) continue;
-    const expMs = Date.parse(cfg.token_expires_at);
-    if (!Number.isFinite(expMs) || expMs > soonThreshold) continue;
+    if (cfg.is_enabled !== 1 || !cfg.refresh_token) continue;
+    const expMs = cfg.token_expires_at ? Date.parse(cfg.token_expires_at) : 0;
+    if (cfg.token_expires_at && Number.isFinite(expMs) && expMs > soonThreshold) continue;
+
+    if (cfg.channel === 'zalo_oa') {
+      let parsedCfg: Record<string, string> = {};
+      try {
+        parsedCfg = JSON.parse(cfg.config_json || '{}');
+      } catch {
+        parsedCfg = {};
+      }
+      const appId = (parsedCfg.app_id || parsedCfg.oa_app_id || '').trim();
+      const secretKey = (parsedCfg.secret_key || parsedCfg.app_secret || '').trim();
+      if (appId && secretKey) {
+        try {
+          const form = new URLSearchParams({
+            refresh_token: cfg.refresh_token,
+            app_id: appId,
+            grant_type: 'refresh_token',
+          });
+          const resp = await fetch('https://oauth.zaloapp.com/v4/oa/access_token', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              secret_key: secretKey,
+            },
+            body: form.toString(),
+            signal: AbortSignal.timeout(8000),
+          });
+          const data = (await resp.json().catch(() => null)) as {
+            access_token?: string;
+            refresh_token?: string;
+            expires_in?: string | number;
+            error_name?: string;
+            error_description?: string;
+          } | null;
+          if (resp.ok && data?.access_token) {
+            const expiresInSec = Number(data.expires_in || 90000);
+            const nextExpiresAt = new Date(Date.now() + expiresInSec * 1000).toISOString();
+            await env.DB.prepare(
+              `UPDATE omni_channel_configs
+                  SET access_token = ?, refresh_token = ?, token_expires_at = ?,
+                      last_sync_status = 'connected', last_error = NULL, updated_at = datetime('now')
+                WHERE channel = 'zalo_oa'`
+            )
+              .bind(data.access_token, data.refresh_token || cfg.refresh_token, nextExpiresAt)
+              .run();
+            await logWebhookEventD1(
+              env.DB,
+              'zalo_oa',
+              'cron_token_refresh',
+              200,
+              `Đã làm mới access_token Zalo OA thành công (hết hạn lúc ${nextExpiresAt}).`
+            );
+            continue;
+          }
+          await logWebhookEventD1(
+            env.DB,
+            'zalo_oa',
+            'cron_token_refresh',
+            resp.status || 500,
+            `Lỗi làm mới token Zalo OA: ${data?.error_description || data?.error_name || 'Unknown error'}`
+          );
+          continue;
+        } catch (err) {
+          await logWebhookEventD1(
+            env.DB,
+            'zalo_oa',
+            'cron_token_refresh',
+            500,
+            `Lỗi kết nối làm mới token Zalo OA: ${err instanceof Error ? err.message : 'Network error'}`
+          );
+          continue;
+        }
+      }
+    }
+
     await logWebhookEventD1(
       env.DB,
       cfg.channel,
       'cron_token_check',
       200,
-      `Phát hiện token kênh ${cfg.channel} sắp hết hạn lúc ${cfg.token_expires_at}.`
+      `Phát hiện token kênh ${cfg.channel} sắp hết hạn lúc ${cfg.token_expires_at || 'không rõ'}.`
     );
   }
 }

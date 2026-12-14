@@ -101,5 +101,6 @@ export function sanitizeAdminUser(record: AdminUserRecord): AdminUser {
     avatar_url: record.avatar_url ?? null,
     created_at: record.created_at,
     last_login_at: record.last_login_at ?? null,
+    has_password: Boolean(record.password_hash),
   };
 }

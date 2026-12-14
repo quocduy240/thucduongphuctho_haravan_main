@@ -41,6 +41,11 @@ import {
   type AdminUserRecord,
 } from './src/data/adminUsers';
 import { INITIAL_ADMIN_USERS } from './src/server-only/adminSeeds';
+import {
+  canAdminResetTargetPassword,
+  validateAdminPasswordChange,
+  validateAdminResetPassword,
+} from './src/utils/adminPassword';
 import { isVerifiedPurchase } from './src/utils/reviewVerification';
 import { resolveLegacyProductRedirect } from './src/utils/legacyRedirects';
 import {
@@ -68,6 +73,10 @@ import {
   buildAdminAnalyticsOverview,
   VALID_ADMIN_ROLES,
 } from './src/utils/vietqr';
+import {
+  getEffectiveOrderOps,
+  validateOrderOpsSettings,
+} from './src/utils/orderOps';
 import {
   INITIAL_THEME_SCHEDULER_CONFIG,
   computeThemeState,
@@ -1029,6 +1038,8 @@ async function loadStoreSettings(env: Env): Promise<StoreSettings> {
     return {
       ...structuredClone(INITIAL_STORE_SETTINGS),
       ...parsed,
+      order_ops: getEffectiveOrderOps(parsed.order_ops),
+      hero_source: parsed.hero_source === 'admin' ? 'admin' : 'code',
       bank_config: normalizeBankConfig(parsed.bank_config || INITIAL_STORE_SETTINGS.bank_config),
     };
   } catch {
@@ -3306,7 +3317,7 @@ export default {
           return jsonResponse({ error: 'Tài khoản quản trị này đang bị tạm khóa.' }, 403);
         }
 
-        if (matched.auth_method === 'google') {
+        if (matched.auth_method === 'google' && !matched.password_hash) {
           return jsonResponse(
             {
               error:
@@ -3403,7 +3414,103 @@ export default {
 
         // GET /api/admin/auth/me (and /api/admin/me alias)
         if ((pathname === '/api/admin/auth/me' || pathname === '/api/admin/me') && method === 'GET') {
-          return jsonResponse({ admin: currentAdmin });
+          let freshAdmin: AdminUser = currentAdmin;
+          if (env?.DB) {
+            try {
+              await ensureAdminUsersTable(env);
+              const liveRecord = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+                .bind(currentAdmin.id)
+                .first<AdminUserRecord>();
+              if (liveRecord) {
+                freshAdmin = sanitizeAdminUser(liveRecord);
+              }
+            } catch {
+              // Fall back to cached session user
+            }
+          }
+          return jsonResponse({ admin: freshAdmin });
+        }
+
+        // POST /api/admin/auth/change-password (any authenticated admin: superadmin, owner, admin, manager, editor, staff)
+        if (pathname === '/api/admin/auth/change-password' && method === 'POST') {
+          const clientIp = extractClientIp(request.headers);
+          const rlChgPw = await enforceWorkerRateLimit(
+            env,
+            request,
+            `rl:adminchgpw:${currentAdmin.id}:${clientIp}`,
+            5,
+            900
+          );
+          if (rlChgPw) return rlChgPw;
+
+          const body = await parseJsonBody<{
+            current_password?: string;
+            new_password?: string;
+            confirm_password?: string;
+          }>(request);
+
+          await ensureAdminUsersTable(env);
+          const record = await env.DB.prepare('SELECT * FROM admin_users WHERE id = ?')
+            .bind(currentAdmin.id)
+            .first<AdminUserRecord>();
+
+          if (!record || record.is_active !== 1) {
+            return jsonResponse({ error: 'Tài khoản quản trị không tồn tại hoặc đang bị tạm khóa.' }, 403);
+          }
+
+          const hasExistingPassword = Boolean(record.password_hash);
+          const validation = validateAdminPasswordChange({
+            hasExistingPassword,
+            currentPassword: body?.current_password,
+            newPassword: body?.new_password,
+            confirmPassword: body?.confirm_password,
+          });
+          if (!validation.ok) {
+            return jsonResponse({ error: validation.error || 'Dữ liệu mật khẩu không hợp lệ.' }, 400);
+          }
+
+          if (hasExistingPassword) {
+            const verified = await verifyPasswordPbkdf2(
+              body?.current_password || '',
+              record.password_hash!
+            );
+            if (!verified) {
+              return jsonResponse({ error: 'Mật khẩu hiện tại không chính xác.' }, 400);
+            }
+          }
+
+          const nextHash = await hashPasswordPbkdf2(body!.new_password!);
+          await env.DB.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?')
+            .bind(nextHash, record.id)
+            .run();
+
+          const updatedSession = sanitizeAdminUser({
+            ...record,
+            password_hash: nextHash,
+          });
+          const token = extractAdminToken(request);
+          if (token) {
+            await saveAdminSession(env, token, updatedSession);
+          }
+
+          await recordAuditD1(
+            env,
+            currentAdmin,
+            'ADMIN_PASSWORD_CHANGE',
+            'admin_user',
+            record.email,
+            hasExistingPassword
+              ? `Tự đổi mật khẩu tài khoản ${record.email}`
+              : `Thiết lập mật khẩu đăng nhập cho tài khoản ${record.email}`
+          );
+
+          return jsonResponse({
+            ok: true,
+            admin: updatedSession,
+            message: hasExistingPassword
+              ? 'Đổi mật khẩu thành công.'
+              : 'Thiết lập mật khẩu đăng nhập thành công.',
+          });
         }
 
         // POST /api/admin/auth/logout
@@ -3577,17 +3684,20 @@ export default {
           }
 
           let nextHash = target.password_hash;
+          let passwordChanged = false;
           if (typeof body.password === 'string' && body.password.length > 0) {
-            if (target.auth_method === 'google') {
+            if (!canAdminResetTargetPassword(currentAdmin.role, target.role)) {
               return jsonResponse(
-                { error: 'Tài khoản đăng nhập Google không sử dụng mật khẩu nội bộ.' },
-                400
+                { error: 'Chỉ SuperAdmin mới có quyền đổi mật khẩu tài khoản SuperAdmin.' },
+                403
               );
             }
-            if (body.password.length < 8) {
-              return jsonResponse({ error: 'Mật khẩu mới phải có ít nhất 8 ký tự.' }, 400);
+            const pwCheck = validateAdminResetPassword({ newPassword: body.password });
+            if (!pwCheck.ok) {
+              return jsonResponse({ error: pwCheck.error || 'Mật khẩu mới không hợp lệ.' }, 400);
             }
             nextHash = await hashPasswordPbkdf2(body.password);
+            passwordChanged = true;
           }
 
           await env.DB.prepare(
@@ -3600,7 +3710,16 @@ export default {
             .bind(targetId)
             .first<AdminUserRecord>();
 
-          await recordAuditD1(env, currentAdmin, 'ADMIN_USER_UPDATE', 'admin_user', target.email, `Cập nhật ${target.email} (${nextRole})`);
+          await recordAuditD1(
+            env,
+            currentAdmin,
+            passwordChanged ? 'ADMIN_PASSWORD_RESET' : 'ADMIN_USER_UPDATE',
+            'admin_user',
+            target.email,
+            passwordChanged
+              ? `Đổi mật khẩu tài khoản ${target.email} (${nextRole})`
+              : `Cập nhật ${target.email} (${nextRole})`
+          );
           return jsonResponse({ user: updated ? sanitizeAdminUser(updated) : null });
         }
 
@@ -4136,6 +4255,19 @@ export default {
         if (pathname === '/api/admin/settings' && method === 'PUT') {
           const current = await loadStoreSettings(env);
           const body = (await parseJsonBody<Partial<StoreSettings>>(request)) || {};
+          const bodyKeys = Object.keys(body);
+          const isBannerOnlyUpdate =
+            bodyKeys.length > 0 &&
+            bodyKeys.every((k) => k === 'hero_slides' || k === 'hero_source');
+          if (
+            isBannerOnlyUpdate
+              ? !canAccessAdminModule(currentAdmin.role, 'cms') &&
+                !canAccessAdminModule(currentAdmin.role, 'settings')
+              : !canAccessAdminModule(currentAdmin.role, 'settings')
+          ) {
+            return jsonResponse({ error: 'Bạn không có quyền thay đổi cài đặt này.' }, 403);
+          }
+
           let nextTracking = current.tracking;
           if (body.tracking !== undefined) {
             const trackingCheck = validateTrackingSettings(body.tracking);
@@ -4151,6 +4283,24 @@ export default {
               return jsonResponse({ error: rewardsCheck.error }, 400);
             }
             nextCartRewards = rewardsCheck.rewards;
+          }
+          let nextOrderOps = getEffectiveOrderOps(current.order_ops);
+          if (body.order_ops !== undefined) {
+            const opsCheck = validateOrderOpsSettings(body.order_ops);
+            if (!opsCheck.ok) {
+              return jsonResponse({ error: opsCheck.error }, 400);
+            }
+            nextOrderOps = opsCheck.value;
+          }
+          let nextHeroSource: 'code' | 'admin' = current.hero_source === 'admin' ? 'admin' : 'code';
+          if (body.hero_source !== undefined) {
+            if (body.hero_source !== 'code' && body.hero_source !== 'admin') {
+              return jsonResponse(
+                { error: 'Nguồn banner trang chủ chỉ chấp nhận "code" hoặc "admin".' },
+                400
+              );
+            }
+            nextHeroSource = body.hero_source;
           }
           const activeFreeshipTier = nextCartRewards?.find((r) => r.is_active && r.type === 'freeship');
           const nextFreeshipThreshold =
@@ -4185,6 +4335,8 @@ export default {
               Array.isArray(body.hero_slides) && body.hero_slides.length > 0
                 ? body.hero_slides
                 : current.hero_slides,
+            hero_source: nextHeroSource,
+            order_ops: nextOrderOps,
             tracking: nextTracking,
             cart_rewards: nextCartRewards,
           };

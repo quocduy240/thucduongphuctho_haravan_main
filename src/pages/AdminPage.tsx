@@ -24,6 +24,7 @@ import {
   ScanBarcode,
   RefreshCw,
   MessagesSquare,
+  KeyRound,
 } from 'lucide-react';
 import type {
   Product,
@@ -63,6 +64,7 @@ import { AdminCmsTab, AdminSettingsTab } from '../components/admin/AdminCmsSetti
 import { AdminPosTab } from '../components/admin/AdminPosTab';
 import { AdminKiotVietTab } from '../components/admin/AdminKiotVietTab';
 import { AdminOmnichannelSettingsTab } from '../components/admin/AdminOmnichannelSettingsTab';
+import { ChangePasswordModal } from '../components/admin/ChangePasswordModal';
 import type { ThemeId } from '../data/themes';
 
 export type AdminTabKey = AdminModuleKey | 'themes' | 'leads' | 'admins' | 'cloudflare';
@@ -157,6 +159,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // Navigation & UI state
   const [activeTab, setActiveTab] = useState<AdminModuleKey>(normalizeInitialTab(initialTab));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [loadingData, setLoadingData] = useState(false);
   const [highlightVariantId, setHighlightVariantId] = useState<number | null>(null);
@@ -648,10 +651,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10 text-[11px] text-[#B8C5BE] space-y-1">
-          <p className="font-bold text-white truncate">{adminUser.full_name}</p>
-          <p className="truncate">{adminUser.role_label}</p>
-          <p className="truncate text-[10px] opacity-80">{adminUser.email}</p>
+        <div className="p-4 border-t border-white/10 text-[11px] text-[#B8C5BE] space-y-2">
+          <div className="space-y-0.5">
+            <p className="font-bold text-white truncate">{adminUser.full_name}</p>
+            <p className="truncate">{adminUser.role_label}</p>
+            <p className="truncate text-[10px] opacity-80">{adminUser.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setChangePasswordOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold cursor-pointer transition-colors"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>Đổi mật khẩu</span>
+          </button>
         </div>
       </aside>
 
@@ -697,6 +710,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 );
               })}
             </nav>
+            <div className="p-3 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setChangePasswordOpen(true);
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Đổi mật khẩu</span>
+              </button>
+            </div>
           </div>
           <div className="flex-1 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
         </div>
@@ -744,6 +770,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Xem Storefront</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setChangePasswordOpen(true)}
+              title="Đổi mật khẩu tài khoản quản trị"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D8D3C8] hover:border-[#1E4D3B] hover:bg-[#FAF7F2] text-xs font-semibold text-[#2C2A26] cursor-pointer"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-[#1E4D3B]" />
+              <span className="hidden sm:inline">Đổi mật khẩu</span>
+            </button>
             <button
               type="button"
               onClick={handleLogout}
@@ -910,11 +945,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 cfBlueprint={cfBlueprint}
                 onReload={reloadAll}
                 onNotify={notify}
+                onOpenSelfPasswordModal={() => setChangePasswordOpen(true)}
               />
             )}
           </AdminWorkspaceErrorBoundary>
         </main>
       </div>
+
+      <ChangePasswordModal
+        open={changePasswordOpen}
+        mode="self"
+        adminToken={adminToken}
+        targetUser={adminUser}
+        onClose={() => setChangePasswordOpen(false)}
+        onSuccess={(msg, updatedAdmin) => {
+          if (updatedAdmin) {
+            onSetAdminSession(adminToken, updatedAdmin);
+          }
+          notify(msg);
+          reloadAll();
+        }}
+      />
     </div>
   );
 };

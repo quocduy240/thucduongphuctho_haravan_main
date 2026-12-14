@@ -471,6 +471,21 @@ export const PhucThoApi = {
     });
   },
 
+  async changeAdminPassword(
+    token: string,
+    payload: {
+      current_password?: string;
+      new_password: string;
+      confirm_password: string;
+    }
+  ): Promise<{ ok: boolean; admin?: AdminUser; message?: string }> {
+    return fetchJson('/api/admin/auth/change-password', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
   async logoutAdmin(token: string): Promise<{ ok: boolean }> {
     return fetchJson('/api/admin/auth/logout', {
       method: 'POST',

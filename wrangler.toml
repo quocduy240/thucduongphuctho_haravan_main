@@ -34,6 +34,11 @@ id = "3e7553792d064b7ea305ba7991d91cfd"
 binding = "R2"
 bucket_name = "thucduongphuctho-r2"
 
-# 4. Cron Trigger (Every 3 hours — Omnichannel Token Refresh & Sync Watchdog)
+# 4. Cron Trigger (Every 3 hours — Omnichannel Token Refresh, Notification Retry & Daily Summary)
 [triggers]
 crons = ["0 */3 * * *"]
+
+# 5. Cloudflare Email Sending (Bỏ chú thích khi đã bật Email Routing & xác minh địa chỉ nhận trên Cloudflare)
+# [[send_email]]
+# name = "EMAIL"
+

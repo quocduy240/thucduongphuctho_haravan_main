@@ -17,6 +17,7 @@ import {
   Search,
   ExternalLink,
   HardDrive,
+  KeyRound,
 } from 'lucide-react';
 import type {
   Article,
@@ -28,10 +29,13 @@ import type {
   AdminRole,
   AdminAuditLog,
 } from '../../types/commerce';
+import { isFullPrivilegedRole } from '../../data/adminUsers';
+import { canAdminResetTargetPassword } from '../../utils/adminPassword';
 import { buildVietQrInfo, DEFAULT_BANK_CONFIG } from '../../utils/vietqr';
 import { DEFAULT_CART_REWARDS } from '../../utils/cartRewards';
 import { resolveProductImageSrc } from '../../data/catalogMedia';
 import { PhucThoApi } from '../../services/api';
+import { ChangePasswordModal } from './ChangePasswordModal';
 
 // ============================================================================
 // MODULE 8: CMS (ARTICLES, 5 STATIC POLICY PAGES, HERO 3 SLIDES & R2 MEDIA)
@@ -725,6 +729,7 @@ interface AdminSettingsTabProps {
   } | null;
   onReload: () => Promise<void>;
   onNotify: (msg: string) => void;
+  onOpenSelfPasswordModal?: () => void;
 }
 
 const ROLE_OPTIONS: Array<{ value: AdminRole; label: string }> = [
@@ -744,10 +749,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
   cfBlueprint,
   onReload,
   onNotify,
+  onOpenSelfPasswordModal,
 }) => {
   const [subTab, setSubTab] = useState<'store' | 'bank' | 'users' | 'audit' | 'cloudflare'>('store');
-  const isPrivileged =
-    currentAdmin.role === 'superadmin' || currentAdmin.role === 'owner';
+  const [resetPasswordTarget, setResetPasswordTarget] = useState<AdminUser | null>(null);
+  const isPrivileged = isFullPrivilegedRole(currentAdmin.role);
 
   // Store & Bank config local state
   const [brandName, setBrandName] = useState(settings?.brand_name || 'Thực Dưỡng Hiện Đại Phúc Thọ');
@@ -1397,24 +1403,47 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
                       </span>
                     </td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                      {u.role !== 'superadmin' && u.id !== currentAdmin.id && (
-                        <>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {u.id === currentAdmin.id ? (
                           <button
                             type="button"
-                            onClick={() => handleToggleUserActive(u)}
-                            className="px-2 py-1 border border-[#D8D3C8] text-[11px] font-semibold mr-1.5 cursor-pointer"
+                            onClick={() => onOpenSelfPasswordModal?.()}
+                            className="inline-flex items-center gap-1 px-2 py-1 border border-[#1E4D3B]/40 bg-[#EAF3EE] text-[#1E4D3B] hover:bg-[#DCECE3] text-[11px] font-semibold cursor-pointer"
                           >
-                            {u.is_active === 1 ? 'Khóa' : 'Mở khóa'}
+                            <KeyRound className="w-3 h-3" />
+                            <span>Đổi mật khẩu</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteUser(u)}
-                            className="p-1 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
+                        ) : (
+                          canAdminResetTargetPassword(currentAdmin.role, u.role) && (
+                            <button
+                              type="button"
+                              onClick={() => setResetPasswordTarget(u)}
+                              className="inline-flex items-center gap-1 px-2 py-1 border border-[#D8D3C8] hover:border-[#1E4D3B] text-[#2C2A26] text-[11px] font-semibold cursor-pointer"
+                            >
+                              <KeyRound className="w-3 h-3 text-[#1E4D3B]" />
+                              <span>Đổi mật khẩu</span>
+                            </button>
+                          )
+                        )}
+                        {u.role !== 'superadmin' && u.id !== currentAdmin.id && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUserActive(u)}
+                              className="px-2 py-1 border border-[#D8D3C8] text-[11px] font-semibold cursor-pointer"
+                            >
+                              {u.is_active === 1 ? 'Khóa' : 'Mở khóa'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u)}
+                              className="p-1 text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1496,6 +1525,20 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </pre>
           </div>
         </div>
+      )}
+
+      {resetPasswordTarget && (
+        <ChangePasswordModal
+          open={Boolean(resetPasswordTarget)}
+          mode="admin-reset"
+          adminToken={adminToken}
+          targetUser={resetPasswordTarget}
+          onClose={() => setResetPasswordTarget(null)}
+          onSuccess={async (msg) => {
+            onNotify(msg);
+            await onReload();
+          }}
+        />
       )}
     </div>
   );

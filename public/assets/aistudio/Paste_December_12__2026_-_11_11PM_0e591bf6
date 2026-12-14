@@ -1,0 +1,552 @@
+# KẾ HOẠCH NÂNG CẤP ADMIN — ĐỢT 1 (v5) — THỰC DƯỠNG PHÚC THỌ (cho AI Studio)
+
+> Repo: `quocduy240/thucduongphuctho_haravan_main` · Commit gốc: `292f5bf` (12/12/2026)
+> **Làm SAU file `KE_HOACH_HOAN_THIEN_v4_thucduongphuctho.md`** (v4 dùng migration 0030, 0031). Nếu v4 chưa làm, vẫn giữ đúng số migration của file này là `0032`.
+> Nguồn đề xuất: báo cáo "Phúc Thọ — Đề xuất nâng cấp trang quản trị (Admin)", mục 8 – đợt 1, cộng 3 quyết định của chủ shop ở mục 2.
+> Gồm 7 việc: migration · báo đơn đa kênh · gọi xác nhận đơn · giỏ hàng bỏ dở · banner trang chủ theo admin · form khuyến mãi đầy đủ · màn hình "Hôm nay".
+
+---
+
+## 0. PROMPT DÁN VÀO AI STUDIO
+
+```
+Đọc toàn bộ file KE_HOACH_ADMIN_DOT1_v5_thucduongphuctho.md trước khi sửa code.
+Làm lần lượt Việc 1 → Việc 7. Sau mỗi việc chạy: npm run lint, npm test, npm run build — phải pass.
+Tuân thủ mục 1 (Nguyên tắc bất biến). Không làm việc nào ngoài file này.
+Khi phân vân, giữ hành vi hiện tại và ghi vào CHANGELOG.md mục "Cần chủ shop quyết định".
+Cuối cùng ghi tóm tắt vào CHANGELOG.md mục "v5 — Admin đợt 1".
+```
+
+---
+
+## 1. NGUYÊN TẮC BẤT BIẾN
+
+1. Mọi endpoint mới/sửa ở `worker.ts` phải có bản tương đương ở `server.ts` (riêng gửi email: `server.ts` ghi log `skipped`, không gửi).
+2. `worker.ts` thuần Web Standard (không `node:*`). Gọi Telegram/Zalo chỉ bằng `fetch`. Không gọi AI/LLM ở runtime.
+3. Không dùng `window.alert` / `window.confirm` / `window.open`. Hỏi xác nhận bằng modal có sẵn của dự án.
+4. **Không sửa, đổi tên, xóa migration đã có** (0001 → 0031). Migration mới duy nhất: `migrations/0032_admin_sales_ops.sql`.
+5. **Không thêm dependency npm nào.**
+6. **Bí mật không bao giờ ra frontend công khai:** token bot, access token không được nằm trong `store_settings` (vì `/api/storefront/home` trả nguyên settings). Bí mật để trong bảng `notification_channels.secret` hoặc `omni_channel_configs`; API admin trả về dạng che `••••1234`.
+7. Test dùng `node:test` + `node:assert/strict`, đặt cạnh file (`*.test.ts`), chạy qua `npm test`. Giữ `check-hooks-order` trong `npm run lint`; mọi hook mới đặt **trước** mọi `return` sớm.
+8. Mọi thao tác ghi của admin gọi `recordAuditD1(env, currentAdmin, action, entityType, entityId, summary)` (đã có, `worker.ts` ~dòng 905).
+9. Phân quyền dùng `canAccessAdminModule(role, moduleKey)` (`src/data/adminUsers.ts`): cấu hình thông báo = `settings`; đơn, gọi xác nhận, giỏ bỏ dở = `orders`; khuyến mãi = `promotions`; banner = `cms`.
+10. Giờ hiển thị và mốc "hôm nay" theo **giờ Việt Nam (UTC+7)**. DB lưu UTC: cột `created_at` là `CURRENT_TIMESTAMP` dạng `YYYY-MM-DD HH:MM:SS` (không có `T`, không có `Z`).
+11. Giữ màu `#1E4D3B`, font Be Vietnam Pro + Lora, tiếng Việt có dấu. Màn hình admin mới phải dùng được ở bề ngang 375px.
+
+---
+
+## 2. QUYẾT ĐỊNH CỦA CHỦ SHOP (đã chốt 12/12/2026)
+
+| # | Câu hỏi | Quyết định | Cách làm trong file này |
+|---|---|---|---|
+| 1 | Nhận báo đơn mới qua đâu | Zalo OA, Telegram hoặc Gmail — **bật/tắt và cấu hình được trong admin** | Việc 2: 3 kênh độc lập, mỗi kênh có nút "Gửi thử" |
+| 2 | Đơn COD từ bao nhiêu tiền thì gọi xác nhận | **Mọi đơn COD, bất kể số tiền** | Việc 3: mọi đơn web COD vào hàng "Cần gọi"; cài đặt cho phép mở rộng ra mọi đơn |
+| 3 | Có lưu giỏ hàng bỏ dở không | **Có** | Việc 4: lưu khi khách tự tích đồng ý, cập nhật chính sách bảo mật |
+
+---
+
+## 3. HIỆN TRẠNG ĐÃ ĐỌC TRONG CODE (để AI Studio không phải dò lại)
+
+- Tạo đơn: `worker.ts` `POST /api/storefront/orders` (~dòng 2388). Hàm `fetch(request, env, ctx)` có `ctx.waitUntil` (~dòng 1445). Chưa có thông báo nào khi có đơn mới.
+- Sửa đơn: `PATCH /api/admin/orders/:id` (~dòng 3910). `FulfillmentStatus = 'unfulfilled' | 'packing' | 'shipping' | 'delivered' | 'returned'`.
+- Cron: `wrangler.toml` `crons = ["0 */3 * * *"]`; `scheduled()` ở cuối `worker.ts` mới chỉ gọi `refreshExpiringOmniTokensD1` (hàm này **chỉ ghi log, chưa làm mới token**).
+- Zalo OA: token đã lưu ở bảng `omni_channel_configs` (cột `access_token`, `refresh_token`, `token_expires_at`, `config_json` chứa `app_id`, `secret_key`), nhập ở tab Omnichannel.
+- Giỏ hàng: chỉ ở `localStorage` (`src/services/api.ts` ~dòng 2054, `CART_STORAGE_KEY`). Server không biết gì về giỏ chưa đặt.
+- Banner: `HomePage.tsx` dòng 79 `const slides = UPGRADED_HERO_SLIDES.slice(0, 3)` (viết cứng trong `src/data/upgradeContent.ts`). Admin vẫn lưu `settings.hero_slides`, nhưng trang chủ không đọc.
+- Khuyến mãi: `POST /api/admin/promotions` (~dòng 4034) **viết cứng** `ends_at = '2026-12-31T23:59:59Z'`, `usage_limit = 500`. `PUT` chỉ sửa `is_active`, `name`. `calculateOrderTotals` (`src/utils/commerceRules.ts` ~dòng 680) **không kiểm tra ngày**. `loadPromotions(env, true)` chỉ lọc `is_active`.
+- Dashboard: `pending_orders` (`src/utils/vietqr.ts` dòng 116) chỉ đếm `unfulfilled` + `packing`, bỏ sót đơn chờ chuyển khoản và đơn đang giao lâu. Vì vậy ô "Đơn hàng cần xử lý" có lúc hiện 0 dù vẫn còn việc phải làm.
+- Ngưỡng sắp hết hàng: `variant.low_stock_threshold ?? 10` (`vietqr.ts` dòng 132). Lô hàng: bảng `inventory_batches` (`expiry_date`, `on_hand_qty`, `status`).
+- Trang chính sách: bảng `pages` (`title, handle, body_html, is_published`), handle `chinh-sach-bao-mat`; bản dự phòng trong `src/data/mockDb.ts` (~dòng 1453).
+
+---
+
+# VIỆC 1 — Migration `0032_admin_sales_ops.sql`
+
+Tạo đúng file sau (SQLite/D1):
+
+```sql
+-- migrations/0032_admin_sales_ops.sql
+
+-- 1) Gọi xác nhận đơn + liên kết giỏ hàng + nguồn truy cập
+ALTER TABLE orders ADD COLUMN confirm_status TEXT;            -- NULL | pending_call | confirmed | no_answer | cancel_requested | skipped
+ALTER TABLE orders ADD COLUMN confirm_attempts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN confirmed_at TEXT;
+ALTER TABLE orders ADD COLUMN confirmed_by TEXT;
+ALTER TABLE orders ADD COLUMN confirm_note TEXT;
+ALTER TABLE orders ADD COLUMN cart_session_id TEXT;
+ALTER TABLE orders ADD COLUMN utm_json TEXT;
+CREATE INDEX IF NOT EXISTS idx_orders_confirm_status ON orders(confirm_status);
+CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at);
+
+-- 2) Kênh thông báo (bí mật để ở cột secret, KHÔNG để trong store_settings)
+CREATE TABLE IF NOT EXISTS notification_channels (
+  channel TEXT PRIMARY KEY,                 -- telegram | email | zalo_oa
+  is_enabled INTEGER NOT NULL DEFAULT 0,
+  config_json TEXT NOT NULL DEFAULT '{}',   -- chat_ids / recipients / user_ids, from_address
+  secret TEXT,                              -- chỉ Telegram dùng (bot token)
+  events_json TEXT NOT NULL DEFAULT '["order_created","daily_summary"]',
+  last_test_at TEXT,
+  last_status TEXT,
+  last_error TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+INSERT OR IGNORE INTO notification_channels (channel) VALUES ('telegram'), ('email'), ('zalo_oa');
+
+CREATE TABLE IF NOT EXISTS notification_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event TEXT NOT NULL,                      -- order_created | daily_summary | test
+  channel TEXT NOT NULL,
+  ref_id TEXT NOT NULL,                     -- mã đơn, hoặc ngày YYYY-MM-DD, hoặc test-<timestamp>
+  status TEXT NOT NULL,                     -- pending | sent | failed | skipped
+  attempts INTEGER NOT NULL DEFAULT 0,
+  error TEXT,
+  payload_text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (event, channel, ref_id)
+);
+CREATE INDEX IF NOT EXISTS idx_notification_log_status ON notification_log(status, created_at);
+
+-- 3) Giỏ hàng bỏ dở (chỉ lưu khi khách tích đồng ý)
+CREATE TABLE IF NOT EXISTS cart_sessions (
+  id TEXT PRIMARY KEY,                      -- UUID do trình duyệt tạo
+  customer_name TEXT,
+  customer_phone TEXT NOT NULL,
+  items_json TEXT NOT NULL,                 -- ảnh chụp do SERVER dựng từ DB (tên, phân loại, giá, SL)
+  item_count INTEGER NOT NULL DEFAULT 0,
+  subtotal INTEGER NOT NULL DEFAULT 0,
+  province_code TEXT,
+  utm_json TEXT,
+  consent_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',      -- open | contacted | recovered | converted | dismissed
+  contact_attempts INTEGER NOT NULL DEFAULT 0,
+  last_contacted_at TEXT,
+  contacted_by TEXT,
+  admin_note TEXT,
+  order_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cart_sessions_status ON cart_sessions(status, updated_at);
+CREATE INDEX IF NOT EXISTS idx_cart_sessions_phone ON cart_sessions(customer_phone);
+
+-- 4) Mã khuyến mãi tạo từ admin cũ bị viết cứng hạn 31/12/2026 và 500 lượt.
+--    Khi Việc 6 bắt đầu kiểm tra ngày, các mã này sẽ chết ngày 01/01/2027 → bỏ hạn viết cứng.
+UPDATE promotions
+   SET ends_at = NULL, usage_limit = NULL
+ WHERE ends_at = '2026-12-31T23:59:59Z' AND usage_limit = 500;
+
+-- 5) Chính sách bảo mật: thêm mục giỏ hàng chưa hoàn tất (nối vào cuối, chạy lại không bị nhân đôi)
+UPDATE pages
+   SET body_html = COALESCE(body_html, '') || '<h3>Lưu giỏ hàng chưa hoàn tất</h3><p>Khi Quý khách tự tích chọn "Lưu giỏ hàng để Phúc Thọ gọi hỗ trợ" ở trang thanh toán, chúng tôi lưu họ tên, số điện thoại, tỉnh/thành và danh sách sản phẩm trong giỏ để nhân viên liên hệ hỗ trợ đặt hàng. Thông tin này chỉ dùng cho mục đích trên, không chia sẻ cho bên thứ ba và tự xóa sau 30 ngày. Quý khách có thể bỏ tích bất cứ lúc nào để xóa ngay, hoặc gọi hotline để yêu cầu xóa.</p>'
+ WHERE handle = 'chinh-sach-bao-mat'
+   AND COALESCE(body_html, '') NOT LIKE '%Lưu giỏ hàng chưa hoàn tất%';
+```
+
+Đồng thời nối **cùng đoạn HTML** vào trang `chinh-sach-bao-mat` trong `src/data/mockDb.ts` (bản dự phòng phải giống D1).
+
+Cập nhật type `Order` (`src/types/commerce.ts`): thêm `confirm_status?: OrderConfirmStatus | null; confirm_attempts?: number; confirmed_at?: string | null; confirmed_by?: string | null; confirm_note?: string | null; cart_session_id?: string | null; utm_json?: string | null;` và `export type OrderConfirmStatus = 'pending_call' | 'confirmed' | 'no_answer' | 'cancel_requested' | 'skipped';`
+
+Thêm vào `StoreSettings` (không chứa bí mật nên được phép công khai):
+
+```ts
+// src/types/commerce.ts (trong interface StoreSettings)
+order_ops?: {
+  call_confirm_scope: 'cod' | 'all';     // mặc định 'cod' = mọi đơn COD (quyết định #2)
+  max_call_attempts: number;             // mặc định 3
+  abandoned_cart_minutes: number;        // mặc định 60 — giỏ im lặng bao lâu thì tính là bỏ dở
+  abandoned_cart_retention_days: number; // mặc định 30
+};
+hero_source?: 'code' | 'admin';          // Việc 5, mặc định 'code'
+```
+
+Thêm giá trị mặc định tương ứng vào `INITIAL_STORE_SETTINGS`. Trong `PUT /api/admin/settings`, kiểm tra `order_ops` (scope chỉ nhận `cod|all`; attempts 1–10; minutes 15–1440; retention 7–90). Sai → 400 kèm thông báo tiếng Việt.
+
+---
+
+# VIỆC 2 — Báo đơn mới qua Telegram / Gmail / Zalo OA (cấu hình trong admin)
+
+## 2.1. File mới
+
+| File | Nội dung | Có test |
+|---|---|---|
+| `src/notifications/messages.ts` | Hàm thuần: `buildOrderCreatedText(order, opts)`, `buildDailySummaryText(data)`, `maskSecret(s)` | ✅ `messages.test.ts` |
+| `src/notifications/channels.ts` | `sendTelegram`, `sendEmail`, `sendZaloOa`. Chỉ dùng `fetch` và binding `EMAIL`, mỗi lần gọi có `AbortSignal.timeout(8000)` | — |
+| `src/notifications/dispatch.ts` | `dispatchEvent(env, event, refId, text, subject)`: đọc kênh đang bật và có đăng ký event → ghi `notification_log` → gửi → cập nhật trạng thái | ✅ test với DB giả |
+
+## 2.2. Nội dung tin đơn mới (văn bản thuần, không parse_mode để khỏi lỗi ký tự)
+
+```
+🛒 ĐƠN MỚI PT2026xxxxxx — 12/12 21:48
+Khách: Nguyễn Văn A · 0901234567
+Giao: Phường X, TP. Hồ Chí Minh
+— Gạo lứt ST25 1kg × 2 = 118.000₫
+— [Quà] Cháo gạo lứt ly 45g × 1
+Tạm tính 236.000₫ · Ship 0₫ · Giảm 0₫
+TỔNG 236.000₫ · COD
+⚠️ CẦN GỌI XÁC NHẬN trước khi đóng gói
+Ghi chú: Giao giờ hành chính
+Nguồn: facebook / cpc
+Mở đơn: https://thucduongphuctho.net/admin?tab=orders&order=PT2026xxxxxx
+```
+
+Quy tắc của `buildOrderCreatedText`:
+- Định dạng tiền dùng `formatVND` có sẵn. Giờ theo UTC+7.
+- Chỉ in dòng "CẦN GỌI XÁC NHẬN" khi `confirm_status === 'pending_call'`.
+- Thanh toán VietQR in "Chuyển khoản – chờ đối soát".
+- Bỏ các dòng có giá trị rỗng. Văn bản không bao giờ được chứa chuỗi `undefined` hoặc `null`.
+- Tối đa 10 dòng sản phẩm, còn lại in "… và N sản phẩm khác".
+- Email dùng cùng nội dung: `text` = văn bản trên; `subject` = `[Phúc Thọ] Đơn mới PT… – 236.000₫ – COD`.
+
+## 2.3. Ba kênh
+
+**Telegram** (khuyên dùng làm kênh chính: miễn phí, ổn định):
+- `config_json`: `{ "chat_ids": ["-100123…", "123456"] }`. `secret` = bot token.
+- Gửi: `POST https://api.telegram.org/bot{token}/sendMessage` với body `{ chat_id, text, disable_web_page_preview: true }`. Gửi từng chat_id; kết quả `ok !== true` → lỗi, lưu `description`.
+- Thêm nút **"Tìm chat ID"** trong admin: gọi `GET https://api.telegram.org/bot{token}/getUpdates` qua endpoint admin. Liệt kê các `message.chat` (id, title hoặc first_name, type) để chủ shop bấm chọn, không phải tự dò.
+
+**Email** (gửi về Gmail của chủ shop qua Cloudflare Email Service):
+- Binding `EMAIL`, khai báo trong type `Env`: `EMAIL?: { send(msg: { to: string | string[]; from: string | { email: string; name: string }; subject: string; text?: string; html?: string }): Promise<{ messageId: string }> }`.
+- `config_json`: `{ "recipients": ["chu.shop@gmail.com"], "from_address": "thongbao@thucduongphuctho.net" }`.
+- Gửi: `await env.EMAIL.send({ to: recipients, from: { email: from_address, name: 'Phúc Thọ – Thông báo' }, subject, text })`. Lỗi ném ra có thuộc tính `code` → lưu `code: message`.
+- `env.EMAIL` không tồn tại → ghi log `skipped`, lỗi "Chưa bật binding EMAIL (xem mục 5 – việc chủ shop)". Không ném lỗi.
+- `wrangler.toml`: thêm khối sau **ở dạng comment** (chủ shop tự mở khi đã bật Email Routing, xem mục 5):
+  ```toml
+  # [[send_email]]
+  # name = "EMAIL"
+  ```
+- Admin hiện cảnh báo cố định: "Địa chỉ nhận phải được xác minh trong Cloudflare Email Routing; địa chỉ gửi phải thuộc tên miền thucduongphuctho.net."
+
+**Zalo OA** (kênh phụ — có giới hạn của Zalo):
+- Không lưu token mới. Dùng `access_token` của dòng `channel = 'zalo_oa'` trong `omni_channel_configs`.
+- `config_json` của `notification_channels`: `{ "user_ids": ["…"] }` (Zalo user_id của chủ shop/nhân viên).
+- Admin có nút **"Chọn từ hội thoại Zalo gần đây"**: liệt kê 20 dòng mới nhất của `omni_threads` có `channel = 'zalo_oa'` (tên khách + `customer_external_id`) để bấm chọn.
+- Gửi: `POST https://openapi.zalo.me/v3.0/oa/message/cs`, header `access_token: <token>`, body `{ "recipient": { "user_id": "…" }, "message": { "text": "…" } }`. Phản hồi có `error !== 0` → lỗi, lưu nguyên `message` Zalo trả về.
+- Làm mới token (sửa `refreshExpiringOmniTokensD1` trong `src/omni/routes.ts`, chỉ cho `zalo_oa`): nếu `token_expires_at` còn < 60 phút và có `refresh_token`, `app_id`, `secret_key`:
+  - Gọi `POST https://oauth.zaloapp.com/v4/oa/access_token` với header `secret_key` và body form `app_id`, `grant_type=refresh_token`, `refresh_token`.
+  - Lưu **cả** `access_token` và `refresh_token` mới (refresh token chỉ dùng được 1 lần), cùng `token_expires_at = now + expires_in`.
+  - Lỗi → ghi `last_error` và log như hiện tại. Các kênh khác giữ nguyên hành vi.
+- Admin hiện cảnh báo cố định: "Zalo chỉ cho gửi tin tư vấn miễn phí trong 48 giờ kể từ lần cuối người nhận nhắn OA. Người nhận nên nhắn OA mỗi ngày, hoặc dùng Telegram làm kênh chính."
+
+## 2.4. Gửi khi có đơn mới
+
+Trong `POST /api/storefront/orders`, sau khi đã có `createdOrder` và **trước** `return`:
+
+```ts
+// worker.ts (trong POST /api/storefront/orders)
+const notifyJob = notifyOrderCreated(env, createdOrder).catch((err) =>
+  console.error('[notify order_created]', err)
+);
+if (ctx?.waitUntil) ctx.waitUntil(notifyJob);
+else await notifyJob;
+```
+
+- Lỗi thông báo **không bao giờ** được làm hỏng việc tạo đơn.
+- `notification_log` có `UNIQUE (event, channel, ref_id)` → dùng `INSERT OR IGNORE` để không gửi trùng.
+- `server.ts`: gọi `await notifyOrderCreated(...)` trong `try/catch`. Kênh email luôn `skipped`.
+
+## 2.5. Cron (sửa `scheduled(controller, env, ctx)`)
+
+Giữ `refreshExpiringOmniTokensD1`, thêm 3 việc, mỗi việc bọc `try/catch` riêng:
+1. **Gửi lại** các dòng `notification_log` có `status = 'failed'`, `attempts < 3`, `created_at` trong 24 giờ.
+2. **Tóm tắt cuối ngày:** chỉ chạy khi giờ Việt Nam của `controller.scheduledTime` là 19 (lượt cron 12:00 UTC). Chống gửi trùng bằng `ref_id = YYYY-MM-DD`. Nội dung lấy từ endpoint của Việc 7: doanh thu và số đơn hôm nay, số đơn cần gọi, chờ đóng gói, chờ đối soát chuyển khoản, giỏ bỏ dở chưa liên hệ, SKU sắp hết, lô hết hạn trong 30 ngày.
+3. **Dọn dữ liệu:** `DELETE FROM cart_sessions WHERE expires_at < datetime('now')`; `DELETE FROM notification_log WHERE created_at < datetime('now','-90 days')`.
+
+## 2.6. API admin (quyền `settings`)
+
+| Method | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/notifications/channels` | Trả 3 kênh; `secret` che thành `••••` + 4 ký tự cuối; trả kèm `zalo_token_ok` (có token và chưa hết hạn) |
+| PUT | `/api/admin/notifications/channels/:channel` | Nhận `is_enabled, config, events, secret?`. Secret rỗng hoặc bắt đầu bằng `••••` → giữ secret cũ (giống cách `src/omni/routes.ts` dòng ~675). Kiểm tra chat_id (`^-?\d{3,20}$`), email (regex cơ bản, tối đa 5), user_id (`^\d{5,30}$`, tối đa 5) |
+| POST | `/api/admin/notifications/channels/:channel/test` | Gửi "✅ Thử thông báo Phúc Thọ – {giờ}", cập nhật `last_test_at/last_status/last_error`, trả kết quả cho UI |
+| GET | `/api/admin/notifications/telegram/updates` | Nút "Tìm chat ID" |
+| GET | `/api/admin/notifications/log?limit=50` | Nhật ký gửi |
+| POST | `/api/admin/notifications/log/:id/retry` | Gửi lại 1 dòng lỗi |
+
+## 2.7. Giao diện
+
+Trong `AdminCmsSettingsTab.tsx`, nhóm cài đặt, thêm sub-tab **"Thông báo đơn hàng"** (đặt ngay sau "Thông tin cửa hàng & Freeship"):
+- 3 thẻ kênh xếp dọc. Mỗi thẻ có: công tắc bật/tắt, các ô cấu hình, 2 checkbox sự kiện ("Đơn mới", "Tóm tắt 19:00"), nút **Lưu**, nút **Gửi thử**, dòng trạng thái (`✅ Gửi thử thành công lúc 21:50` hoặc `❌ <lỗi>`).
+- Bên dưới: bảng "Nhật ký gửi" gồm giờ, kênh, sự kiện, mã đơn, trạng thái, lỗi, nút "Gửi lại".
+- Không có kênh nào đang bật → hiện banner vàng ở đầu màn hình "Hôm nay" (Việc 7): "Chưa bật kênh báo đơn mới — Cài đặt ngay".
+
+---
+
+# VIỆC 3 — Gọi xác nhận mọi đơn COD
+
+## 3.1. Khi tạo đơn
+- Đơn `channel = 'web'` và (`payment_method = 'COD'` **hoặc** `order_ops.call_confirm_scope = 'all'`) → INSERT kèm `confirm_status = 'pending_call'`.
+- Các đơn còn lại (POS, KiotViet, VietQR khi scope = `cod`) → `confirm_status = NULL` (không cần gọi).
+- Trang cảm ơn (`CartAndCheckoutPages.tsx`, khối "Đặt hàng thành công" ~dòng 649): nếu đơn là COD, thêm 1 dòng "Nhân viên Phúc Thọ sẽ gọi số **{phone}** để xác nhận đơn trước khi giao." Không ghi giờ cụ thể.
+
+## 3.2. Hàm thuần `src/utils/orderOps.ts` (có `orderOps.test.ts`)
+
+```ts
+// src/utils/orderOps.ts
+export const NEEDS_CALL: ReadonlyArray<string> = ['pending_call', 'no_answer'];
+
+export function needsCallConfirm(o: Pick<Order, 'confirm_status'>): boolean {
+  return NEEDS_CALL.includes(o.confirm_status ?? '');
+}
+
+/** Trả về thông báo lỗi tiếng Việt nếu không được chuyển trạng thái, null nếu được. */
+export function checkFulfillmentTransition(
+  o: Pick<Order, 'confirm_status' | 'financial_status'>,
+  next: FulfillmentStatus
+): string | null {
+  if (o.financial_status === 'cancelled') return 'Đơn đã hủy, không thể cập nhật vận chuyển.';
+  if (next !== 'unfulfilled' && next !== 'returned' && needsCallConfirm(o)) {
+    return 'Đơn chưa gọi xác nhận. Hãy gọi khách và bấm "Đã xác nhận" trước khi đóng gói.';
+  }
+  if (next !== 'unfulfilled' && o.confirm_status === 'cancel_requested') {
+    return 'Khách đã yêu cầu hủy. Hãy hủy đơn hoặc gọi lại để xác nhận.';
+  }
+  return null;
+}
+
+export function applyCallResult(
+  o: Pick<Order, 'confirm_status' | 'confirm_attempts'>,
+  result: 'confirmed' | 'no_answer' | 'cancel_requested' | 'skipped',
+  maxAttempts: number
+): { confirm_status: OrderConfirmStatus; confirm_attempts: number; suggestCancel: boolean } {
+  const attempts = (o.confirm_attempts ?? 0) + (result === 'no_answer' ? 1 : 0);
+  return { confirm_status: result, confirm_attempts: attempts, suggestCancel: result === 'no_answer' && attempts >= maxAttempts };
+}
+```
+
+## 3.3. Server
+- `PATCH /api/admin/orders/:id`: trước khi đổi `fulfillment_status`, gọi `checkFulfillmentTransition`. Có lỗi → **409** kèm thông báo.
+- Tìm thêm mọi chỗ tạo vận đơn hoặc chuyển đơn sang đóng gói (grep `fulfillment_status` trong `worker.ts`, `src/routes/*`, các panel Shipping/COD) và áp cùng kiểm tra.
+- Endpoint mới `POST /api/admin/orders/:id/confirm` (quyền `orders`), body `{ result, note? }`:
+  - `skipped` chỉ cho role `superadmin | owner | admin` và bắt buộc `note` ≥ 5 ký tự.
+  - Ghi `confirmed_at`, `confirmed_by = currentAdmin.full_name`, `confirm_note`.
+  - Ghi audit `order.confirm`.
+  - Trả về đơn sau khi cập nhật và `suggestCancel`.
+- `cancel_requested` **không** tự hủy đơn. Đơn hiện ở hàng "Khách muốn hủy" để nhân viên bấm hủy theo luồng hủy và hoàn kho có sẵn.
+- `GET /api/admin/orders` trả thêm các cột mới và nhận `?queue=need_call|no_answer|cancel_requested|to_pack|awaiting_transfer|shipping_late`. Định nghĩa từng hàng giống mục 7.2.
+
+## 3.4. Giao diện tab Đơn hàng (`AdminOrdersTab.tsx`)
+- Dải chip lọc nhanh trên đầu, có số đếm: **Cần gọi (n)** · **Không nghe máy (n)** · **Khách muốn hủy (n)** · **Chờ đóng gói (n)** · **Chờ đối soát CK (n)** · **Tất cả**. Bấm chip → gọi API với `queue`.
+- Mỗi dòng đơn có huy hiệu: `Chưa gọi` (cam) · `Không nghe ×2` (đỏ) · `Đã xác nhận` (xanh) · `Khách muốn hủy` (xám).
+- Với đơn cần gọi, khối thao tác gồm:
+  - Nút **📞 Gọi** (`<a href="tel:...">`) và nút **Zalo** (`https://zalo.me/{phone}`).
+  - Gợi ý kịch bản 1 dòng: "Xác nhận tên – địa chỉ – sản phẩm – tổng tiền COD {tổng}".
+  - 3 nút kết quả: **Đã xác nhận** · **Không nghe máy** · **Khách muốn hủy**.
+  - Ô ghi chú ngắn.
+  - Đủ số lần không nghe tối đa → hiện gợi ý "Đã gọi {n} lần không được. Hủy đơn?" (chỉ gợi ý, không tự hủy).
+- Đổi trạng thái sang đóng gói khi chưa xác nhận: hiện thông báo lỗi 409 từ server ngay trên dòng đơn, không dùng alert.
+- Mở đơn qua URL `/admin?tab=orders&order=PT...` (link trong tin báo đơn) → tự mở đơn đó.
+
+---
+
+# VIỆC 4 — Giỏ hàng bỏ dở
+
+## 4.1. Frontend (`CartAndCheckoutPages.tsx`)
+- Ngay dưới ô số điện thoại, thêm checkbox **không tích sẵn**: "Lưu giỏ hàng để Phúc Thọ gọi hỗ trợ nếu tôi chưa đặt xong (xem [Chính sách bảo mật](/pages/chinh-sach-bao-mat))". Không tích sẵn để sự đồng ý là do khách tự chọn, đúng quy định bảo vệ dữ liệu cá nhân.
+- Khi checkbox đã tích **và** số điện thoại hợp lệ (cùng regex với server) **và** giỏ không rỗng → gọi `PUT /api/storefront/cart-sessions/:id`, debounce 1500ms. Gọi lại mỗi khi tên, SĐT, tỉnh hoặc giỏ thay đổi trong lúc đang ở trang thanh toán.
+- `id`: `crypto.randomUUID()`, lưu `localStorage['pt_cart_session_id']`. Bỏ tích → `DELETE /api/storefront/cart-sessions/:id` rồi xóa key. Đặt hàng thành công → xóa key.
+- Gửi `cart_session_id` và `utm` trong body tạo đơn.
+- File mới `src/utils/attribution.ts`: khi vào trang lần đầu trong phiên có `utm_source`, `utm_medium` hoặc `utm_campaign` → lưu vào `sessionStorage['pt_utm']`; nếu không có UTM nhưng có `document.referrer` khác domain → lưu `{ source: <hostname> }`. Mỗi trường cắt còn 100 ký tự.
+- Mọi lỗi mạng của cart-session phải **im lặng** (chỉ `console.warn`). Không chặn, không làm chậm việc đặt hàng.
+
+## 4.2. Server
+- Hàm thuần `src/utils/cartSessions.ts` + test, `validateCartSessionInput(body)`:
+  - `id` theo UUID v4 regex.
+  - `customer_phone` cùng regex với tạo đơn.
+  - `items` 1–50 dòng `{product_id, variant_id, quantity 1–999}`.
+  - `customer_name` ≤ 80 ký tự; `province_code` ≤ 10 ký tự; `utm` là object nhỏ ≤ 500 ký tự khi JSON hóa.
+- `PUT /api/storefront/cart-sessions/:id`:
+  - Rate limit `rl:cart:ip:{ip}` 30 lần / 10 phút (dùng `enforceWorkerRateLimit` có sẵn).
+  - **Dựng lại tên, phân loại, giá từ DB** bằng `loadHydratedProducts`, không tin giá từ trình duyệt. Tính `subtotal`, `item_count`.
+  - UPSERT; `expires_at = now + retention_days`; `consent_at` chỉ đặt ở lần đầu.
+  - Phiên đã `converted` → trả 200 và không ghi gì.
+- `DELETE /api/storefront/cart-sessions/:id`: xóa hẳn dòng, trả 204.
+- Trong tạo đơn: nếu body có `cart_session_id` hợp lệ → lưu vào `orders.cart_session_id` và `UPDATE cart_sessions SET status='converted', order_id=?`. Đồng thời chuyển `converted` các phiên `open|contacted` cùng số điện thoại trong 7 ngày. Lưu `utm_json` (đã kiểm tra kích thước) vào đơn.
+
+## 4.3. Admin (quyền `orders`)
+- `GET /api/admin/cart-sessions?status=open|contacted|recovered|dismissed`. Mặc định `open,contacted` và `updated_at` cũ hơn `abandoned_cart_minutes`. Sắp mới nhất trước, tối đa 200.
+- `PATCH /api/admin/cart-sessions/:id` body `{ status?: 'contacted'|'recovered'|'dismissed', note? }`:
+  - `contacted` → `contact_attempts + 1`, `last_contacted_at`, `contacted_by`.
+  - Ghi audit `cart_session.update`.
+- Giao diện: trong `AdminOrdersTab`, thêm chip **"Giỏ bỏ dở (n)"** sau chip "Chờ đối soát CK". Danh sách dạng thẻ (dùng tốt trên điện thoại), mỗi thẻ gồm:
+  - "35 phút trước"
+  - Tên, SĐT, tỉnh
+  - 2 dòng sản phẩm đầu và "+N"
+  - Tạm tính, nguồn (utm)
+  - Số lần đã liên hệ
+  - Nút: **📞 Gọi** · **Zalo** · **Đã liên hệ** · **Khách đã mua** · **Bỏ qua**
+  - Ô ghi chú
+- Số "Giỏ bỏ dở chưa liên hệ" xuất hiện ở màn hình "Hôm nay" và trong tóm tắt 19:00.
+
+---
+
+# VIỆC 5 — Banner trang chủ đọc từ admin
+
+## 5.1. Type và hàm thuần
+- `HeroSlide` thêm các trường tùy chọn: `tag?`, `secondary_cta_text?`, `secondary_cta_link?`, `image_alt?`, `is_active?: boolean` (mặc định true), `starts_at?`, `ends_at?`.
+- File mới `src/utils/heroSlides.ts` + test:
+  - `validateHeroSlides(slides)` → `{ ok, slides } | { ok:false, error }`:
+    - Tối đa 5 banner.
+    - `title` 1–90 ký tự; `subtitle` ≤ 220 ký tự.
+    - `cta_link` và `secondary_cta_link` bắt đầu bằng `/` hoặc `https://`.
+    - `image_url` bắt đầu bằng `/media/`, `/` hoặc `https://`.
+    - Ngày hợp lệ và `ends_at > starts_at`.
+  - `resolveHeroSlides(settings, nowMs): UpgradedHeroSlide[]`:
+    - `settings.hero_source !== 'admin'` → `UPGRADED_HERO_SLIDES.slice(0,3)`.
+    - Ngược lại → lọc `is_active !== false` và đang trong khoảng ngày, bỏ banner thiếu `title`/`image_url`.
+    - Đổi sang `UpgradedHeroSlide`: `tag ← tag||badge_text`, `headline ← title`, `description ← subtitle`, `primaryCta* ← cta_*`, `imageAlt ← image_alt||title`.
+    - Kết quả rỗng → trả về banner mặc định trong code. Trang chủ không bao giờ được trống banner.
+
+## 5.2. Trang chủ
+`HomePage.tsx` dòng 79 đổi thành:
+
+```tsx
+// src/pages/HomePage.tsx
+const slides = useMemo(() => resolveHeroSlides(settings, Date.now()), [settings]);
+```
+
+Đặt dòng này đúng chỗ cũ, trước mọi `return` sớm. Nếu `src/seo/edgeSeo.ts` có preload ảnh banner đầu, phải lấy ảnh qua cùng hàm `resolveHeroSlides`.
+
+## 5.3. Admin (`AdminCmsSettingsTab.tsx`, phần sửa banner)
+- Công tắc **"Nguồn banner trang chủ"**: `Mặc định trong code` / `Theo danh sách dưới đây` (lưu `hero_source`).
+- Nút **"Nhập 3 banner đang hiển thị"**: đổ `UPGRADED_HERO_SLIDES` vào form để chủ shop sửa từ đó, không phải gõ lại từ đầu.
+- Mỗi banner có các ô: nhãn nhỏ, tiêu đề, mô tả, nút chính (chữ + link), nút phụ (chữ + link), ảnh (dùng ô tải ảnh R2 có sẵn), mô tả ảnh (alt), bật/tắt, ngày bắt đầu, ngày kết thúc (giờ VN). Có nút ↑ ↓ để đổi thứ tự.
+- Khung **xem trước** cỡ điện thoại (360px) hiển thị banner đang chọn bằng chính component banner của trang chủ.
+- `PUT /api/admin/settings`: nếu body có `hero_slides` → chạy `validateHeroSlides`, lỗi trả 400. Nhận `hero_source` chỉ khi giá trị là `code|admin`. Giữ `invalidateStorefrontCaches` như hiện tại.
+
+---
+
+# VIỆC 6 — Form khuyến mãi đầy đủ + kiểm tra hạn dùng
+
+## 6.1. Hàm thuần (`src/utils/promoRules.ts` + test)
+- `parseDbDate(s)`: nhận `YYYY-MM-DD HH:MM:SS` (coi là UTC), ISO có `Z`, hoặc `null`. Trả về ms hoặc `null`.
+- `vnLocalToUtcIso('2026-12-20T08:00')` → `'2026-12-20T01:00:00.000Z'`, cùng hàm ngược `utcToVnLocalInput`.
+- `getPromoStatus(promo, nowMs)` → `'active' | 'scheduled' | 'expired' | 'exhausted' | 'disabled'`.
+- `validatePromotionInput(body)`:
+  - `name` 2–120 ký tự.
+  - `code` khớp `^[A-Z0-9_-]{3,30}$` hoặc để trống.
+  - `PERCENT` 1–100; `FIXED_AMOUNT` ≥ 1.000.
+  - `min_order_amount` ≥ 0; `min_quantity` ≥ 1.
+  - `usage_limit` null hoặc ≥ 1.
+  - `ends_at` null hoặc > `starts_at`.
+
+## 6.2. Áp dụng ở server
+- `calculateOrderTotals` nhận thêm `nowMs?: number` (mặc định `Date.now()`). Trước khi kiểm tra lượt dùng:
+  - `starts_at` > now → "Mã khuyến mãi chưa đến thời gian áp dụng."
+  - `ends_at` < now → "Mã khuyến mãi đã hết hạn."
+  - `validate-promo` và tạo đơn đều đi qua hàm này. Kiểm tra lại cả `server.ts`.
+- `loadPromotions(env, true)` (dùng cho storefront): lọc thêm theo `getPromoStatus(...) === 'active'`.
+- Tăng lượt dùng có điều kiện để không vượt giới hạn khi 2 đơn đặt cùng lúc: `UPDATE promotions SET usage_count = usage_count + 1 WHERE id = ? AND (usage_limit IS NULL OR usage_count < usage_limit)`.
+- `POST /api/admin/promotions`: bỏ giá trị viết cứng; nhận `starts_at` (mặc định now), `ends_at` (null = không hạn), `usage_limit` (null = không giới hạn), `min_quantity`, `is_active`. Chạy `validatePromotionInput`.
+- `PUT /api/admin/promotions/:id`: sửa được **mọi trường** trên. Riêng `code` và `promo_type` khóa lại khi `usage_count > 0`; muốn đổi thì tạo mã mới. Ghi audit.
+- `GET /api/admin/promotions`: trả kèm `stats` cho từng mã: `orders_count`, `revenue` (từ `orders` có `UPPER(promo_code) = UPPER(code)` và `financial_status != 'cancelled'`) và `status` từ `getPromoStatus`.
+
+## 6.3. Giao diện (`AdminPromosCrmTab.tsx`)
+- Form tạo/sửa gồm đủ các ô ở 6.2. Ngày giờ dùng `datetime-local` theo giờ VN; có checkbox "Không giới hạn thời gian" và "Không giới hạn lượt".
+- Danh sách mã có chip trạng thái (Đang chạy · Sắp chạy · Hết hạn · Hết lượt · Tắt), cột "Đã dùng 12/100", "Doanh thu 3.450.000₫", nút Sửa và Nhân bản.
+- Đầu danh sách: nhắc "Đã bỏ hạn 31/12/2026 viết cứng cho {n} mã cũ — hãy kiểm tra lại". Hiện cho đến khi chủ shop bấm "Đã xem" (lưu vào `localStorage` của admin).
+
+---
+
+# VIỆC 7 — Màn hình "Hôm nay" (thay phần đầu Tổng quan)
+
+## 7.1. Hàm thuần `src/utils/vnTime.ts` + test
+- `vnDayRangeUtc(nowMs, offsetDays = 0)` → `{ start: 'YYYY-MM-DD HH:MM:SS', end: 'YYYY-MM-DD HH:MM:SS' }` theo UTC, ứng với 00:00–24:00 giờ VN. Dạng chuỗi trùng với `CURRENT_TIMESTAMP` để so sánh trực tiếp trong SQL.
+- `vnSameTimeYesterdayUtc(nowMs)` để so "hôm nay đến giờ này" với "hôm qua đến cùng giờ".
+
+## 7.2. Endpoint `GET /api/admin/today` (quyền `dashboard`)
+
+Trả về:
+
+```json
+{
+  "generated_at": "…",
+  "notify_channels_enabled": 1,
+  "kpi": { "today": { "revenue": 0, "orders": 0, "aov": 0 }, "yesterday_same_time": { "revenue": 0, "orders": 0, "aov": 0 } },
+  "queues": {
+    "need_call": 0, "no_answer": 0, "cancel_requested": 0,
+    "to_pack": 0, "awaiting_transfer": 0, "shipping_late": 0,
+    "abandoned_open": 0, "reviews_pending": 0, "leads_new": 0
+  },
+  "stock": { "low_stock": [], "expiring_lots": [] },
+  "channels_today": [ { "channel": "web", "orders": 0, "revenue": 0 } ]
+}
+```
+
+Định nghĩa (bỏ đơn `financial_status = 'cancelled'`):
+- Doanh thu hôm nay: tổng `total_price`, tính theo giờ tạo đơn (không phải theo tiền đã thu).
+- `need_call` = `confirm_status='pending_call'`; `no_answer` = `confirm_status='no_answer'`; `cancel_requested` = `confirm_status='cancel_requested'`.
+- `to_pack` = `fulfillment_status='unfulfilled'` và (`confirm_status IS NULL` hoặc `IN ('confirmed','skipped')`).
+- `awaiting_transfer` = `payment_method='BANK_TRANSFER_VIETQR'` và `financial_status='pending'`.
+- `shipping_late` = `fulfillment_status='shipping'` và `created_at` cũ hơn 5 ngày.
+- `abandoned_open` = `cart_sessions.status='open'` và `updated_at` cũ hơn `abandoned_cart_minutes`.
+- `low_stock`: tối đa 8 SKU có tồn ≤ `low_stock_threshold ?? 10` (cùng quy tắc `vietqr.ts`), mỗi dòng gồm tên, phân loại, tồn kho.
+- `expiring_lots`: các `inventory_batches` có `on_hand_qty > 0`, `status='active'`, `expiry_date` ≤ hôm nay + 30 ngày, sắp theo ngày hết hạn, tối đa 8.
+
+Sửa luôn `pending_orders` trong `src/utils/vietqr.ts` = `need_call + no_answer + to_pack + awaiting_transfer` (cùng định nghĩa trên), để các nơi khác dùng số này không còn hiện 0 sai.
+
+## 7.3. Giao diện (`AdminDashboardTab.tsx`)
+Đặt ở **đầu** tab Tổng quan, phần biểu đồ cũ giữ nguyên phía dưới:
+1. Banner vàng khi `notify_channels_enabled = 0` (xem 2.7).
+2. **3 thẻ KPI**: Doanh thu · Số đơn · Giá trị TB/đơn. Mỗi thẻ có ▲/▼ % so với hôm qua cùng giờ; hôm qua bằng 0 thì ghi "—".
+3. **"Việc cần làm"**: danh sách dọc, mỗi dòng gồm biểu tượng, tên việc, số đếm, nút **Xử lý**. Bấm Xử lý → chuyển sang tab Đơn hàng với chip lọc tương ứng (thêm state `ordersPresetQueue` ở `AdminPage.tsx`). Đánh giá chờ duyệt → tab CMS mục đánh giá; Lead mới → CRM. Dòng có số 0 gom vào cuối thành "✓ Đã xong: …" màu xám.
+4. **Kho cần chú ý**: 2 cột "Sắp hết hàng" và "Lô hết hạn ≤ 30 ngày" (hiện "còn N ngày", đỏ khi ≤ 7 ngày). Mỗi dòng bấm được để mở sản phẩm hoặc lô.
+5. Tự làm mới mỗi 60 giây khi `document.visibilityState === 'visible'`.
+6. Menu trái mục "4. Đơn hàng & Vận đơn" có chấm đỏ kèm số `need_call + no_answer + to_pack`. Lấy từ cùng endpoint, gọi khi đăng nhập và mỗi 60 giây.
+
+---
+
+## 4. KIỂM TRA CUỐI (AI Studio tự chạy)
+
+1. `npm run lint`, `npm test`, `npm run build` đều pass. Số test tăng ít nhất 30 so với trước (52), gồm:
+   - `messages.test.ts`: tin đơn COD có dòng "CẦN GỌI"; tin VietQR không có; không chứa `undefined`/`null`; cắt ở 10 sản phẩm; `maskSecret('123456789:ABCDEF')` = `••••CDEF`.
+   - `orderOps.test.ts`: chặn `unfulfilled → packing` khi `pending_call`/`no_answer`/`cancel_requested`; cho phép khi `confirmed`/`skipped`/`NULL`; `applyCallResult` đếm số lần và bật `suggestCancel` ở lần thứ 3.
+   - `cartSessions.test.ts`: từ chối id sai, SĐT sai, 0 hoặc 51 dòng, quantity 0; chấp nhận dữ liệu chuẩn.
+   - `heroSlides.test.ts`: `hero_source='code'` → banner code; danh sách admin rỗng hoặc toàn banner tắt/hết hạn → banner code; banner hợp lệ được giữ đúng thứ tự; validate chặn link `javascript:`.
+   - `promoRules.test.ts`: `parseDbDate('2026-12-12 14:48:00')` đúng UTC; mã chưa tới ngày, hết hạn, hết lượt; `vnLocalToUtcIso` lệch đúng 7 giờ; validate chặn PERCENT 0 và 150.
+   - `vnTime.test.ts`: 00:30 giờ VN ngày 13/12 thuộc ngày 13/12 (UTC 12/12 17:30); 23:59 giờ VN thuộc đúng ngày.
+   - `commerceRules.test.ts`: thêm ca mã hết hạn và chưa tới ngày (truyền `nowMs`).
+2. Chạy local với D1 local (`npx wrangler d1 migrations apply thucduongphuctho-db --local` rồi `npm run dev`):
+   - Đặt 1 đơn COD → đơn có `confirm_status='pending_call'`; `notification_log` có dòng `skipped` hoặc `failed` khi chưa cấu hình kênh; trang cảm ơn có dòng "sẽ gọi số …".
+   - Admin: đổi đơn sang "Đóng gói" → báo lỗi 409; bấm "Đã xác nhận" → đổi được.
+   - Checkout: tích ô lưu giỏ + nhập SĐT → có dòng `cart_sessions`; bỏ tích → dòng bị xóa; đặt hàng → `converted`.
+   - Banner: chuyển nguồn sang "Theo danh sách", sửa tiêu đề banner 1, lưu → trang chủ đổi ngay. Tắt hết banner → trang chủ hiện lại banner mặc định.
+   - Khuyến mãi: tạo mã có hạn hôm qua → nhập ở checkout báo "đã hết hạn".
+   - Tab Tổng quan hiện "Hôm nay" với số đếm khớp với các chip ở tab Đơn hàng.
+3. Kiểm tra `/api/storefront/home` **không** chứa chuỗi `secret`, `token`, `chat_ids`, `recipients`.
+
+---
+
+## 5. VIỆC CHỦ SHOP LÀM SAU KHI AI STUDIO XONG
+
+1. **Áp migration lên D1 thật:** `npx wrangler d1 migrations apply thucduongphuctho-db --remote`, sau đó deploy.
+2. **Telegram (nên làm đầu tiên, ~5 phút):**
+   - Mở @BotFather → `/newbot` → lấy token.
+   - Tạo nhóm Telegram riêng "Đơn Phúc Thọ" (**để nhóm kín**, vì tin có tên và SĐT khách), thêm bot vào nhóm và gửi 1 tin bất kỳ.
+   - Vào Admin → Cấu hình → Thông báo đơn hàng → dán token → **Tìm chat ID** → chọn nhóm → Lưu → **Gửi thử**.
+3. **Gmail (tùy chọn):**
+   - ⚠️ Nếu tên miền `thucduongphuctho.net` **đang dùng email khác** (Google Workspace, Zoho, mail hosting), **đừng bật Email Routing**, vì Cloudflare sẽ thay bản ghi MX và email cũ ngừng nhận. Khi đó chỉ dùng Telegram/Zalo.
+   - Nếu chưa dùng email tên miền: Cloudflare → Email Routing → bật cho tên miền → thêm Gmail của bạn vào Destination addresses → bấm link xác minh trong Gmail.
+   - Mở comment khối `[[send_email]] name = "EMAIL"` trong `wrangler.toml` → deploy → nhập Gmail vào admin → Gửi thử.
+4. **Zalo OA (tùy chọn, kênh phụ):**
+   - Cần OA đã có quyền OpenAPI và token đã nhập ở tab Omnichannel.
+   - Bạn và nhân viên nhận tin dùng Zalo cá nhân **quan tâm OA và nhắn OA 1 tin** → Admin → Thông báo → "Chọn từ hội thoại Zalo gần đây" → Gửi thử.
+   - Nhắn OA định kỳ để không vượt khung 48 giờ.
+5. **Rà mã khuyến mãi:** mở tab Khuyến mãi, đặt lại hạn và số lượt cho các mã cũ nếu cần, bấm "Đã xem".
+6. **Banner:** khi muốn tự quản banner, bấm "Nhập 3 banner đang hiển thị" → sửa → chuyển nguồn sang "Theo danh sách".
+
+---
+
+## 6. CHECKLIST
+
+- [ ] Việc 1 — Migration 0032 + type + `order_ops`/`hero_source` + chính sách bảo mật (D1 và mockDb)
+- [ ] Việc 2 — Báo đơn Telegram / Email / Zalo OA, gửi thử, tìm chat ID, nhật ký, gửi lại, tóm tắt 19:00, làm mới token Zalo
+- [ ] Việc 3 — Gọi xác nhận mọi đơn COD, chặn đóng gói khi chưa gọi, chip lọc, dòng ở trang cảm ơn
+- [ ] Việc 4 — Giỏ bỏ dở: checkbox không tích sẵn, giá dựng ở server, tự xóa sau 30 ngày, danh sách trong admin, UTM
+- [ ] Việc 5 — Banner trang chủ theo admin, luôn có banner dự phòng, xem trước trên khung điện thoại
+- [ ] Việc 6 — Form khuyến mãi đủ trường, kiểm tra hạn, thống kê lượt dùng/doanh thu, bỏ hạn viết cứng cũ
+- [ ] Việc 7 — Màn hình "Hôm nay", sửa `pending_orders`, số đếm trên menu Đơn hàng
+- [ ] `server.ts` tương đương mọi endpoint mới
+- [ ] Lint + test (≥ 82) + build pass; `/api/storefront/home` không lộ bí mật
+- [ ] CHANGELOG.md mục "v5 — Admin đợt 1"

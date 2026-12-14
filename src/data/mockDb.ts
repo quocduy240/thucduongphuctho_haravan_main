@@ -146,6 +146,13 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   zalo_url: 'https://zalo.me/0767518592',
   messenger_url: 'https://m.me/thucduongphuctho',
   freeship_threshold: 500000,
+  order_ops: {
+    call_confirm_scope: 'cod',
+    max_call_attempts: 3,
+    abandoned_cart_minutes: 60,
+    abandoned_cart_retention_days: 30,
+  },
+  hero_source: 'code',
   bank_config: {
     bank_id: 'BIDV',
     bank_bin: '970418',
@@ -1458,6 +1465,8 @@ export const INITIAL_PAGES: StaticPage[] = [
       <p>Thông tin cá nhân của Quý khách được bảo mật tuyệt đối trên hệ thống quản lý đơn hàng của Phúc Thọ. Chúng tôi không bán thông tin cho bất kỳ ai; thông tin chỉ được chia sẻ với đơn vị vận chuyển để giao hàng và với các công cụ đo lường nêu tại mục 3 khi Quý khách đồng ý.</p>
       <h3>3. Cookie đo lường &amp; quyền từ chối</h3>
       <p>Ngoài cookie thiết yếu phục vụ giỏ hàng và phiên đăng nhập, website chỉ kích hoạt cookie đo lường ẩn danh (Google Analytics, Meta Pixel, TikTok Pixel, Microsoft Clarity — nếu được cửa hàng cấu hình) khi Quý khách bấm <strong>Đồng ý</strong> trên thông báo cookie. Quý khách có toàn quyền chọn <strong>Từ chối</strong> mà không ảnh hưởng đến việc xem sản phẩm hay đặt hàng.</p>
+      <h3>Lưu giỏ hàng chưa hoàn tất</h3>
+      <p>Khi Quý khách tự tích chọn "Lưu giỏ hàng để Phúc Thọ gọi hỗ trợ" ở trang thanh toán, chúng tôi lưu họ tên, số điện thoại, tỉnh/thành và danh sách sản phẩm trong giỏ để nhân viên liên hệ hỗ trợ đặt hàng. Thông tin này chỉ dùng cho mục đích trên, không chia sẻ cho bên thứ ba và tự xóa sau 30 ngày. Quý khách có thể bỏ tích bất cứ lúc nào để xóa ngay, hoặc gọi hotline để yêu cầu xóa.</p>
     `,
     is_published: 1,
   },

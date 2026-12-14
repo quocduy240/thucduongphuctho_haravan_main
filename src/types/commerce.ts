@@ -180,6 +180,12 @@ export type PaymentMethod =
   | 'SPLIT';
 export type FinancialStatus = 'pending' | 'partial' | 'paid' | 'refunded' | 'cancelled';
 export type FulfillmentStatus = 'unfulfilled' | 'packing' | 'shipping' | 'delivered' | 'returned';
+export type OrderConfirmStatus =
+  | 'pending_call'
+  | 'confirmed'
+  | 'no_answer'
+  | 'cancel_requested'
+  | 'skipped';
 export type ShippingCarrier = 'GHN' | 'GHTK' | 'VIETTEL_POST' | 'VNPOST' | 'AHAMOVE' | 'SELF_DELIVERY';
 
 export interface VietQrInfo {
@@ -227,12 +233,20 @@ export interface Order {
   kiotviet_invoice_id?: string | null;
   sync_source?: string | null;
   rewards_json?: string | null;
+  confirm_status?: OrderConfirmStatus | null;
+  confirm_attempts?: number;
+  confirmed_at?: string | null;
+  confirmed_by?: string | null;
+  confirm_note?: string | null;
+  cart_session_id?: string | null;
+  utm_json?: string | null;
   created_at: string;
   items: OrderItem[];
   vietqr_info?: VietQrInfo;
 }
 
 export type PromoType = 'PERCENT' | 'FIXED_AMOUNT' | 'FREE_SHIPPING' | 'BUY_X_GET_Y';
+export type PromoComputedStatus = 'active' | 'scheduled' | 'expired' | 'exhausted' | 'disabled';
 
 export interface Promotion {
   id: number;
@@ -244,11 +258,16 @@ export interface Promotion {
   discount_value: number;
   gift_variant_id: number | null;
   gift_title?: string;
-  starts_at: string;
-  ends_at: string;
+  starts_at: string | null;
+  ends_at: string | null;
   usage_limit: number | null;
   usage_count: number;
   is_active: number;
+  status?: PromoComputedStatus;
+  stats?: {
+    orders_count: number;
+    revenue: number;
+  };
 }
 
 export interface Article {
@@ -633,6 +652,20 @@ export interface HeroSlide {
   image_url: string;
   fallback_image_url?: string;
   badge_text?: string;
+  tag?: string;
+  secondary_cta_text?: string;
+  secondary_cta_link?: string;
+  image_alt?: string;
+  is_active?: boolean;
+  starts_at?: string | null;
+  ends_at?: string | null;
+}
+
+export interface OrderOpsSettings {
+  call_confirm_scope: 'cod' | 'all';
+  max_call_attempts: number;
+  abandoned_cart_minutes: number;
+  abandoned_cart_retention_days: number;
 }
 
 export interface BankConfig {
@@ -680,6 +713,8 @@ export interface StoreSettings {
   delivery_estimate_text?: string;
   tracking?: StoreTrackingSettings;
   cart_rewards?: CartReward[];
+  order_ops?: OrderOpsSettings;
+  hero_source?: 'code' | 'admin';
   bank_config?: BankConfig;
   hero_slides: HeroSlide[];
   about_heading: string;
@@ -720,6 +755,7 @@ export interface AdminUser {
   avatar_url?: string | null;
   created_at: string;
   last_login_at?: string | null;
+  has_password?: boolean;
 }
 
 export type InventoryReason =
@@ -912,4 +948,133 @@ export interface OmniWebhookLog {
   error_detail?: string | null;
   created_at: string;
 }
+
+// ============================================================================
+// ADMIN SALES OPS v5 TYPES (NOTIFICATIONS, CART SESSIONS, TODAY OVERVIEW)
+// ============================================================================
+
+export type NotificationChannelKey = 'telegram' | 'email' | 'zalo_oa';
+export type NotificationEventKey = 'order_created' | 'daily_summary' | 'test';
+export type NotificationDeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped';
+
+export interface NotificationChannelConfig {
+  channel: NotificationChannelKey;
+  is_enabled: number;
+  config: {
+    chat_ids?: string[];
+    recipients?: string[];
+    from_address?: string;
+    user_ids?: string[];
+  };
+  secret_masked?: string | null;
+  has_secret?: boolean;
+  zalo_token_ok?: boolean;
+  events: NotificationEventKey[];
+  last_test_at?: string | null;
+  last_status?: string | null;
+  last_error?: string | null;
+  updated_at?: string;
+}
+
+export interface NotificationLogEntry {
+  id: number;
+  event: NotificationEventKey | string;
+  channel: NotificationChannelKey | string;
+  ref_id: string;
+  status: NotificationDeliveryStatus;
+  attempts: number;
+  error?: string | null;
+  payload_text: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CartSessionStatus = 'open' | 'contacted' | 'recovered' | 'converted' | 'dismissed';
+
+export interface CartSessionSnapshotItem {
+  product_id: number;
+  variant_id: number;
+  title: string;
+  variant_title: string;
+  sku: string;
+  unit_price: number;
+  quantity: number;
+  image_src?: string;
+}
+
+export interface CartSessionRecord {
+  id: string;
+  customer_name: string | null;
+  customer_phone: string;
+  items_json: string;
+  items?: CartSessionSnapshotItem[];
+  item_count: number;
+  subtotal: number;
+  province_code: string | null;
+  utm_json: string | null;
+  consent_at: string;
+  status: CartSessionStatus;
+  contact_attempts: number;
+  last_contacted_at: string | null;
+  contacted_by: string | null;
+  admin_note: string | null;
+  order_id: number | null;
+  created_at: string;
+  updated_at: string;
+  expires_at: string;
+}
+
+export type AdminOrderQueueKey =
+  | 'all'
+  | 'need_call'
+  | 'no_answer'
+  | 'cancel_requested'
+  | 'to_pack'
+  | 'awaiting_transfer'
+  | 'shipping_late'
+  | 'abandoned';
+
+export interface AdminTodaySummary {
+  generated_at: string;
+  notify_channels_enabled: number;
+  kpi: {
+    today: { revenue: number; orders: number; aov: number };
+    yesterday_same_time: { revenue: number; orders: number; aov: number };
+  };
+  queues: {
+    need_call: number;
+    no_answer: number;
+    cancel_requested: number;
+    to_pack: number;
+    awaiting_transfer: number;
+    shipping_late: number;
+    abandoned_open: number;
+    reviews_pending: number;
+    leads_new: number;
+  };
+  stock: {
+    low_stock: Array<{
+      variant_id: number;
+      product_id: number;
+      product_title: string;
+      variant_title: string;
+      sku: string;
+      inventory_quantity: number;
+      low_stock_threshold: number;
+    }>;
+    expiring_lots: Array<{
+      batch_id: number;
+      batch_code: string;
+      variant_id: number;
+      product_id: number | null;
+      product_title: string;
+      variant_title: string;
+      on_hand_qty: number;
+      expiry_date: string;
+      days_left: number;
+    }>;
+  };
+  channels_today: Array<{ channel: string; orders: number; revenue: number }>;
+}
+
 
