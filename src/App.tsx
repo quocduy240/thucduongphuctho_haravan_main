@@ -9,11 +9,7 @@ import {
   INITIAL_PROMOTIONS,
   INITIAL_PAGES,
 } from './data/mockDb';
-import {
-  HEALTH_ARTICLE_META,
-  findArticleMetaBySlug,
-  toLegacyArticleFromMeta,
-} from './data/healthArticlesMeta';
+import { TOTAL_HEALTH_ARTICLES } from './data/homeFeaturedArticles';
 import { resolveProductImageSrc } from './data/catalogMedia';
 import {
   HOMEPAGE_MEDIA_LIST,
@@ -44,7 +40,6 @@ import { PhucThoApi } from './services/api';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { OmniConsultationDock } from './components/OmniConsultationDock';
-import { CartDrawer } from './components/CartDrawer';
 import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { ConsentBanner } from './components/ConsentBanner';
@@ -52,11 +47,18 @@ import { PageSkeleton } from './components/PageSkeleton';
 import { initAnalytics, track } from './utils/analytics';
 import { THEME_BY_ID } from './data/themes';
 import { HomePage } from './pages/HomePage';
-import { CollectionPage } from './pages/CollectionPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { buildContextualZaloUrl } from './components/HealthConversionWidgets';
+import { buildContextualZaloUrl } from './utils/zaloUrl';
 
-// Lazy-loaded heavy routes & admin modules (kept strictly out of main storefront bundle)
+// Lazy-loaded route pages, drawers & admin modules (kept strictly out of initial HomePage bundle)
+const CollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.CollectionPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
@@ -110,18 +112,39 @@ export default function App() {
   const [currentRoute, setCurrentRoute] = useState<string>(getInitialRoute);
   const dynamicTheme = useDynamicTheme();
 
-  const [settings, setSettings] = useState<StoreSettings>(INITIAL_HOMEPAGE_HYDRATED.settings);
-  const [collections, setCollections] = useState<Collection[]>([]);
-  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [newProducts, setNewProducts] = useState<Product[]>([]);
-  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>([]);
-  const [isStorefrontLoading, setIsStorefrontLoading] = useState<boolean>(true);
-  const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
-  const [articles, setArticles] = useState<Article[]>(() =>
-    HEALTH_ARTICLE_META.map(toLegacyArticleFromMeta)
+  // Hydrate immediately from recent sessionStorage snapshot (SWR) for instant first paint on repeat visits
+  const initialCachedHome = useMemo(() => PhucThoApi.loadCachedHomeData(), []);
+
+  const [settings, setSettings] = useState<StoreSettings>(
+    initialCachedHome?.settings || INITIAL_HOMEPAGE_HYDRATED.settings
   );
-  const [pages, setPages] = useState<StaticPage[]>(INITIAL_PAGES);
+  const [collections, setCollections] = useState<Collection[]>(
+    initialCachedHome?.collections || []
+  );
+  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>(
+    initialCachedHome?.featured_banners || []
+  );
+  const [allProducts, setAllProducts] = useState<Product[]>(
+    initialCachedHome?.all_products || []
+  );
+  const [newProducts, setNewProducts] = useState<Product[]>(
+    initialCachedHome?.new_products || []
+  );
+  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>(
+    initialCachedHome?.best_selling_products || []
+  );
+  const [isStorefrontLoading, setIsStorefrontLoading] = useState<boolean>(
+    !initialCachedHome
+  );
+  const [promotions, setPromotions] = useState<Promotion[]>(
+    initialCachedHome?.promotions || INITIAL_PROMOTIONS
+  );
+  const [articles, setArticles] = useState<Article[]>(
+    initialCachedHome?.articles || []
+  );
+  const [pages, setPages] = useState<StaticPage[]>(
+    initialCachedHome?.pages || INITIAL_PAGES
+  );
 
   const [cart, setCart] = useState<CartItem[]>(() => PhucThoApi.loadCart());
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -134,18 +157,33 @@ export default function App() {
     setAdminUser(user);
   }, []);
 
-  // Auto-detect active HttpOnly Admin session across tabs without 401 console noise for public visitors
+  // Defer non-critical Admin session probe until idle so it never competes with LCP / /api/storefront/home
   useEffect(() => {
     let alive = true;
-    PhucThoApi.getOmniSessionStatus().then((res) => {
-      if (!alive) return;
-      if (res.authenticated && res.admin) {
-        setAdminUser((prev) => prev || res.admin);
-        setAdminToken((prev) => prev || '__cookie_session__');
-      }
-    });
+    const probe = () => {
+      PhucThoApi.getOmniSessionStatus().then((res) => {
+        if (!alive) return;
+        if (res.authenticated && res.admin) {
+          setAdminUser((prev) => prev || res.admin);
+          setAdminToken((prev) => prev || '__cookie_session__');
+        }
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const idleId = w.requestIdleCallback(probe, { timeout: 1400 });
+      return () => {
+        alive = false;
+        w.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timer = window.setTimeout(probe, 800);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -464,7 +502,17 @@ export default function App() {
   // Behavioral signal tracking for personalized customer reviews (100% client-side, deterministic)
   useEffect(() => {
     if (isAdminRoute) return;
-    trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLE_META);
+    if (pathname.startsWith('/cam-nang-suc-khoe/')) {
+      import('./data/healthArticlesMeta')
+        .then(({ HEALTH_ARTICLE_META }) => {
+          trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLE_META);
+        })
+        .catch(() => {
+          trackRouteInteraction(pathname, searchParams, allProducts, []);
+        });
+      return;
+    }
+    trackRouteInteraction(pathname, searchParams, allProducts, []);
   }, [pathname, searchParams, isAdminRoute, allProducts]);
 
   // Deferred analytics loader (strictly gated by explicit cookie consent)
@@ -528,24 +576,34 @@ export default function App() {
     }
 
     if (isHealthGuideRoute) {
-      const art = healthArticleSlug ? findArticleMetaBySlug(healthArticleSlug) : null;
-      if (art) {
-        updatePageSeo({
-          title: art.meta_title,
-          description: art.meta_description,
-          canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
-          ogType: 'article',
-          ogImage: art.cover_image_url,
-        });
-      } else {
-        updatePageSeo({
-          title: `Cẩm Nang Sức Khỏe — ${HEALTH_ARTICLE_META.length} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
-          description: `Hệ thống ${HEALTH_ARTICLE_META.length} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
-          canonicalPath: '/cam-nang-suc-khoe',
-          ogType: 'website',
-          ogImage: HEALTH_ARTICLE_META[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
-        });
+      if (healthArticleSlug) {
+        let alive = true;
+        import('./data/healthArticlesMeta')
+          .then(({ findArticleMetaBySlug }) => {
+            if (!alive) return;
+            const art = findArticleMetaBySlug(healthArticleSlug);
+            if (art) {
+              updatePageSeo({
+                title: art.meta_title,
+                description: art.meta_description,
+                canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
+                ogType: 'article',
+                ogImage: art.cover_image_url,
+              });
+            }
+          })
+          .catch(() => null);
+        return () => {
+          alive = false;
+        };
       }
+      updatePageSeo({
+        title: `Cẩm Nang Sức Khỏe — ${TOTAL_HEALTH_ARTICLES} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
+        description: `Hệ thống ${TOTAL_HEALTH_ARTICLES} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
+        canonicalPath: '/cam-nang-suc-khoe',
+        ogType: 'website',
+        ogImage: BRAND_IMAGES.blogMeal,
+      });
       return;
     }
 
@@ -896,7 +954,7 @@ export default function App() {
                 zaloUrlOverride={
                   healthArticleSlug
                     ? buildContextualZaloUrl(
-                        findArticleMetaBySlug(healthArticleSlug)?.title ||
+                        articles.find((a) => a.handle === healthArticleSlug)?.title ||
                           'Thực đơn thực dưỡng Phúc Thọ'
                       )
                     : undefined
@@ -946,18 +1004,22 @@ export default function App() {
         </>
       )}
 
-      {/* Positive Slide-Out Cart Drawer with Freeship/Gift Progress & Quick-Add Upsells */}
-      <CartDrawer
-        isOpen={cartDrawerOpen}
-        cart={cart}
-        allProducts={allProducts}
-        settings={settings}
-        onClose={() => setCartDrawerOpen(false)}
-        onUpdateQty={handleUpdateCartQty}
-        onRemoveItem={handleRemoveCartItem}
-        onQuickAddProduct={handleRequestAddToCart}
-        onNavigate={navigate}
-      />
+      {/* Positive Slide-Out Cart Drawer — Lazy loaded only when opened */}
+      {cartDrawerOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer
+            isOpen={cartDrawerOpen}
+            cart={cart}
+            allProducts={allProducts}
+            settings={settings}
+            onClose={() => setCartDrawerOpen(false)}
+            onUpdateQty={handleUpdateCartQty}
+            onRemoveItem={handleRemoveCartItem}
+            onQuickAddProduct={handleRequestAddToCart}
+            onNavigate={navigate}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

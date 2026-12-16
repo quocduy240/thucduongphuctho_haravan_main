@@ -7,12 +7,12 @@ import type { HealthNeedKey } from '../utils/commerceRules';
  * Stored as plain public string paths so server-side / worker builds never attempt ESM image imports.
  */
 export const BRAND_IMAGES = {
-  heroTable: '/src/assets/images/hero_macrobiotic_table_1796523879676.jpg',
-  heroBrownRice: '/src/assets/images/hero_organic_brown_rice_1796523879187.jpg',
-  categorySeasoning: '/src/assets/images/category_natural_seasoning_1796523880603.jpg',
-  categoryHerbalDrink: '/src/assets/images/category_herbal_drink_1796523890801.jpg',
-  aboutStore: '/src/assets/images/about_phuctho_store_1796523890772.jpg',
-  blogMeal: '/src/assets/images/blog_macrobiotic_meal_1796523892100.jpg',
+  heroTable: '/src/assets/images/hero_macrobiotic_table_1796523879676.webp',
+  heroBrownRice: '/src/assets/images/hero_organic_brown_rice_1796523879187.webp',
+  categorySeasoning: '/src/assets/images/category_natural_seasoning_1796523880603.webp',
+  categoryHerbalDrink: '/src/assets/images/category_herbal_drink_1796523890801.webp',
+  aboutStore: '/src/assets/images/about_phuctho_store_1796523890772.webp',
+  blogMeal: '/src/assets/images/blog_macrobiotic_meal_1796523892100.webp',
 } as const;
 
 export interface UpgradedHeroSlide {

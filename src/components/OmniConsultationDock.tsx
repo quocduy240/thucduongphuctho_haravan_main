@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import QRCode from 'qrcode';
 import {
   Phone,
   MessageCircle,
@@ -70,14 +69,29 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  // Load public omnichannel widget configuration
+  // Defer non-critical omnichannel public widget config fetch so it never competes with initial LCP/API load
   useEffect(() => {
     let active = true;
-    PhucThoApi.getOmniPublicConfig().then((cfg) => {
-      if (active) setPublicCfg(cfg);
-    });
+    const run = () => {
+      PhucThoApi.getOmniPublicConfig().then((cfg) => {
+        if (active) setPublicCfg(cfg);
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const idleId = w.requestIdleCallback(run, { timeout: 1500 });
+      return () => {
+        active = false;
+        w.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timer = window.setTimeout(run, 900);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -124,15 +138,18 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   const primaryZaloUrl = zaloUrlOverride || `https://zalo.me/${primaryZaloPhone}`;
   const secondaryZaloUrl = `https://zalo.me/${secondaryZaloPhone}`;
 
-  // Generate offline scannable QR code when desktop Zalo modal opens
+  // Generate offline scannable QR code on-demand (lazy-loads qrcode chunk only when modal opens)
   useEffect(() => {
     if (!zaloQrOpen) return;
     let active = true;
-    QRCode.toDataURL(`https://zalo.me/${primaryZaloPhone}`, {
-      width: 220,
-      margin: 2,
-      color: { dark: '#1E332B', light: '#FFFFFF' },
-    })
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(`https://zalo.me/${primaryZaloPhone}`, {
+          width: 220,
+          margin: 2,
+          color: { dark: '#1E332B', light: '#FFFFFF' },
+        })
+      )
       .then((url) => {
         if (active) setZaloQrDataUrl(url);
       })

@@ -19,12 +19,41 @@
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1E4D3B" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/src/assets/images/blog_macrobiotic_meal_1796523892100.webp"
+      fetchpriority="high"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script>
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+        window.__PT_HOME_PREFETCH__ = fetch('/api/storefront/home', {
+          headers: { Accept: 'application/json' },
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+    </script>
     <script id="phuctho-jsonld-org" type="application/ld+json">
       {
         "@context": "https://schema.org",

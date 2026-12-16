@@ -1558,7 +1558,7 @@ export default {
               const ct = (assetRes.headers.get('Content-Type') || '').toLowerCase();
               if (assetRes.ok && ct.startsWith('image/')) {
                 const headers = new Headers(assetRes.headers);
-                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
                 headers.set(
                   'X-Media-Source',
                   assetPathname.startsWith('/media/') ? 'assets-exact' : 'assets-direct'
@@ -2135,6 +2135,7 @@ export default {
           return new Response(cached, {
             headers: {
               'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
               'X-Edge-Cache': 'HIT',
             },
           });
@@ -2164,6 +2165,10 @@ export default {
           homepageMedia
         );
 
+        // Slim duplicate HTML fields in subset arrays & article summaries to reduce initial payload by ~60%
+        const slimProductRef = (p: Product): Product => ({ ...p, body_html: '' });
+        const slimArticles = publishedArticles.map((a) => ({ ...a, body_html: '' }));
+
         const payload = JSON.stringify({
           settings,
           collections,
@@ -2171,11 +2176,17 @@ export default {
           featured_banners: collections
             .filter((c) => c.is_featured_banner === 1)
             .sort((a, b) => a.sort_order - b.sort_order),
-          new_products: activeProducts.filter((p) => p.is_new === 1).slice(0, 10),
-          best_selling_products: activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10),
+          new_products: activeProducts
+            .filter((p) => p.is_new === 1)
+            .slice(0, 10)
+            .map(slimProductRef),
+          best_selling_products: activeProducts
+            .filter((p) => p.is_best_seller === 1)
+            .slice(0, 10)
+            .map(slimProductRef),
           all_products: activeProducts,
           promotions: activePromotions,
-          articles: publishedArticles,
+          articles: slimArticles,
           pages: publishedPages,
         });
 
@@ -2183,6 +2194,7 @@ export default {
         return new Response(payload, {
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
             'X-Edge-Cache': 'MISS',
           },
         });

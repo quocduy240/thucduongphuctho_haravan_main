@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -29,9 +29,10 @@ import type {
 } from '../types/commerce';
 import { resolveProductImageSrc } from '../data/catalogMedia';
 import {
-  HEALTH_ARTICLE_META,
-  resolveArticleImageSrc,
-} from '../data/healthArticlesMeta';
+  HOME_FEATURED_ARTICLE_META,
+  TOTAL_HEALTH_ARTICLES,
+  resolveHomeArticleImageSrc,
+} from '../data/homeFeaturedArticles';
 import { formatVND, formatProductTitle } from '../utils/commerceRules';
 import {
   UPGRADED_HERO_SLIDES,
@@ -45,7 +46,12 @@ import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog
 import { track } from '../utils/analytics';
 import { buildRewardsSummaryLine } from '../utils/rewardText';
 import { ProductCard } from '../components/ProductCard';
-import { CustomerReviewsSection } from '../components/CustomerReviewsSection';
+
+const CustomerReviewsSection = lazy(() =>
+  import('../components/CustomerReviewsSection').then((m) => ({
+    default: m.CustomerReviewsSection,
+  }))
+);
 
 interface HomePageProps {
   settings: StoreSettings;
@@ -168,7 +174,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     return picks
       .map((pick, idx) => {
         const art =
-          HEALTH_ARTICLE_META.find((a) => a.id === pick.articleId) || HEALTH_ARTICLE_META[idx];
+          HOME_FEATURED_ARTICLE_META.find((a) => a.id === pick.articleId) ||
+          HOME_FEATURED_ARTICLE_META[idx];
         if (!art) return null;
 
         const handles = Array.from(
@@ -718,15 +725,19 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Khối 7: Đánh Giá Xác Thực Từ Khách Đã Mua Hàng (D1 Real Reviews) */}
-      <CustomerReviewsSection
-        allProducts={allProducts}
-        cartItems={cart}
-        onNavigate={onNavigate}
-      />
+      {/* Khối 7: Đánh Giá Xác Thực Từ Khách Đã Mua Hàng (D1 Real Reviews — Lazy Loaded Below Fold) */}
+      <div className="pt-below-fold">
+        <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
+          <CustomerReviewsSection
+            allProducts={allProducts}
+            cartItems={cart}
+            onNavigate={onNavigate}
+          />
+        </Suspense>
+      </div>
 
       {/* Khối 8: Cẩm Nang Thực Dưỡng — 3 Bài Tiêu Biểu (Cuộn ngang mobile 80vw, thẻ gọn) */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16 pb-4">
+      <section className="pt-below-fold max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-8">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
@@ -744,7 +755,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
           >
-            <span>Xem tất cả {HEALTH_ARTICLE_META.length} bài chuyên môn</span>
+            <span>Xem tất cả {TOTAL_HEALTH_ARTICLES} bài chuyên môn</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
@@ -766,15 +777,17 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <div className="relative aspect-[16/9] overflow-hidden bg-[#FAF7F2]">
                   <img
-                    src={resolveArticleImageSrc(coverUrl)}
+                    src={resolveHomeArticleImageSrc(coverUrl)}
                     alt={article.cover_image_alt || article.title}
+                    width={640}
+                    height={360}
                     loading="lazy"
                     decoding="async"
                     onError={(e) => {
                       const img = e.currentTarget;
                       if (img.dataset.fallbackApplied) return;
                       img.dataset.fallbackApplied = '1';
-                      img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.jpg';
+                      img.src = article.fallback_cover_url || '/blog-assets/bai-01-cover.webp';
                     }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -789,7 +802,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </h3>
 
                   <p className="text-[13px] text-[var(--text-muted)] leading-relaxed line-clamp-2">
-                    {article.meta_description}
+                    {article.summary}
                   </p>
 
                   <p className="mt-auto pt-1 text-[13px] text-[var(--text-muted)] font-medium">
@@ -810,14 +823,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             }}
             className="inline-flex items-center gap-2 min-h-[44px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase tracking-wider transition-colors"
           >
-            <span>Xem trọn bộ {HEALTH_ARTICLE_META.length} bài Cẩm Nang</span>
+            <span>Xem trọn bộ {TOTAL_HEALTH_ARTICLES} bài Cẩm Nang</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>
 
       {/* Khối 9: Thư Viện Video Thực Dưỡng — Compact CTA Banner */}
-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-6 md:pb-10">
+      <section className="pt-below-fold max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-6 md:pb-10">
         <div className="bg-[#FAF7F2] border border-[#E5DEC9] p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9C6644]">

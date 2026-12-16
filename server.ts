@@ -575,7 +575,7 @@ async function startServer() {
       tryReadLocalSafe('src/assets', key);
     if (localPublic) {
       res.setHeader('Content-Type', localPublic.contentType);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
       res.setHeader('X-Media-Source', 'local-file');
       res.send(localPublic.data);
       return;
@@ -704,12 +704,20 @@ async function startServer() {
   // GET /api/storefront/home
   app.get('/api/storefront/home', (_req: Request, res: Response) => {
     const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
-    const newProducts = activeProducts.filter((p) => p.is_new === 1).slice(0, 10);
-    const bestSellers = activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
+    const slimProductRef = (p: Product): Product => ({ ...p, body_html: '' });
+    const newProducts = activeProducts
+      .filter((p) => p.is_new === 1)
+      .slice(0, 10)
+      .map(slimProductRef);
+    const bestSellers = activeProducts
+      .filter((p) => p.is_best_seller === 1)
+      .slice(0, 10)
+      .map(slimProductRef);
     const featuredCollections = collections
       .filter((c) => c.is_featured_banner === 1)
       .sort((a, b) => a.sort_order - b.sort_order);
 
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({
       settings: storeSettings,
       collections,
@@ -718,7 +726,9 @@ async function startServer() {
       best_selling_products: bestSellers,
       all_products: activeProducts,
       promotions: promotions.filter((p) => p.is_active === 1),
-      articles: articles.filter((a) => a.is_published === 1),
+      articles: articles
+        .filter((a) => a.is_published === 1)
+        .map((a) => ({ ...a, body_html: '' })),
       pages: pages.filter((p) => p.is_published === 1),
     });
   });

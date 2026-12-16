@@ -180,10 +180,16 @@ export function toLegacyArticleFromMeta(meta: HealthArticleMeta): Article {
 }
 
 export function resolveArticleImageSrc(rawUrl?: string): string {
-  if (!rawUrl) return '/blog-assets/bai-01-cover.jpg';
+  if (!rawUrl) return '/blog-assets/bai-01-cover.webp';
   const trimmed = rawUrl.trim();
   if (trimmed.startsWith('r2://phuctho-media/')) {
     return `/r2/${trimmed.slice('r2://phuctho-media/'.length)}`;
+  }
+  if (
+    (trimmed.startsWith('/blog-assets/') || trimmed.startsWith('/src/assets/images/')) &&
+    /\.(jpe?g|png)$/i.test(trimmed)
+  ) {
+    return trimmed.replace(/\.(jpe?g|png)$/i, '.webp');
   }
   return trimmed;
 }

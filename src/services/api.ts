@@ -202,48 +202,84 @@ export const PhucThoApi = {
     };
   },
 
-  // Storefront API
+  // Instant stale-while-revalidate cache for storefront bootstrap (eliminates skeleton flash on repeat loads)
+  loadCachedHomeData(): HomeBootstrapResponse | null {
+    try {
+      const raw = sessionStorage.getItem('phuctho_home_cache_v2');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { ts?: number; data?: HomeBootstrapResponse };
+      if (!parsed?.data || typeof parsed.ts !== 'number') return null;
+      // Valid for 5 minutes for instant paint before background refresh completes
+      if (Date.now() - parsed.ts > 5 * 60 * 1000) return null;
+      if (!Array.isArray(parsed.data.all_products) || parsed.data.all_products.length === 0) {
+        return null;
+      }
+      return parsed.data;
+    } catch {
+      return null;
+    }
+  },
+
+  // Storefront API (single-request bootstrap; falls back to /api/products only if /api/storefront/home fails)
   async getHomeData(): Promise<HomeBootstrapResponse> {
     try {
-      const [homeRes, productsRes, homepageMediaRes] = await Promise.all([
-        fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null),
-        this.getProducts(),
-        this.getHomepageMedia(),
-      ]);
+      const prefetched = (
+        window as unknown as { __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> }
+      ).__PT_HOME_PREFETCH__;
+      if (prefetched) {
+        delete (
+          window as unknown as { __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> }
+        ).__PT_HOME_PREFETCH__;
+      }
 
-      const needsCatalogFallback =
-        !(productsRes.products.length > 0 || (homeRes?.all_products && homeRes.all_products.length > 0)) ||
-        !(
-          (productsRes.collections && productsRes.collections.length > 0) ||
-          (homeRes?.collections && homeRes.collections.length > 0)
-        );
-      const seedMod = needsCatalogFallback ? await import('../data/catalogSeed') : null;
+      const homeRes =
+        (prefetched ? await prefetched.catch(() => null) : null) ||
+        (await fetchJson<
+          HomeBootstrapResponse & { homepage_media?: HomepageMediaItem[] }
+        >('/api/storefront/home').catch(() => null));
 
-      const allProducts =
-        productsRes.products.length > 0
-          ? productsRes.products
-          : homeRes?.all_products && homeRes.all_products.length > 0
-          ? homeRes.all_products
-          : seedMod?.CATALOG_PRODUCTS || [];
+      let allProducts: Product[] =
+        homeRes?.all_products && homeRes.all_products.length > 0 ? homeRes.all_products : [];
+      let rawCollections: Collection[] =
+        homeRes?.collections && homeRes.collections.length > 0 ? homeRes.collections : [];
+      let homepageMediaItems: HomepageMediaItem[] =
+        (homeRes as { homepage_media?: HomepageMediaItem[] } | null)?.homepage_media || [];
 
-      const rawCollections =
-        productsRes.collections && productsRes.collections.length > 0
-          ? productsRes.collections
-          : homeRes?.collections && homeRes.collections.length > 0
-          ? homeRes.collections
-          : seedMod?.CATALOG_COLLECTIONS || [];
+      // Only issue fallback requests if /api/storefront/home failed or lacked catalog data
+      if (allProducts.length === 0 || rawCollections.length === 0) {
+        const [productsRes, homepageMediaRes] = await Promise.all([
+          this.getProducts(),
+          homepageMediaItems.length > 0
+            ? Promise.resolve({ items: homepageMediaItems })
+            : this.getHomepageMedia(),
+        ]);
+        if (allProducts.length === 0 && productsRes.products.length > 0) {
+          allProducts = productsRes.products;
+        }
+        if (rawCollections.length === 0 && productsRes.collections && productsRes.collections.length > 0) {
+          rawCollections = productsRes.collections;
+        }
+        if (homepageMediaItems.length === 0) {
+          homepageMediaItems = homepageMediaRes.items;
+        }
+      }
+
+      if (allProducts.length === 0 || rawCollections.length === 0) {
+        const seedMod = await import('../data/catalogSeed');
+        if (allProducts.length === 0) allProducts = seedMod.CATALOG_PRODUCTS;
+        if (rawCollections.length === 0) rawCollections = seedMod.CATALOG_COLLECTIONS;
+      }
 
       const rawSettings = homeRes?.settings || INITIAL_STORE_SETTINGS;
-      const { settings, collections } = applyHomepageMedia(
-        rawSettings,
-        rawCollections,
-        homepageMediaRes.items
-      );
+      const { settings, collections } =
+        homepageMediaItems.length > 0
+          ? applyHomepageMedia(rawSettings, rawCollections, homepageMediaItems)
+          : { settings: rawSettings, collections: rawCollections };
 
       const newProducts = allProducts.filter((p) => p.is_new === 1).slice(0, 10);
       const bestSellingProducts = allProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
 
-      return {
+      const result: HomeBootstrapResponse = {
         settings,
         collections,
         featured_banners: collections.filter((c) => c.is_featured_banner === 1),
@@ -255,6 +291,17 @@ export const PhucThoApi = {
         articles: homeRes?.articles || INITIAL_ARTICLES,
         pages: homeRes?.pages || INITIAL_PAGES,
       };
+
+      try {
+        sessionStorage.setItem(
+          'phuctho_home_cache_v2',
+          JSON.stringify({ ts: Date.now(), data: result })
+        );
+      } catch {
+        // Ignore storage quota restrictions
+      }
+
+      return result;
     } catch {
       const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');
       const { settings, collections } = applyHomepageMedia(

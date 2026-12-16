@@ -374,3 +374,9 @@ section {
     line-height: 1.25;
   }
 }
+
+/* Defer layout & paint for below-the-fold storefront sections to accelerate initial FCP/LCP */
+.pt-below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
