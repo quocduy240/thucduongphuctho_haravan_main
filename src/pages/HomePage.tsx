@@ -639,7 +639,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Khối 6: Câu Chuyện Phúc Thọ & Chứng Nhận VSATTP/GPKD */}
-      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-8 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
+      <section className="pt-below-fold w-full bg-[var(--bg-surface)] pt-ambient-motif mt-8 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-4">
             <div className="overflow-hidden border border-[var(--border-subtle)] bg-white">

@@ -97,6 +97,7 @@ import type { CartItem } from '../types/commerce';
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
   collections: Collection[];
+  homepage_media?: HomepageMediaItem[];
   featured_banners: Collection[];
   new_products: Product[];
   best_selling_products: Product[];
@@ -104,6 +105,12 @@ export interface HomeBootstrapResponse {
   promotions: Promotion[];
   articles: Article[];
   pages: StaticPage[];
+}
+
+declare global {
+  interface Window {
+    __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> | null;
+  }
 }
 
 export interface ProductsApiResponse {
@@ -223,27 +230,21 @@ export const PhucThoApi = {
   // Storefront API (single-request bootstrap; falls back to /api/products only if /api/storefront/home fails)
   async getHomeData(): Promise<HomeBootstrapResponse> {
     try {
-      const prefetched = (
-        window as unknown as { __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> }
-      ).__PT_HOME_PREFETCH__;
-      if (prefetched) {
-        delete (
-          window as unknown as { __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> }
-        ).__PT_HOME_PREFETCH__;
+      const prefetched =
+        typeof window !== 'undefined' ? window.__PT_HOME_PREFETCH__ : null;
+      if (typeof window !== 'undefined' && prefetched) {
+        window.__PT_HOME_PREFETCH__ = null;
       }
 
       const homeRes =
         (prefetched ? await prefetched.catch(() => null) : null) ||
-        (await fetchJson<
-          HomeBootstrapResponse & { homepage_media?: HomepageMediaItem[] }
-        >('/api/storefront/home').catch(() => null));
+        (await fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null));
 
       let allProducts: Product[] =
         homeRes?.all_products && homeRes.all_products.length > 0 ? homeRes.all_products : [];
       let rawCollections: Collection[] =
         homeRes?.collections && homeRes.collections.length > 0 ? homeRes.collections : [];
-      let homepageMediaItems: HomepageMediaItem[] =
-        (homeRes as { homepage_media?: HomepageMediaItem[] } | null)?.homepage_media || [];
+      let homepageMediaItems: HomepageMediaItem[] = homeRes?.homepage_media || [];
 
       // Only issue fallback requests if /api/storefront/home failed or lacked catalog data
       if (allProducts.length === 0 || rawCollections.length === 0) {

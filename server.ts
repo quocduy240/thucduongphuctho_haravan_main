@@ -721,6 +721,7 @@ async function startServer() {
     res.json({
       settings: storeSettings,
       collections,
+      homepage_media: homepageMediaItems,
       featured_banners: featuredCollections,
       new_products: newProducts,
       best_selling_products: bestSellers,

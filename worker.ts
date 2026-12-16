@@ -305,7 +305,7 @@ async function resolveR2Object(
   return null;
 }
 
-const HOME_CACHE_KEY = 'cache:storefront:home:v3';
+const HOME_CACHE_KEY = 'cache:storefront:home:v4';
 const PRODUCTS_CACHE_KEY = 'cache:storefront:products:v2';
 const HOMEPAGE_MEDIA_CACHE_KEY = 'cache:storefront:homepage-media:v1';
 const THEME_CONFIG_KV_KEY = 'config:theme_scheduler:v1';

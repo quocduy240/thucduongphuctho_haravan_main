@@ -1,0 +1,1045 @@
+diff --git a/index.html b/index.html
+index 8eb554a..11d7fbd 100644
+--- a/index.html
++++ b/index.html
+@@ -19,12 +19,40 @@
+     &lt;meta property=&quot;og:locale&quot; content=&quot;vi_VN&quot; /&gt;
+     &lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot; /&gt;
+     &lt;meta name=&quot;theme-color&quot; content=&quot;#1E4D3B&quot; /&gt;
++    &lt;link
++      rel="preload"
++      as="image"
++      type="image/webp"
++      href="/src/assets/images/blog_macrobiotic_meal_1796523892100.webp"
++      fetchpriority="high"
++    />
+     &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot; /&gt;
+     &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin /&gt;
+     &lt;link
+       href=&quot;https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Lora:wght@600;700&amp;display=swap&quot;
+       rel=&quot;stylesheet&quot;
++      media="print"
++      onload="this.media='all'"
+     />
++    &lt;noscript&gt;
++      <link
++        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
++        rel="stylesheet"
++      />
++    &lt;/noscript&gt;
++    &lt;script&gt;
++      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
++        window.__PT_HOME_PREFETCH__ = fetch('/api/storefront/home', {
++          credentials: 'same-origin',
++        })
++          .then(function (r) {
++            return r.ok ? r.json() : null;
++          })
++          .catch(function () {
++            return null;
++          });
++      }
++    &lt;/script&gt;
+     &lt;script id=&quot;phuctho-jsonld-org&quot; type=&quot;application/ld+json&quot;&gt;
+       {
+         &quot;@context&quot;: &quot;https://schema.org&quot;,
+diff --git a/package.json b/package.json
+index 5cf74c3..0de9cf4 100644
+--- a/package.json
++++ b/package.json
+@@ -7,9 +7,10 @@
+     "dev": "tsx server.ts",
+     "gen:articles": "tsx scripts/build-article-meta.ts",
+     "thumbs": "tsx scripts/build-thumbs.ts",
++    "optimize:images": "tsx scripts/optimize-brand-images.ts",
+     "restore:copy": "tsx scripts/restore-product-copy.ts",
+     "prebuild": "npm run gen:articles",
+-    "build": "vite build",
++    "build": "NODE_ENV=production vite build",
+     "start": "node --import tsx server.ts",
+     "preview": "vite preview",
+     "clean": "rm -rf dist server.js",
+diff --git a/scripts/optimize-brand-images.ts b/scripts/optimize-brand-images.ts
+new file mode 100644
+index 0000000..eb58b92
+--- /dev/null
++++ b/scripts/optimize-brand-images.ts
+@@ -0,0 +1,89 @@
++import fs from 'node:fs/promises';
++import path from 'node:path';
++import sharp from 'sharp';
++
++const TARGET_DIRS = [
++  path.resolve(process.cwd(), 'src/assets/images'),
++  path.resolve(process.cwd(), 'public/blog-assets'),
++];
++
++const MAX_WIDTH = 1400;
++const WEBP_QUALITY = 80;
++
++async function collectJpegs(dir: string): Promise<string[]> {
++  const results: string[] = [];
++  let entries;
++  try {
++    entries = await fs.readdir(dir, { withFileTypes: true });
++  } catch {
++    return results;
++  }
++
++  for (const entry of entries) {
++    const fullPath = path.join(dir, entry.name);
++    if (entry.isDirectory()) {
++      results.push(...(await collectJpegs(fullPath)));
++    } else if (entry.isFile() && /\.(jpe?g)$/i.test(entry.name)) {
++      results.push(fullPath);
++    }
++  }
++  return results;
++}
++
++function formatKB(bytes: number): string {
++  return `${(bytes / 1024).toFixed(1)} KB`;
++}
++
++async function run() {
++  let totalSrcBytes = 0;
++  let totalWebpBytes = 0;
++  let generated = 0;
++  let skipped = 0;
++
++  for (const dir of TARGET_DIRS) {
++    const files = await collectJpegs(dir);
++    for (const srcPath of files) {
++      const srcStat = await fs.stat(srcPath);
++      totalSrcBytes += srcStat.size;
++      const outPath = srcPath.replace(/\.(jpe?g)$/i, '.webp');
++
++      let needsBuild = true;
++      try {
++        const outStat = await fs.stat(outPath);
++        if (outStat.mtimeMs >= srcStat.mtimeMs && outStat.size > 0) {
++          needsBuild = false;
++          totalWebpBytes += outStat.size;
++          skipped += 1;
++        }
++      } catch {
++        needsBuild = true;
++      }
++
++      if (!needsBuild) continue;
++
++      await sharp(srcPath)
++        .resize({ width: MAX_WIDTH, withoutEnlargement: true })
++        .webp({ quality: WEBP_QUALITY, effort: 5 })
++        .toFile(outPath);
++
++      const outStat = await fs.stat(outPath);
++      totalWebpBytes += outStat.size;
++      generated += 1;
++    }
++  }
++
++  const savedPct =
++    totalSrcBytes > 0
++      ? (((totalSrcBytes - totalWebpBytes) / totalSrcBytes) * 100).toFixed(1)
++      : '0.0';
++
++  console.log(
++    `[optimize-brand-images] Done: generated=${generated}, skipped=${skipped}, ` +
++      `src=${formatKB(totalSrcBytes)} -> webp=${formatKB(totalWebpBytes)} (-${savedPct}%)`
++  );
++}
++
++run().catch((err) => {
++  console.error('[optimize-brand-images] Failed:', err);
++  process.exit(1);
++});
+diff --git a/server.ts b/server.ts
+index 6ee494d..e6be449 100644
+--- a/server.ts
++++ b/server.ts
+@@ -704,21 +704,24 @@ async function startServer() {
+   // GET /api/storefront/home
+   app.get('/api/storefront/home', (_req: Request, res: Response) => {
+     const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
+-    const newProducts = activeProducts.filter((p) => p.is_new === 1).slice(0, 10);
+-    const bestSellers = activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
++    const slimProduct = (p: Product) => ({ ...p, body_html: '' });
++    const newProducts = activeProducts.filter((p) => p.is_new === 1).slice(0, 10).map(slimProduct);
++    const bestSellers = activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10).map(slimProduct);
+     const featuredCollections = collections
+       .filter((c) => c.is_featured_banner === 1)
+       .sort((a, b) => a.sort_order - b.sort_order);
+ 
++    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+     res.json({
+       settings: storeSettings,
+       collections,
++      homepage_media: homepageMediaItems,
+       featured_banners: featuredCollections,
+       new_products: newProducts,
+       best_selling_products: bestSellers,
+       all_products: activeProducts,
+       promotions: promotions.filter((p) => p.is_active === 1),
+-      articles: articles.filter((a) => a.is_published === 1),
++      articles: articles.filter((a) => a.is_published === 1).map((a) => ({ ...a, body_html: '' })),
+       pages: pages.filter((p) => p.is_published === 1),
+     });
+   });
+diff --git a/src/App.tsx b/src/App.tsx
+index 66e1820..3a47870 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -7,13 +7,13 @@ import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from
+ import {
+   INITIAL_STORE_SETTINGS,
+   INITIAL_PROMOTIONS,
++  INITIAL_ARTICLES,
+   INITIAL_PAGES,
+ } from './data/mockDb';
+ import {
+-  HEALTH_ARTICLE_META,
+-  findArticleMetaBySlug,
+-  toLegacyArticleFromMeta,
+-} from './data/healthArticlesMeta';
++  HOME_FEATURED_ARTICLES,
++  TOTAL_HEALTH_ARTICLES,
++} from './data/homeFeaturedArticles';
+ import { resolveProductImageSrc } from './data/catalogMedia';
+ import {
+   HOMEPAGE_MEDIA_LIST,
+@@ -44,7 +44,6 @@ import { PhucThoApi } from './services/api';
+ import { Header } from './components/Header';
+ import { Footer } from './components/Footer';
+ import { OmniConsultationDock } from './components/OmniConsultationDock';
+-import { CartDrawer } from './components/CartDrawer';
+ import { useDynamicTheme, ThemeBadgePicker } from './components/ThemeSwitcher';
+ import { MobileBottomBar } from './components/MobileBottomBar';
+ import { ConsentBanner } from './components/ConsentBanner';
+@@ -52,9 +51,17 @@ import { PageSkeleton } from './components/PageSkeleton';
+ import { initAnalytics, track } from './utils/analytics';
+ import { THEME_BY_ID } from './data/themes';
+ import { HomePage } from './pages/HomePage';
+-import { CollectionPage } from './pages/CollectionPage';
+-import { ProductDetailPage } from './pages/ProductDetailPage';
+-import { buildContextualZaloUrl } from './components/HealthConversionWidgets';
++import { buildContextualZaloUrl } from './utils/zaloUrl';
++
++const CollectionPage = lazy(() =>
++  import('./pages/CollectionPage').then((m) => ({ default: m.CollectionPage }))
++);
++const ProductDetailPage = lazy(() =>
++  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
++);
++const CartDrawer = lazy(() =>
++  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
++);
+ 
+ // Lazy-loaded heavy routes & admin modules (kept strictly out of main storefront bundle)
+ const AdminPage = lazy(() =>
+@@ -110,18 +117,37 @@ export default function App() {
+   const [currentRoute, setCurrentRoute] = useState&lt;string&gt;(getInitialRoute);
+   const dynamicTheme = useDynamicTheme();
+ 
+-  const [settings, setSettings] = useState&lt;StoreSettings&gt;(INITIAL_HOMEPAGE_HYDRATED.settings);
+-  const [collections, setCollections] = useState<Collection[]>([]);
+-  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>([]);
+-  const [allProducts, setAllProducts] = useState<Product[]>([]);
+-  const [newProducts, setNewProducts] = useState<Product[]>([]);
+-  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>([]);
+-  const [isStorefrontLoading, setIsStorefrontLoading] = useState&lt;boolean&gt;(true);
+-  const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
+-  const [articles, setArticles] = useState<Article[]>(() =>
+-    HEALTH_ARTICLE_META.map(toLegacyArticleFromMeta)
++  const [cachedHome] = useState(() => PhucThoApi.getCachedHomeData());
++  const [settings, setSettings] = useState&lt;StoreSettings&gt;(
++    () => cachedHome?.settings || INITIAL_HOMEPAGE_HYDRATED.settings
++  );
++  const [collections, setCollections] = useState<Collection[]>(
++    () => cachedHome?.collections || []
++  );
++  const [featuredBanners, setFeaturedBanners] = useState<Collection[]>(
++    () => cachedHome?.featured_banners || []
++  );
++  const [allProducts, setAllProducts] = useState<Product[]>(
++    () => cachedHome?.all_products || []
++  );
++  const [newProducts, setNewProducts] = useState<Product[]>(
++    () => cachedHome?.new_products || []
++  );
++  const [bestSellingProducts, setBestSellingProducts] = useState<Product[]>(
++    () => cachedHome?.best_selling_products || []
++  );
++  const [isStorefrontLoading, setIsStorefrontLoading] = useState&lt;boolean&gt;(
++    () => !(cachedHome && cachedHome.all_products.length > 0)
++  );
++  const [promotions, setPromotions] = useState<Promotion[]>(
++    () => cachedHome?.promotions || INITIAL_PROMOTIONS
++  );
++  const [articles, setArticles] = useState<Article[]>(
++    () => cachedHome?.articles || INITIAL_ARTICLES
++  );
++  const [pages, setPages] = useState<StaticPage[]>(
++    () => cachedHome?.pages || INITIAL_PAGES
+   );
+-  const [pages, setPages] = useState<StaticPage[]>(INITIAL_PAGES);
+ 
+   const [cart, setCart] = useState<CartItem[]>(() => PhucThoApi.loadCart());
+   const [customer, setCustomer] = useState<Customer | null>(null);
+@@ -134,18 +160,31 @@ export default function App() {
+     setAdminUser(user);
+   }, []);
+ 
+-  // Auto-detect active HttpOnly Admin session across tabs without 401 console noise for public visitors
++  // Auto-detect active HttpOnly Admin session on idle so it never contends with initial LCP
+   useEffect(() => {
+     let alive = true;
+-    PhucThoApi.getOmniSessionStatus().then((res) => {
+-      if (!alive) return;
+-      if (res.authenticated && res.admin) {
+-        setAdminUser((prev) => prev || res.admin);
+-        setAdminToken((prev) => prev || '__cookie_session__');
+-      }
+-    });
++    const probe = () => {
++      PhucThoApi.getOmniSessionStatus().then((res) => {
++        if (!alive) return;
++        if (res.authenticated && res.admin) {
++          setAdminUser((prev) => prev || res.admin);
++          setAdminToken((prev) => prev || '__cookie_session__');
++        }
++      });
++    };
++    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
++    const cancelRic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
++    let idleId: number | null = null;
++    let timerId: number | null = null;
++    if (typeof ric === 'function') {
++      idleId = ric(probe, { timeout: 2000 });
++    } else {
++      timerId = window.setTimeout(probe, 1200);
++    }
+     return () => {
+       alive = false;
++      if (idleId !== null && typeof cancelRic === 'function') cancelRic(idleId);
++      if (timerId !== null) window.clearTimeout(timerId);
+     };
+   }, []);
+ 
+@@ -464,7 +503,7 @@ export default function App() {
+   // Behavioral signal tracking for personalized customer reviews (100% client-side, deterministic)
+   useEffect(() => {
+     if (isAdminRoute) return;
+-    trackRouteInteraction(pathname, searchParams, allProducts, HEALTH_ARTICLE_META);
++    trackRouteInteraction(pathname, searchParams, allProducts, HOME_FEATURED_ARTICLES);
+   }, [pathname, searchParams, isAdminRoute, allProducts]);
+ 
+   // Deferred analytics loader (strictly gated by explicit cookie consent)
+@@ -528,22 +567,25 @@ export default function App() {
+     }
+ 
+     if (isHealthGuideRoute) {
+-      const art = healthArticleSlug ? findArticleMetaBySlug(healthArticleSlug) : null;
++      const cleanSlug = (healthArticleSlug || '').trim().toLowerCase();
++      const art = cleanSlug
++        ? articles.find((a) => (a.handle || '').toLowerCase() === cleanSlug) || null
++        : null;
+       if (art) {
+         updatePageSeo({
+-          title: art.meta_title,
+-          description: art.meta_description,
+-          canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
++          title: `${art.title} | Thực Dưỡng Phúc Thọ`,
++          description: art.excerpt || art.title,
++          canonicalPath: `/cam-nang-suc-khoe/${art.handle}`,
+           ogType: 'article',
+-          ogImage: art.cover_image_url,
++          ogImage: art.cover_image || BRAND_IMAGES.blogMeal,
+         });
+       } else {
+         updatePageSeo({
+-          title: `Cẩm Nang Sức Khỏe — ${HEALTH_ARTICLE_META.length} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
+-          description: `Hệ thống ${HEALTH_ARTICLE_META.length} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
++          title: `Cẩm Nang Sức Khỏe — ${TOTAL_HEALTH_ARTICLES} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
++          description: `Hệ thống ${TOTAL_HEALTH_ARTICLES} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
+           canonicalPath: '/cam-nang-suc-khoe',
+           ogType: 'website',
+-          ogImage: HEALTH_ARTICLE_META[0]?.cover_image_url || BRAND_IMAGES.blogMeal,
++          ogImage: BRAND_IMAGES.blogMeal,
+         });
+       }
+       return;
+@@ -896,8 +938,11 @@ export default function App() {
+                 zaloUrlOverride={
+                   healthArticleSlug
+                     ? buildContextualZaloUrl(
+-                        findArticleMetaBySlug(healthArticleSlug)?.title ||
+-                          'Thực đơn thực dưỡng Phúc Thọ'
++                        articles.find(
++                          (a) =>
++                            (a.handle || '').toLowerCase() ===
++                            healthArticleSlug.trim().toLowerCase()
++                        )?.title || 'Thực đơn thực dưỡng Phúc Thọ'
+                       )
+                     : undefined
+                 }
+@@ -947,17 +992,21 @@ export default function App() {
+       )}
+ 
+       {/* Positive Slide-Out Cart Drawer with Freeship/Gift Progress & Quick-Add Upsells */}
+-      <CartDrawer
+-        isOpen={cartDrawerOpen}
+-        cart={cart}
+-        allProducts={allProducts}
+-        settings={settings}
+-        onClose={() => setCartDrawerOpen(false)}
+-        onUpdateQty={handleUpdateCartQty}
+-        onRemoveItem={handleRemoveCartItem}
+-        onQuickAddProduct={handleRequestAddToCart}
+-        onNavigate={navigate}
+-      />
++      {cartDrawerOpen && (
++        <Suspense fallback={null}>
++          <CartDrawer
++            isOpen={cartDrawerOpen}
++            cart={cart}
++            allProducts={allProducts}
++            settings={settings}
++            onClose={() => setCartDrawerOpen(false)}
++            onUpdateQty={handleUpdateCartQty}
++            onRemoveItem={handleRemoveCartItem}
++            onQuickAddProduct={handleRequestAddToCart}
++            onNavigate={navigate}
++          />
++        </Suspense>
++      )}
+     &lt;/div&gt;
+   );
+ }
+diff --git a/src/components/HealthConversionWidgets.tsx b/src/components/HealthConversionWidgets.tsx
+index f076486..f166c44 100644
+--- a/src/components/HealthConversionWidgets.tsx
++++ b/src/components/HealthConversionWidgets.tsx
+@@ -25,15 +25,7 @@ import { buildRewardsSummaryLine } from '../utils/rewardText';
+ // Contextual Zalo Deep-Link Helper
+ // ============================================================================
+ 
+-export function buildContextualZaloUrl(
+-  articleTitle: string,
+-  customPrompt?: string
+-): string {
+-  const message =
+-    customPrompt ||
+-    `Chào Thực Dưỡng Phúc Thọ, mình đang xem bài "${articleTitle}" và muốn tư vấn khẩu phần + bộ sản phẩm phù hợp (kèm lịch nhắc đặt lại sau 25–30 ngày).`;
+-  return `https://zalo.me/0767518592?text=${encodeURIComponent(message)}`;
+-}
++export { buildContextualZaloUrl } from '../utils/zaloUrl';
+ 
+ // ============================================================================
+ // 1. &lt;SevenDayMealPlan /&gt; — Interactive 7-Day Blood Sugar Meal Plan (Ngày 1 → 7)
+diff --git a/src/components/OmniConsultationDock.tsx b/src/components/OmniConsultationDock.tsx
+index 84cf736..2bd968e 100644
+--- a/src/components/OmniConsultationDock.tsx
++++ b/src/components/OmniConsultationDock.tsx
+@@ -1,5 +1,4 @@
+ import React, { useState, useEffect, useCallback } from 'react';
+-import QRCode from 'qrcode';
+ import {
+   Phone,
+   MessageCircle,
+@@ -70,14 +69,27 @@ export const OmniConsultationDock: React.FC&lt;OmniConsultationDockProps&gt; = ({
+   const [message, setMessage] = useState('');
+   const [submitted, setSubmitted] = useState(false);
+ 
+-  // Load public omnichannel widget configuration
++  // Load public omnichannel widget configuration on idle so it never blocks first paint
+   useEffect(() => {
+     let active = true;
+-    PhucThoApi.getOmniPublicConfig().then((cfg) => {
+-      if (active) setPublicCfg(cfg);
+-    });
++    const loadCfg = () => {
++      PhucThoApi.getOmniPublicConfig().then((cfg) => {
++        if (active) setPublicCfg(cfg);
++      });
++    };
++    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
++    const cancelRic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
++    let idleId: number | null = null;
++    let timerId: number | null = null;
++    if (typeof ric === 'function') {
++      idleId = ric(loadCfg, { timeout: 2000 });
++    } else {
++      timerId = window.setTimeout(loadCfg, 1200);
++    }
+     return () => {
+       active = false;
++      if (idleId !== null && typeof cancelRic === 'function') cancelRic(idleId);
++      if (timerId !== null) window.clearTimeout(timerId);
+     };
+   }, []);
+ 
+@@ -124,15 +136,18 @@ export const OmniConsultationDock: React.FC&lt;OmniConsultationDockProps&gt; = ({
+   const primaryZaloUrl = zaloUrlOverride || `https://zalo.me/${primaryZaloPhone}`;
+   const secondaryZaloUrl = `https://zalo.me/${secondaryZaloPhone}`;
+ 
+-  // Generate offline scannable QR code when desktop Zalo modal opens
++  // Generate offline scannable QR code on demand when desktop Zalo modal opens
+   useEffect(() => {
+     if (!zaloQrOpen) return;
+     let active = true;
+-    QRCode.toDataURL(`https://zalo.me/${primaryZaloPhone}`, {
+-      width: 220,
+-      margin: 2,
+-      color: { dark: '#1E332B', light: '#FFFFFF' },
+-    })
++    import('qrcode')
++      .then(({ default: QRCode }) =>
++        QRCode.toDataURL(`https://zalo.me/${primaryZaloPhone}`, {
++          width: 220,
++          margin: 2,
++          color: { dark: '#1E332B', light: '#FFFFFF' },
++        })
++      )
+       .then((url) => {
+         if (active) setZaloQrDataUrl(url);
+       })
+diff --git a/src/data/healthArticlesMeta.ts b/src/data/healthArticlesMeta.ts
+index 461f514..8860e07 100644
+--- a/src/data/healthArticlesMeta.ts
++++ b/src/data/healthArticlesMeta.ts
+@@ -180,10 +180,16 @@ export function toLegacyArticleFromMeta(meta: HealthArticleMeta): Article {
+ }
+ 
+ export function resolveArticleImageSrc(rawUrl?: string): string {
+-  if (!rawUrl) return '/blog-assets/bai-01-cover.jpg';
++  if (!rawUrl) return '/blog-assets/bai-01-cover.webp';
+   const trimmed = rawUrl.trim();
+   if (trimmed.startsWith('r2://phuctho-media/')) {
+     return `/r2/${trimmed.slice('r2://phuctho-media/'.length)}`;
+   }
++  if (
++    (trimmed.startsWith('/blog-assets/') || trimmed.startsWith('/src/assets/images/')) &&
++    /\.(jpe?g)$/i.test(trimmed)
++  ) {
++    return trimmed.replace(/\.(jpe?g)$/i, '.webp');
++  }
+   return trimmed;
+ }
+diff --git a/src/data/homeFeaturedArticles.ts b/src/data/homeFeaturedArticles.ts
+new file mode 100644
+index 0000000..f12d9e8
+--- /dev/null
++++ b/src/data/homeFeaturedArticles.ts
+@@ -0,0 +1,111 @@
++import type { HealthArticleMeta } from './healthArticlesMeta';
++
++/**
++ * Lightweight 3-article subset for HomePage (~2 KB) so the homepage bundle
++ * does not import the full 110 KB 60-article metadata index on initial paint.
++ */
++export const TOTAL_HEALTH_ARTICLES = 60;
++
++export const HOME_FEATURED_ARTICLES: HealthArticleMeta[] = [
++  {
++    "id": 50,
++    "slug": "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa",
++    "title": "Lộ Trình 14 Ngày Chuyển Sang Bếp Thực Dưỡng Hiện Đại Không Bị \"Sốc Tiêu Hóa\" — Hướng Dẫn Cho Người Mới Bắt Đầu",
++    "meta_title": "Lộ Trình 14 Ngày Chuyển Sang Bếp Thực Dưỡng Hiện Đại Không Sốc Tiêu Hóa | Phúc Thọ",
++    "meta_description": "Lộ trình khoa học 14 ngày chuyển sang bếp thực dưỡng hiện đại cho người mới: tăng dần chất xơ +5 g/tuần theo WHO, uống đủ 1,5–2,0 L nước và bộ 5 sản phẩm khởi đầu dễ ăn nhất cho cả gia đình.",
++    "cluster_id": 10,
++    "cluster_name": "KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY",
++    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-50-cover.webp",
++    "cover_image_alt": "Bộ 5 nguyên liệu thực dưỡng thân thiện kết hợp uống đủ nước giúp gia đình chuyển đổi nhẹ nhàng trong 14 ngày không bị sốc tiêu hóa",
++    "fallback_cover_url": "/media/homepage/banner-02-gao-sach-huu-co.webp",
++    "summary": "Lộ trình khoa học 14 ngày chuyển sang bếp thực dưỡng hiện đại cho người mới: tăng dần chất xơ +5 g/tuần theo WHO, uống đủ 1,5–2,0 L nước và bộ 5 sản phẩm khởi đầu dễ ăn nhất cho cả gia đình.",
++    "reading_minutes": 7,
++    "published_at": "2026-04-22T09:30:00Z",
++    "is_published": 1,
++    "product_handles": [
++      "gao-trang-st25-loai-6-thang-tui-5kg",
++      "gao-lut-st25-export-tui-2kg",
++      "bot-nem-nguu-bang-450g",
++      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
++      "pho-lut-do-500g"
++    ],
++    "combo_product_handles": [
++      "gao-trang-st25-loai-6-thang-tui-5kg",
++      "gao-lut-st25-export-tui-2kg",
++      "bot-nem-nguu-bang-450g"
++    ],
++    "combo_title": "Bộ 3 Khởi Đầu Bếp Thực Dưỡng 14 Ngày Dễ Ăn Nhất (Mã COMBO8 -8%)",
++    "primary_keyword": "lộ trình 14 ngày thực dưỡng hiện đại không sốc tiêu hóa"
++  },
++  {
++    "id": 45,
++    "slug": "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
++    "title": "Dinh Dưỡng Cho Người Tiền Cao Huyết Áp & Khẩu Phần DASH Kiểu Việt — Cân Bằng Tỷ Lệ Kali : Natri Trong Bữa Cơm Thực Dưỡng",
++    "meta_title": "Dinh Dưỡng Tiền Cao Huyết Áp & Khẩu Phần DASH Kiểu Việt: Cân Bằng Kali : Natri | Phúc Thọ",
++    "meta_description": "Hướng dẫn áp dụng chế độ ăn DASH kiểu Việt chuẩn WHO và AHA/ACC 2025: giữ Natri <2.000 mg, tăng Kali tự nhiên từ họ đậu và rau xanh, thay gia vị mặn bằng nước tương ít muối.",
++    "cluster_id": 9,
++    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
++    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-45-cover.webp",
++    "cover_image_alt": "Khẩu phần DASH kiểu Việt cân bằng tỷ lệ Kali : Natri từ họ đậu, rau luộc và gia vị hữu cơ ít muối",
++    "fallback_cover_url": "/media/homepage/banner-01-gia-vi-tu-nhien.webp",
++    "summary": "Hướng dẫn áp dụng chế độ ăn DASH kiểu Việt chuẩn WHO và AHA/ACC 2025: giữ Natri <2.000 mg, tăng Kali tự nhiên từ họ đậu và rau xanh, thay gia vị mặn bằng nước tương ít muối.",
++    "reading_minutes": 7,
++    "published_at": "2026-04-22T08:40:00Z",
++    "is_published": 1,
++    "product_handles": [
++      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
++      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
++      "dau-trang-kidney-huu-co-clavievn-200g"
++    ],
++    "combo_product_handles": [
++      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
++      "bot-nem-rau-cu-tu-nhien-450g-my-goi",
++      "dau-trang-kidney-huu-co-clavievn-200g"
++    ],
++    "combo_title": "Bộ 3 Gia Vị Ít Muối & Đậu Giàu Kali Chuẩn DASH (Mã COMBO8 -8%)",
++    "primary_keyword": "tiền cao huyết áp khẩu phần DASH kiểu Việt cân bằng Kali Natri"
++  },
++  {
++    "id": 41,
++    "slug": "dinh-duong-thuc-duong-cho-me-bau-3-tam-ca-nguyet-tieu-duong-thai-ky-gdm",
++    "title": "Dinh Dưỡng Thực Dưỡng Cho Mẹ Bầu 3 Tam Cá Nguyệt & Kiểm Soát Tiểu Đường Thai Kỳ (GDM)",
++    "meta_title": "Dinh Dưỡng Thực Dưỡng Cho Mẹ Bầu 3 Tam Cá Nguyệt & Tiểu Đường Thai Kỳ (GDM) | Phúc Thọ",
++    "meta_description": "Hướng dẫn dinh dưỡng thực dưỡng hiện đại cho mẹ bầu 3 tam cá nguyệt chuẩn WHO, NIH và ADA 2026: đủ folate, sắt, tối thiểu 175 g tinh bột chậm/ngày để hỗ trợ kiểm soát đường huyết thai kỳ an toàn.",
++    "cluster_id": 9,
++    "cluster_name": "THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH",
++    "cover_image_url": "r2://phuctho-media/articles/batch3/bai-41-cover.webp",
++    "cover_image_alt": "Khẩu phần thực dưỡng cân bằng giàu folate, sắt và tinh bột chậm giúp mẹ bầu ổn định đường huyết suốt 3 tam cá nguyệt",
++    "fallback_cover_url": "/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/01.webp",
++    "summary": "Hướng dẫn dinh dưỡng thực dưỡng hiện đại cho mẹ bầu 3 tam cá nguyệt chuẩn WHO, NIH và ADA 2026: đủ folate, sắt, tối thiểu 175 g tinh bột chậm/ngày để hỗ trợ kiểm soát đường huyết thai kỳ an toàn.",
++    "reading_minutes": 8,
++    "published_at": "2026-04-22T08:00:00Z",
++    "is_published": 1,
++    "product_handles": [
++      "gao-lut-st25-export-tui-2kg",
++      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
++      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
++    ],
++    "combo_product_handles": [
++      "gao-lut-st25-export-tui-2kg",
++      "dau-lang-do-cam-san-ho-huu-co-markal-500g",
++      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
++    ],
++    "combo_title": "Bộ 3 Thực Dưỡng Ổn Định Đường Huyết Cho Mẹ Bầu (Mã COMBO8 -8%)",
++    "primary_keyword": "dinh dưỡng thực dưỡng mẹ bầu tiểu đường thai kỳ GDM"
++  }
++];
++
++export function resolveHomeArticleImageSrc(rawUrl?: string): string {
++  if (!rawUrl) return '/blog-assets/bai-01-cover.webp';
++  const trimmed = rawUrl.trim();
++  if (trimmed.startsWith('r2://phuctho-media/')) {
++    return `/r2/${trimmed.slice('r2://phuctho-media/'.length)}`;
++  }
++  if (
++    (trimmed.startsWith('/blog-assets/') || trimmed.startsWith('/src/assets/images/')) &&
++    /\.(jpe?g)$/i.test(trimmed)
++  ) {
++    return trimmed.replace(/\.(jpe?g)$/i, '.webp');
++  }
++  return trimmed;
++}
+diff --git a/src/data/upgradeContent.ts b/src/data/upgradeContent.ts
+index 672ddaf..4525001 100644
+--- a/src/data/upgradeContent.ts
++++ b/src/data/upgradeContent.ts
+@@ -7,12 +7,12 @@ import type { HealthNeedKey } from '../utils/commerceRules';
+  * Stored as plain public string paths so server-side / worker builds never attempt ESM image imports.
+  */
+ export const BRAND_IMAGES = {
+-  heroTable: '/src/assets/images/hero_macrobiotic_table_1796523879676.jpg',
+-  heroBrownRice: '/src/assets/images/hero_organic_brown_rice_1796523879187.jpg',
+-  categorySeasoning: '/src/assets/images/category_natural_seasoning_1796523880603.jpg',
+-  categoryHerbalDrink: '/src/assets/images/category_herbal_drink_1796523890801.jpg',
+-  aboutStore: '/src/assets/images/about_phuctho_store_1796523890772.jpg',
+-  blogMeal: '/src/assets/images/blog_macrobiotic_meal_1796523892100.jpg',
++  heroTable: '/src/assets/images/hero_macrobiotic_table_1796523879676.webp',
++  heroBrownRice: '/src/assets/images/hero_organic_brown_rice_1796523879187.webp',
++  categorySeasoning: '/src/assets/images/category_natural_seasoning_1796523880603.webp',
++  categoryHerbalDrink: '/src/assets/images/category_herbal_drink_1796523890801.webp',
++  aboutStore: '/src/assets/images/about_phuctho_store_1796523890772.webp',
++  blogMeal: '/src/assets/images/blog_macrobiotic_meal_1796523892100.webp',
+ } as const;
+ 
+ export interface UpgradedHeroSlide {
+diff --git a/src/index.css b/src/index.css
+index 8ed72bd..d788e31 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -374,3 +374,9 @@ section {
+     line-height: 1.25;
+   }
+ }
++
++/* Below-the-fold rendering hint to skip offscreen layout/paint work on initial load */
++.pt-below-fold {
++  content-visibility: auto;
++  contain-intrinsic-size: 1px 600px;
++}
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index c9bb3ac..be4dce3 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState, useEffect, useMemo } from 'react';
++import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+ import {
+   ChevronLeft,
+   ChevronRight,
+@@ -29,9 +29,10 @@ import type {
+ } from '../types/commerce';
+ import { resolveProductImageSrc } from '../data/catalogMedia';
+ import {
+-  HEALTH_ARTICLE_META,
+-  resolveArticleImageSrc,
+-} from '../data/healthArticlesMeta';
++  HOME_FEATURED_ARTICLES,
++  TOTAL_HEALTH_ARTICLES,
++  resolveHomeArticleImageSrc as resolveArticleImageSrc,
++} from '../data/homeFeaturedArticles';
+ import { formatVND, formatProductTitle } from '../utils/commerceRules';
+ import {
+   UPGRADED_HERO_SLIDES,
+@@ -45,7 +46,11 @@ import { getHealthGoalStats, type HealthGoalDefinition } from '../data/v2Catalog
+ import { track } from '../utils/analytics';
+ import { buildRewardsSummaryLine } from '../utils/rewardText';
+ import { ProductCard } from '../components/ProductCard';
+-import { CustomerReviewsSection } from '../components/CustomerReviewsSection';
++const CustomerReviewsSection = lazy(() =>
++  import('../components/CustomerReviewsSection').then((m) => ({
++    default: m.CustomerReviewsSection,
++  }))
++);
+ 
+ interface HomePageProps {
+   settings: StoreSettings;
+@@ -168,7 +173,7 @@ export const HomePage: React.FC&lt;HomePageProps&gt; = ({
+     return picks
+       .map((pick, idx) => {
+         const art =
+-          HEALTH_ARTICLE_META.find((a) => a.id === pick.articleId) || HEALTH_ARTICLE_META[idx];
++          HOME_FEATURED_ARTICLES.find((a) => a.id === pick.articleId) || HOME_FEATURED_ARTICLES[idx];
+         if (!art) return null;
+ 
+         const handles = Array.from(
+@@ -632,7 +637,7 @@ export const HomePage: React.FC&lt;HomePageProps&gt; = ({
+       &lt;/section&gt;
+ 
+       {/* Khối 6: Câu Chuyện Phúc Thọ & Chứng Nhận VSATTP/GPKD */}
+-      <section className="w-full bg-[var(--bg-surface)] pt-ambient-motif mt-8 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
++      <section className="pt-below-fold w-full bg-[var(--bg-surface)] pt-ambient-motif mt-8 sm:mt-16 border-t border-b border-[var(--border-subtle)]">
+         <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+           <div className="lg:col-span-6 space-y-4">
+             <div className="overflow-hidden border border-[var(--border-subtle)] bg-white">
+@@ -719,14 +724,18 @@ export const HomePage: React.FC&lt;HomePageProps&gt; = ({
+       &lt;/section&gt;
+ 
+       {/* Khối 7: Đánh Giá Xác Thực Từ Khách Đã Mua Hàng (D1 Real Reviews) */}
+-      <CustomerReviewsSection
+-        allProducts={allProducts}
+-        cartItems={cart}
+-        onNavigate={onNavigate}
+-      />
++      <div className="pt-below-fold">
++        <Suspense fallback={null}>
++          <CustomerReviewsSection
++            allProducts={allProducts}
++            cartItems={cart}
++            onNavigate={onNavigate}
++          />
++        </Suspense>
++      </div>
+ 
+       {/* Khối 8: Cẩm Nang Thực Dưỡng — 3 Bài Tiêu Biểu (Cuộn ngang mobile 80vw, thẻ gọn) */}
+-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16 pb-4">
++      <section className="pt-below-fold max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-16 pb-4">
+         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-8">
+           <div className="space-y-1">
+             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+@@ -744,7 +753,7 @@ export const HomePage: React.FC&lt;HomePageProps&gt; = ({
+             }}
+             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
+           >
+-            <span>Xem tất cả {HEALTH_ARTICLE_META.length} bài chuyên môn</span>
++            <span>Xem tất cả {TOTAL_HEALTH_ARTICLES} bài chuyên môn</span>
+             <ArrowRight className="w-4 h-4" />
+           </a>
+         </div>
+@@ -810,14 +819,14 @@ export const HomePage: React.FC&lt;HomePageProps&gt; = ({
+             }}
+             className="inline-flex items-center gap-2 min-h-[44px] px-5 bg-white border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--bg-surface)] text-xs font-bold uppercase tracking-wider transition-colors"
+           >
+-            <span>Xem trọn bộ {HEALTH_ARTICLE_META.length} bài Cẩm Nang</span>
++            <span>Xem trọn bộ {TOTAL_HEALTH_ARTICLES} bài Cẩm Nang</span>
+             <ArrowRight className="w-4 h-4" />
+           </a>
+         </div>
+       </section>
+ 
+       {/* Khối 9: Thư Viện Video Thực Dưỡng — Compact CTA Banner */}
+-      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-6 md:pb-10">
++      <section className="pt-below-fold max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-6 md:pb-10">
+         <div className="bg-[#FAF7F2] border border-[#E5DEC9] p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
+           <div className="space-y-2 max-w-2xl">
+             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9C6644]">
+diff --git a/src/services/api.ts b/src/services/api.ts
+index 5433630..03f30c4 100644
+--- a/src/services/api.ts
++++ b/src/services/api.ts
+@@ -97,6 +97,7 @@ import type { CartItem } from '../types/commerce';
+ export interface HomeBootstrapResponse {
+   settings: StoreSettings;
+   collections: Collection[];
++  homepage_media?: HomepageMediaItem[];
+   featured_banners: Collection[];
+   new_products: Product[];
+   best_selling_products: Product[];
+@@ -106,6 +107,42 @@ export interface HomeBootstrapResponse {
+   pages: StaticPage[];
+ }
+ 
++const HOME_SWR_CACHE_KEY = 'phuctho_home_cache_v2';
++const HOME_SWR_TTL_MS = 5 * 60 * 1000;
++
++declare global {
++  interface Window {
++    __PT_HOME_PREFETCH__?: Promise<HomeBootstrapResponse | null> | null;
++  }
++}
++
++function readHomeSwrCache(): HomeBootstrapResponse | null {
++  if (typeof window === 'undefined') return null;
++  try {
++    const raw = window.sessionStorage.getItem(HOME_SWR_CACHE_KEY);
++    if (!raw) return null;
++    const parsed = JSON.parse(raw) as { ts?: number; data?: HomeBootstrapResponse };
++    if (!parsed?.data || !parsed.ts || Date.now() - parsed.ts > HOME_SWR_TTL_MS) {
++      return null;
++    }
++    return parsed.data;
++  } catch {
++    return null;
++  }
++}
++
++function writeHomeSwrCache(data: HomeBootstrapResponse): void {
++  if (typeof window === 'undefined') return;
++  try {
++    window.sessionStorage.setItem(
++      HOME_SWR_CACHE_KEY,
++      JSON.stringify({ ts: Date.now(), data })
++    );
++  } catch {
++    // Ignore sessionStorage quota or private mode restrictions
++  }
++}
++
+ export interface ProductsApiResponse {
+   products: Product[];
+   collections?: Collection[];
+@@ -203,49 +240,73 @@ export const PhucThoApi = {
+   },
+ 
+   // Storefront API
++  getCachedHomeData(): HomeBootstrapResponse | null {
++    return readHomeSwrCache();
++  },
++
+   async getHomeData(): Promise&lt;HomeBootstrapResponse&gt; {
+     try {
+-      const [homeRes, productsRes, homepageMediaRes] = await Promise.all([
+-        fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null),
+-        this.getProducts(),
+-        this.getHomepageMedia(),
+-      ]);
++      // Consume early HTML prefetch promise if present (single network round-trip)
++      let homeRes: HomeBootstrapResponse | null = null;
++      if (typeof window !== 'undefined' && window.__PT_HOME_PREFETCH__) {
++        const prefetchPromise = window.__PT_HOME_PREFETCH__;
++        window.__PT_HOME_PREFETCH__ = null;
++        homeRes = await prefetchPromise.catch(() => null);
++      }
++      if (!homeRes) {
++        homeRes = await fetchJson<HomeBootstrapResponse>('/api/storefront/home').catch(() => null);
++      }
++
++      // Only hit fallback endpoints when /api/storefront/home failed or omitted products
++      let fallbackProducts: Product[] = [];
++      let fallbackCollections: Collection[] = [];
++      if (!homeRes?.all_products || homeRes.all_products.length === 0) {
++        const productsRes = await this.getProducts();
++        fallbackProducts = productsRes.products;
++        fallbackCollections = productsRes.collections || [];
++      }
++
++      const homepageMediaItems =
++        homeRes?.homepage_media && homeRes.homepage_media.length > 0
++          ? homeRes.homepage_media
++          : HOMEPAGE_MEDIA_LIST;
+ 
+       const needsCatalogFallback =
+-        !(productsRes.products.length > 0 || (homeRes?.all_products && homeRes.all_products.length > 0)) ||
++        !(fallbackProducts.length > 0 || (homeRes?.all_products && homeRes.all_products.length > 0)) ||
+         !(
+-          (productsRes.collections && productsRes.collections.length > 0) ||
++          fallbackCollections.length > 0 ||
+           (homeRes?.collections && homeRes.collections.length > 0)
+         );
+       const seedMod = needsCatalogFallback ? await import('../data/catalogSeed') : null;
+ 
+       const allProducts =
+-        productsRes.products.length > 0
+-          ? productsRes.products
+-          : homeRes?.all_products && homeRes.all_products.length > 0
++        homeRes?.all_products && homeRes.all_products.length > 0
+           ? homeRes.all_products
++          : fallbackProducts.length > 0
++          ? fallbackProducts
+           : seedMod?.CATALOG_PRODUCTS || [];
+ 
+       const rawCollections =
+-        productsRes.collections && productsRes.collections.length > 0
+-          ? productsRes.collections
+-          : homeRes?.collections && homeRes.collections.length > 0
++        homeRes?.collections && homeRes.collections.length > 0
+           ? homeRes.collections
++          : fallbackCollections.length > 0
++          ? fallbackCollections
+           : seedMod?.CATALOG_COLLECTIONS || [];
+ 
+       const rawSettings = homeRes?.settings || INITIAL_STORE_SETTINGS;
+       const { settings, collections } = applyHomepageMedia(
+         rawSettings,
+         rawCollections,
+-        homepageMediaRes.items
++        homepageMediaItems
+       );
+ 
+       const newProducts = allProducts.filter((p) => p.is_new === 1).slice(0, 10);
+       const bestSellingProducts = allProducts.filter((p) => p.is_best_seller === 1).slice(0, 10);
+ 
+-      return {
++      const hydrated: HomeBootstrapResponse = {
+         settings,
+         collections,
++        homepage_media: homepageMediaItems,
+         featured_banners: collections.filter((c) => c.is_featured_banner === 1),
+         new_products: newProducts.length > 0 ? newProducts : allProducts.slice(0, 10),
+         best_selling_products:
+@@ -255,6 +316,8 @@ export const PhucThoApi = {
+         articles: homeRes?.articles || INITIAL_ARTICLES,
+         pages: homeRes?.pages || INITIAL_PAGES,
+       };
++      writeHomeSwrCache(hydrated);
++      return hydrated;
+     } catch {
+       const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');
+       const { settings, collections } = applyHomepageMedia(
+diff --git a/src/utils/zaloUrl.ts b/src/utils/zaloUrl.ts
+new file mode 100644
+index 0000000..c34468d
+--- /dev/null
++++ b/src/utils/zaloUrl.ts
+@@ -0,0 +1,14 @@
++/**
++ * Lightweight contextual Zalo consultation deep-link builder.
++ * Kept separate from HealthConversionWidgets.tsx so App.tsx does not pull
++ * the full article conversion widget module into the main storefront bundle.
++ */
++export function buildContextualZaloUrl(
++  articleTitle: string,
++  customPrompt?: string
++): string {
++  const message =
++    customPrompt ||
++    `Chào Thực Dưỡng Phúc Thọ, mình đang xem bài "${articleTitle}" và muốn tư vấn khẩu phần + bộ sản phẩm phù hợp (kèm lịch nhắc đặt lại sau 25–30 ngày).`;
++  return `https://zalo.me/0767518592?text=${encodeURIComponent(message)}`;
++}
+diff --git a/vite.config.ts b/vite.config.ts
+index 8f86cd0..1a287f2 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -33,6 +33,22 @@ export default defineConfig(() => {
+         '@': path.resolve(__dirname, '.'),
+       },
+     },
++    build: {
++      rollupOptions: {
++        output: {
++          manualChunks(id) {
++            if (!id.includes('node_modules')) return undefined;
++            if (/[\/](react|react-dom|scheduler)[\/]/.test(id)) {
++              return 'vendor-react';
++            }
++            if (/[\/]lucide-react[\/]/.test(id)) {
++              return 'vendor-lucide';
++            }
++            return undefined;
++          },
++        },
++      },
++    },
+     server: {
+       // HMR is disabled in AI Studio via DISABLE_HMR env var.
+       // Do not modify—file watching is disabled to prevent flickering during agent edits.
+diff --git a/worker.ts b/worker.ts
+index 3140ff6..045284b 100644
+--- a/worker.ts
++++ b/worker.ts
+@@ -305,7 +305,7 @@ async function resolveR2Object(
+   return null;
+ }
+ 
+-const HOME_CACHE_KEY = 'cache:storefront:home:v3';
++const HOME_CACHE_KEY = 'cache:storefront:home:v4';
+ const PRODUCTS_CACHE_KEY = 'cache:storefront:products:v2';
+ const HOMEPAGE_MEDIA_CACHE_KEY = 'cache:storefront:homepage-media:v1';
+ const THEME_CONFIG_KV_KEY = 'config:theme_scheduler:v1';
+@@ -2135,6 +2135,7 @@ export default {
+           return new Response(cached, {
+             headers: {
+               'Content-Type': 'application/json; charset=utf-8',
++              'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+               'X-Edge-Cache': 'HIT',
+             },
+           });
+@@ -2164,6 +2165,9 @@ export default {
+           homepageMedia
+         );
+ 
++        const slimProduct = (p: Product) => ({ ...p, body_html: '' });
++        const slimArticles = publishedArticles.map((a) => ({ ...a, body_html: '' }));
++
+         const payload = JSON.stringify({
+           settings,
+           collections,
+@@ -2171,11 +2175,14 @@ export default {
+           featured_banners: collections
+             .filter((c) => c.is_featured_banner === 1)
+             .sort((a, b) => a.sort_order - b.sort_order),
+-          new_products: activeProducts.filter((p) => p.is_new === 1).slice(0, 10),
+-          best_selling_products: activeProducts.filter((p) => p.is_best_seller === 1).slice(0, 10),
++          new_products: activeProducts.filter((p) => p.is_new === 1).slice(0, 10).map(slimProduct),
++          best_selling_products: activeProducts
++            .filter((p) => p.is_best_seller === 1)
++            .slice(0, 10)
++            .map(slimProduct),
+           all_products: activeProducts,
+           promotions: activePromotions,
+-          articles: publishedArticles,
++          articles: slimArticles,
+           pages: publishedPages,
+         });
+ 
+@@ -2183,6 +2190,7 @@ export default {
+         return new Response(payload, {
+           headers: {
+             'Content-Type': 'application/json; charset=utf-8',
++            'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+             'X-Edge-Cache': 'MISS',
+           },
+         });
