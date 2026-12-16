@@ -27,6 +27,23 @@ export default defineConfig(() => {
           }
         },
       },
+      // Injects LCP hero preload after Vite HTML asset rewriting so the preloaded URL
+      // matches the runtime <img src="/src/assets/images/..."> string verbatim in both dev and prod.
+      {
+        name: 'preload-lcp-hero-webp',
+        transformIndexHtml: {
+          order: 'post',
+          handler(html: string) {
+            const preloadTag =
+              '\n    <link rel="preload" as="image" type="image/webp" href="/src/assets/images/blog_macrobiotic_meal_1796523892100.webp" fetchpriority="high" />';
+            if (html.includes('blog_macrobiotic_meal_1796523892100.webp')) return html;
+            return html.replace(
+              '<meta name="theme-color" content="#1E4D3B" />',
+              `<meta name="theme-color" content="#1E4D3B" />${preloadTag}`
+            );
+          },
+        },
+      },
     ],
     resolve: {
       alias: {

@@ -51,7 +51,7 @@ If you are an AI coding assistant or engineer starting a task on this repository
 | **Vietnam Addresses** | `vn-local-divisions` (`src/utils/address/*`) — dual 34-province (post-2025) & legacy 63-province lookup + server-side normalization |
 | **Image Pipeline** | `sharp` (devDependency) — responsive product thumbs (`-400.webp`, `-800.webp`) + brand/hero/blog WebP optimization |
 | **Local Dev Server** | Express (`server.ts`) via `tsx server.ts` on `http://localhost:3000` |
-| **Testing** | Node built-in test runner (`node:test` + `node:assert/strict`) executed via `npm test` (75 tests across 15+ test files) |
+| **Testing** | Node built-in test runner (`node:test` + `node:assert/strict`) executed via `npm test` (**76 tests across 15 test files**) |
 
 ---
 
@@ -63,8 +63,8 @@ If you are an AI coding assistant or engineer starting a task on this repository
 ├── CHANGELOG.md                               # Detailed chronological log of v2/v3/v4 upgrades & decisions
 ├── CLOUDFLARE_BLUEPRINT.md                    # Cloudflare D1/KV/R2 provisioning & deploy checklist
 ├── wrangler.toml                              # Worker entry, ASSETS, D1, KV, R2, Cron, run_worker_first
-├── vite.config.ts                             # Vite 8 + Rolldown vendor chunking + copy-unbundled-src-assets
-├── index.html                                 # SEO shell, LCP hero preload, async fonts, /api/storefront/home early prefetch
+├── vite.config.ts                             # Vite 8 Rolldown codeSplitting, copy-unbundled-src-assets & post-transform LCP WebP preload
+├── index.html                                 # SEO shell, async Google Fonts, /api/storefront/home early prefetch (same-origin)
 ├── package.json                               # Scripts: dev, build (NODE_ENV=production), lint, test, thumbs, optimize:images, cf:*
 ├── server.ts                                  # Express backend (local/preview, 100% parity with worker.ts)
 ├── worker.ts                                  # Cloudflare Worker backend (pure Web Standard, D1/KV/R2, Edge SEO, Cron)
@@ -265,13 +265,13 @@ If you are an AI coding assistant or engineer starting a task on this repository
 ## 5. REST API Surface (Implemented in Both `worker.ts` & `server.ts`)
 
 ### Public Storefront, SEO & V2 APIs
-- `GET /api/storefront/home` — Slim bootstrap (`settings`, `collections`, `featured_banners`, `all_products`, slim `new_products`/`best_selling_products`/`articles`, `promotions`, `pages`) with `Cache-Control: public, max-age=60, stale-while-revalidate=300` & KV edge cache
+- `GET /api/storefront/home` — Slim bootstrap (`settings`, `collections`, `homepage_media`, `featured_banners`, `all_products`, slim `new_products`/`best_selling_products`/`articles`, `promotions`, `pages`) with `Cache-Control: public, max-age=60, stale-while-revalidate=300` & KV edge cache (`cache:storefront:home:v4`)
 - `GET /api/products` (`?collection=&q=`) · `GET /api/homepage-media` · `GET /api/storefront/collections/:handle` · `GET /api/storefront/products/:handle` · `GET /api/storefront/search?q=`
 - `POST /api/storefront/cart/validate-promo` · `POST /api/storefront/orders` · `GET /api/storefront/orders/lookup?code=&phone=` · `GET/POST /api/storefront/reviews` · `POST /api/storefront/leads`
 - `GET /api/v2/health-goals` · `GET /api/v2/products` · `GET /api/v2/products/:slug` · `POST /api/v2/cart/evaluate` · `GET /api/v2/orders/:idOrCode/reorder-link` · `POST /api/cart/add`
 - `GET /api/articles` · `GET /api/articles/:slug` · `GET /api/articles/by-product/:handle`
-- `GET /api/public/theme-state` · `GET /api/public/theme-stream` (SSE) · `GET /sitemap.xml`
-- `GET /media/*` & `GET /r2/*` — Deterministic R2 → `R2_PUBLIC_URL` → bundled `ASSETS` → thematic fallback → branded SVG resolver (`X-Media-Source` debug header)
+- `GET /api/public/theme-state` · `GET /api/public/theme-stream` (SSE) · `GET /robots.txt` · `GET /sitemap.xml`
+- `GET /media/*` & `GET /r2/*` — Deterministic R2 → `R2_PUBLIC_URL` → bundled `ASSETS` (7-day SWR cache) → thematic WebP fallback (`catalogMedia.ts`) → branded SVG resolver (`X-Media-Source` debug header)
 
 ### Public Omnichannel & Webhooks
 - `GET /api/omni/session-status` (safe non-401 session probe) · `GET /api/omni/public-config` · `GET/POST /api/omni/public-comments`
@@ -298,19 +298,21 @@ If you are an AI coding assistant or engineer starting a task on this repository
 
 ## 6. Frontend Performance Architecture
 
-The storefront is explicitly tuned for fast LCP/FCP on mobile and desktop:
+The storefront is explicitly tuned for fast LCP/FCP and zero CLS on mobile and desktop:
 - **Production React Guarantee:** `npm run build` runs `NODE_ENV=production vite build` so Vite 8/Rolldown never bundles development React even if the host shell has `NODE_ENV=development`.
-- **Route & Component Code-Splitting:** `CollectionPage`, `ProductDetailPage`, `CartDrawer`, `CustomerReviewsSection`, `HealthGuidePages`, `VideoLibraryPage`, `CartAndCheckoutPages`, `ContentPages`, `AdminPage`, and `OmniAdminDrawer` are all `React.lazy(...)`. `qrcode` is dynamically imported only when opening the Zalo QR dialog. `HomePage` imports `src/data/homeFeaturedArticles.ts` (~2 KB) instead of the 110 KB 60-article metadata index.
-- **Vendor Chunking (`vite.config.ts`):** `vendor-react` and `vendor-lucide` are separated for long-term immutable browser caching.
-- **Single-Request Bootstrap + SWR Cache:**
-  - `index.html` starts fetching `/api/storefront/home` immediately (`window.__PT_HOME_PREFETCH__`) in parallel with JS download on non-`/admin` routes.
-  - `PhucThoApi.getHomeData()` consumes that single slim payload (~265 KB, omitting duplicate `body_html` in article summaries and subset product lists), caches it in `sessionStorage` (`phuctho_home_cache_v2`, 5 min TTL) for instant repeat-visit paint, and falls back to `/api/products` only if `/api/storefront/home` fails.
+- **Vite 8 Native Vendor Chunking (`vite.config.ts`):** Uses `build.rolldownOptions.output.codeSplitting.groups` (`vendor-react`, `vendor-lucide`) + `import.meta.dirname`. **Do not revert** to legacy Rollup `manualChunks` or `__dirname`.
+- **Route & Component Code-Splitting:** `CollectionPage`, `ProductDetailPage`, `CartDrawer`, `CustomerReviewsSection` (with `min-h-[320px]` Suspense placeholder to prevent CLS), `HealthGuidePages`, `VideoLibraryPage`, `CartAndCheckoutPages`, `ContentPages`, `AdminPage`, and `OmniAdminDrawer` are all `React.lazy(...)`. `qrcode` is dynamically imported only when opening the Zalo QR dialog. `HomePage` imports `src/data/homeFeaturedArticles.ts` (~2 KB), while `src/App.tsx` dynamically `import('./data/healthArticlesMeta')` only on `/cam-nang-suc-khoe/*` routes — keeping 0 KB of article metadata on `/` while preserving full SEO & route tracking for all 60 articles.
+- **Single-Request Bootstrap + Edge/SWR Cache:**
+  - `index.html` starts fetching `/api/storefront/home` immediately (`window.__PT_HOME_PREFETCH__`, `credentials: 'same-origin'`) in parallel with JS download on non-`/admin` routes.
+  - Both `worker.ts` (KV key `cache:storefront:home:v4`) and `server.ts` return the same slim payload (~265 KB including `homepage_media`, omitting duplicate `body_html` in article summaries and subset product lists) with `Cache-Control: public, max-age=60, stale-while-revalidate=300`.
+  - `PhucThoApi.getHomeData()` consumes that typed `HomeBootstrapResponse`, persists it in `sessionStorage` (`phuctho_home_cache_v2`, 5 min TTL) for instant repeat-visit paint, and falls back to `/api/products` only if `/api/storefront/home` fails.
   - Non-critical startup probes (`getOmniSessionStatus`, `getOmniPublicConfig`) are deferred via `requestIdleCallback`.
 - **WebP Image Pipeline & Rendering Hints:**
   - Product images use responsive `-400.webp` / `-800.webp` `srcSet` (`npm run thumbs`).
-  - Hero, brand, and blog covers are optimized to WebP (`npm run optimize:images`, -91% total size); the LCP hero WebP is preloaded with `fetchpriority="high"` in `index.html`.
-  - Google Fonts load asynchronously (`media="print" onload="this.media='all'"` + `<noscript>`).
-  - Below-the-fold homepage sections use `.pt-below-fold` (`content-visibility: auto`).
+  - Hero, brand, blog covers, and thematic fallbacks (`src/data/catalogMedia.ts`) all serve optimized WebP (`npm run optimize:images`, -91% total size).
+  - The LCP hero WebP preload (`fetchpriority="high"`) is injected via Vite's post-transform plugin (`preload-lcp-hero-webp` in `vite.config.ts`) so `dist/index.html` preloads the exact `/src/assets/images/blog_macrobiotic_meal_1796523892100.webp` URL rendered by `HomePage` without Vite creating a mismatched hashed duplicate.
+  - Google Fonts preload + load asynchronously (`media="print" onload="this.media='all'"` + `<noscript>`).
+  - Below-the-fold homepage sections (Khối 6, 7, 8, 9) use `.pt-below-fold` (`content-visibility: auto; contain-intrinsic-size: auto 480px;`).
 
 ---
 
@@ -323,7 +325,7 @@ npm run dev
 
 # 2. Mandatory quality gates (run after every feature/fix)
 npm run lint                                    # tsc --noEmit + React hooks-order check
-npm test                                        # Node test runner (75+ unit tests)
+npm test                                        # Node test runner (76 unit tests across 15 files)
 npm run build                                   # gen:articles + NODE_ENV=production vite build
 npx esbuild worker.ts --bundle --platform=browser --format=esm --outfile=/tmp/w.mjs && rm -f /tmp/w.mjs
 
@@ -338,11 +340,29 @@ npm run cf:migrate:remote                       # Apply migrations to production
 npm run cf:deploy                               # Build + deploy Worker & static assets
 ```
 
-### Server-Side Environment Variables & Secrets (`.env` / `wrangler secret put`)
+### Server-Side Environment Variables & Secrets (`.env.example` / `wrangler secret put`)
 Never hardcode secrets or expose server secrets to client bundles (only `VITE_*` vars are public):
+- `APP_URL` — Hosting origin URL
 - `ADMIN_PASSCODE` — Optional override admin passcode
 - `R2_PUBLIC_URL` — Optional public R2 custom domain fallback
 - `KIOTVIET_CLIENT_ID`, `KIOTVIET_CLIENT_SECRET`, `KIOTVIET_RETAILER`, `KIOTVIET_WEBHOOK_SECRET` — KiotViet 2-way sync & webhook HMAC
 - `SHIPPING_WEBHOOK_SECRET` — Carrier webhook HMAC verification
 - `VITE_GOOGLE_CLIENT_ID` — Public Google OAuth client ID for Admin Google Sign-In
 - `VITE_TURNSTILE_SITE_KEY` — Public Cloudflare Turnstile site key
+
+---
+
+## 8. KV Cache Keys & Pre-Deploy Checklist
+
+### Active Cloudflare KV Cache Keys (`worker.ts`)
+Any catalog/CMS/settings mutation automatically triggers `invalidateStorefrontCaches(env)` to purge:
+- `cache:storefront:home:v4` (60s TTL — bumped on schema/payload changes)
+- `cache:storefront:products:v2`
+- `cache:storefront:homepage-media:v1`
+- `v2:health_goals:v1`, `cache:sitemap:v1`, `cache:reviews:*`, `seo:*`
+
+### Pre-Deploy Verification Checklist
+1. Confirm **zero** `node:*` imports in `worker.ts` (`esbuild --platform=browser` succeeds cleanly).
+2. Confirm `npm run lint` (`tsc --noEmit` + `check-hooks-order.ts`), `npm test` (76/76 pass), and `npm run build` all pass with zero warnings.
+3. Confirm `dist/index.html` preloads `/src/assets/images/blog_macrobiotic_meal_1796523892100.webp` verbatim and `dist/src/assets/images/*.webp` is present.
+4. Apply any new additive migration (`0033_*.sql`+) via `npm run cf:migrate:remote` **before** running `npm run cf:deploy`.
