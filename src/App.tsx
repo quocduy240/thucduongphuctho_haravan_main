@@ -4,11 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
-import {
-  INITIAL_STORE_SETTINGS,
-  INITIAL_PROMOTIONS,
-  INITIAL_PAGES,
-} from './data/mockDb';
+import { INITIAL_STORE_SETTINGS } from './data/defaultStoreSettings';
 import { TOTAL_HEALTH_ARTICLES } from './data/homeFeaturedArticles';
 import { resolveProductImageSrc } from './data/catalogMedia';
 import {
@@ -137,13 +133,13 @@ export default function App() {
     !initialCachedHome
   );
   const [promotions, setPromotions] = useState<Promotion[]>(
-    initialCachedHome?.promotions || INITIAL_PROMOTIONS
+    initialCachedHome?.promotions || []
   );
   const [articles, setArticles] = useState<Article[]>(
     initialCachedHome?.articles || []
   );
   const [pages, setPages] = useState<StaticPage[]>(
-    initialCachedHome?.pages || INITIAL_PAGES
+    initialCachedHome?.pages || []
   );
 
   const [cart, setCart] = useState<CartItem[]>(() => PhucThoApi.loadCart());

@@ -23,7 +23,18 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, {
+              recursive: true,
+              force: true,
+              filter: (srcPath: string) => {
+                // Exclude legacy raster duplicates when an optimized sibling .webp exists
+                if (/\.(jpe?g|png)$/i.test(srcPath)) {
+                  const webpSibling = srcPath.replace(/\.(jpe?g|png)$/i, '.webp');
+                  if (fs.existsSync(webpSibling)) return false;
+                }
+                return true;
+              },
+            });
           }
         },
       },

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   ShieldCheck,
   LayoutDashboard,
@@ -45,27 +45,53 @@ import type {
 } from '../types/commerce';
 import { canAccessAdminModule, isFullPrivilegedRole, type AdminModuleKey } from '../data/adminUsers';
 import { PhucThoApi } from '../services/api';
-import {
-  signInSuperAdminWithGoogle,
-  logoutGoogleAccount,
-  GoogleUnauthorizedDomainError,
-} from '../services/googleAuth';
-import { AdminThemeScheduler } from '../components/AdminThemeScheduler';
 import { AdminDashboardTab } from '../components/admin/AdminDashboardTab';
-import { AdminProductsTab } from '../components/admin/AdminProductsTab';
-import { AdminOrdersTab } from '../components/admin/AdminOrdersTab';
-import {
-  AdminCollectionsTab,
-  AdminInventoryTab,
-  type InventorySkuItem,
-} from '../components/admin/AdminCollectionsInventoryTab';
-import { AdminPromotionsTab, AdminCrmTab } from '../components/admin/AdminPromosCrmTab';
-import { AdminCmsTab, AdminSettingsTab } from '../components/admin/AdminCmsSettingsTab';
-import { AdminPosTab } from '../components/admin/AdminPosTab';
-import { AdminKiotVietTab } from '../components/admin/AdminKiotVietTab';
-import { AdminOmnichannelSettingsTab } from '../components/admin/AdminOmnichannelSettingsTab';
+import type { InventorySkuItem } from '../components/admin/AdminCollectionsInventoryTab';
 import { ChangePasswordModal } from '../components/admin/ChangePasswordModal';
 import type { ThemeId } from '../data/themes';
+
+const AdminThemeScheduler = lazy(() =>
+  import('../components/AdminThemeScheduler').then((m) => ({ default: m.AdminThemeScheduler }))
+);
+const AdminProductsTab = lazy(() =>
+  import('../components/admin/AdminProductsTab').then((m) => ({ default: m.AdminProductsTab }))
+);
+const AdminOrdersTab = lazy(() =>
+  import('../components/admin/AdminOrdersTab').then((m) => ({ default: m.AdminOrdersTab }))
+);
+const AdminCollectionsTab = lazy(() =>
+  import('../components/admin/AdminCollectionsInventoryTab').then((m) => ({
+    default: m.AdminCollectionsTab,
+  }))
+);
+const AdminInventoryTab = lazy(() =>
+  import('../components/admin/AdminCollectionsInventoryTab').then((m) => ({
+    default: m.AdminInventoryTab,
+  }))
+);
+const AdminPromotionsTab = lazy(() =>
+  import('../components/admin/AdminPromosCrmTab').then((m) => ({ default: m.AdminPromotionsTab }))
+);
+const AdminCrmTab = lazy(() =>
+  import('../components/admin/AdminPromosCrmTab').then((m) => ({ default: m.AdminCrmTab }))
+);
+const AdminCmsTab = lazy(() =>
+  import('../components/admin/AdminCmsSettingsTab').then((m) => ({ default: m.AdminCmsTab }))
+);
+const AdminSettingsTab = lazy(() =>
+  import('../components/admin/AdminCmsSettingsTab').then((m) => ({ default: m.AdminSettingsTab }))
+);
+const AdminPosTab = lazy(() =>
+  import('../components/admin/AdminPosTab').then((m) => ({ default: m.AdminPosTab }))
+);
+const AdminKiotVietTab = lazy(() =>
+  import('../components/admin/AdminKiotVietTab').then((m) => ({ default: m.AdminKiotVietTab }))
+);
+const AdminOmnichannelSettingsTab = lazy(() =>
+  import('../components/admin/AdminOmnichannelSettingsTab').then((m) => ({
+    default: m.AdminOmnichannelSettingsTab,
+  }))
+);
 
 export type AdminTabKey = AdminModuleKey | 'themes' | 'leads' | 'admins' | 'cloudflare';
 
@@ -366,11 +392,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setCopiedHost(false);
     setGoogleLoading(true);
     try {
+      const { signInSuperAdminWithGoogle } = await import('../services/googleAuth');
       const { accessToken, idToken } = await signInSuperAdminWithGoogle();
       const res = await PhucThoApi.loginAdminWithGoogle(accessToken, idToken);
       setActiveTab(normalizeInitialTab(initialTab));
       onSetAdminSession(res.token, res.admin);
     } catch (err) {
+      const { logoutGoogleAccount, GoogleUnauthorizedDomainError } = await import(
+        '../services/googleAuth'
+      );
       await logoutGoogleAccount();
       if (err instanceof GoogleUnauthorizedDomainError) {
         setUnauthorizedHost({
@@ -394,7 +424,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     if (adminToken) {
       await PhucThoApi.logoutAdmin(adminToken).catch(() => null);
     }
-    await logoutGoogleAccount();
+    try {
+      const { logoutGoogleAccount } = await import('../services/googleAuth');
+      await logoutGoogleAccount();
+    } catch {
+      // Ignore if Google Auth SDK not initialized
+    }
     onSetAdminSession(null, null);
   };
 
@@ -810,6 +845,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         {/* Active Module Workspace */}
         <main className="p-4 md:p-6 flex-1 max-w-[1440px] w-full mx-auto">
           <AdminWorkspaceErrorBoundary onReset={reloadAll}>
+            <Suspense
+              fallback={
+                <div className="bg-white border border-[#E5E2DC] p-8 text-center text-xs text-[#6B665F]">
+                  Đang tải phân hệ quản trị...
+                </div>
+              }
+            >
             {safeActiveTab === 'dashboard' && (
               <AdminDashboardTab
                 analytics={analytics}
@@ -948,6 +990,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 onOpenSelfPasswordModal={() => setChangePasswordOpen(true)}
               />
             )}
+            </Suspense>
           </AdminWorkspaceErrorBoundary>
         </main>
       </div>

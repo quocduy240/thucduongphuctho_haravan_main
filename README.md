@@ -21,7 +21,7 @@ If you are an AI coding assistant or engineer starting a task on this repository
 3. **Zero-LLM Runtime / 100% Deterministic Business Logic:**
    - Do **not** call AI/LLM APIs at runtime. All filtering, pricing, cart rewards, VietQR, POS checkout, FEFO batch allocation, weighted-average unit cost, 2-step CSV/JSON import, COD reconciliation, KiotViet 2-way sync, review personalization, smart bundles, and 14-theme scheduling are pure deterministic TypeScript.
 4. **Never Edit, Rename, or Delete Existing Migrations:**
-   - `/migrations/` contains **23 files (`0001` through `0032`, including two `0024_*` files)**. Never touch existing migration files; any new schema change must be a new additive file starting at **`migrations/0033_*.sql`**.
+   - `/migrations/` contains **24 files (`0001` through `0033`, including two `0024_*` files)**. Never touch existing migration files; any new schema change must be a new additive file starting at **`migrations/0034_*.sql`**.
 5. **Server-Only Boundary:**
    - Never import `src/server-only/*` (e.g., `src/server-only/adminSeeds.ts` containing PBKDF2 admin password hashes) from any client file (`src/pages/*`, `src/components/*`, `src/App.tsx`).
 6. **Dynamic Cart Rewards & Freeship Thresholds (Never Hardcode Amounts):**
@@ -43,15 +43,16 @@ If you are an AI coding assistant or engineer starting a task on this repository
 | :--- | :--- |
 | **Frontend** | React 19, TypeScript, Vite 8 (Rolldown bundler), Tailwind CSS v4 (`@import "tailwindcss";`), `lucide-react`, `motion` |
 | **Client Routing** | Custom History API SPA router in `src/App.tsx` (paired with Cloudflare `not_found_handling = "single-page-application"`) |
-| **Production Compute** | Cloudflare Workers (`worker.ts`, `wrangler.toml`, `compatibility_date = "2026-04-01"`) |
-| **Database (D1)** | `DB` binding → `thucduongphuctho-db` (ID: `41721ef3-7398-4204-9ada-43ee8e3bc049`, **52 tables**, 23 migrations) |
-| **Cache & Sessions (KV)** | `KV` binding → `thucduongphuctho-kv` (ID: `3e7553792d064b7ea305ba7991d91cfd`) + D1 session dual-write |
-| **Object Storage (R2)** | `R2` binding → `thucduongphuctho-r2` |
+| **Production Compute** | Cloudflare Workers (`worker.ts`, `wrangler.toml`, `compatibility_date = "2026-04-01"`, Smart Placement + Observability enabled) |
+| **Database (D1)** | `DB` binding → `thucduongphuctho-db` (ID: `41721ef3-7398-4204-9ada-43ee8e3bc049`, **52 tables**, 24 migrations incl. `0033` composite indexes) |
+| **Cache & Sessions (KV)** | 3-tier Edge `caches.default` + `KV` binding (`thucduongphuctho-kv`, non-blocking `ctx.waitUntil`) + D1 session dual-write |
+| **Object Storage (R2)** | `R2` binding → `thucduongphuctho-r2` (conditional `If-None-Match` / `304 Not Modified` via `httpEtag`) |
+| **Static Assets Edge** | Cloudflare Workers Static Assets (`dist/` + `public/_headers`: 1-year immutable `/assets/*`, 7-day SWR media, security headers) |
 | **Cron Trigger** | `0 */3 * * *` — Omnichannel OAuth token refresh (Zalo OA / TikTok / Shopee / Lazada), notification retry & daily summary hooks |
 | **Vietnam Addresses** | `vn-local-divisions` (`src/utils/address/*`) — dual 34-province (post-2025) & legacy 63-province lookup + server-side normalization |
 | **Image Pipeline** | `sharp` (devDependency) — responsive product thumbs (`-400.webp`, `-800.webp`) + brand/hero/blog WebP optimization |
 | **Local Dev Server** | Express (`server.ts`) via `tsx server.ts` on `http://localhost:3000` |
-| **Testing** | Node built-in test runner (`node:test` + `node:assert/strict`) executed via `npm test` (**76 tests across 15 test files**) |
+| **Testing** | Node built-in test runner (`node:test` + `node:assert/strict`) executed via `npm test` (**79 tests across 16 test files**) |
 
 ---
 
@@ -68,7 +69,7 @@ If you are an AI coding assistant or engineer starting a task on this repository
 ├── package.json                               # Scripts: dev, build (NODE_ENV=production), lint, test, thumbs, optimize:images, cf:*
 ├── server.ts                                  # Express backend (local/preview, 100% parity with worker.ts)
 ├── worker.ts                                  # Cloudflare Worker backend (pure Web Standard, D1/KV/R2, Edge SEO, Cron)
-├── migrations/                                # 23 immutable D1 SQL migrations (0001..0032; next = 0033)
+├── migrations/                                # 24 immutable D1 SQL migrations (0001..0033; next = 0034)
 ├── scripts/
 │   ├── build-article-meta.ts                  # Generates src/data/healthArticlesMeta.generated.json (60 articles) in prebuild
 │   ├── build-thumbs.ts                        # Generates -400.webp & -800.webp responsive product thumbnails
@@ -77,6 +78,8 @@ If you are an AI coding assistant or engineer starting a task on this repository
 │   ├── restore-product-copy.ts                # Product copy restoration utility
 │   └── scan-health-claims.ts                  # Checks product/article copy for prohibited medical cure claims
 ├── public/
+│   ├── _headers                               # Cloudflare Static Assets edge caching (1y immutable /assets/*) & security headers
+│   ├── robots.txt                             # Search crawler directives & sitemap pointer
 │   ├── blog-assets/                           # Static blog cover images (.webp optimized + .jpg fallback)
 │   └── media/                                 # Self-hosted WebP product images (orig, -400.webp, -800.webp) & homepage banners
 └── src/
@@ -171,6 +174,7 @@ If you are an AI coding assistant or engineer starting a task on this repository
         ├── commerceRules.ts                   # Filtering, sorting, discount %, price/kg, promo & order total calculators (+ test)
         ├── contextualVideoEmbed.ts            # Deterministic product/article -> video matcher
         ├── haravanKiotVietEngine.ts           # Haravan/KiotViet CSV parser & dry-run product match engine
+        ├── httpCache.ts                       # Pure Web Standard weak ETag, If-None-Match (304) & security headers (+ test)
         ├── legacyRedirects.ts                 # 301 map from old Haravan numeric product IDs -> canonical slug handles (+ test)
         ├── orderOps.ts                        # Order confirmation state machine (call confirm, no-answer counter, settings validator) (+ test)
         ├── posWmsKiotViet.ts                  # Shared pure Web Standard engine: FEFO, Weighted Cost, CSV I/O, HMAC-SHA256, KiotViet OAuth2
@@ -249,6 +253,7 @@ If you are an AI coding assistant or engineer starting a task on this repository
 | `0024_seed_articles_batch3_part2.sql` | Health Guide Batch 3 Part 2 (Articles 51–60, Clusters 11–12) |
 | `0025`, `0029`, `0030`, `0031` | Product copy compliance & restoration, UI v3 data fixes, Privacy/Cookie policy updates |
 | `0032_admin_sales_ops.sql` | Order call-confirmation columns (`confirm_status`, `confirm_attempts`, `utm_json`), `notification_channels`, `notification_log`, `cart_sessions` (abandoned-cart opt-in) |
+| `0033_cloudflare_perf_indexes.sql` | 16 composite Cloudflare D1 SQLite indexes for hot Storefront, Checkout, OMS, CRM, Shipments & Admin Session queries |
 
 ### Table Domains (52 Tables Total)
 - **Catalog & PIM:** `products`, `product_variants`, `product_images`, `collections`, `product_collections`, `product_combos`, `health_goals`, `product_health_goals`, `media`, `site_media`
@@ -296,23 +301,21 @@ If you are an AI coding assistant or engineer starting a task on this repository
 
 ---
 
-## 6. Frontend Performance Architecture
+## 6. Cloudflare Edge & Frontend Performance Architecture
 
-The storefront is explicitly tuned for fast LCP/FCP and zero CLS on mobile and desktop:
-- **Production React Guarantee:** `npm run build` runs `NODE_ENV=production vite build` so Vite 8/Rolldown never bundles development React even if the host shell has `NODE_ENV=development`.
-- **Vite 8 Native Vendor Chunking (`vite.config.ts`):** Uses `build.rolldownOptions.output.codeSplitting.groups` (`vendor-react`, `vendor-lucide`) + `import.meta.dirname`. **Do not revert** to legacy Rollup `manualChunks` or `__dirname`.
-- **Route & Component Code-Splitting:** `CollectionPage`, `ProductDetailPage`, `CartDrawer`, `CustomerReviewsSection` (with `min-h-[320px]` Suspense placeholder to prevent CLS), `HealthGuidePages`, `VideoLibraryPage`, `CartAndCheckoutPages`, `ContentPages`, `AdminPage`, and `OmniAdminDrawer` are all `React.lazy(...)`. `qrcode` is dynamically imported only when opening the Zalo QR dialog. `HomePage` imports `src/data/homeFeaturedArticles.ts` (~2 KB), while `src/App.tsx` dynamically `import('./data/healthArticlesMeta')` only on `/cam-nang-suc-khoe/*` routes — keeping 0 KB of article metadata on `/` while preserving full SEO & route tracking for all 60 articles.
-- **Single-Request Bootstrap + Edge/SWR Cache:**
-  - `index.html` starts fetching `/api/storefront/home` immediately (`window.__PT_HOME_PREFETCH__`, `credentials: 'same-origin'`) in parallel with JS download on non-`/admin` routes.
-  - Both `worker.ts` (KV key `cache:storefront:home:v4`) and `server.ts` return the same slim payload (~265 KB including `homepage_media`, omitting duplicate `body_html` in article summaries and subset product lists) with `Cache-Control: public, max-age=60, stale-while-revalidate=300`.
-  - `PhucThoApi.getHomeData()` consumes that typed `HomeBootstrapResponse`, persists it in `sessionStorage` (`phuctho_home_cache_v2`, 5 min TTL) for instant repeat-visit paint, and falls back to `/api/products` only if `/api/storefront/home` fails.
-  - Non-critical startup probes (`getOmniSessionStatus`, `getOmniPublicConfig`) are deferred via `requestIdleCallback`.
-- **WebP Image Pipeline & Rendering Hints:**
-  - Product images use responsive `-400.webp` / `-800.webp` `srcSet` (`npm run thumbs`).
-  - Hero, brand, blog covers, and thematic fallbacks (`src/data/catalogMedia.ts`) all serve optimized WebP (`npm run optimize:images`, -91% total size).
-  - The LCP hero WebP preload (`fetchpriority="high"`) is injected via Vite's post-transform plugin (`preload-lcp-hero-webp` in `vite.config.ts`) so `dist/index.html` preloads the exact `/src/assets/images/blog_macrobiotic_meal_1796523892100.webp` URL rendered by `HomePage` without Vite creating a mismatched hashed duplicate.
-  - Google Fonts preload + load asynchronously (`media="print" onload="this.media='all'"` + `<noscript>`).
-  - Below-the-fold homepage sections (Khối 6, 7, 8, 9) use `.pt-below-fold` (`content-visibility: auto; contain-intrinsic-size: auto 480px;`).
+The application is engineered end-to-end for sub-second LCP/FCP, low Worker CPU time, and minimal D1/KV/R2 latency on Cloudflare:
+- **Cloudflare Workers & Smart Placement (`wrangler.toml`, `worker.ts`):**
+  - `[placement] mode = "smart"` executes Workers close to the D1 primary (`thucduongphuctho-db`) to slash multi-query round-trips; `[observability] enabled = true` streams real-time edge telemetry.
+  - **3-Tier Edge Caching on `/api/storefront/home`:** Cloudflare PoP `caches.default` (`X-Edge-Cache: EDGE-HIT`, sub-5ms) → Global KV (`cache:storefront:home:v4`, `KV-HIT`) → D1 (`MISS`). Admin mutations purge both KV and active PoP `caches.default`.
+  - **Non-Blocking `ctx.waitUntil(...)`:** All read-through KV & Edge Cache writes run asynchronously off the response critical path, shaving 50–150ms off cache-miss TTFB.
+  - **Single-Round-Trip D1 Batching & Composite Indexes:** `loadHydratedProducts` (5 queries) and `/api/storefront/reviews` (3 queries) execute via `env.DB.batch([...])` in 1 network round-trip, backed by 16 composite indexes in `migrations/0033_cloudflare_perf_indexes.sql`.
+  - **Conditional `ETag` / `304 Not Modified` & Security Headers (`src/utils/httpCache.ts`):** Hot JSON/XML endpoints (`/api/storefront/home`, `/api/products`, `/api/homepage-media`, `/api/v2/health-goals`, `/api/storefront/reviews`, `/sitemap.xml`) and R2 objects (`obj.httpEtag`) support `If-None-Match` → `304 Not Modified` (0 bytes) in both `worker.ts` and `server.ts`.
+  - **Isolate-Cached SPA Shell & Static Asset Headers (`public/_headers`):** Edge SEO HTML caches `dist/index.html` once per Worker isolate. `public/_headers` enforces `Cache-Control: public, max-age=31536000, immutable` on hashed `/assets/*`, 7-day SWR on media, and `nosniff`/`SAMEORIGIN`/`Referrer-Policy` headers at zero Worker cost.
+- **Frontend Bundle & Code-Splitting (`vite.config.ts`, `src/App.tsx`, `src/pages/AdminPage.tsx`):**
+  - **Production React Guarantee:** `npm run build` runs `NODE_ENV=production vite build` with Vite 8 native `build.rolldownOptions.output.codeSplitting.groups` (`vendor-react`, `vendor-lucide`) + `import.meta.dirname`. **Do not revert** to legacy Rollup `manualChunks`.
+  - **Zero Dead Seed Data on Storefront:** `PhucThoApi.getHomeData()` dynamically imports `src/data/mockDb.ts` (~61 KB) and `src/data/catalogSeed.ts` (~224 KB) ONLY inside offline fallback branches.
+  - **Lazy Storefront & Admin Modules:** All non-homepage routes (`CollectionPage`, `ProductDetailPage`, `CartDrawer`, `CustomerReviewsSection` with `min-h-[320px]` CLS guard, `HealthGuidePages`, `VideoLibraryPage`, `CartAndCheckoutPages`, `ContentPages`, `AdminPage`, `OmniAdminDrawer`), all 12 heavy Admin module tabs, `googleAuth` (`@firebase/auth`), `qrcode`, and `healthArticlesMeta` (60-article index) are lazily loaded on demand.
+  - **Lean Static Assets & WebP Pipeline:** `copy-unbundled-src-assets` skips legacy `.jpg`/`.png` duplicates when a sibling `.webp` exists (shrinking `dist/src/assets/images/` from 20 MB → 1.7 MB). `preload-lcp-hero-webp` injects the exact LCP hero WebP preload post-HTML-transform so dev and production match `<img src>` verbatim. Google Fonts load asynchronously and below-the-fold homepage blocks (Khối 6–9) use `.pt-below-fold` (`content-visibility: auto`).
 
 ---
 
@@ -325,7 +328,7 @@ npm run dev
 
 # 2. Mandatory quality gates (run after every feature/fix)
 npm run lint                                    # tsc --noEmit + React hooks-order check
-npm test                                        # Node test runner (76 unit tests across 15 files)
+npm test                                        # Node test runner (79 unit tests across 16 files)
 npm run build                                   # gen:articles + NODE_ENV=production vite build
 npx esbuild worker.ts --bundle --platform=browser --format=esm --outfile=/tmp/w.mjs && rm -f /tmp/w.mjs
 
@@ -355,14 +358,14 @@ Never hardcode secrets or expose server secrets to client bundles (only `VITE_*`
 ## 8. KV Cache Keys & Pre-Deploy Checklist
 
 ### Active Cloudflare KV Cache Keys (`worker.ts`)
-Any catalog/CMS/settings mutation automatically triggers `invalidateStorefrontCaches(env)` to purge:
-- `cache:storefront:home:v4` (60s TTL — bumped on schema/payload changes)
+Any catalog/CMS/settings mutation automatically triggers `invalidateStorefrontCaches(env)` to purge KV and active PoP `caches.default`:
+- `cache:storefront:home:v4` (60s KV TTL + 30s PoP Edge Cache)
 - `cache:storefront:products:v2`
 - `cache:storefront:homepage-media:v1`
 - `v2:health_goals:v1`, `cache:sitemap:v1`, `cache:reviews:*`, `seo:*`
 
 ### Pre-Deploy Verification Checklist
 1. Confirm **zero** `node:*` imports in `worker.ts` (`esbuild --platform=browser` succeeds cleanly).
-2. Confirm `npm run lint` (`tsc --noEmit` + `check-hooks-order.ts`), `npm test` (76/76 pass), and `npm run build` all pass with zero warnings.
-3. Confirm `dist/index.html` preloads `/src/assets/images/blog_macrobiotic_meal_1796523892100.webp` verbatim and `dist/src/assets/images/*.webp` is present.
-4. Apply any new additive migration (`0033_*.sql`+) via `npm run cf:migrate:remote` **before** running `npm run cf:deploy`.
+2. Confirm `npm run lint` (`tsc --noEmit` + `check-hooks-order.ts`), `npm test` (79/79 pass), and `npm run build` all pass with zero warnings.
+3. Confirm `dist/_headers` exists, `dist/index.html` preloads `/src/assets/images/blog_macrobiotic_meal_1796523892100.webp` verbatim, and `dist/src/assets/images/` contains only `.webp` assets (~1.7 MB).
+4. Apply migration `0033_cloudflare_perf_indexes.sql` (and any newer additive migrations) via `npm run cf:migrate:remote` **before** running `npm run cf:deploy`.

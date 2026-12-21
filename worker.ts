@@ -120,6 +120,12 @@ import {
   type EdgeSeoPayload,
   type SitemapEntry,
 } from './src/seo/edgeSeo';
+import {
+  computeWeakEtag,
+  isEtagMatch,
+  SECURITY_HEADERS,
+  HTML_SECURITY_HEADERS,
+} from './src/utils/httpCache';
 import type {
   Product,
   ProductVariant,
@@ -154,7 +160,9 @@ export interface D1PreparedStatement {
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
-  batch<T = unknown>(statements: D1PreparedStatement[]): Promise<T[]>;
+  batch<T = unknown>(
+    statements: D1PreparedStatement[]
+  ): Promise<Array<{ results?: T[]; success?: boolean; meta?: Record<string, unknown> }>>;
 }
 
 export interface KVNamespace {
@@ -215,7 +223,50 @@ function getR2Bucket(env: Env): R2Bucket | null {
   return env?.R2 || env?.R2_BUCKET || env?.MEDIA_BUCKET || env?.BUCKET || null;
 }
 
+type WorkerExecCtx = { waitUntil?(promise: Promise<unknown>): void } | undefined;
+
+let cachedSpaShellHtml: string | null = null;
+let lastEdgeCacheOrigin: string | null = null;
+
+function scheduleBg(ctx: WorkerExecCtx, task: Promise<unknown>): void {
+  const safe = task.catch(() => undefined);
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(safe);
+  }
+}
+
+function getCloudflareEdgeCache(): Cache | null {
+  try {
+    const c = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+    return c && typeof c.match === 'function' ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+function cachedPayloadResponse(
+  request: Request,
+  body: string,
+  opts: { contentType?: string; cacheControl: string; edgeCacheHeader?: string }
+): Response {
+  const etag = computeWeakEtag(body);
+  const headers: Record<string, string> = {
+    ...SECURITY_HEADERS,
+    'Content-Type': opts.contentType || 'application/json; charset=utf-8',
+    'Cache-Control': opts.cacheControl,
+    ETag: etag,
+  };
+  if (opts.edgeCacheHeader) {
+    headers['X-Edge-Cache'] = opts.edgeCacheHeader;
+  }
+  if (isEtagMatch(request.headers.get('If-None-Match'), etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(body, { status: 200, headers });
+}
+
 async function fetchSpaShell(env: Env, origin: string): Promise<string | null> {
+  if (cachedSpaShellHtml) return cachedSpaShellHtml;
   if (!env.ASSETS) return null;
   try {
     const res = await env.ASSETS.fetch(
@@ -229,7 +280,9 @@ async function fetchSpaShell(env: Env, origin: string): Promise<string | null> {
       console.warn('[edge-seo] shell fetch failed', res.status, contentType);
       return null;
     }
-    return await res.text();
+    const html = await res.text();
+    if (html) cachedSpaShellHtml = html;
+    return html;
   } catch (err) {
     console.error('[edge-seo] shell fetch error', err);
     return null;
@@ -423,6 +476,7 @@ function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string,
   return new Response(JSON.stringify(data), {
     status,
     headers: {
+      ...SECURITY_HEADERS,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       ...(extraHeaders || {}),
@@ -1160,22 +1214,45 @@ async function loadHydratedProducts(env: Env, activeOnly = false): Promise<Produ
       }
     };
 
-    const [productsRows, variantsRows, imagesRows, prodColsRows, colsRows] = await Promise.all([
-      safeAll<Record<string, unknown>>(productQuery, 'SELECT * FROM products ORDER BY id ASC'),
-      safeAll<ProductVariant>(
-        'SELECT * FROM product_variants ORDER BY position ASC, id ASC',
-        'SELECT * FROM product_variants ORDER BY id ASC'
-      ),
-      safeAll<ProductImage>(
-        'SELECT * FROM product_images ORDER BY position ASC, id ASC',
-        'SELECT * FROM product_images ORDER BY id ASC'
-      ),
-      safeAll<{ product_id: number; collection_id: number }>(
-        'SELECT product_id, collection_id FROM product_collections ORDER BY position ASC',
-        'SELECT product_id, collection_id FROM product_collections'
-      ),
-      safeAll<{ id: number; handle: string }>('SELECT id, handle FROM collections'),
-    ]);
+    let productsRows: Record<string, unknown>[] = [];
+    let variantsRows: ProductVariant[] = [];
+    let imagesRows: ProductImage[] = [];
+    let prodColsRows: { product_id: number; collection_id: number }[] = [];
+    let colsRows: { id: number; handle: string }[] = [];
+
+    // Fast path: execute all 5 D1 catalog reads in 1 single batch round-trip
+    try {
+      const batchRes = await env.DB.batch([
+        env.DB.prepare(productQuery),
+        env.DB.prepare('SELECT * FROM product_variants ORDER BY position ASC, id ASC'),
+        env.DB.prepare('SELECT * FROM product_images ORDER BY position ASC, id ASC'),
+        env.DB.prepare('SELECT product_id, collection_id FROM product_collections ORDER BY position ASC'),
+        env.DB.prepare('SELECT id, handle FROM collections'),
+      ]);
+      productsRows = (batchRes[0]?.results || []) as Record<string, unknown>[];
+      variantsRows = (batchRes[1]?.results || []) as ProductVariant[];
+      imagesRows = (batchRes[2]?.results || []) as ProductImage[];
+      prodColsRows = (batchRes[3]?.results || []) as { product_id: number; collection_id: number }[];
+      colsRows = (batchRes[4]?.results || []) as { id: number; handle: string }[];
+    } catch {
+      // Fallback for older D1 schemas missing position column
+      [productsRows, variantsRows, imagesRows, prodColsRows, colsRows] = await Promise.all([
+        safeAll<Record<string, unknown>>(productQuery, 'SELECT * FROM products ORDER BY id ASC'),
+        safeAll<ProductVariant>(
+          'SELECT * FROM product_variants ORDER BY position ASC, id ASC',
+          'SELECT * FROM product_variants ORDER BY id ASC'
+        ),
+        safeAll<ProductImage>(
+          'SELECT * FROM product_images ORDER BY position ASC, id ASC',
+          'SELECT * FROM product_images ORDER BY id ASC'
+        ),
+        safeAll<{ product_id: number; collection_id: number }>(
+          'SELECT product_id, collection_id FROM product_collections ORDER BY position ASC',
+          'SELECT product_id, collection_id FROM product_collections'
+        ),
+        safeAll<{ id: number; handle: string }>('SELECT id, handle FROM collections'),
+      ]);
+    }
 
     if (productsRows.length === 0) {
       return structuredClone(CATALOG_PRODUCTS);
@@ -1457,16 +1534,27 @@ async function deleteKvPrefix(env: Env, prefix: string): Promise<void> {
 }
 
 async function invalidateStorefrontCaches(env: Env): Promise<void> {
-  if (!env?.KV) return;
-  await Promise.allSettled([
-    env.KV.delete(HOME_CACHE_KEY),
-    env.KV.delete(PRODUCTS_CACHE_KEY),
-    env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
-    env.KV.delete('v2:health_goals:v1'),
-    env.KV.delete('cache:sitemap:v1'),
-    deleteKvPrefix(env, 'cache:reviews:'),
-    deleteKvPrefix(env, 'seo:'),
-  ]);
+  const tasks: Promise<unknown>[] = [];
+  if (env?.KV) {
+    tasks.push(
+      env.KV.delete(HOME_CACHE_KEY),
+      env.KV.delete(PRODUCTS_CACHE_KEY),
+      env.KV.delete(HOMEPAGE_MEDIA_CACHE_KEY),
+      env.KV.delete('v2:health_goals:v1'),
+      env.KV.delete('cache:sitemap:v1'),
+      deleteKvPrefix(env, 'cache:reviews:'),
+      deleteKvPrefix(env, 'seo:')
+    );
+  }
+  const edgeCache = getCloudflareEdgeCache();
+  if (edgeCache && lastEdgeCacheOrigin) {
+    for (const path of ['/api/storefront/home', '/api/products', '/api/homepage-media', '/sitemap.xml']) {
+      tasks.push(edgeCache.delete(new Request(`${lastEdgeCacheOrigin}${path}`)));
+    }
+  }
+  if (tasks.length > 0) {
+    await Promise.allSettled(tasks);
+  }
 }
 
 // ============================================================================
@@ -1527,6 +1615,15 @@ export default {
             headers.set('ETag', hit.obj.httpEtag);
             headers.set('Cache-Control', 'public, max-age=31536000, immutable');
             headers.set('X-Media-Source', hit.source);
+            headers.set('X-Content-Type-Options', 'nosniff');
+            if (isEtagMatch(request.headers.get('If-None-Match'), hit.obj.httpEtag)) {
+              try {
+                await hit.obj.body?.cancel?.();
+              } catch {
+                // ignore stream cancel error
+              }
+              return new Response(null, { status: 304, headers });
+            }
             return new Response(method === 'HEAD' ? null : hit.obj.body, { headers });
           }
         }
@@ -1606,11 +1703,9 @@ export default {
       if (pathname === '/api/homepage-media' && method === 'GET') {
         const cached = await env.KV.get(HOMEPAGE_MEDIA_CACHE_KEY);
         if (cached) {
-          return new Response(cached, {
-            headers: {
-              'Content-Type': 'application/json; charset=utf-8',
-              'X-Edge-Cache': 'HIT',
-            },
+          return cachedPayloadResponse(request, cached, {
+            cacheControl: 'public, max-age=60, stale-while-revalidate=300',
+            edgeCacheHeader: 'HIT',
           });
         }
 
@@ -1621,12 +1716,10 @@ export default {
           media_by_slot: toHomepageMediaBySlot(items),
         });
 
-        await env.KV.put(HOMEPAGE_MEDIA_CACHE_KEY, payload, { expirationTtl: 60 });
-        return new Response(payload, {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'X-Edge-Cache': 'MISS',
-          },
+        scheduleBg(ctx, env.KV.put(HOMEPAGE_MEDIA_CACHE_KEY, payload, { expirationTtl: 60 }));
+        return cachedPayloadResponse(request, payload, {
+          cacheControl: 'public, max-age=60, stale-while-revalidate=300',
+          edgeCacheHeader: 'MISS',
         });
       }
 
@@ -1641,11 +1734,9 @@ export default {
         if (!hasFilters) {
           const cached = await env.KV.get(PRODUCTS_CACHE_KEY);
           if (cached) {
-            return new Response(cached, {
-              headers: {
-                'Content-Type': 'application/json; charset=utf-8',
-                'X-Edge-Cache': 'HIT',
-              },
+            return cachedPayloadResponse(request, cached, {
+              cacheControl: 'public, max-age=60, stale-while-revalidate=300',
+              edgeCacheHeader: 'HIT',
             });
           }
         }
@@ -1670,14 +1761,14 @@ export default {
         });
 
         if (!hasFilters) {
-          await env.KV.put(PRODUCTS_CACHE_KEY, payload, { expirationTtl: 60 });
+          scheduleBg(ctx, env.KV.put(PRODUCTS_CACHE_KEY, payload, { expirationTtl: 60 }));
         }
 
-        return new Response(payload, {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'X-Edge-Cache': hasFilters ? 'BYPASS' : 'MISS',
-          },
+        return cachedPayloadResponse(request, payload, {
+          cacheControl: hasFilters
+            ? 'public, max-age=30, stale-while-revalidate=120'
+            : 'public, max-age=60, stale-while-revalidate=300',
+          edgeCacheHeader: hasFilters ? 'BYPASS' : 'MISS',
         });
       }
 
@@ -1692,12 +1783,9 @@ export default {
           try {
             const cached = await env.KV.get(kvKey);
             if (cached) {
-              return new Response(cached, {
-                headers: {
-                  'Content-Type': 'application/json; charset=utf-8',
-                  'Cache-Control': 'public, max-age=3600',
-                  'X-Edge-Cache': 'HIT',
-                },
+              return cachedPayloadResponse(request, cached, {
+                cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+                edgeCacheHeader: 'HIT',
               });
             }
           } catch {
@@ -1713,15 +1801,12 @@ export default {
         });
 
         if (env?.KV) {
-          await env.KV.put(kvKey, payload, { expirationTtl: 3600 }).catch(() => undefined);
+          scheduleBg(ctx, env.KV.put(kvKey, payload, { expirationTtl: 3600 }));
         }
 
-        return new Response(payload, {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
-            'X-Edge-Cache': 'MISS',
-          },
+        return cachedPayloadResponse(request, payload, {
+          cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+          edgeCacheHeader: 'MISS',
         });
       }
 
@@ -2093,19 +2178,16 @@ export default {
             )
               .bind('theme_scheduler_config')
               .first<{ value_json: string }>();
-            if (row?.value_json) {
+              if (row?.value_json) {
               config = JSON.parse(row.value_json) as ThemeSchedulerConfig;
-              await env.KV.put(THEME_CONFIG_KV_KEY, row.value_json, { expirationTtl: 3600 });
+              scheduleBg(ctx, env.KV.put(THEME_CONFIG_KV_KEY, row.value_json, { expirationTtl: 3600 }));
             }
           }
         } catch {
           config = INITIAL_THEME_SCHEDULER_CONFIG;
         }
-        return new Response(JSON.stringify(computeThemeState(config)), {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
-          },
+        return cachedPayloadResponse(request, JSON.stringify(computeThemeState(config)), {
+          cacheControl: 'public, max-age=300, stale-while-revalidate=600',
         });
       }
 
@@ -2122,23 +2204,46 @@ export default {
         const body = `retry: 3600000\nevent: theme-update\ndata: ${payload}\n\n`;
         return new Response(body, {
           headers: {
+            ...SECURITY_HEADERS,
             'Content-Type': 'text/event-stream; charset=utf-8',
             'Cache-Control': 'no-cache, no-transform',
           },
         });
       }
 
-      // GET /api/storefront/home (D1 + KV Edge Cache)
+      // GET /api/storefront/home (3-tier: Cloudflare Edge Cache -> KV v4 -> D1 Batch)
       if (pathname === '/api/storefront/home' && method === 'GET') {
+        const edgeCache = getCloudflareEdgeCache();
+        const edgeCacheKey = new Request(`${url.origin}/api/storefront/home`);
+        lastEdgeCacheOrigin = url.origin;
+
+        if (edgeCache) {
+          try {
+            const edgeHit = await edgeCache.match(edgeCacheKey);
+            if (edgeHit) {
+              const etag = edgeHit.headers.get('ETag') || '';
+              if (etag && isEtagMatch(request.headers.get('If-None-Match'), etag)) {
+                return new Response(null, { status: 304, headers: edgeHit.headers });
+              }
+              const hitHeaders = new Headers(edgeHit.headers);
+              hitHeaders.set('X-Edge-Cache', 'EDGE-HIT');
+              return new Response(edgeHit.body, { status: 200, headers: hitHeaders });
+            }
+          } catch {
+            // Fall through cleanly to KV / D1
+          }
+        }
+
         const cached = await env.KV.get(HOME_CACHE_KEY);
         if (cached) {
-          return new Response(cached, {
-            headers: {
-              'Content-Type': 'application/json; charset=utf-8',
-              'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-              'X-Edge-Cache': 'HIT',
-            },
+          const resp = cachedPayloadResponse(request, cached, {
+            cacheControl: 'public, max-age=60, s-maxage=30, stale-while-revalidate=300',
+            edgeCacheHeader: 'KV-HIT',
           });
+          if (edgeCache && resp.status === 200) {
+            scheduleBg(ctx, edgeCache.put(edgeCacheKey, resp.clone()));
+          }
+          return resp;
         }
 
         const [
@@ -2190,14 +2295,15 @@ export default {
           pages: publishedPages,
         });
 
-        await env.KV.put(HOME_CACHE_KEY, payload, { expirationTtl: 60 });
-        return new Response(payload, {
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-            'X-Edge-Cache': 'MISS',
-          },
+        scheduleBg(ctx, env.KV.put(HOME_CACHE_KEY, payload, { expirationTtl: 60 }));
+        const resp = cachedPayloadResponse(request, payload, {
+          cacheControl: 'public, max-age=60, s-maxage=30, stale-while-revalidate=300',
+          edgeCacheHeader: 'MISS',
         });
+        if (edgeCache && resp.status === 200) {
+          scheduleBg(ctx, edgeCache.put(edgeCacheKey, resp.clone()));
+        }
+        return resp;
       }
 
       // GET /api/storefront/collections/:handle
@@ -2758,12 +2864,9 @@ export default {
           try {
             const cached = await env.KV.get(cacheKey);
             if (cached) {
-              return new Response(cached, {
-                status: 200,
-                headers: {
-                  'Content-Type': 'application/json; charset=utf-8',
-                  'Cache-Control': 'public, max-age=300',
-                },
+              return cachedPayloadResponse(request, cached, {
+                cacheControl: 'public, max-age=300, stale-while-revalidate=600',
+                edgeCacheHeader: 'HIT',
               });
             }
           } catch {
@@ -2781,24 +2884,31 @@ export default {
           binds.push(prodIdParam);
         }
 
-        const summaryRow = await env.DB.prepare(
+        const offset = (page - 1) * limit;
+        const summaryStmt = env.DB.prepare(
           `SELECT COUNT(*) AS cnt, AVG(rating) AS avg_rating, SUM(CASE WHEN is_verified_buyer = 1 THEN 1 ELSE 0 END) AS verified_cnt
            FROM product_reviews ${whereClause}`
-        )
-          .bind(...binds)
-          .first<{ cnt: number; avg_rating: number | null; verified_cnt: number | null }>();
-
-        const offset = (page - 1) * limit;
-        const rowsRes = await env.DB.prepare(
+        ).bind(...binds);
+        const rowsStmt = env.DB.prepare(
           `SELECT id, product_id, author_name, rating, title, content, review_type, is_verified_buyer, is_approved, is_pinned, source, author_location, admin_reply, replied_at, created_at
            FROM product_reviews ${whereClause}
            ORDER BY is_pinned DESC, id DESC
            LIMIT ? OFFSET ?`
-        )
-          .bind(...binds, limit + 1, offset)
-          .all<ProductReview>();
+        ).bind(...binds, limit + 1, offset);
+        const prodStmt = env.DB.prepare('SELECT id, title, handle FROM products');
 
-        const allRows = rowsRes.results || [];
+        const [summaryBatch, rowsBatch, prodBatch] = await env.DB.batch([
+          summaryStmt,
+          rowsStmt,
+          prodStmt,
+        ]);
+
+        const summaryRow = (summaryBatch?.results?.[0] || null) as {
+          cnt: number;
+          avg_rating: number | null;
+          verified_cnt: number | null;
+        } | null;
+        const allRows = (rowsBatch?.results || []) as ProductReview[];
         const hasMore = allRows.length > limit;
         const pageRows = hasMore ? allRows.slice(0, limit) : allRows;
 
@@ -2806,17 +2916,8 @@ export default {
         for (const p of CATALOG_PRODUCTS) {
           productMap.set(p.id, { title: p.title, handle: p.handle });
         }
-        try {
-          const prodRows = await env.DB.prepare('SELECT id, title, handle FROM products').all<{
-            id: number;
-            title: string;
-            handle: string;
-          }>();
-          for (const pr of prodRows.results || []) {
-            productMap.set(Number(pr.id), { title: pr.title, handle: pr.handle });
-          }
-        } catch {
-          // Fallback to catalog map
+        for (const pr of (prodBatch?.results || []) as { id: number; title: string; handle: string }[]) {
+          productMap.set(Number(pr.id), { title: pr.title, handle: pr.handle });
         }
 
         const payload = {
@@ -2835,18 +2936,11 @@ export default {
 
         const serialized = JSON.stringify(payload);
         if (env?.KV) {
-          try {
-            await env.KV.put(cacheKey, serialized, { expirationTtl: 300 });
-          } catch {
-            // Non-blocking KV write
-          }
+          scheduleBg(ctx, env.KV.put(cacheKey, serialized, { expirationTtl: 300 }));
         }
-        return new Response(serialized, {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
-          },
+        return cachedPayloadResponse(request, serialized, {
+          cacheControl: 'public, max-age=300, stale-while-revalidate=600',
+          edgeCacheHeader: 'MISS',
         });
       }
 
@@ -5355,11 +5449,10 @@ export default {
         try {
           const cachedXml = await env.KV.get(sitemapCacheKey);
           if (cachedXml) {
-            return new Response(cachedXml, {
-              headers: {
-                'Content-Type': 'application/xml; charset=utf-8',
-                'Cache-Control': 'public, max-age=3600',
-              },
+            return cachedPayloadResponse(request, cachedXml, {
+              contentType: 'application/xml; charset=utf-8',
+              cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+              edgeCacheHeader: 'HIT',
             });
           }
         } catch {
@@ -5424,17 +5517,12 @@ export default {
         }
 
         const xml = buildSitemapXml(entries);
-        try {
-          await env.KV.put(sitemapCacheKey, xml, { expirationTtl: 3600 });
-        } catch {
-          // Ignore KV write failure
-        }
+        scheduleBg(ctx, env.KV.put(sitemapCacheKey, xml, { expirationTtl: 3600 }));
 
-        return new Response(xml, {
-          headers: {
-            'Content-Type': 'application/xml; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
-          },
+        return cachedPayloadResponse(request, xml, {
+          contentType: 'application/xml; charset=utf-8',
+          cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+          edgeCacheHeader: 'MISS',
         });
       }
 
@@ -5544,7 +5632,7 @@ export default {
                       description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
                       canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
                       ogType: 'website',
-                      ogImage: '/blog-assets/bai-01-cover.jpg',
+                      ogImage: '/blog-assets/bai-01-cover.webp',
                     };
                   } else {
                     const cols = await loadCollections(env);
@@ -5558,7 +5646,7 @@ export default {
                           `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
                         canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
                         ogType: 'website',
-                        ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
+                        ogImage: col.banner_url || '/blog-assets/bai-01-cover.webp',
                       };
                     } else {
                       status = 404;
@@ -5595,20 +5683,23 @@ export default {
 
               if (payload) {
                 if (!fromKvCache && status === 200) {
-                  try {
-                    await env.KV.put(seoCacheKey, JSON.stringify({ status, payload }), {
+                  scheduleBg(
+                    ctx,
+                    env.KV.put(seoCacheKey, JSON.stringify({ status, payload }), {
                       expirationTtl: 600,
-                    });
-                  } catch {
-                    // Ignore KV write failure
-                  }
+                    })
+                  );
                 }
                 const injected = injectSeoIntoHtml(baseHtml, payload);
                 return new Response(injected, {
                   status,
                   headers: {
+                    ...HTML_SECURITY_HEADERS,
                     'Content-Type': 'text/html; charset=utf-8',
-                    'Cache-Control': 'no-cache',
+                    'Cache-Control':
+                      status === 200
+                        ? 'public, max-age=60, stale-while-revalidate=300'
+                        : 'no-cache',
                   },
                 });
               }

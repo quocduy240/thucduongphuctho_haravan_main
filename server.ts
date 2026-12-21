@@ -114,6 +114,11 @@ import {
   type EdgeSeoPayload,
   type SitemapEntry,
 } from './src/seo/edgeSeo';
+import {
+  computeWeakEtag,
+  isEtagMatch,
+  SECURITY_HEADERS,
+} from './src/utils/httpCache';
 import type {
   Product,
   ProductVariant,
@@ -499,11 +504,34 @@ function requireModuleAccess(moduleKey: AdminModuleKey) {
 
 async function startServer() {
   const app = express();
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+      res.setHeader(k, v);
+    }
+    next();
+  });
   app.use(express.json({ limit: '6mb' }));
   app.use(
     '/api/admin/r2-upload',
     express.raw({ type: ['image/webp', 'image/png', 'image/jpeg', 'image/avif'], limit: '5mb' })
   );
+
+  const sendCachedPayload = (
+    req: Request,
+    res: Response,
+    body: string,
+    opts: { contentType?: string; cacheControl: string }
+  ) => {
+    const etag = computeWeakEtag(body);
+    res.setHeader('Content-Type', opts.contentType || 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', opts.cacheControl);
+    res.setHeader('ETag', etag);
+    if (isEtagMatch(req.headers['if-none-match'] as string | undefined, etag)) {
+      res.status(304).end();
+      return;
+    }
+    res.status(200).send(body);
+  };
 
   // Wired once POS/WMS batch routes are registered below
   let getNearestExpiryMap: (variantIds: number[]) => Map<number, string | null> = () => new Map();
@@ -638,40 +666,55 @@ async function startServer() {
   // ==========================================================================
 
   // GET /api/homepage-media
-  app.get('/api/homepage-media', (_req: Request, res: Response) => {
+  app.get('/api/homepage-media', (req: Request, res: Response) => {
     const bySlot = Object.fromEntries(homepageMediaItems.map((i) => [i.slot, i]));
-    res.json({
-      worker: 'thucduongphuctho-commerce',
-      items: homepageMediaItems,
-      media_by_slot: bySlot,
-    });
+    sendCachedPayload(
+      req,
+      res,
+      JSON.stringify({
+        worker: 'thucduongphuctho-commerce',
+        items: homepageMediaItems,
+        media_by_slot: bySlot,
+      }),
+      { cacheControl: 'public, max-age=60, stale-while-revalidate=300' }
+    );
   });
 
   // GET /api/products (Primary Phúc Thọ Catalog Endpoint)
   app.get('/api/products', (req: Request, res: Response) => {
     const collectionParam = typeof req.query.collection === 'string' ? req.query.collection.trim() : '';
     const searchParam = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const hasFilters = Boolean(collectionParam || searchParam);
     const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
-    const filtered =
-      collectionParam || searchParam
-        ? filterAndSortProducts(activeProducts, {
-            collectionHandle: collectionParam || undefined,
-            searchQuery: searchParam || undefined,
-            sort: 'featured',
-          })
-        : activeProducts;
+    const filtered = hasFilters
+      ? filterAndSortProducts(activeProducts, {
+          collectionHandle: collectionParam || undefined,
+          searchQuery: searchParam || undefined,
+          sort: 'featured',
+        })
+      : activeProducts;
 
-    res.json({
-      products: filtered,
-      collections: collections.filter((c) => c.is_active !== 0 && c.is_public !== 0),
-      total: filtered.length,
-    });
+    sendCachedPayload(
+      req,
+      res,
+      JSON.stringify({
+        products: filtered,
+        collections: collections.filter((c) => c.is_active !== 0 && c.is_public !== 0),
+        total: filtered.length,
+      }),
+      {
+        cacheControl: hasFilters
+          ? 'public, max-age=30, stale-while-revalidate=120'
+          : 'public, max-age=60, stale-while-revalidate=300',
+      }
+    );
   });
 
   // GET /api/public/theme-state — Deterministic active theme + next switch timestamp
-  app.get('/api/public/theme-state', (_req: Request, res: Response) => {
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    res.json(computeThemeState(themeSchedulerConfig));
+  app.get('/api/public/theme-state', (req: Request, res: Response) => {
+    sendCachedPayload(req, res, JSON.stringify(computeThemeState(themeSchedulerConfig)), {
+      cacheControl: 'public, max-age=300, stale-while-revalidate=600',
+    });
   });
 
   // GET /api/public/theme-stream — Legacy SSE endpoint with 1h retry backoff
@@ -702,7 +745,7 @@ async function startServer() {
   });
 
   // GET /api/storefront/home
-  app.get('/api/storefront/home', (_req: Request, res: Response) => {
+  app.get('/api/storefront/home', (req: Request, res: Response) => {
     const activeProducts = products.filter((p) => p.status === 'active' && p.is_public !== 0);
     const slimProductRef = (p: Product): Product => ({ ...p, body_html: '' });
     const newProducts = activeProducts
@@ -717,21 +760,25 @@ async function startServer() {
       .filter((c) => c.is_featured_banner === 1)
       .sort((a, b) => a.sort_order - b.sort_order);
 
-    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-    res.json({
-      settings: storeSettings,
-      collections,
-      homepage_media: homepageMediaItems,
-      featured_banners: featuredCollections,
-      new_products: newProducts,
-      best_selling_products: bestSellers,
-      all_products: activeProducts,
-      promotions: promotions.filter((p) => p.is_active === 1),
-      articles: articles
-        .filter((a) => a.is_published === 1)
-        .map((a) => ({ ...a, body_html: '' })),
-      pages: pages.filter((p) => p.is_published === 1),
-    });
+    sendCachedPayload(
+      req,
+      res,
+      JSON.stringify({
+        settings: storeSettings,
+        collections,
+        homepage_media: homepageMediaItems,
+        featured_banners: featuredCollections,
+        new_products: newProducts,
+        best_selling_products: bestSellers,
+        all_products: activeProducts,
+        promotions: promotions.filter((p) => p.is_active === 1),
+        articles: articles
+          .filter((a) => a.is_published === 1)
+          .map((a) => ({ ...a, body_html: '' })),
+        pages: pages.filter((p) => p.is_published === 1),
+      }),
+      { cacheControl: 'public, max-age=60, stale-while-revalidate=300' }
+    );
   });
 
   // GET /api/storefront/collections/:handle
@@ -3568,7 +3615,7 @@ async function startServer() {
   // ==========================================================================
   // 4. SITEMAP XML & EDGE-PARITY HTML SEO INJECTION
   // ==========================================================================
-  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
     const entries: SitemapEntry[] = [
       { loc: `${CANONICAL_ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
       { loc: `${CANONICAL_ORIGIN}/collections/all`, changefreq: 'daily', priority: '0.9' },
@@ -3620,9 +3667,10 @@ async function startServer() {
       }
     }
 
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.send(buildSitemapXml(entries));
+    sendCachedPayload(req, res, buildSitemapXml(entries), {
+      contentType: 'application/xml; charset=utf-8',
+      cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+    });
   });
 
   const resolveExpressEdgeSeo = (

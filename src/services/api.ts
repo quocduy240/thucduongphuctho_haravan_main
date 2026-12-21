@@ -52,12 +52,6 @@ import type {
   OmniWebhookLog,
 } from '../types/commerce';
 import {
-  INITIAL_STORE_SETTINGS,
-  INITIAL_PROMOTIONS,
-  INITIAL_ARTICLES,
-  INITIAL_PAGES,
-} from '../data/mockDb';
-import {
   HOMEPAGE_MEDIA_LIST,
   HOMEPAGE_MEDIA_BY_SLOT,
   toHomepageMediaBySlot,
@@ -271,7 +265,11 @@ export const PhucThoApi = {
         if (rawCollections.length === 0) rawCollections = seedMod.CATALOG_COLLECTIONS;
       }
 
-      const rawSettings = homeRes?.settings || INITIAL_STORE_SETTINGS;
+      const needsMockFallback =
+        !homeRes?.settings || !homeRes?.promotions || !homeRes?.articles || !homeRes?.pages;
+      const mockMod = needsMockFallback ? await import('../data/mockDb') : null;
+
+      const rawSettings = homeRes?.settings || mockMod!.INITIAL_STORE_SETTINGS;
       const { settings, collections } =
         homepageMediaItems.length > 0
           ? applyHomepageMedia(rawSettings, rawCollections, homepageMediaItems)
@@ -288,9 +286,9 @@ export const PhucThoApi = {
         best_selling_products:
           bestSellingProducts.length > 0 ? bestSellingProducts : allProducts.slice(0, 10),
         all_products: allProducts,
-        promotions: homeRes?.promotions || INITIAL_PROMOTIONS,
-        articles: homeRes?.articles || INITIAL_ARTICLES,
-        pages: homeRes?.pages || INITIAL_PAGES,
+        promotions: homeRes?.promotions || mockMod!.INITIAL_PROMOTIONS,
+        articles: homeRes?.articles || mockMod!.INITIAL_ARTICLES,
+        pages: homeRes?.pages || mockMod!.INITIAL_PAGES,
       };
 
       try {
@@ -304,9 +302,12 @@ export const PhucThoApi = {
 
       return result;
     } catch {
-      const { CATALOG_PRODUCTS, CATALOG_COLLECTIONS } = await import('../data/catalogSeed');
+      const [{ CATALOG_PRODUCTS, CATALOG_COLLECTIONS }, mockMod] = await Promise.all([
+        import('../data/catalogSeed'),
+        import('../data/mockDb'),
+      ]);
       const { settings, collections } = applyHomepageMedia(
-        INITIAL_STORE_SETTINGS,
+        mockMod.INITIAL_STORE_SETTINGS,
         CATALOG_COLLECTIONS,
         HOMEPAGE_MEDIA_LIST
       );
@@ -317,9 +318,9 @@ export const PhucThoApi = {
         new_products: CATALOG_PRODUCTS.filter((p) => p.is_new === 1).slice(0, 10),
         best_selling_products: CATALOG_PRODUCTS.filter((p) => p.is_best_seller === 1).slice(0, 10),
         all_products: CATALOG_PRODUCTS,
-        promotions: INITIAL_PROMOTIONS,
-        articles: INITIAL_ARTICLES,
-        pages: INITIAL_PAGES,
+        promotions: mockMod.INITIAL_PROMOTIONS,
+        articles: mockMod.INITIAL_ARTICLES,
+        pages: mockMod.INITIAL_PAGES,
       };
     }
   },
