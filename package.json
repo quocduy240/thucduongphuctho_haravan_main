@@ -8,6 +8,7 @@
     "gen:articles": "tsx scripts/build-article-meta.ts",
     "thumbs": "tsx scripts/build-thumbs.ts",
     "optimize:images": "tsx scripts/optimize-brand-images.ts",
+    "brand:articles": "tsx scripts/brand-article-photos.ts",
     "restore:copy": "tsx scripts/restore-product-copy.ts",
     "prebuild": "npm run gen:articles",
     "build": "NODE_ENV=production vite build",
