@@ -34,6 +34,7 @@ interface BrandConfig {
 interface ArticlePhotoEntry {
   id: string;
   batch: number;
+  role?: 'cover' | 'inline';
   slug: string;
   outputBase: string;
   badge: string;
@@ -69,7 +70,52 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function buildInlineOverlaySvg(brand: BrandConfig, entry: ArticlePhotoEntry): Buffer {
+  const topicBadge = escapeXml(entry.badge);
+  const brandDomain = escapeXml(brand.domain);
+  const pillW = Math.min(340, Math.max(150, entry.badge.length * 7.6 + 36));
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  <defs>
+    <linearGradient id="inlineScrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#102B21" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#102B21" stop-opacity="0.58"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle editorial hairline frame -->
+  <rect x="9" y="9" width="${WIDTH - 18}" height="${HEIGHT - 18}" rx="7" fill="none" stroke="${brand.warmCream}" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- Light bottom gradient only on lowest 54px so 90%+ photo stays crisp -->
+  <rect x="0" y="${HEIGHT - 56}" width="${WIDTH}" height="52" fill="url(#inlineScrim)"/>
+
+  <!-- Bottom-left discreet topic label -->
+  <g transform="translate(20, ${HEIGHT - 36})">
+    <rect x="0" y="0" width="${pillW}" height="24" rx="4" fill="${brand.primaryColor}" fill-opacity="0.78" stroke="${brand.warmCream}" stroke-opacity="0.38" stroke-width="0.9"/>
+    <circle cx="11" cy="12" r="2.6" fill="${brand.accentColor}"/>
+    <text x="20" y="15.8" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">${topicBadge}</text>
+  </g>
+
+  <!-- Bottom-right compact brand watermark seal -->
+  <g transform="translate(${WIDTH - 20}, ${HEIGHT - 36})">
+    <rect x="-176" y="0" width="176" height="24" rx="4" fill="#102B21" fill-opacity="0.72" stroke="${brand.warmCream}" stroke-opacity="0.42" stroke-width="0.9"/>
+    <circle cx="-164" cy="12" r="6.5" fill="${brand.primaryColor}" stroke="${brand.warmCream}" stroke-width="0.9"/>
+    <path d="M-166.5 14.5 C-166.5 11.2, -164 9.2, -161.2 9.2 C-161.2 12.1, -163.2 14.5, -166.5 14.5 Z" fill="none" stroke="${brand.warmCream}" stroke-width="1"/>
+    <text x="-152" y="15.8" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="0.25" fill="${brand.warmCream}">${brandDomain}</text>
+  </g>
+
+  <!-- Bottom 4px signature dual-tone ribbon -->
+  <rect x="0" y="${HEIGHT - 4}" width="${Math.round(WIDTH * 0.78)}" height="4" fill="${brand.primaryColor}"/>
+  <rect x="${Math.round(WIDTH * 0.78)}" y="${HEIGHT - 4}" width="${WIDTH - Math.round(WIDTH * 0.78)}" height="4" fill="${brand.accentColor}"/>
+</svg>`;
+
+  return Buffer.from(svg, 'utf8');
+}
+
 function buildBrandOverlaySvg(brand: BrandConfig, entry: ArticlePhotoEntry): Buffer {
+  if (entry.role === 'inline') {
+    return buildInlineOverlaySvg(brand, entry);
+  }
   const seriesLabel = escapeXml(`${brand.series} · BÀI ${entry.id}`);
   const topicBadge = escapeXml(entry.badge);
   const brandName = escapeXml(brand.name);

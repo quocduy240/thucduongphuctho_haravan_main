@@ -1727,38 +1727,47 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               />
             )}
 
-            {shouldRenderDetailBefore && article.infographic_url && (
-              <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
-                <div className="relative aspect-[4/3] overflow-hidden bg-white">
-                  <img
-                    src={resolveArticleImageSrc(article.infographic_url)}
-                    alt={article.infographic_alt}
-                    loading="lazy"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (img.dataset.fallbackApplied) return;
-                      img.dataset.fallbackApplied = '1';
-                      img.src =
-                        article.fallback_infographic_url ||
-                        article.fallback_cover_url ||
-                        '/blog-assets/bai-01-cover.jpg';
-                    }}
-                    className="w-full h-full object-cover"
-                  />
-                  <PhucThoWatermarkSeal
-                    variant="seal"
-                    position="bottom-right"
-                    opacity={0.18}
-                    tone="cream"
-                    size={56}
-                  />
-                </div>
-                <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">
-                  <strong className="text-[#2D5A27]">Minh họa chuyên môn:</strong>{' '}
-                  {article.infographic_caption}
-                </figcaption>
-              </figure>
-            )}
+            {shouldRenderDetailBefore && article.infographic_url && (() => {
+              const resolvedInfoSrc = resolveArticleImageSrc(article.infographic_url);
+              const isPreBranded = resolvedInfoSrc.startsWith('/blog-assets/');
+              return (
+                <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-white">
+                    <img
+                      src={resolvedInfoSrc}
+                      alt={article.infographic_alt}
+                      loading="lazy"
+                      decoding="async"
+                      width={880}
+                      height={550}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied) return;
+                        img.dataset.fallbackApplied = '1';
+                        img.src =
+                          article.fallback_infographic_url ||
+                          article.fallback_cover_url ||
+                          '/blog-assets/bai-01-cover.jpg';
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                    {!isPreBranded && (
+                      <PhucThoWatermarkSeal
+                        variant="seal"
+                        position="bottom-right"
+                        opacity={0.18}
+                        tone="cream"
+                        size={56}
+                      />
+                    )}
+                  </div>
+                  <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">
+                    <strong className="text-[#2D5A27]">Minh họa chuyên môn:</strong>{' '}
+                    {article.infographic_caption}
+                  </figcaption>
+                </figure>
+              );
+            })()}
 
             {block.type === 'h2' && (
               <h2
@@ -1865,38 +1874,55 @@ export const MarkdownArticleRenderer: React.FC<MarkdownArticleRendererProps> = (
               </>
             )}
 
-            {block.type === 'image' && (
-              <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
-                <div className="relative aspect-[4/3] overflow-hidden bg-white">
-                  <img
-                    src={resolveArticleImageSrc(block.src)}
-                    alt={block.alt || article.infographic_alt}
-                    loading="lazy"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (img.dataset.fallbackApplied) return;
-                      img.dataset.fallbackApplied = '1';
-                      img.src =
-                        article.fallback_infographic_url ||
-                        article.fallback_cover_url ||
-                        '/blog-assets/bai-01-cover.jpg';
-                    }}
-                    className="w-full h-full object-cover"
-                  />
-                  <PhucThoWatermarkSeal
-                    variant="seal"
-                    position="bottom-right"
-                    opacity={0.18}
-                    tone="cream"
-                    size={56}
-                  />
-                </div>
-                <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">
-                  <strong className="text-[#2D5A27]">Minh họa chuyên môn:</strong>{' '}
-                  {block.alt || article.infographic_caption}
-                </figcaption>
-              </figure>
-            )}
+            {block.type === 'image' && (() => {
+              const resolvedImgSrc = resolveArticleImageSrc(block.src);
+              const isPreBranded = resolvedImgSrc.startsWith('/blog-assets/');
+              const jpgSibling = resolvedImgSrc.endsWith('.webp')
+                ? resolvedImgSrc.replace(/\.webp$/i, '.jpg')
+                : undefined;
+              return (
+                <figure className="my-7 bg-[#F9F6F0] border border-[#E5DEC9] p-3 sm:p-4 space-y-2.5">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-white">
+                    <img
+                      src={resolvedImgSrc}
+                      alt={block.alt || article.infographic_alt}
+                      loading="lazy"
+                      decoding="async"
+                      width={880}
+                      height={550}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied === '2') return;
+                        if (!img.dataset.fallbackApplied && jpgSibling && img.src !== jpgSibling) {
+                          img.dataset.fallbackApplied = '1';
+                          img.src = jpgSibling;
+                          return;
+                        }
+                        img.dataset.fallbackApplied = '2';
+                        img.src =
+                          article.fallback_infographic_url ||
+                          article.fallback_cover_url ||
+                          '/blog-assets/bai-01-cover.jpg';
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                    {!isPreBranded && (
+                      <PhucThoWatermarkSeal
+                        variant="seal"
+                        position="bottom-right"
+                        opacity={0.18}
+                        tone="cream"
+                        size={56}
+                      />
+                    )}
+                  </div>
+                  <figcaption className="text-xs sm:text-[13.5px] text-[#4B5563] leading-relaxed px-1">
+                    <strong className="text-[#2D5A27]">Minh họa chuyên môn:</strong>{' '}
+                    {block.alt || article.infographic_caption}
+                  </figcaption>
+                </figure>
+              );
+            })()}
 
             {block.type === 'product_practice' &&
               (() => {

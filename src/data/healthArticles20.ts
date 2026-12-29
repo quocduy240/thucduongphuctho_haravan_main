@@ -99,9 +99,10 @@ export const HEALTH_ARTICLES_20: HealthArticleRecord[] = [
     cover_image_r2_key: 'blog-assets/bai-01-cover.webp',
     cover_image_url: '/blog-assets/bai-01-cover.webp',
     cover_image_alt: 'Mâm cơm thực dưỡng hiện đại cân bằng dinh dưỡng tại Phúc Thọ',
-    infographic_r2_key: 'blog-assets/bai-01-detail.webp',
-    infographic_url: '/blog-assets/bai-06-cover.jpg',
-    infographic_alt: 'So sánh mâm cơm thực dưỡng hiện đại cân bằng với ăn kiêng đơn điệu',
+    infographic_r2_key: 'blog-assets/bai-01-img-1.webp',
+    infographic_url: '/blog-assets/bai-01-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-01-img-1.jpg',
+    infographic_alt: 'Bữa ăn thực dưỡng hiện đại cân bằng cơm hạt, đậu lăng và rau củ tươi',
     infographic_caption:
       'Bữa ăn thực dưỡng hiện đại luôn hội đủ 4 nhóm chất: ngũ cốc nguyên cám, đạm thực vật từ đậu hạt, rau củ theo mùa và chất béo tự nhiên.',
     summary_points: [
@@ -115,6 +116,8 @@ Trong nhiều năm qua, không ít người khi nghe đến "thực dưỡng" li
 
 Ngược lại, **Thực dưỡng Hiện đại** tại Cửa Hàng Phúc Thọ kế thừa tinh thần thuận tự nhiên nhưng đặt nền móng trên khoa học dinh dưỡng: ưu tiên tinh bột nguyên cám như [Gạo Lứt ST25 Export - túi 2kg](/products/gao-lut-st25-export-tui-2kg), phối hợp đủ đạm thực vật từ đậu hạt hữu cơ, rau củ đa sắc và gia vị lên men truyền thống.
 
+![Bữa ăn thực dưỡng hiện đại cân bằng đủ 4 nhóm chất: ngũ cốc nguyên cám, đậu lăng giàu đạm thực vật và rau củ tươi theo mùa](/blog-assets/bai-01-img-1.webp)
+
 ## 2. Bằng chứng Y học hiện đại về chế độ ăn thực phẩm toàn phần
 
 Các nghiên cứu dịch tễ lớn đăng trên *BMJ* và khuyến nghị từ Tổ chức Y tế Thế giới (WHO) khẳng định chế độ ăn giàu ngũ cốc nguyên cám, đậu hạt và rau củ giúp giảm 17–25% nguy cơ tim mạch, đái tháo đường type 2 và béo phì so với chế độ ăn giàu tinh bột tinh chế và thực phẩm siêu chế biến.
@@ -125,6 +128,8 @@ Các nghiên cứu dịch tễ lớn đăng trên *BMJ* và khuyến nghị từ
 | Nguồn đạm & vi chất | Rất thấp, dễ thiếu sắt, B12, kẽm | 15–20% đậu lăng, đậu đỏ, mè đen, tảo biển |
 | Rau củ & chất xơ hòa tan | Hạn chế nghiêm ngặt | 25–30% rau củ theo mùa, canh dưỡng sinh |
 | Khả năng duy trì dài hạn | Khó duy trì, dễ suy nhược | Linh hoạt cho cả gia đình 3 thế hệ |
+
+![Đa dạng các loại đậu hạt nguyên bản cung cấp nguồn đạm thực vật sạch, sắt, kẽm và chất xơ hòa tan cho bữa ăn thực dưỡng cân bằng](/blog-assets/bai-01-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -138,7 +143,9 @@ Với người có thể trạng gầy yếu, huyết áp thấp hoặc đang ph
 
 - **Tuần 1–2:** Thay thế 1 bữa cơm trắng trong ngày bằng cơm gạo lứt ST25 nấu mềm kết hợp súp đậu lăng đỏ hoặc canh rong biển.
 - **Nguyên tắc nhai kỹ:** Nhai chậm 25–30 lần mỗi miếng để enzym amylase trong nước bọt phân giải tinh bột, tránh đầy hơi.
-- **Uống đủ nước ấm:** Bổ sung 1,5–2 lít nước ấm hoặc trà rau củ dưỡng sinh chia đều trong ngày.`,
+- **Uống đủ nước ấm:** Bổ sung 1,5–2 lít nước ấm hoặc trà rau củ dưỡng sinh chia đều trong ngày.
+
+![Một chén canh miso rong biển ấm nóng đầu bữa giúp làm ấm tỳ vị, cung cấp lợi khuẩn tự nhiên và hỗ trợ tiêu hóa êm ái cho người mới bắt đầu](/blog-assets/bai-01-img-3.webp)`,
     medical_disclaimer: DEFAULT_MEDICAL_DISCLAIMER,
     reading_minutes: 6,
     published_at: '2026-04-01T08:00:00Z',
@@ -177,9 +184,10 @@ Với người có thể trạng gầy yếu, huyết áp thấp hoặc đang ph
     cover_image_r2_key: 'blog-assets/bai-02-cover.webp',
     cover_image_url: '/blog-assets/bai-02-cover.webp',
     cover_image_alt: 'So sánh cấu trúc hạt gạo lứt nguyên cám và gạo trắng tinh chế',
-    infographic_r2_key: 'blog-assets/bai-02-detail.webp',
-    infographic_url: '/blog-assets/bai-18-cover.jpg',
-    infographic_alt: 'Cận cảnh hạt gạo lứt còn nguyên lớp cám và mầm gạo tự nhiên',
+    infographic_r2_key: 'blog-assets/bai-02-img-1.webp',
+    infographic_url: '/blog-assets/bai-02-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-02-img-1.jpg',
+    infographic_alt: 'Đối chiếu trực quan các dòng hạt gạo nguyên cám màu tự nhiên và hạt gạo xát trắng',
     infographic_caption:
       'Quá trình xát trắng loại bỏ gần như toàn bộ lớp cám và phôi gạo — nơi chứa hơn 75% vitamin B1, Magie và chất xơ tự nhiên.',
     summary_points: [
@@ -193,6 +201,8 @@ Một hạt gạo lứt hoàn chỉnh gồm 3 phần: vỏ cám giàu chất xơ
 
 Nếu bạn đang muốn chuyển đổi nhẹ nhàng mà không bị sượng cứng, [Gạo Lứt ST25 Export - túi 2kg](/products/gao-lut-st25-export-tui-2kg) là lựa chọn lý tưởng vì giữ trọn lớp cám mỏng nhưng hạt cơm chín vẫn mềm dẻo, thơm mùi cốm mới.
 
+![Đối chiếu các giống hạt gạo còn nguyên lớp cám màu nâu, đỏ, tím tự nhiên và hạt gạo xát trắng đã tách bỏ lớp cám và phôi mầm](/blog-assets/bai-02-img-1.webp)
+
 ## 2. Bảng so sánh dinh dưỡng chuẩn trên 100g gạo sống
 
 Nghiên cứu theo dõi gần 200.000 người tại Đại học Harvard (Sun et al., *Archives of Internal Medicine*) cho thấy tiêu thụ gạo trắng tần suất cao làm tăng nguy cơ tiểu đường type 2, trong khi thay thế bằng gạo lứt giúp giảm đáng kể phản ứng đường huyết sau bữa ăn.
@@ -203,6 +213,8 @@ Nghiên cứu theo dõi gần 200.000 người tại Đại học Harvard (Sun e
 | Chỉ số đường huyết (GI) | Cao (72 – 89) | Trung bình – Thấp (50 – 55) | Hạn chế tăng đỉnh đường huyết sau ăn |
 | Magie (Magnesium) | ~25 mg | ~110 – 143 mg | Hỗ trợ nhạy cảm insulin & co bóp cơ tim |
 | Vitamin B1 (Thiamine) | ~0.07 mg | ~0.41 mg | Chuyển hóa năng lượng & dẫn truyền thần kinh |
+
+![Cơm gạo lứt nấu chín dẻo mềm còn nguyên lớp cám tự nhiên giúp làm chậm hấp thu glucose và giữ cảm giác no lâu sau bữa ăn](/blog-assets/bai-02-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Lưu ý bảo quản cám gạo
 
@@ -216,7 +228,9 @@ Vì thế, hãy chọn gạo lứt hút chân không mới xay xát, có mùi th
 
 - **Người mới chuyển đổi & trẻ em:** Gạo lứt ST25 Export (ngâm 30–45 phút là mềm dẻo).
 - **Người chú trọng tim mạch & chống lão hóa:** Gạo lứt tím than Export giàu Anthocyanin.
-- **Đổi bữa sáng thanh nhẹ:** Bún gạo lứt đỏ 500g không hàn the, dễ tiêu hóa.`,
+- **Đổi bữa sáng thanh nhẹ:** Bún gạo lứt đỏ 500g không hàn the, dễ tiêu hóa.
+
+![Hạt gạo lứt đỏ nguyên cám giàu polyphenol, sắt và chất xơ — lựa chọn tuyệt vời để xoay vòng thực đơn gạo lứt cho cả gia đình](/blog-assets/bai-02-img-3.webp)`,
     medical_disclaimer: DEFAULT_MEDICAL_DISCLAIMER,
     reading_minutes: 5,
     published_at: '2026-04-02T08:00:00Z',
@@ -255,9 +269,10 @@ Vì thế, hãy chọn gạo lứt hút chân không mới xay xát, có mùi th
     cover_image_r2_key: 'blog-assets/bai-03-cover.webp',
     cover_image_url: '/blog-assets/bai-03-cover.webp',
     cover_image_alt: 'Ngũ cốc và đậu hạt nảy mầm giàu enzyme hoạt tính',
-    infographic_r2_key: 'blog-assets/bai-03-detail.webp',
-    infographic_url: '/blog-assets/bai-11-cover.jpg',
-    infographic_alt: 'Ly ngũ cốc ấm mịn sánh đặt cạnh các hạt nảy mầm tươi trên nền vải linen',
+    infographic_r2_key: 'blog-assets/bai-03-img-1.webp',
+    infographic_url: '/blog-assets/bai-03-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-03-img-1.jpg',
+    infographic_alt: 'Cận cảnh hạt đậu xanh nảy mầm tươi kích hoạt enzyme phytase và GABA tự nhiên',
     infographic_caption:
       'Quá trình ủ nảy mầm đúng nhiệt độ kích hoạt enzyme phytase tự nhiên, mở khóa kẽm, sắt, canxi và tăng mạnh GABA.',
     summary_points: [
@@ -271,6 +286,8 @@ Hạt ngũ cốc và họ đậu ở trạng thái khô ngủ đông luôn chứ
 
 Đây chính là lý do các dòng bột hạt nảy mầm hiện đại như [Bột Ngũ Cốc TAMI Không Đường 900G](/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi) được ưa chuộng rộng rãi cho người tiểu đường, người lớn tuổi và người cần bữa phụ êm bụng.
 
+![Cận cảnh hạt đậu vừa nhú mầm trắng tự nhiên — thời điểm enzyme phytase phân giải acid phytic và hoạt chất GABA tăng mạnh gấp nhiều lần](/blog-assets/bai-03-img-1.webp)
+
 ## 2. Biến đổi sinh hóa đã được chứng minh khi hạt nảy mầm
 
 Các phân tích công bố trên *Journal of Food Science and Technology* và *Nutrients* ghi nhận những thay đổi đáng kể sau 24–48 giờ nảy mầm kiểm soát:
@@ -281,6 +298,8 @@ Các phân tích công bố trên *Journal of Food Science and Technology* và *
 | Hoạt chất GABA | Thấp | Tăng gấp 3 – 5 lần | Hỗ trợ giảm căng thẳng, dễ ngủ |
 | Tinh bột phức & đạm | Khó cắt mạch | Đã tiền tiêu hóa một phần | Êm dạ dày, giảm đầy chướng bụng |
 | Vitamin nhóm B & chất chống oxy hóa | Cơ bản | Tăng 20 – 45% | Tăng cường chuyển hóa tế bào |
+
+![Các loại ngũ cốc nguyên hạt như yến mạch cán dẹt và đậu hạt khi được xử lý đúng kỹ thuật giữ trọn lớp chất xơ hòa tan beta-glucan](/blog-assets/bai-03-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -293,7 +312,9 @@ Tuy nhiên, tự ủ mầm tại nhà trong môi trường nóng ẩm rất dễ
 ## 4. Cách pha ngũ cốc nảy mầm giữ trọn dưỡng chất
 
 - Hòa 1 gói (18g) với 20ml nước nguội trước cho tan mịn không vón cục, sau đó châm thêm 130–150ml nước nóng 75–85°C.
-- Dùng vào bữa sáng nhẹ hoặc bữa phụ 15h30 chiều; người cần kiêng đường chọn bản **TAMI Không Đường**.`,
+- Dùng vào bữa sáng nhẹ hoặc bữa phụ 15h30 chiều; người cần kiêng đường chọn bản **TAMI Không Đường**.
+
+![Một ly sữa ngũ cốc hạt nảy mầm ấm mịn pha ở 75–85°C giúp giữ trọn vitamin nhóm B, dễ tiêu hóa và không gây tăng đường huyết đột ngột](/blog-assets/bai-03-img-3.webp)`,
     medical_disclaimer: DEFAULT_MEDICAL_DISCLAIMER,
     reading_minutes: 5,
     published_at: '2026-04-03T08:00:00Z',
@@ -331,9 +352,10 @@ Tuy nhiên, tự ủ mầm tại nhà trong môi trường nóng ẩm rất dễ
     cover_image_r2_key: 'blog-assets/bai-04-cover.webp',
     cover_image_url: '/blog-assets/bai-04-cover.webp',
     cover_image_alt: 'Thực phẩm lên men tự nhiên nước tương đậu đen và miso thực dưỡng',
-    infographic_r2_key: 'blog-assets/bai-04-detail.webp',
-    infographic_url: '/blog-assets/bai-05-cover.jpg',
-    infographic_alt: 'Bàn ăn kết hợp thực phẩm lên men tự nhiên, mè đen và rau củ tươi',
+    infographic_r2_key: 'blog-assets/bai-04-img-1.webp',
+    infographic_url: '/blog-assets/bai-04-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-04-img-1.jpg',
+    infographic_alt: 'Chén nước tương ủ lên men tự nhiên sóng sánh màu nâu cánh gián nguyên bản',
     infographic_caption:
       'Quá trình ủ chượp tự nhiên nhiều tháng tạo acid amin tự do và hợp chất hậu sinh học (postbiotics) lành tính cho niêm mạc ruột.',
     summary_points: [
@@ -344,6 +366,8 @@ Tuy nhiên, tự ủ mầm tại nhà trong môi trường nóng ẩm rất dễ
     content_markdown: `## 1. Sự khác biệt cốt lõi giữa tương ủ truyền thống và nước tương công nghiệp
 
 Không phải chai nước tương màu nâu sẫm nào trên thị trường cũng giống nhau. Nước tương sản xuất nhanh thường thủy phân khô đậu bằng acid mạnh rồi bổ sung màu caramel và chất điều vị. Trái lại, [Nước Tương Đậu Đen Hữu Cơ JoySpring 210ml](/products/nuoc-tuong-dau-den-huu-co-joyspring-210ml) được ủ lên men chậm rãi từ đậu đen nguyên hạt và muối biển, tạo vị hậu ngọt sâu hoàn toàn tự nhiên.
+
+![Nước tương ủ lên men truyền thống có màu nâu cánh gián tự nhiên, mùi thơm dịu và hậu vị ngọt thanh mà không cần phẩm màu hay chất điều vị công nghiệp](/blog-assets/bai-04-img-1.webp)
 
 ## 2. Bằng chứng khoa học về thực phẩm lên men & hệ miễn dịch
 
@@ -356,6 +380,8 @@ Thử nghiệm lâm sàng ngẫu nhiên công bố trên tạp chí *Cell* (Wast
 | Nguy cơ 3-MCPD | Có nguy cơ nếu kiểm soát kém | Không phát sinh từ thủy phân acid |
 | Hậu vị & tiêu hóa | Mặn gắt, dễ khát nước | Mặn dịu, hậu ngọt thanh, hỗ trợ tiêu hóa |
 
+![Các dòng tương đậu lên men tự nhiên (miso, tamari, tương đậu đen) giàu peptide sinh học và postbiotics nuôi dưỡng hàng rào miễn dịch đường ruột](/blog-assets/bai-04-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Tương ủ lâu năm tích tụ nắng gió và thời gian nên mang tính Dương ấm, giúp quân bình các món rau luộc, đậu phụ và cháo có tính Âm mát."
@@ -367,7 +393,9 @@ Tuy nhiên, ngay cả nước tương lên men tốt nhất vẫn chứa hàm l�
 ## 4. Mẹo sử dụng nước tương đậu đen đúng cách
 
 - Nêm vào món canh, món kho ở 1 phút cuối trước khi tắt bếp để giữ trọn hương thơm lên men.
-- Pha chấm rau củ luộc cùng vài giọt gừng băm và mè đen rang giã dập giúp tăng hương vị mà giảm lượng nước tương cần dùng.`,
+- Pha chấm rau củ luộc cùng vài giọt gừng băm và mè đen rang giã dập giúp tăng hương vị mà giảm lượng nước tương cần dùng.
+
+![Đậu phụ mềm thanh đạm kết hợp hành gừng và vài giọt nước tương ủ tự nhiên giúp cân bằng Âm – Dương và kiểm soát natri hợp lý](/blog-assets/bai-04-img-3.webp)`,
     medical_disclaimer: DEFAULT_MEDICAL_DISCLAIMER,
     reading_minutes: 5,
     published_at: '2026-04-04T08:00:00Z',
@@ -407,9 +435,10 @@ Tuy nhiên, ngay cả nước tương lên men tốt nhất vẫn chứa hàm l�
     cover_image_r2_key: 'blog-assets/bai-05-cover.webp',
     cover_image_url: '/blog-assets/bai-05-cover.webp',
     cover_image_alt: 'Gia vị tạo vị Umami tự nhiên từ củ ngưu báng, nấm đông cô và tảo biển',
-    infographic_r2_key: 'blog-assets/bai-05-detail.webp',
-    infographic_url: '/blog-assets/bai-04-cover.jpg',
-    infographic_alt: 'Bát bột nêm thảo mộc tự nhiên đặt cạnh củ ngưu báng tươi và nấm hương',
+    infographic_r2_key: 'blog-assets/bai-05-img-1.webp',
+    infographic_url: '/blog-assets/bai-05-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-05-img-1.jpg',
+    infographic_alt: 'Tảo bẹ Kombu sấy khô giàu acid glutamic tự nhiên tạo vị Umami thuần thực vật',
     infographic_caption:
       'Sự kết hợp Glutamate tự nhiên (tảo biển) + Guanylate (nấm đông cô) + Inulin (ngưu báng) nhân độ ngọt thanh gấp nhiều lần mà không gây khát cổ.',
     summary_points: [
@@ -423,6 +452,8 @@ Nhiều loại hạt nêm công nghiệp hiện nay sử dụng hỗn hợp bộ
 
 Chuyển sang các dòng gia vị thuần thực vật như [Bột nêm Ngưu Báng 200 g](/products/bot-nem-nguu-bang-200-g) giúp gian bếp lấy lại vị ngọt thanh nguyên thủy từ củ quả hầm tự nhiên.
 
+![Tảo bẹ Kombu sấy khô — nguồn cung cấp acid glutamic thực vật tự nhiên hàng đầu tạo nên nền vị ngọt sâu Umami trong ẩm thực thực dưỡng](/blog-assets/bai-05-img-1.webp)
+
 ## 2. Khoa học về hiệu ứng cộng hưởng Umami tự nhiên
 
 Trong hóa học thực phẩm, vị Umami đạt độ ngon hài hòa nhất khi kết hợp hai nguồn thực vật tự nhiên: **acid glutamic tự do** có nhiều trong tảo biển Kombu/rong biển và **guanylate** có trong nấm đông cô khô. Hiệu ứng cộng hưởng này được chứng minh làm tăng cảm nhận vị ngon gấp 7–8 lần, đồng thời cho phép giảm lượng muối ăn từ 15–25% mà món ăn vẫn đậm đà.
@@ -433,6 +464,8 @@ Trong hóa học thực phẩm, vị Umami đạt độ ngon hài hòa nhất kh
 | Dị nguyên đậu nành / sữa | Có thể có | Thuần rau củ, nấm, rễ ngưu báng |
 | Lợi ích thêm cho tiêu hóa | Không | Chứa chất xơ Inulin từ ngưu báng & khoáng tảo |
 | Độ an toàn cho trẻ nhỏ | Nên hạn chế | Lành tính cho bữa ăn cả gia đình |
+
+![Củ ngưu báng (Gobo) kết hợp cà rốt chế biến kiểu Kinpira — nguồn chất xơ tiền sinh học Inulin giúp nồi canh ngọt dịu và nuôi lợi khuẩn ruột](/blog-assets/bai-05-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -445,7 +478,9 @@ Một lưu ý nhỏ khi dùng bột nêm tự nhiên không chất chống đôn
 ## 4. Định lượng nêm nếm ngon chuẩn vị
 
 - **Canh, súp, bún phở:** 1,5 – 2 muỗng cà phê cho 1 lít nước dùng, nêm sau khi nước sôi và nguyên liệu đã chín.
-- **Món xào, kho:** 1 muỗng cà phê cho 400g rau củ hoặc đậu phụ, kết hợp chút nước tương đậu đen để dậy hương.`,
+- **Món xào, kho:** 1 muỗng cà phê cho 400g rau củ hoặc đậu phụ, kết hợp chút nước tương đậu đen để dậy hương.
+
+![Bát canh rau củ nấm hầm thanh ngọt hoàn toàn từ nguyên liệu thực vật tự nhiên giúp giảm nhu cầu dùng muối và loại bỏ hoàn toàn bột ngọt công nghiệp](/blog-assets/bai-05-img-3.webp)`,
     medical_disclaimer: DEFAULT_MEDICAL_DISCLAIMER,
     reading_minutes: 5,
     published_at: '2026-04-05T08:00:00Z',
