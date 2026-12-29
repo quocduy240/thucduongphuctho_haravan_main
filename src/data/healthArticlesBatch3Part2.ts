@@ -844,18 +844,18 @@ Không ít người hoảng hốt khi thấy tóc rụng đột ngột dù hiệ
     tags: ['Thực dưỡng du lịch', 'Cháo gạo lứt', 'Cháo yến mạch', 'Ngũ cốc TAMI'],
     cluster_id: 12,
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
-    cover_image_r2_key: 'articles/batch3/bai-56-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-56-cover.webp',
-    fallback_cover_url: '/media/products/chao-gao-lut-rong-bien-45gr/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-56-cover.webp',
+    cover_image_url: '/blog-assets/bai-56-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-56-cover.jpg',
     cover_image_alt:
-      'Bộ thực dưỡng du lịch – công tác gọn nhẹ 3 phút giúp duy trì chất xơ hòa tan và nhịp tiêu hóa êm ái dù di chuyển xa',
-    infographic_r2_key: 'articles/batch3/bai-56-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-56-diagram.webp',
-    fallback_infographic_url: '/media/products/chao-gao-lut-rong-bien-45gr/02.webp',
+      'Bát cháo ngũ cốc nguyên cám ấm nóng với hành thơm giúp giữ nhịp tiêu hóa êm ái buổi sáng khi đi du lịch hoặc công tác',
+    infographic_r2_key: 'blog-assets/bai-56-img-3.webp',
+    infographic_url: '/blog-assets/bai-56-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-56-img-3.jpg',
     infographic_alt:
-      'Nguyên tắc ăn hàng quán không đầy bụng: ưu tiên món hấp/luộc, gọi thêm đĩa rau xanh trước và uống đủ nước sạch đóng chai',
+      'Bát canh rong biển đậu hũ ấm bụng giúp bổ sung chất xơ hòa tan và làm dịu đường ruột khi ăn hàng quán dài ngày',
     infographic_caption:
-      'Nguyên tắc ăn hàng quán không đầy bụng: ưu tiên món hấp/luộc, gọi thêm đĩa rau xanh trước và uống đủ nước sạch đóng chai.',
+      'Khởi đầu ngày mới bằng món cháo ấm, gọi thêm đĩa rau hấp khi ăn hàng quán và bổ sung canh rong biển giúp phòng táo bón du lịch hiệu quả.',
     summary_points: [
       'Gần 40% người di chuyển xa gặp "táo bón du lịch" trong những ngày đầu do lệch nhịp sinh học đại tràng, nhịn uống nước khi đi tàu xe và ăn thiếu chất xơ ở hàng quán.',
       'Duy trì chất xơ hòa tan đều đặn (≥25 g/ngày theo WHO) kết hợp đủ 1,5–2,0 lít nước ấm giúp giữ sóng co bóp ruột buổi sáng ổn định mà không lệ thuộc thuốc nhuận tràng.',
@@ -874,10 +874,14 @@ Không ít người hoảng hốt khi thấy tóc rụng đột ngột dù hiệ
 
 Rất nhiều người ở nhà tiêu hóa rất đều đặn nhưng cứ bước lên máy bay hoặc đi công tác là gặp cảnh chướng bụng, 2–3 ngày không đi tiêu. Thực chất, đường ruột có đồng hồ sinh học riêng: sóng co bóp đẩy phân mạnh nhất diễn ra vào buổi sáng sau khi thức dậy và sau bữa sáng. Khi đi xa, giờ ngủ – giờ ăn xáo trộn, cộng thêm thói quen nhịn uống nước khi ngồi tàu xe và ăn nhiều đồ chiên nướng ít rau ở hàng quán làm nhu động ruột chậm hẳn lại.
 
+![Món cuốn rau củ tươi và bơ gọn nhẹ, giàu chất xơ là lựa chọn lý tưởng thay thế đồ ăn nhanh chiên dầu khi di chuyển xa](/blog-assets/bai-56-img-1.webp)
+
 ## 2. Bằng chứng khoa học về Táo bón du lịch & Cách giữ nhịp nhu động ruột
 
 - **Lệch nhịp sinh học & Táo bón du lịch:** Tổng quan trên PMC (PMC7147411) chỉ ra rằng ở nhóm người di chuyển xa, gần **40%** gặp táo bón rõ rệt ngay trong những ngày đầu và mức độ táo bón tương quan chặt với mức độ lệch nhịp sinh học (*jetlag*) cũng như thay đổi khẩu phần và vận động.
 - **Chất xơ hòa tan + Đủ nước:** Theo WHO (2023), duy trì nguồn chất xơ tự nhiên đều đặn (**≥25 g/ngày**) kết hợp uống đủ **1,5–2,0 lít nước/ngày** (PubMed 9684123) giúp tăng tần suất đi tiêu rõ rệt và làm mềm khối phân mà không cần lệ thuộc thuốc nhuận tràng.
+
+![Ưu tiên gọi một đĩa rau xanh luộc hoặc hấp ăn trước khi dùng món chính ở hàng quán để giữ đủ chất xơ cho đại tràng](/blog-assets/bai-56-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Thủy thổ bất phục" & Bộ đôi "Ăn ấm – Gọn nhẹ"
 
@@ -889,7 +893,7 @@ Rất nhiều người ở nhà tiêu hóa rất đều đặn nhưng cứ bư�
 | Bữa xế khi họp / đi tour | Snack mặn, trà sữa, nước ngọt đóng chai | 1 gói lẻ Bột Ngũ Cốc TAMI Không Đường (18g) lắc bình nước lọc |
 | Ăn nhà hàng / Tiệc công tác | Nhiều thịt chiên, nước sốt mặn, rất ít rau | Gọi ngay 1 đĩa rau luộc/hấp hoặc canh thanh ăn trước; giảm 1/2 lượng nước chấm |
 
-![Nguyên tắc chọn món hấp luộc, rau xanh và nước ấm giúp tiêu hóa êm ái khi ăn hàng quán](r2://phuctho-media/articles/batch3/bai-56-diagram.webp)
+![Bát canh rong biển và đậu hũ ấm nóng giúp ôn trung kiện Tỳ, làm dịu cảm giác đầy bụng trong những ngày công tác xa](/blog-assets/bai-56-img-3.webp)
 
 [product_practice product_name="Cháo Gạo Lứt Rong Biển - Ly 45gr" tip="Trước mỗi chuyến công tác 3–5 ngày, hãy bỏ sẵn vào vali 3 ly Cháo Gạo Lứt Rong Biển (gọn nhẹ, sấy thăng hoa không bột ngọt) và 5 gói lẻ Bột Ngũ Cốc TAMI Không Đường. Chỉ cần ấm đun nước trong phòng khách sạn là bạn có ngay bữa sáng ấm bụng, giàu chất xơ hòa tan để giữ nhịp tiêu hóa đều như ở nhà."]
 
@@ -987,18 +991,18 @@ Rất nhiều người ở nhà tiêu hóa rất đều đặn nhưng cứ bư�
     tags: ['Reset sau Lễ Tết', 'Canh dưỡng sinh', 'Bột sắn dây', 'Phở lứt đỏ'],
     cluster_id: 12,
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
-    cover_image_r2_key: 'articles/batch3/bai-57-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-57-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-57-cover.webp',
+    cover_image_url: '/blog-assets/bai-57-cover.webp',
     fallback_cover_url: '/blog-assets/bai-57-cover.jpg',
     cover_image_alt:
-      'Thực đơn Reset nhẹ bụng 3 ngày sau Lễ Tết bằng canh dưỡng sinh ấm, bột sắn dây nấu chín và phở gạo lứt đỏ thanh đạm',
-    infographic_r2_key: 'articles/batch3/bai-57-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-57-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-san-day-460gr/03.webp',
+      'Mâm cỗ ngày Lễ Tết truyền thống với bánh chưng, dưa góp và bát canh thanh đạm cùng bí quyết ăn ngon không nặng bụng',
+    infographic_r2_key: 'blog-assets/bai-57-img-3.webp',
+    infographic_url: '/blog-assets/bai-57-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-57-img-3.jpg',
     infographic_alt:
-      'Lộ trình 3 ngày tiêu thực đạo trệ êm dịu sau tiệc tùng — không nhịn đói cực đoan, không dùng thuốc xổ thải độc',
+      'Bát phở nước dùng thanh ngọt kèm nhiều rau thơm và giá đỗ giúp tiêu thực nhẹ bụng trong lộ trình Reset 3 ngày sau tiệc',
     infographic_caption:
-      'Lộ trình 3 ngày tiêu thực đạo trệ êm dịu sau tiệc tùng — không nhịn đói cực đoan, không dùng thuốc xổ thải độc.',
+      'Chuyển sang bữa ăn ấm nhẹ như canh rau củ, bột sắn dây nấu chín và phở lứt thanh đạm trong 3 ngày sau tiệc giúp Tỳ Vị phục hồi êm dịu mà không cần nhịn đói.',
     summary_points: [
       'Người trưởng thành tăng trung bình 0,4–0,9 kg mỗi mùa lễ hội — chiếm hơn 50% mức tăng cân cả năm và đa số không tự giảm, tạo hiệu ứng tích lũy lâu dài.',
       'Kỹ thuật "Ăn rau trước – Tinh bột sau" (RCT) giúp làm phẳng đường cong đường huyết và insulin sau bữa tiệc bánh chưng, xôi nếp mà vẫn ăn ngon trọn vẹn.',
@@ -1017,10 +1021,14 @@ Rất nhiều người ở nhà tiêu hóa rất đều đặn nhưng cứ bư�
 
 Mâm cỗ Lễ Tết Việt Nam (bánh chưng, thịt kho tàu, giò chả, mứt ngọt, rượu bia) hội tụ đủ bộ ba **tải đường huyết cao + chất béo bão hòa cao + natri cao**. Điều đáng ngại là sau kỳ nghỉ, nhiều người lại nhảy sang thái cực ngược lại: nhịn ăn khắc nghiệt hoặc mua trà giảm cân cấp tốc khiến dạ dày đau rát và cân nặng bật tăng trở lại (*yo-yo*).
 
+![Bát salad rau củ tươi dùng trước bữa tiệc Lễ Tết giúp làm chậm tốc độ hấp thu đường và giảm cảm giác quá tải sau ăn](/blog-assets/bai-57-img-1.webp)
+
 ## 2. Bằng chứng khoa học về Tăng cân dịp lễ & Cách kiểm soát không cực đoan
 
 - **Hiệu ứng tích lũy cân nặng dịp lễ:** Tổng quan của Díaz-Zavala và cộng sự (PMC5514330) cùng tổng quan hệ thống năm 2024 (PMC11611437) cho thấy người trưởng thành tăng trung bình **0,4–0,9 kg** mỗi mùa lễ hội; phần cân nặng này chiếm hơn **50%** tổng mức tăng cân cả năm và đa số không tự giảm đi sau đó, tích lũy thành 5–10 kg sau một thập kỷ.
 - **Thứ tự ăn "Rau trước – Tinh bột sau" (RCT):** Thử nghiệm chéo ngẫu nhiên (PMC10005673) chứng minh ăn rau xanh giàu chất xơ trước khi ăn tinh bột (như bánh chưng, xôi nếp, cơm trắng) làm phẳng đáng kể đường cong đường huyết và insulin sau ăn, giúp bạn vẫn thưởng thức trọn vị Tết mà ít tích mỡ nội tạng hơn.
+
+![Nồi canh rau củ tươi thanh ngọt từ cà rốt và rau lá giúp làm dịu dạ dày, tiêu thực đạo trệ sau những bữa tiệc giàu đạm mỡ](/blog-assets/bai-57-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Thực tích đình trệ" & Thực đơn "Reset 3 ngày" nhẹ bụng
 
@@ -1032,7 +1040,7 @@ Sau nhiều bữa tiệc giàu thịt mỡ, rượu ngọt, Đông y gọi tình
 | Ngày 2 (Khôi phục chất xơ) | 1 bát Cháo Yến Mạch Tâm Minh | Phở Lứt Đỏ nấu nước dùng rau củ nấm đông cô thanh ngọt | Nước lọc ấm + Trà Rau Củ Túi Lọc |
 | Ngày 3 (Trở về nhịp cân bằng) | 1 ly Bột Ngũ Cốc TAMI Không Đường | Cơm Gạo Lứt ST25 + Đậu Lăng Đỏ hầm mềm + rau lá xanh luộc | Duy trì 1,5–2,0 L nước/ngày + đi bộ 20p |
 
-![Lộ trình 3 ngày reset nhẹ bụng sau Lễ Tết bằng canh dưỡng sinh, bột sắn dây nấu chín và phở lứt đỏ](r2://phuctho-media/articles/batch3/bai-57-diagram.webp)
+![Bát phở nước dùng thanh nhẹ nhiều rau thơm là lựa chọn đổi món dễ chịu trong ngày thứ 2 của thực đơn Reset 3 ngày sau Tết](/blog-assets/bai-57-img-3.webp)
 
 [product_practice product_name="Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )" tip="Ngay sau những bữa tiệc nhiều đạm mỡ và bánh kẹo, hãy pha 1 gói Canh Dưỡng Sinh Hòa Tan (chiết xuất từ củ cải trắng, cà rốt, ngưu báng, nấm đông cô) uống ấm vào sáng sớm và buổi chiều, kết hợp thay cơm bằng Phở Lứt Đỏ nấu nước dùng rau củ để Tỳ Vị được nghỉ ngơi êm ái trong 3 ngày."]
 
@@ -1130,18 +1138,18 @@ Sau nhiều bữa tiệc giàu thịt mỡ, rượu ngọt, Đông y gọi tình
     tags: ['Uống nước đúng cách', 'Trà rau củ', 'Canh rong biển', 'Bột sắn dây'],
     cluster_id: 12,
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
-    cover_image_r2_key: 'articles/batch3/bai-58-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-58-cover.webp',
-    fallback_cover_url: '/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-58-cover.webp',
+    cover_image_url: '/blog-assets/bai-58-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-58-cover.jpg',
     cover_image_alt:
-      'Uống đủ nước rải đều cả ngày kết hợp trà rau củ ấm và canh thanh giúp tối ưu tiêu hóa, tuần hoàn và nhu động ruột',
-    infographic_r2_key: 'articles/batch3/bai-58-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-58-diagram.webp',
-    fallback_infographic_url: '/media/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc/02.webp',
+      'Nước lọc tinh khiết rải đều từng ngụm nhỏ trong ngày — nền tảng khoa học cân bằng dịch thể và nhu động ruột chuẩn EFSA/IOM',
+    infographic_r2_key: 'blog-assets/bai-58-img-3.webp',
+    infographic_url: '/blog-assets/bai-58-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-58-img-3.jpg',
     infographic_alt:
-      'Tổng lượng nước hằng ngày đến từ cả nước lọc, trà thảo mộc không đường, canh rau củ và thực phẩm tươi (~20–30%)',
+      'Trái cây tươi mọng nước cùng rau củ và canh thanh đóng góp 20–30% tổng nhu cầu nước sinh lý mỗi ngày',
     infographic_caption:
-      'Tổng lượng nước hằng ngày đến từ cả nước lọc, trà thảo mộc không đường, canh rau củ và thực phẩm tươi (~20–30%).',
+      'Tổng lượng nước chuẩn EFSA/IOM là sự kết hợp hài hòa giữa nước lọc ấm, trà thảo mộc không đường, canh thanh và 20–30% lượng nước tự nhiên trong rau quả tươi.',
     summary_points: [
       'Tổng lượng nước chuẩn EFSA là 2,0 L (nữ) / 2,5 L (nam) và theo IOM là 2,7 L (nữ) / 3,7 L (nam), trong đó ~20–30% đến từ canh, rau củ, cháo và ~1,6–2,5 L từ đồ uống.',
       'Một lượng nhỏ nước ấm hoặc bát canh thanh trong bữa ăn KHÔNG làm hỏng dịch vị dạ dày; lý do tránh chan canh ngập cơm chỉ là để bạn nhai kỹ hạt gạo lứt.',
@@ -1160,10 +1168,14 @@ Sau nhiều bữa tiệc giàu thịt mỡ, rượu ngọt, Đông y gọi tình
 
 Một số trường phái thực dưỡng cổ điển từng khuyên "uống thật ít nước để giữ dương" (gây khô táo bón, sỏi thận khi ăn nhiều chất xơ gạo lứt), trong khi trào lưu hiện đại lại hô hào "ép uống đủ 3–4 lít nước lọc mỗi ngày bất kể thể trạng". Thực dưỡng hiện đại chọn điểm cân bằng dựa trên sinh lý học thận và tiêu hóa.
 
+![Tách trà thảo mộc ấm không đường chia nhỏ nhâm nhi rải đều trong ngày giúp bổ sung đủ dịch thể nhẹ nhàng cho người ăn giàu chất xơ](/blog-assets/bai-58-img-1.webp)
+
 ## 2. Khuyến nghị chuẩn từ EFSA, IOM & Sinh lý tiêu hóa khi uống nước
 
 - **Ngưỡng nước chuẩn EFSA & IOM:** Cơ quan An toàn Thực phẩm Châu Âu (**EFSA 2010**, trích dẫn trong PMC4546438 và PMC6521377) đặt mức tổng lượng nước đầy đủ là **2,0 L/ngày với nữ** và **2,5 L/ngày với nam**; Viện Hàn lâm Hoa Kỳ (**IOM**) khuyến nghị **2,7 L/ngày với nữ** và **3,7 L/ngày với nam** (trong đó khoảng **20–30%** đến từ canh, rau củ, cháo, trái cây; phần còn lại ~1,6–2,5 L đến từ nước uống). Đặc biệt, khi ăn chế độ giàu chất xơ ~25 g/ngày, uống đủ **1,5–2,0 L nước/ngày** giúp tối ưu nhu động ruột (PubMed 9684123).
 - **Sự thật về "uống nước khi ăn có làm loãng dịch vị không?":** Dạ dày có cơ chế tự điều tiết tiết axit HCl và pepsin rất mạnh; một lượng nhỏ nước ấm hoặc một bát canh thanh trong bữa ăn **không làm mất tác dụng của dịch vị**, thậm chí còn giúp làm trơn thực quản và hỗ trợ hòa tan dưỡng chất. Lý do duy nhất thực dưỡng khuyên không nên chan canh ngập cơm là để không nuốt vội cơm lứt khi chưa kịp nhai kỹ.
+
+![Một bát canh thanh ấm nhỏ dùng trước bữa ăn hoàn toàn không làm loãng dịch vị dạ dày mà còn giúp êm thực quản trước khi nhai cơm lứt](/blog-assets/bai-58-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tân dịch" & Quy tắc uống từng ngụm nhỏ nước ấm
 
@@ -1176,7 +1188,7 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
 | Trong bữa ăn chính | Húp 1 bát canh nhỏ trước bữa; tránh chan ngập cơm | Canh Rong Biển 1,2,3 Ngon hoặc canh rau củ thanh |
 | Sau 20h30 tối | Chỉ nhấp ngụm nhỏ khi khát để không gây tiểu đêm | Tránh uống cốc nước lớn sát giờ lên giường |
 
-![Tổng lượng nước hằng ngày kết hợp hài hòa giữa nước lọc ấm, trà rau củ và canh thanh](r2://phuctho-media/articles/batch3/bai-58-diagram.webp)
+![Trái cây tươi mọng nước và rau củ góp 20–30% tổng nhu cầu nước mỗi ngày bên cạnh nước lọc ấm và trà thảo mộc](/blog-assets/bai-58-img-3.webp)
 
 [product_practice product_name="Trà Rau Củ Túi Lọc ( Canh dưỡng sinh túi lọc 90 gói/Hộp)" tip="Với những người ngại uống nước lọc nhạt nên thường xuyên uống thiếu nước khi ăn gạo lứt, hãy hãm 1 túi Trà Rau Củ Túi Lọc trong bình giữ nhiệt 500–700ml nước nóng để nhâm nhi từng ngụm ấm cả ngày — vừa thơm ngọt tự nhiên, không caffeine, vừa đảm bảo đủ nước cho chất xơ phát huy tác dụng."]
 
@@ -1280,18 +1292,18 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
     tags: ['Giải ảo Detox', 'Canh dưỡng sinh', 'Tami Green', 'Đậu Hà Lan'],
     cluster_id: 12,
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
-    cover_image_r2_key: 'articles/batch3/bai-59-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-59-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-59-cover.webp',
+    cover_image_url: '/blog-assets/bai-59-cover.webp',
     fallback_cover_url: '/blog-assets/bai-59-cover.jpg',
     cover_image_alt:
-      'Hỗ trợ cơ chế giải độc sinh lý Pha I – Pha II tự nhiên của gan bằng rau họ cải, chất xơ gắn mật và đạm thực vật sạch',
-    infographic_r2_key: 'articles/batch3/bai-59-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-59-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-green-300gr/01.webp',
+      'Bông cải xanh tươi — đại diện nhóm rau họ cải giàu hợp chất thực vật tự nhiên hỗ trợ enzyme giải độc Pha II của gan',
+    infographic_r2_key: 'blog-assets/bai-59-img-3.webp',
+    infographic_url: '/blog-assets/bai-59-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-59-img-3.jpg',
     infographic_alt:
-      'Ba nhóm dưỡng chất nuôi hệ enzyme giải độc tự nhiên của gan và thận — khoa học, an toàn, không cần nhịn ăn hay thụt tháo cực đoan',
+      'Thức uống thực vật xanh nguyên chất giữ nguyên chất xơ hòa tan giúp gắn kết axit mật và hỗ trợ đào thải tự nhiên qua đại tràng',
     infographic_caption:
-      'Ba nhóm dưỡng chất nuôi hệ enzyme giải độc tự nhiên của gan và thận — khoa học, an toàn, không cần nhịn ăn hay thụt tháo cực đoan.',
+      'Bổ sung thực phẩm thật giàu rau họ cải, đạm sạch từ đậu Hà Lan và chất xơ thực vật xanh giúp nuôi dưỡng hệ enzyme gan Pha I – Pha II an toàn, không cần detox cực đoan.',
     summary_points: [
       'Tổng quan phê bình Klein & Kiat (2015) khẳng định không có thử nghiệm RCT nào chứng minh các liệu trình detox thương mại loại bỏ độc tố tốt hơn gan – thận sinh lý.',
       'CẢNH BÁO NGHIÊM TRỌNG: Thụt tháo cà phê tại nhà có nguy cơ gây viêm đại trực tràng xuất huyết cấp tính, bỏng niêm mạc, thủng ruột và nhiễm trùng huyết (PMC7145153).',
@@ -1310,6 +1322,8 @@ Một số trường phái thực dưỡng cổ điển từng khuyên "uống t
 
 Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước chanh ớt 7 ngày, trà xổ thải độc hoặc thụt tháo cà phê với niềm tin "rửa sạch độc tố tích tụ trong ruột và gan". Nhưng dưới lăng kính sinh hóa hiện đại, cơ thể con người không phải một ống nước bị tắc cần thuốc tẩy — mà sở hữu nhà máy chuyển hóa sinh học tinh vi nhất là **Gan, Thận và Hệ vi sinh đại tràng**.
 
+![Đậu Hà Lan tách đôi cung cấp nguồn đạm thực vật sạch giàu axit amin thiết yếu cho phản ứng liên hợp thải trừ Pha II của gan](/blog-assets/bai-59-img-1.webp)
+
 ## 2. Bằng chứng y khoa phản biện Detox thương mại & Cơ chế Gan Pha I – Pha II
 
 - **Đánh giá phê bình các chế độ Detox (Klein & Kiat, 2015):** Tổng quan công bố trên *Journal of Human Nutrition and Dietetics* (PubMed 25522674) kết luận **không có thử nghiệm ngẫu nhiên có đối chứng (RCT)** nào chứng minh các chế độ ăn detox thương mại loại bỏ độc tố tốt hơn cơ chế sinh lý tự nhiên; phần lớn cân nặng giảm nhanh trong vài ngày đầu chỉ là mất nước và cạn glycogen dự trữ, kèm nguy cơ hạ đường huyết, mệt mỏi và thiếu đạm.
@@ -1318,6 +1332,8 @@ Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước
   - **Pha I (Enzyme CYP450):** Chuyển hóa các hợp chất tan trong dầu thành dạng trung gian.
   - **Pha II (Liên hợp thải trừ):** Gắn thêm các nhóm phân tử tan trong nước (glutathione, glycine, cysteine, sulfat) để đào thải an toàn qua mật (phân) và thận (nước tiểu).
   - Chính vì vậy, gan cần **3 trụ cột thực phẩm thật** mỗi ngày: (1) Đủ đạm sạch (họ đậu, ngũ cốc) để cấp axit amin tạo glutathione/glycine; (2) Rau họ cải & rau củ giàu polyphenol (bông cải xanh, cải bắp, củ cải trắng, ngưu báng); và (3) Chất xơ tự nhiên **≥25 g/ngày** (WHO 2023) giúp gắn kết axit mật và đẩy chất thải ra ngoài đều đặn qua đại tràng.
+
+![Rau củ tươi tự nhiên như cà rốt nguyên lá giàu chất xơ và chất chống oxy hóa hỗ trợ bảo vệ tế bào gan một cách bền vững](/blog-assets/bai-59-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Sơ Can lợi đởm, thông phủ giáng trọc"
 
@@ -1329,7 +1345,7 @@ Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước
 | Hỗ trợ đào thải qua đại tràng | Dùng thuốc xổ / thụt tháo gây tổn thương niêm mạc | Chất xơ hòa tan & không hòa tan từ gạo lứt, Tami Green, rau củ |
 | Tác động lên Gan – Thận | Dễ tụt đường huyết, mất điện giải, viêm trực tràng | An toàn lâu dài nhờ Canh Dưỡng Sinh & cắt rượu bia, đồ chiên |
 
-![Ba trụ cột thực phẩm hỗ trợ cơ chế giải độc sinh lý Pha I và Pha II của gan: rau họ cải, chất xơ gắn mật và đạm thực vật](r2://phuctho-media/articles/batch3/bai-59-diagram.webp)
+![Thức uống thực vật xanh nguyên chất giữ trọn chất xơ hòa tan giúp gắn kết axit mật và hỗ trợ đường ruột thông suốt mỗi ngày](/blog-assets/bai-59-img-3.webp)
 
 [product_practice product_name="Bột Ngũ Cốc Tami Green 300gr" tip="Thay vì mua các gói trà detox không rõ nguồn gốc, hãy hỗ trợ gan thận một cách khoa học mỗi ngày: dùng 1 ly Bột Ngũ Cốc Tami Green (ngũ cốc nảy mầm giàu xơ + thành phần thực vật xanh), 1 tách Canh Dưỡng Sinh Túi Lọc và 1 bát súp Đậu Hà Lan Markal đủ đạm — cắt giảm tối đa rượu bia và đường tinh luyện."]
 
@@ -1433,18 +1449,18 @@ Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước
     tags: ['7 hiểu lầm thực dưỡng', 'Gạo lứt ST25', 'Ngũ cốc TAMI', 'Thực dưỡng hiện đại'],
     cluster_id: 12,
     cluster_name: 'ỨNG DỤNG ĐỜI SỐNG, DU LỊCH – LỄ TẾT & TUYÊN NGÔN THỰC DƯỠNG',
-    cover_image_r2_key: 'articles/batch3/bai-60-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-60-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-60-cover.webp',
+    cover_image_url: '/blog-assets/bai-60-cover.webp',
     fallback_cover_url: '/blog-assets/bai-60-cover.jpg',
     cover_image_alt:
-      'Thực Dưỡng Hiện Đại Phúc Thọ: linh hoạt, đủ chất, có bằng chứng Đông – Tây y và luôn đồng hành tôn trọng y học hiện đại',
-    infographic_r2_key: 'articles/batch3/bai-60-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-60-diagram.webp',
-    fallback_infographic_url: '/media/homepage/about-ve-chung-toi.webp',
+      'Mâm rau củ và trái cây tươi rực rỡ biểu trưng cho Thực Dưỡng Hiện Đại đa dạng, đủ chất và khoa học — không kham khổ cực đoan',
+    infographic_r2_key: 'blog-assets/bai-60-img-3.webp',
+    infographic_url: '/blog-assets/bai-60-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-60-img-3.jpg',
     infographic_alt:
-      'Đối chiếu Thực dưỡng cực đoan (đơn điệu, dễ thiếu vi chất) và Thực dưỡng Hiện đại cân bằng, đa dạng, bền vững cho cả gia đình',
+      'Món rau cải xanh hấp chín thanh ngọt cho bữa cơm gia đình nhẹ nhàng, dễ nấu và bền vững lâu dài',
     infographic_caption:
-      'Đối chiếu Thực dưỡng cực đoan (đơn điệu, dễ thiếu vi chất) và Thực dưỡng Hiện đại cân bằng, đa dạng, bền vững cho cả gia đình.',
+      'Thực Dưỡng Hiện Đại không phải chế độ ăn kham khổ mà là sự đa dạng ngũ cốc nguyên hạt, họ đậu, rau củ tươi và gia vị sạch chuẩn khoa học cho mọi thế hệ.',
     summary_points: [
       'Tuyên ngôn đạo đức YMYL của Thực Dưỡng Phúc Thọ: không có bằng chứng khoa học nào chứng minh gạo lứt muối mè chữa khỏi ung thư (PMC6220645, AICR); thực dưỡng hiện đại luôn đồng hành cùng bác sĩ.',
       'Giải mã 7 hiểu lầm kinh điển: không bắt buộc ăn 100% gạo lứt khô cứng, không bắt buộc ăn chay trường, không nêm mặn tamari quá mức WHO và không áp thực dưỡng hà khắc cho trẻ nhỏ (PubMed 2801586).',
@@ -1463,6 +1479,8 @@ Mỗi năm, hàng triệu người tìm đến các liệu trình uống nước
 
 Trong suốt hành trình biên soạn 60 bài viết từ giấc ngủ, nội tiết, tim mạch, thai sản đến khoa học bếp sạch, điều khiến đội ngũ chuyên môn Thực Dưỡng Phúc Thọ trăn trở nhất là ranh giới mong manh giữa **ăn thực dưỡng khoa học** (mang lại sức khỏe bền vững) và **thực dưỡng cực đoan, giáo điều** (gây thiếu chất, suy kiệt hoặc làm người bệnh bỏ lỡ "thời gian vàng" điều trị). Bài viết số 60 này là bản đối chiếu thẳng thắn 7 hiểu lầm phổ biến nhất.
 
+![Khẩu phần cơm gạo lứt điều chỉnh linh hoạt và phối trộn hài hòa theo độ tuổi, sức tiêu hóa thay vì ép ăn khô cứng 100%](/blog-assets/bai-60-img-1.webp)
+
 ## 2. Giải mã 7 hiểu lầm kinh điển dưới ánh sáng Y học Hiện đại (WHO, AICR & PMC)
 
 1. **Hiểu lầm 1: "Ăn thực dưỡng (gạo lứt muối mè) chữa khỏi ung thư và bách bệnh."**
@@ -1480,6 +1498,8 @@ Trong suốt hành trình biên soạn 60 bài viết từ giấc ngủ, nội t
 7. **Hiểu lầm 7: "Thực dưỡng rất tốn thời gian, chỉ dành cho người rảnh rỗi ở nhà."**
    - *Sự thật:* Với các dòng thực phẩm sạch hiện đại (cháo sấy thăng hoa, ngũ cốc nảy mầm gói lẻ, phở lứt, bột nêm rau củ tự nhiên), dân văn phòng và gia đình bận rộn chỉ cần **3–15 phút** để có bữa ăn lành mạnh.
 
+![Đa dạng các loại ngũ cốc nguyên hạt, họ đậu và hạt dinh dưỡng đảm bảo đủ 4 nhóm chất — nền tảng của Thực Dưỡng Hiện Đại khoa học](/blog-assets/bai-60-img-2.webp)
+
 ## 3. Đối chiếu: Thực dưỡng Cực đoan vs. Thực Dưỡng Hiện Đại Phúc Thọ
 
 | Tiêu chí | Thực dưỡng cực đoan (Giáo điều) | Thực Dưỡng Hiện Đại Phúc Thọ (Khoa học) |
@@ -1489,7 +1509,7 @@ Trong suốt hành trình biên soạn 60 bài viết từ giấc ngủ, nội t
 | Tính cá thể hóa | Một công thức áp cho mọi lứa tuổi | Điều chỉnh linh hoạt cho mẹ bầu, trẻ nhỏ, người cao tuổi, dân văn phòng |
 | Chuẩn kiểm soát | Cảm tính, ăn mặn, kiêng nước | Chuẩn WHO 2023: ≥25 g xơ, <2.000 mg Natri, ≤10% chất béo bão hòa, đủ nước |
 
-![Đối chiếu giữa thực dưỡng cực đoan đơn điệu và Thực Dưỡng Hiện Đại cân bằng, đa dạng, chuẩn khoa học](r2://phuctho-media/articles/batch3/bai-60-diagram.webp)
+![Món rau cải xanh hấp chín thanh ngọt, dễ chế biến trong vài phút mang lại sự cân bằng bền vững cho bữa cơm gia đình nhiều thế hệ](/blog-assets/bai-60-img-3.webp)
 
 [product_practice product_name="Gạo Lứt ST25 Export - túi 2kg" tip="Thực Dưỡng Hiện Đại không bắt đầu từ sự ép buộc, mà từ những nguyên liệu sạch, ngon và dễ ăn nhất cho cả gia đình: phối Gạo Lứt ST25 Export dẻo thơm cùng Gạo Trắng ST25 6 Tháng, dự phòng Bột Ngũ Cốc TAMI Không Đường cho bữa phụ và làm sạch kệ gia vị bằng Bột Nêm Rau Củ Tự Nhiên 5 Không."]
 
