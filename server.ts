@@ -106,14 +106,17 @@ import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressR
 import { registerOmniExpressRoutes } from './src/omni/expressRoutes';
 import {
   CANONICAL_ORIGIN,
-  buildArticleJsonLd,
-  buildProductJsonLd,
   buildSitemapXml,
   injectSeoIntoHtml,
-  stripHtml,
-  type EdgeSeoPayload,
-  type SitemapEntry,
 } from './src/seo/edgeSeo';
+import {
+  buildStorefrontSitemapEntries,
+  isSeoInjectablePath,
+  resolveStorefrontSeoRoute,
+} from './src/seo/routeSeo';
+import { buildLlmsFullTxt, buildLlmsTxt } from './src/seo/geoLlms';
+import { VIDEO_LIBRARY_12 } from './src/data/videoLibrary12';
+import { getFreeshipThreshold } from './src/utils/rewardText';
 import {
   computeWeakEtag,
   isEtagMatch,
@@ -535,6 +538,12 @@ async function startServer() {
 
   // Wired once POS/WMS batch routes are registered below
   let getNearestExpiryMap: (variantIds: number[]) => Map<number, string | null> = () => new Map();
+
+  // Keep all /api/* endpoints out of search engine indexes
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
 
   // ==========================================================================
   // 0. R2 MEDIA SERVING ROUTE (GET /media/*, /r2/*, /api/r2/assets/*)
@@ -3613,59 +3622,16 @@ async function startServer() {
   });
 
   // ==========================================================================
-  // 4. SITEMAP XML & EDGE-PARITY HTML SEO INJECTION
+  // 4. SITEMAP XML, GEO LLMS.TXT & EDGE-PARITY HTML SEO/GEO INJECTION
   // ==========================================================================
   app.get('/sitemap.xml', (req: Request, res: Response) => {
-    const entries: SitemapEntry[] = [
-      { loc: `${CANONICAL_ORIGIN}/`, changefreq: 'daily', priority: '1.0' },
-      { loc: `${CANONICAL_ORIGIN}/collections/all`, changefreq: 'daily', priority: '0.9' },
-      { loc: `${CANONICAL_ORIGIN}/collections/combo-lieu-trinh`, changefreq: 'weekly', priority: '0.8' },
-      { loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe`, changefreq: 'weekly', priority: '0.9' },
-      { loc: `${CANONICAL_ORIGIN}/thu-vien-video-thuc-duong`, changefreq: 'weekly', priority: '0.7' },
-      { loc: `${CANONICAL_ORIGIN}/lien-he`, changefreq: 'monthly', priority: '0.6' },
-      { loc: `${CANONICAL_ORIGIN}/tra-cuu-don-hang`, changefreq: 'monthly', priority: '0.5' },
-    ];
-
-    for (const p of pages) {
-      if (p.is_published !== 0 && p.handle) {
-        entries.push({
-          loc: `${CANONICAL_ORIGIN}/pages/${encodeURIComponent(p.handle)}`,
-          changefreq: 'monthly',
-          priority: '0.6',
-        });
-      }
-    }
-
-    for (const c of collections) {
-      if (c.is_active !== 0 && c.is_public !== 0 && c.handle && c.handle !== 'all') {
-        entries.push({
-          loc: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(c.handle)}`,
-          changefreq: 'weekly',
-          priority: '0.8',
-        });
-      }
-    }
-
-    for (const prod of products) {
-      if (prod.status === 'active' && prod.handle) {
-        entries.push({
-          loc: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
-          changefreq: 'weekly',
-          priority: '0.85',
-        });
-      }
-    }
-
-    for (const art of healthArticles) {
-      if (art.is_published !== 0 && art.slug) {
-        entries.push({
-          loc: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
-          lastmod: art.published_at ? String(art.published_at).slice(0, 10) : undefined,
-          changefreq: 'monthly',
-          priority: '0.8',
-        });
-      }
-    }
+    const entries = buildStorefrontSitemapEntries({
+      collections,
+      products,
+      pages,
+      articles: healthArticles,
+      canonicalOrigin: CANONICAL_ORIGIN,
+    });
 
     sendCachedPayload(req, res, buildSitemapXml(entries), {
       contentType: 'application/xml; charset=utf-8',
@@ -3673,128 +3639,48 @@ async function startServer() {
     });
   });
 
-  const resolveExpressEdgeSeo = (
-    pathname: string
-  ): { status: number; payload: EdgeSeoPayload } | null => {
-    if (pathname.startsWith('/products/')) {
-      const slug = decodeURIComponent(pathname.slice('/products/'.length).split('/')[0] || '').trim();
-      if (!slug) return null;
-      const prod =
-        products.find((p) => p.status === 'active' && p.handle.toLowerCase() === slug.toLowerCase()) ||
-        null;
-      if (prod) {
-        const cleanName = formatProductTitle(prod.title);
-        const bodySnippet = stripHtml(prod.body_html || '').slice(0, 155);
-        return {
-          status: 200,
-          payload: {
-            title: `${cleanName} | Thực Dưỡng Phúc Thọ`,
-            description:
-              bodySnippet ||
-              `Mua ${cleanName} chính hãng tại Thực Dưỡng Phúc Thọ. Giao nhanh toàn quốc, miễn phí vận chuyển đơn từ 500.000₫.`,
-            canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(prod.handle)}`,
-            ogType: 'product',
-            ogImage: resolveProductImageSrc(prod.images?.[0]),
-            jsonLd: [buildProductJsonLd(prod, CANONICAL_ORIGIN)],
-          },
-        };
-      }
-      return {
-        status: 404,
-        payload: {
-          title: 'Không tìm thấy sản phẩm | Thực Dưỡng Phúc Thọ',
-          description: 'Sản phẩm bạn tìm kiếm hiện không tồn tại hoặc đã ngừng kinh doanh.',
-          canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
-          noindex: true,
-        },
-      };
-    }
+  app.get('/llms.txt', (req: Request, res: Response) => {
+    const md = buildLlmsTxt({
+      collections,
+      products,
+      pages,
+      articles: healthArticles,
+      videos: VIDEO_LIBRARY_12,
+      freeshipThreshold: getFreeshipThreshold(storeSettings) ?? 500000,
+      canonicalOrigin: CANONICAL_ORIGIN,
+    });
+    sendCachedPayload(req, res, md, {
+      contentType: 'text/markdown; charset=utf-8',
+      cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+    });
+  });
 
-    if (pathname.startsWith('/collections/')) {
-      const slug = decodeURIComponent(pathname.slice('/collections/'.length).split('/')[0] || '').trim();
-      if (!slug) return null;
-      const lower = slug.toLowerCase();
-      if (lower === 'all' || lower === 'combo-lieu-trinh' || lower === 'chon-theo-nhu-cau') {
-        const virtualTitle =
-          lower === 'combo-lieu-trinh'
-            ? 'Combo Liệu Trình Thực Dưỡng Tiết Kiệm'
-            : lower === 'chon-theo-nhu-cau'
-              ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
-              : 'Tất Cả Sản Phẩm Thực Dưỡng';
-        return {
-          status: 200,
-          payload: {
-            title: `${virtualTitle} | Thực Dưỡng Phúc Thọ`,
-            description: `${virtualTitle} — Tuyển chọn gạo lứt hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh tại Thực Dưỡng Phúc Thọ.`,
-            canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(lower)}`,
-            ogType: 'website',
-            ogImage: '/blog-assets/bai-01-cover.jpg',
-          },
-        };
-      }
-      const col = collections.find((c) => c.handle.toLowerCase() === lower && c.is_active !== 0) || null;
-      if (col) {
-        const desc = stripHtml(col.description || '').slice(0, 160);
-        return {
-          status: 200,
-          payload: {
-            title: `${col.title} | Thực Dưỡng Phúc Thọ`,
-            description:
-              desc ||
-              `${col.title} — Tuyển chọn thực phẩm thực dưỡng hiện đại chính hãng tại Thực Dưỡng Phúc Thọ.`,
-            canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(col.handle)}`,
-            ogType: 'website',
-            ogImage: col.banner_url || '/blog-assets/bai-01-cover.jpg',
-          },
-        };
-      }
-      return {
-        status: 404,
-        payload: {
-          title: 'Không tìm thấy danh mục | Thực Dưỡng Phúc Thọ',
-          description: 'Danh mục sản phẩm bạn tìm kiếm không tồn tại.',
-          canonicalUrl: `${CANONICAL_ORIGIN}/collections/${encodeURIComponent(slug)}`,
-          noindex: true,
-        },
-      };
-    }
+  app.get('/llms-full.txt', (req: Request, res: Response) => {
+    const md = buildLlmsFullTxt({
+      collections,
+      products,
+      pages,
+      articles: healthArticles,
+      videos: VIDEO_LIBRARY_12,
+      freeshipThreshold: getFreeshipThreshold(storeSettings) ?? 500000,
+      canonicalOrigin: CANONICAL_ORIGIN,
+    });
+    sendCachedPayload(req, res, md, {
+      contentType: 'text/markdown; charset=utf-8',
+      cacheControl: 'public, max-age=3600, stale-while-revalidate=600',
+    });
+  });
 
-    if (
-      pathname.startsWith('/cam-nang-suc-khoe/') ||
-      pathname.startsWith('/blogs/cam-nang-suc-khoe/')
-    ) {
-      const prefix = pathname.startsWith('/cam-nang-suc-khoe/')
-        ? '/cam-nang-suc-khoe/'
-        : '/blogs/cam-nang-suc-khoe/';
-      const slug = decodeURIComponent(pathname.slice(prefix.length).split('/')[0] || '').trim();
-      if (!slug) return null;
-      const art = findHealthArticleBySlug(healthArticles, slug);
-      if (art) {
-        return {
-          status: 200,
-          payload: {
-            title: art.meta_title || `${art.title} | Thực Dưỡng Phúc Thọ`,
-            description: art.meta_description,
-            canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(art.slug)}`,
-            ogType: 'article',
-            ogImage: art.cover_image_url,
-            jsonLd: buildArticleJsonLd(art, CANONICAL_ORIGIN),
-          },
-        };
-      }
-      return {
-        status: 404,
-        payload: {
-          title: 'Không tìm thấy bài viết | Thực Dưỡng Phúc Thọ',
-          description: 'Bài viết Cẩm Nang Sức Khỏe bạn tìm kiếm không tồn tại.',
-          canonicalUrl: `${CANONICAL_ORIGIN}/cam-nang-suc-khoe/${encodeURIComponent(slug)}`,
-          noindex: true,
-        },
-      };
-    }
-
-    return null;
-  };
+  const resolveExpressEdgeSeo = (pathname: string) =>
+    resolveStorefrontSeoRoute(pathname, {
+      collections,
+      products,
+      pages,
+      articles: healthArticles,
+      videos: VIDEO_LIBRARY_12,
+      freeshipThreshold: getFreeshipThreshold(storeSettings) ?? 500000,
+      canonicalOrigin: CANONICAL_ORIGIN,
+    });
 
   // ==========================================================================
   // 5. LEGACY 301 REDIRECTS + VITE DEV MIDDLEWARE OR PRODUCTION STATIC ASSETS
@@ -3818,49 +3704,51 @@ async function startServer() {
       appType: 'spa',
     });
 
-    app.get(
-      ['/products/:handle', '/collections/:handle', '/cam-nang-suc-khoe/:slug', '/blogs/cam-nang-suc-khoe/:slug'],
-      async (req: Request, res: Response, next) => {
-        try {
-          const resolved = resolveExpressEdgeSeo(req.path);
-          if (!resolved) return next();
-          const rawHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-          const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
-          const injected = injectSeoIntoHtml(transformed, resolved.payload);
-          res
-            .status(resolved.status)
-            .setHeader('Content-Type', 'text/html; charset=utf-8')
-            .setHeader('Cache-Control', 'no-cache')
-            .send(injected);
-        } catch {
-          next();
+    app.use(async (req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' || !isSeoInjectablePath(req.path)) return next();
+      try {
+        const resolved = resolveExpressEdgeSeo(req.path);
+        if (!resolved) return next();
+        const rawHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const injected = injectSeoIntoHtml(transformed, resolved.payload);
+        res
+          .status(resolved.status)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .setHeader('Cache-Control', 'no-cache');
+        if (resolved.payload.noindex) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }
+        res.send(injected);
+      } catch {
+        next();
       }
-    );
+    });
 
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false }));
 
-    app.get(
-      ['/products/:handle', '/collections/:handle', '/cam-nang-suc-khoe/:slug', '/blogs/cam-nang-suc-khoe/:slug'],
-      (req: Request, res: Response, next) => {
-        try {
-          const resolved = resolveExpressEdgeSeo(req.path);
-          if (!resolved) return next();
-          const rawHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
-          const injected = injectSeoIntoHtml(rawHtml, resolved.payload);
-          res
-            .status(resolved.status)
-            .setHeader('Content-Type', 'text/html; charset=utf-8')
-            .setHeader('Cache-Control', 'no-cache')
-            .send(injected);
-        } catch {
-          next();
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' || !isSeoInjectablePath(req.path)) return next();
+      try {
+        const resolved = resolveExpressEdgeSeo(req.path);
+        if (!resolved) return next();
+        const rawHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
+        const injected = injectSeoIntoHtml(rawHtml, resolved.payload);
+        res
+          .status(resolved.status)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .setHeader('Cache-Control', 'no-cache');
+        if (resolved.payload.noindex) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }
+        res.send(injected);
+      } catch {
+        next();
       }
-    );
+    });
 
     app.get('*', (_req, res) => {
       res.setHeader('Cache-Control', 'no-cache');

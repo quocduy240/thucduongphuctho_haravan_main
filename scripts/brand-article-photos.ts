@@ -132,9 +132,19 @@ function buildBrandOverlaySvg(brand: BrandConfig, entry: ArticlePhotoEntry): Buf
 
 async function loadSourceBuffer(entry: ArticlePhotoEntry): Promise<Buffer> {
   if (entry.localCandidateKey) {
-    const cached = path.join('/tmp/pt_candidates', `${entry.localCandidateKey}.jpg`);
-    if (fs.existsSync(cached)) {
-      return fs.readFileSync(cached);
+    const candidates = entry.localCandidateKey.includes('/')
+      ? [
+          path.join(
+            '/tmp',
+            `pt_candidates_${entry.localCandidateKey.split('/')[0]}`,
+            `${entry.localCandidateKey.split('/')[1]}.jpg`,
+          ),
+        ]
+      : [path.join('/tmp/pt_candidates', `${entry.localCandidateKey}.jpg`)];
+    for (const cached of candidates) {
+      if (fs.existsSync(cached)) {
+        return fs.readFileSync(cached);
+      }
     }
   }
   const res = await fetch(entry.downloadUrl, { headers: { 'User-Agent': UA } });

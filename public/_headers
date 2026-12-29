@@ -21,3 +21,24 @@
 
 /robots.txt
   Cache-Control: public, max-age=86400
+
+/llms.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=600
+
+/llms-full.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=600
+
+/api/*
+  X-Robots-Tag: noindex, nofollow
+
+/admin
+  X-Robots-Tag: noindex, nofollow
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+
+/cart
+  X-Robots-Tag: noindex, nofollow
+
+/checkout
+  X-Robots-Tag: noindex, nofollow

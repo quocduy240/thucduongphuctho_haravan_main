@@ -899,6 +899,7 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
         {/* 3. Key Takeaways Box (3 bullets right below cover) */}
         <section
           aria-label="Tóm tắt nhanh"
+          data-geo-summary="true"
           className="my-7 bg-[#F9F6F0] border border-[#C89B3C]/65 p-5 sm:p-6 space-y-3"
         >
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2D5A27]">
@@ -980,7 +981,10 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
 
         {/* FAQ Section (Matches JSON-LD FAQPage) */}
         {article.faqs.length > 0 && (
-          <section className="my-8 border border-[#E5DEC9] bg-[#FAFBF9] p-5 sm:p-6 space-y-4">
+          <section
+            data-geo-faq="true"
+            className="my-8 border border-[#E5DEC9] bg-[#FAFBF9] p-5 sm:p-6 space-y-4"
+          >
             <h2 className="font-editorial text-lg sm:text-xl font-bold text-[#2D5A27]">
               Câu Hỏi Thường Gặp (FAQ)
             </h2>

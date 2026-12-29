@@ -28,6 +28,12 @@ import { getFreeshipThreshold } from './utils/rewardText';
 import { LEGACY_PRODUCT_REDIRECTS } from './utils/legacyRedirects';
 import { updatePageSeo } from './utils/seo';
 import {
+  buildCollectionJsonLd,
+  buildHomeJsonLd,
+  buildVideoLibraryJsonLd,
+  buildWebPageJsonLd,
+} from './seo/edgeSeo';
+import {
   trackProductInteraction,
   trackRouteInteraction,
 } from './utils/reviewPersonalization';
@@ -520,11 +526,28 @@ export default function App() {
 
   // Dynamic SEO & Schema.org JSON-LD updater on route changes
   useEffect(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://thucduongphuctho.net';
+    const freeshipThreshold = getFreeshipThreshold(settings) ?? 500000;
+
     if (isAdminRoute) {
       updatePageSeo({
         title: 'Quản trị nội bộ — Thực Dưỡng Phúc Thọ',
         description: 'Cổng quản trị cửa hàng Thực Dưỡng Hiện Đại Phúc Thọ.',
         canonicalPath: '/admin',
+        noindex: true,
+      });
+      return;
+    }
+
+    if (pathname === '/cart' || pathname === '/checkout') {
+      updatePageSeo({
+        title:
+          pathname === '/checkout'
+            ? 'Thanh Toán An Toàn | Thực Dưỡng Phúc Thọ'
+            : 'Giỏ Hàng | Thực Dưỡng Phúc Thọ',
+        description: 'Hoàn tất đặt hàng thực phẩm thực dưỡng chính hãng tại Thực Dưỡng Phúc Thọ.',
+        canonicalPath: pathname,
+        noindex: true,
       });
       return;
     }
@@ -534,9 +557,8 @@ export default function App() {
       const prod = allProducts.find((p) => p.handle === handle) || null;
       if (prod) {
         const cleanName = formatProductTitle(prod.title);
-        const freeshipThreshold = getFreeshipThreshold(settings);
         const freeshipCopy =
-          freeshipThreshold !== null && freeshipThreshold > 0
+          freeshipThreshold > 0
             ? `, miễn phí vận chuyển đơn từ ${formatVND(freeshipThreshold)}`
             : '';
         updatePageSeo({
@@ -545,6 +567,8 @@ export default function App() {
           canonicalPath: `/products/${prod.handle}`,
           ogType: 'product',
           ogImage: resolveProductImageSrc(prod.images[0]),
+          ogImageAlt: cleanName,
+          freeshipThreshold,
           productSchema: prod,
         });
         return;
@@ -560,13 +584,53 @@ export default function App() {
           : handle === 'chon-theo-nhu-cau'
             ? 'Chọn Sản Phẩm Thực Dưỡng Theo Nhu Cầu Sức Khỏe'
             : col?.title || 'Tất Cả Sản Phẩm Thực Dưỡng';
+      const colDesc =
+        col?.description?.replace(/&nbsp;/g, '').trim() ||
+        `${colTitle} — Tuyển chọn sản phẩm hữu cơ thuần tự nhiên tại Thực Dưỡng Phúc Thọ.`;
+      const matchedProducts =
+        handle === 'all' || handle === 'chon-theo-nhu-cau'
+          ? allProducts
+          : allProducts.filter((p) => p.collection_handles.includes(handle));
       updatePageSeo({
         title: `${colTitle} | Thực Dưỡng Phúc Thọ`,
-        description:
-          col?.description?.replace(/&nbsp;/g, '').trim() ||
-          `${colTitle} — Tuyển chọn sản phẩm hữu cơ thuần tự nhiên tại Thực Dưỡng Phúc Thọ.`,
+        description: colDesc,
         canonicalPath: `/collections/${handle}`,
         ogImage: BRAND_IMAGES.heroBrownRice,
+        ogImageAlt: colTitle,
+        extraJsonLd: buildCollectionJsonLd(
+          {
+            handle,
+            title: colTitle,
+            description: colDesc,
+            products: matchedProducts.length > 0 ? matchedProducts : allProducts,
+          },
+          origin
+        ),
+      });
+      return;
+    }
+
+    if (pathname.startsWith('/pages/')) {
+      const pageHandle = pathname.replace('/pages/', '');
+      const pg = pages.find((item) => item.handle === pageHandle);
+      const pageTitle = pg?.title || 'Thông Tin & Chính Sách';
+      const pageDesc =
+        pg?.body_html?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155) ||
+        `${pageTitle} tại Thực Dưỡng Hiện Đại Phúc Thọ.`;
+      updatePageSeo({
+        title: `${pageTitle} | Thực Dưỡng Phúc Thọ`,
+        description: pageDesc,
+        canonicalPath: `/pages/${pageHandle}`,
+        ogImage: BRAND_IMAGES.blogMeal,
+        extraJsonLd: buildWebPageJsonLd(
+          {
+            path: `/pages/${pageHandle}`,
+            title: pageTitle,
+            description: pageDesc,
+            pageType: pageHandle.includes('gioi-thieu') ? 'AboutPage' : 'WebPage',
+          },
+          origin
+        ),
       });
       return;
     }
@@ -585,6 +649,7 @@ export default function App() {
                 canonicalPath: `/cam-nang-suc-khoe/${art.slug}`,
                 ogType: 'article',
                 ogImage: art.cover_image_url,
+                ogImageAlt: art.title,
               });
             }
           })
@@ -593,53 +658,107 @@ export default function App() {
           alive = false;
         };
       }
+      const guideTitle = `Cẩm Nang Sức Khỏe — ${TOTAL_HEALTH_ARTICLES} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`;
+      const guideDesc = `Hệ thống ${TOTAL_HEALTH_ARTICLES} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`;
       updatePageSeo({
-        title: `Cẩm Nang Sức Khỏe — ${TOTAL_HEALTH_ARTICLES} Bài Chuẩn Khoa Học | Thực Dưỡng Phúc Thọ`,
-        description: `Hệ thống ${TOTAL_HEALTH_ARTICLES} bài viết thực dưỡng hiện đại (12 cụm chuyên sâu) có trích dẫn PubMed/WHO/FDA/AHA/NIH/EFSA/KDIGO về tiểu đường, tim mạch, PCOS, nam giới 40+, viêm khớp, đau nửa đầu, du lịch – Lễ Tết, giải ảo detox và lộ trình thực hành.`,
+        title: guideTitle,
+        description: guideDesc,
         canonicalPath: '/cam-nang-suc-khoe',
         ogType: 'website',
         ogImage: BRAND_IMAGES.blogMeal,
+        ogImageAlt: 'Cẩm Nang Sức Khỏe Thực Dưỡng Hiện Đại Phúc Thọ',
+        extraJsonLd: buildWebPageJsonLd(
+          {
+            path: '/cam-nang-suc-khoe',
+            title: `Cẩm Nang Sức Khỏe (${TOTAL_HEALTH_ARTICLES} Bài Chuẩn Khoa Học)`,
+            description: guideDesc,
+          },
+          origin
+        ),
       });
       return;
     }
 
     if (isVideoLibraryRoute) {
-      updatePageSeo({
-        title: 'Thư Viện Video Thực Dưỡng Hiện Đại — Duy Võ | Thực Dưỡng Phúc Thọ',
-        description:
-          '12 chuyên đề video thực dưỡng hiện đại từ kênh Duy Võ (@quocduy2401) kèm chuyên luận 4 lớp Đông – Tây Y, mốc thời gian tua nhanh và combo sản phẩm thực hành.',
-        canonicalPath: '/thu-vien-video-thuc-duong',
-        ogType: 'website',
-        ogImage: BRAND_IMAGES.blogMeal,
-      });
-      return;
+      let alive = true;
+      const videoTitle = 'Thư Viện Video Thực Dưỡng Hiện Đại — Duy Võ | Thực Dưỡng Phúc Thọ';
+      const videoDesc =
+        '12 chuyên đề video thực dưỡng hiện đại từ kênh Duy Võ (@quocduy2401) kèm chuyên luận 4 lớp Đông – Tây Y, mốc thời gian tua nhanh và combo sản phẩm thực hành.';
+      import('./data/videoLibrary12')
+        .then(({ VIDEO_LIBRARY_12 }) => {
+          if (!alive) return;
+          updatePageSeo({
+            title: videoTitle,
+            description: videoDesc,
+            canonicalPath: '/thu-vien-video-thuc-duong',
+            ogType: 'website',
+            ogImage: BRAND_IMAGES.blogMeal,
+            ogImageAlt: videoTitle,
+            extraJsonLd: buildVideoLibraryJsonLd(VIDEO_LIBRARY_12, origin),
+          });
+        })
+        .catch(() => {
+          if (!alive) return;
+          updatePageSeo({
+            title: videoTitle,
+            description: videoDesc,
+            canonicalPath: '/thu-vien-video-thuc-duong',
+            ogType: 'website',
+            ogImage: BRAND_IMAGES.blogMeal,
+          });
+        });
+      return () => {
+        alive = false;
+      };
     }
 
     if (pathname === '/tra-cuu-don-hang') {
+      const desc = 'Tra cứu tình trạng xử lý và vận chuyển đơn hàng tại Thực Dưỡng Phúc Thọ.';
       updatePageSeo({
         title: 'Kiểm Tra Đơn Hàng | Thực Dưỡng Phúc Thọ',
-        description: 'Tra cứu tình trạng xử lý và vận chuyển đơn hàng tại Thực Dưỡng Phúc Thọ.',
+        description: desc,
         canonicalPath: '/tra-cuu-don-hang',
+        extraJsonLd: buildWebPageJsonLd(
+          { path: '/tra-cuu-don-hang', title: 'Kiểm Tra Đơn Hàng', description: desc },
+          origin
+        ),
       });
       return;
     }
 
     if (pathname === '/lien-he') {
+      const desc =
+        'Liên hệ Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ tại Ấp 1, Xã Bình Hưng, TP.HCM. Hotline 0767.518.592 – 0858.816.070.';
       updatePageSeo({
         title: 'Liên Hệ Tư Vấn Thực Dưỡng | Thực Dưỡng Phúc Thọ',
-        description:
-          'Liên hệ Cửa Hàng Thực Dưỡng Hiện Đại Phúc Thọ tại Ấp 1, Xã Bình Hưng, TP.HCM. Hotline 0767.518.592 – 0858.816.070.',
+        description: desc,
         canonicalPath: '/lien-he',
+        extraJsonLd: buildWebPageJsonLd(
+          {
+            path: '/lien-he',
+            title: 'Liên Hệ Tư Vấn Thực Dưỡng',
+            description: desc,
+            pageType: 'ContactPage',
+          },
+          origin
+        ),
       });
       return;
     }
 
+    const bestSellers = allProducts.filter((p) => p.is_best_seller === 1);
     updatePageSeo({
       title: 'Thực Dưỡng Phúc Thọ — Gạo Lứt Sạch Hữu Cơ & Thực Phẩm Thực Dưỡng Hiện Đại',
       description:
         'Ăn Lành Từ Tự Nhiên – Nuôi Dưỡng Thân Tâm An Thọ. Gạo lứt sạch hữu cơ, gia vị ủ tự nhiên, trà dưỡng sinh và combo liệu trình thực dưỡng 7 ngày.',
       canonicalPath: '/',
       ogImage: BRAND_IMAGES.blogMeal,
+      ogImageAlt: 'Thực Dưỡng Hiện Đại Phúc Thọ — Gạo Lứt Sạch Hữu Cơ & Thực Phẩm Thuận Tự Nhiên',
+      extraJsonLd: buildHomeJsonLd(
+        bestSellers.length > 0 ? bestSellers : allProducts,
+        origin,
+        freeshipThreshold
+      ),
     });
   }, [
     pathname,
@@ -649,6 +768,7 @@ export default function App() {
     healthArticleSlug,
     allProducts,
     collections,
+    pages,
     settings,
   ]);
 
