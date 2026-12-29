@@ -524,9 +524,10 @@ Một lưu ý nhỏ khi dùng bột nêm tự nhiên không chất chống đôn
     cover_image_r2_key: 'blog-assets/bai-06-cover.webp',
     cover_image_url: '/blog-assets/bai-06-cover.webp',
     cover_image_alt: 'Thực đơn thực dưỡng hỗ trợ ổn định đường huyết cho người tiểu đường',
-    infographic_r2_key: 'blog-assets/bai-06-detail.webp',
-    infographic_url: '/blog-assets/bai-01-cover.jpg',
-    infographic_alt: 'Đĩa ăn chuẩn tỷ lệ 1/2 rau xanh, 1/4 đạm đậu lăng, 1/4 gạo lứt',
+    infographic_r2_key: 'blog-assets/bai-06-img-1.webp',
+    infographic_url: '/blog-assets/bai-06-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-06-img-1.jpg',
+    infographic_alt: 'Rau bông cải xanh và cà rốt tươi giàu chất xơ ăn đầu bữa giúp làm phẳng đường cong đường huyết',
     infographic_caption:
       'Thứ tự ăn chuẩn khoa học cho người tiểu đường: Ăn rau xanh trước → đến đạm thực vật/đậu → cuối cùng mới ăn cơm gạo lứt.',
     summary_points: [
@@ -540,6 +541,8 @@ Nhiều cô chú bị tiểu đường type 2 sợ tăng đường huyết nên 
 
 Với bữa sáng nhanh gọn không lo tăng đường, một ly [Bột Ngũ Cốc TAMI Không Đường 900G](/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi) (18g chuẩn khẩu phần) kết hợp thêm rau luộc hoặc đậu hạt là lựa chọn rất dễ kiểm soát chỉ số.
 
+![Bông cải xanh và rau củ tươi hấp ăn trước tinh bột 10 phút giúp tạo lớp màng chất xơ làm chậm hấp thu glucose sau bữa ăn](/blog-assets/bai-06-img-1.webp)
+
 ## 2. Bằng chứng Y học hiện đại (ADA & Thử nghiệm thứ tự ăn)
 
 Hiệp hội Đái tháo đường Hoa Kỳ (ADA) nhấn mạnh vai trò của chất xơ hòa tan (tối thiểu 25–30g/ngày) từ ngũ cốc nguyên cám và họ đậu trong việc làm chậm quá trình rỗng dạ dày và cải thiện chỉ số HbA1c. Đặc biệt, nghiên cứu của Shukla et al. (*Diabetes Care*) chứng minh chỉ cần thay đổi thứ tự ăn rau và đạm trước tinh bột 10–15 phút đã làm phẳng đường cong đường huyết sau ăn rõ rệt.
@@ -550,6 +553,8 @@ Hiệp hội Đái tháo đường Hoa Kỳ (ADA) nhấn mạnh vai trò của c
 | Bữa trưa (12h00) | 1/2 đĩa rau luộc + súp đậu lăng đỏ + 2/3 chén cơm gạo lứt ST25 | Ăn rau trước 5–10 phút, nhai kỹ |
 | Bữa phụ (15h30) | 1 ly trà thảo mộc ấm + 1 nắm nhỏ hạt mè/đậu rang | Tránh bánh ngọt, trái cây quá ngọt |
 | Bữa tối (18h30) | Canh rong biển đậu phụ + rau củ xào nhạt + 1/2 chén gạo lứt | Ăn trước ngủ tối thiểu 3 giờ |
+
+![Một bát súp đậu lăng rau củ ấm nóng cung cấp đồng thời đạm thực vật sạch và chất xơ hòa tan hỗ trợ ổn định chỉ số HbA1c](/blog-assets/bai-06-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -562,7 +567,9 @@ Không có loại thực phẩm nào "chữa khỏi hoàn toàn" tiểu đườn
 ## 4. Nguyên tắc vàng khi áp dụng
 
 - Ưu tiên đi bộ nhẹ nhàng 15–20 phút sau bữa ăn tối để cơ bắp tiêu thụ glucose tự nhiên.
-- Không nấu gạo lứt quá nhừ thành cháo loãng đặc mỗi ngày vì tinh bột hồ hóa kỹ sẽ có chỉ số GI cao hơn cơm gạo lứt nấu vừa dẻo.`,
+- Không nấu gạo lứt quá nhừ thành cháo loãng đặc mỗi ngày vì tinh bột hồ hóa kỹ sẽ có chỉ số GI cao hơn cơm gạo lứt nấu vừa dẻo.
+
+![Salad đậu hạt kết hợp rau củ tươi đa sắc có chỉ số đường huyết GI thấp, giàu chất xơ giúp duy trì cảm giác no lâu không thèm ăn vặt](/blog-assets/bai-06-img-3.webp)`,
     medical_disclaimer:
       'Lưu ý y khoa quan trọng cho người bệnh Tiểu đường: Chế độ ăn thực dưỡng giúp hỗ trợ ổn định đường huyết sau ăn nhưng KHÔNG thay thế insulin hoặc thuốc hạ đường huyết bác sĩ đã kê đơn. Hãy theo dõi đường huyết thường xuyên để phòng ngừa hạ đường huyết khi điều chỉnh khẩu phần tinh bột.',
     reading_minutes: 7,
@@ -602,9 +609,10 @@ Không có loại thực phẩm nào "chữa khỏi hoàn toàn" tiểu đườn
     cover_image_r2_key: 'blog-assets/bai-07-cover.webp',
     cover_image_url: '/blog-assets/bai-07-cover.webp',
     cover_image_alt: 'Gạo lứt tím than giàu Anthocyanin tốt cho tim mạch và mỡ máu',
-    infographic_r2_key: 'blog-assets/bai-07-detail.webp',
-    infographic_url: '/blog-assets/bai-02-cover.jpg',
-    infographic_alt: 'Cận cảnh hạt cơm gạo lứt tím than chín dẻo cùng hạt mè đen rang thơm',
+    infographic_r2_key: 'blog-assets/bai-07-img-1.webp',
+    infographic_url: '/blog-assets/bai-07-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-07-img-1.jpg',
+    infographic_alt: 'Quả việt quất giàu sắc tố Anthocyanin tương đồng với lớp vỏ cám gạo lứt tím than bảo vệ tim mạch',
     infographic_caption:
       'Lớp vỏ cám màu tím đen chứa nồng độ Anthocyanin tương đương quả việt quất, giúp chống oxy hóa LDL-C gây xơ vữa động mạch.',
     summary_points: [
@@ -618,6 +626,8 @@ Rối loạn lipid máu không chỉ nằm ở con số cholesterol toàn phần
 
 Trong nhóm ngũ cốc nguyên cám, [Gạo lứt tím than Export - 1kg](/products/gao-lut-tim-than-export-1kg) nổi bật nhờ lớp vỏ cám màu tím đậm giàu Anthocyanin tự nhiên — sắc tố quý vốn chỉ có nhiều ở việt quất và nho đen.
 
+![Sắc tố Anthocyanin tự nhiên trong lớp vỏ cám gạo lứt tím than sánh ngang nhóm quả mọng việt quất, giúp trung hòa gốc tự do và ngăn oxy hóa LDL-C](/blog-assets/bai-07-img-1.webp)
+
 ## 2. Bằng chứng từ Hiệp hội Tim mạch Hoa Kỳ (AHA) & PubMed
 
 Phân tích gộp công bố trên *Critical Reviews in Food Science and Nutrition* cho thấy bổ sung thực phẩm giàu Anthocyanin kết hợp khẩu phần giàu đậu hạt (legumes) giúp cải thiện đáng kể chỉ số LDL-C, tăng HDL-C có lợi và giảm stress oxy hóa thành mạch.
@@ -627,6 +637,8 @@ Phân tích gộp công bố trên *Critical Reviews in Food Science and Nutriti
 | Gạo lứt tím than | Anthocyanin, Gamma Oryzanol | Chống oxy hóa LDL-C, bảo vệ võng mạc & mạch máu |
 | Đậu Hà Lan hữu cơ | Chất xơ hòa tan & Đạm thực vật | Gắn kết acid mật, giảm hấp thu cholesterol tại ruột |
 | Cháo gạo lứt rong biển | Beta-glucan & Alginate tảo | Thanh nhẹ bữa sáng, không chứa chất béo chuyển hóa |
+
+![Hạt đậu Hà Lan giàu chất xơ hòa tan và đạm thực vật sạch giúp gắn kết acid mật, hỗ trợ hạ cholesterol LDL-C theo khuyến nghị AHA](/blog-assets/bai-07-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -639,7 +651,9 @@ Lưu ý rằng khi vo gạo lứt tím than, nước vo sẽ có màu tím đậ
 ## 4. Cách nấu gạo lứt tím than mềm dẻo giữ trọn Anthocyanin
 
 - Xả nhẹ 1 lần với nước sạch, ngâm 2 tiếng với lượng nước vừa ngập mặt gạo và **dùng chính nước ngâm sạch đó để nấu cơm**.
-- Kết hợp 1 bữa súp đậu Hà Lan xanh & vàng mỗi tuần 3 lần để thay thế một phần thịt đỏ.`,
+- Kết hợp 1 bữa súp đậu Hà Lan xanh & vàng mỗi tuần 3 lần để thay thế một phần thịt đỏ.
+
+![Cơm gạo lứt tím than phối trộn nấu bằng chính nước ngâm giữ trọn sắc tố Anthocyanin, hạt cơm chín dẻo thơm dễ ăn cho cả gia đình](/blog-assets/bai-07-img-3.webp)`,
     medical_disclaimer:
       'Lưu ý y khoa: Thực phẩm giàu Anthocyanin và chất xơ hòa tan hỗ trợ tốt cho chế độ ăn giảm mỡ máu, không thay thế thuốc nhóm Statin hay thuốc huyết áp bác sĩ đã kê. Vui lòng xét nghiệm lipid máu định kỳ 3–6 tháng/lần.',
     reading_minutes: 5,
@@ -680,9 +694,10 @@ Lưu ý rằng khi vo gạo lứt tím than, nước vo sẽ có màu tím đậ
     cover_image_r2_key: 'blog-assets/bai-08-cover.webp',
     cover_image_url: '/blog-assets/bai-08-cover.webp',
     cover_image_alt: 'Các loại đậu hạt hữu cơ giàu đạm thực vật an toàn cho người bệnh Gút',
-    infographic_r2_key: 'blog-assets/bai-08-detail.webp',
-    infographic_url: '/blog-assets/bai-08-cover.jpg',
-    infographic_alt: 'Tô súp đậu lăng đỏ nấu cà rốt và rau thơm nóng hổi nhẹ nhàng',
+    infographic_r2_key: 'blog-assets/bai-08-img-1.webp',
+    infographic_url: '/blog-assets/bai-08-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-08-img-1.jpg',
+    infographic_alt: 'Hạt đậu lăng đỏ hữu cơ tách vỏ — nguồn đạm thực vật sạch an toàn cho người tăng acid uric',
     infographic_caption:
       'Purine nguồn gốc thực vật (như đậu lăng đỏ, đậu đỏ Azuki) có chuyển hóa hoàn toàn khác purine từ nội tạng động vật, hải sản và bia rượu.',
     summary_points: [
@@ -696,6 +711,8 @@ Rất nhiều người tăng acid uric máu bị khuyên phải "kiêng tuyệt 
 
 Thực tế, y học hiện đại đã chứng minh các loại đậu lành tính như [Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g](/products/dau-lang-do-huu-co-c-lavie-200g) là nguồn đạm thay thế thịt đỏ vô cùng an toàn cho bệnh nhân Gút ngoài đợt cấp.
 
+![Đậu lăng đỏ tách vỏ dễ tiêu hóa, nấu chín nhanh trong 15 phút là nguồn đạm thực vật sạch thay thế thịt đỏ an toàn cho người bệnh Gút](/blog-assets/bai-08-img-1.webp)
+
 ## 2. Bằng chứng đột phá trên New England Journal of Medicine (NEJM)
 
 Nghiên cứu kinh điển của Choi et al. (*NEJM*, 2004) trên hơn 47.000 người trong suốt 12 năm và hướng dẫn mới của Hội Thấp khớp học Hoa Kỳ (ACR) đã làm rõ sự khác biệt giữa nguồn purine:
@@ -706,6 +723,8 @@ Nghiên cứu kinh điển của Choi et al. (*NEJM*, 2004) trên hơn 47.000 ng
 | Bia, rượu mạnh, nước ngọt Fructose | Rất cao (cản trở thận thải urat) | Tránh hoàn toàn |
 | Đậu lăng đỏ, Đậu đỏ Azuki (đạm thực vật) | Không tăng nguy cơ | Nên dùng thay thế thịt đỏ (40–60g khô/bữa) |
 | Hạt kê nếp hữu cơ | Rất thấp, tính kiềm nhẹ | Rất tốt làm cháo/cơm độn nhẹ thận |
+
+![Các dòng đậu lăng đỏ, xanh, đen chứa purine nguồn gốc thực vật đi kèm chất xơ và kali nên KHÔNG kích phát cơn Gút cấp theo nghiên cứu NEJM](/blog-assets/bai-08-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -718,7 +737,9 @@ Mẹo chế biến cực kỳ quan trọng: **luôn ngâm đậu 4–6 giờ r�
 ## 4. Lưu ý thực hành cho người tăng Acid Uric
 
 - Uống đủ 2–2,5 lít nước lọc ấm mỗi ngày để thận pha loãng và đào thải tinh thể urat.
-- Trong **đợt viêm khớp Gút cấp đang sưng đau dữ dội**, ưu tiên cháo hạt kê nếp mềm, rau củ luộc và tuân thủ thuốc kháng viêm – hạ acid uric của bác sĩ.`,
+- Trong **đợt viêm khớp Gút cấp đang sưng đau dữ dội**, ưu tiên cháo hạt kê nếp mềm, rau củ luộc và tuân thủ thuốc kháng viêm – hạ acid uric của bác sĩ.
+
+![Bổ sung trái cây giàu vitamin C và anthocyanin như quả anh đào kết hợp uống đủ nước ấm giúp thận tăng cường thải trừ acid uric tự nhiên](/blog-assets/bai-08-img-3.webp)`,
     medical_disclaimer:
       'Lưu ý y khoa cho người bệnh Gút: Dinh dưỡng thực vật giúp giảm gánh nặng purine ngoại sinh nhưng không thay thế thuốc hạ acid uric (Allopurinol/Febuxostat) hay thuốc cắt cơn cấp do bác sĩ chỉ định.',
     reading_minutes: 6,
@@ -759,9 +780,10 @@ Mẹo chế biến cực kỳ quan trọng: **luôn ngâm đậu 4–6 giờ r�
     cover_image_r2_key: 'blog-assets/bai-09-cover.webp',
     cover_image_url: '/blog-assets/bai-09-cover.webp',
     cover_image_alt: 'Bột sắn dây nấu chín ấm và cháo gạo lứt giúp làm dịu niêm mạc dạ dày',
-    infographic_r2_key: 'blog-assets/bai-09-detail.webp',
-    infographic_url: '/blog-assets/bai-16-cover.jpg',
-    infographic_alt: 'Ly cháo gạo lứt rong biển nóng hổi nghi ngút khói trên bàn gỗ sáng',
+    infographic_r2_key: 'blog-assets/bai-09-img-1.webp',
+    infographic_url: '/blog-assets/bai-09-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-09-img-1.jpg',
+    infographic_alt: 'Chén bột sắn dây nấu chín trong suốt sánh mịn giúp bao tráng êm dịu niêm mạc dạ dày',
     infographic_caption:
       'Tinh bột sắn dây hồ hóa khi nấu chín trong suốt tạo lớp gel dịu nhẹ, êm bụng hơn hẳn so với thói quen pha nước lạnh uống sống.',
     summary_points: [
@@ -775,6 +797,8 @@ Sai lầm phổ biến nhất là hòa bột sắn dây với nước lạnh và
 
 Khi được chế biến đúng chuẩn — nấu chín trong suốt từ [Bột Sắn Dây 460gr](/products/bot-san-day-460gr) nguyên chất không pha tạp — món sắn dây ấm lại trở thành liệu pháp dinh dưỡng cực kỳ êm dịu cho đường tiêu hóa.
 
+![Bột sắn dây nấu chín đúng chuẩn (Kuzuyu) chuyển sang trạng thái trong suốt sánh mịn, tạo lớp gel êm dịu bao tráng niêm mạc dạ dày](/blog-assets/bai-09-img-1.webp)
+
 ## 2. Cơ chế khoa học của Puerarin & Cháo ấm cho dạ dày
 
 Chiết xuất rễ sắn dây (*Pueraria lobata*) chứa hoạt chất isoflavone **Puerarin** và **Daidzein**, được nhiều nghiên cứu tiền lâm sàng ghi nhận có tác dụng giảm stress oxy hóa, cải thiện vi tuần hoàn niêm mạc và hỗ trợ bảo vệ biểu mô dạ dày.
@@ -784,6 +808,8 @@ Chiết xuất rễ sắn dây (*Pueraria lobata*) chứa hoạt chất isoflavo
 | Pha nước lạnh uống sống + chanh | Gây lạnh bụng, tăng acid, đầy trướng | Không khuyến nghị |
 | Khuấy chín trong suốt trên bếp + 1 lát gừng | Hồ hóa mịn, bao dịu niêm mạc, ấm tỳ vị | Rất tốt (dùng ấm) |
 | Cháo gạo lứt rong biển ăn liền nóng 3 phút | Cung cấp tinh bột mềm, thấm bớt dịch vị dư | Tiện lợi lúc bận rộn |
+
+![Một bát cháo ngũ cốc nấu mềm nhuyễn dùng lúc còn ấm giúp thấm bớt dịch vị dư thừa và giảm gánh nặng co bóp cho dạ dày trào ngược](/blog-assets/bai-09-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -797,7 +823,9 @@ Người bị trào ngược dạ dày thực quản (GERD) không nên ăn quá
 
 1. Hòa tan 1 muỗng canh bột sắn dây (15g) vào 150ml nước lọc nguội trong nồi nhỏ.
 2. Bật lửa nhỏ, khuấy đều tay liên tục khoảng 2 phút đến khi bột chuyển từ trắng đục sang **trong suốt sánh mịn**.
-3. Tắt bếp, thêm 1–2 lát gừng mỏng (nếu cơ địa lạnh bụng) và thưởng thức khi còn ấm vào giữa buổi sáng hoặc chiều.`,
+3. Tắt bếp, thêm 1–2 lát gừng mỏng (nếu cơ địa lạnh bụng) và thưởng thức khi còn ấm vào giữa buổi sáng hoặc chiều.
+
+![Đậu bắp hấp giàu chất nhầy tự nhiên kết hợp sốt mơ muối Umeboshi giúp làm dịu đường tiêu hóa và cân bằng độ kiềm tự nhiên cho bữa ăn nhẹ](/blog-assets/bai-09-img-3.webp)`,
     medical_disclaimer:
       'Lưu ý y khoa: Nếu có triệu chứng đau thượng vị kéo dài, nôn ra máu, đi ngoài phân đen hoặc sụt cân bất thường, cần đi nội soi dạ dày và kiểm tra vi khuẩn H. pylori tại cơ sở y tế chuyên khoa.',
     reading_minutes: 5,
@@ -836,9 +864,10 @@ Người bị trào ngược dạ dày thực quản (GERD) không nên ăn quá
     cover_image_r2_key: 'blog-assets/bai-10-cover.webp',
     cover_image_url: '/blog-assets/bai-10-cover.webp',
     cover_image_alt: 'Rong biển giàu Fucoidan và rễ ngưu báng hỗ trợ giảm viêm mạn tính',
-    infographic_r2_key: 'blog-assets/bai-10-detail.webp',
-    infographic_url: '/blog-assets/bai-04-cover.jpg',
-    infographic_alt: 'Cận cảnh lá rong biển khô và nấm đông cô ngâm nở trong nước dùng thanh',
+    infographic_r2_key: 'blog-assets/bai-10-img-1.webp',
+    infographic_url: '/blog-assets/bai-10-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-10-img-1.jpg',
+    infographic_alt: 'Rong biển Wakame trộn mè và dưa leo giàu Fucoidan cùng khoáng chất biển sâu',
     infographic_caption:
       'Sự giao hòa giữa khoáng chất biển sâu (rong biển) và rễ củ trên cạn (ngưu báng) tạo nên bữa canh kháng viêm giàu vi chất.',
     summary_points: [
@@ -852,6 +881,8 @@ Khác với phản ứng viêm cấp khi bị trầy xước, viêm mạn tính 
 
 Chỉ cần 3 phút với [Canh rong biển 1,2,3 Ngon 55g](/products/canh-rong-bien-1-2-3-ngon-55g) sấy thăng hoa không bột ngọt, bạn đã bổ sung ngay chất xơ hòa tan và khoáng chất tự nhiên từ đại dương cho bữa trưa bận rộn.
 
+![Rong biển Wakame giàu polysaccharide Fucoidan, alginate và magie tự nhiên kết hợp hạt mè giúp hỗ trợ điều hòa phản ứng viêm](/blog-assets/bai-10-img-1.webp)
+
 ## 2. Bằng chứng Y học hiện đại về Fucoidan & Arctium lappa (Ngưu báng)
 
 Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fucoidan từ rong biển nâu giúp hỗ trợ điều hòa miễn dịch bẩm sinh, còn chiết xuất rễ ngưu báng giàu **Arctigenin** và **acid chlorogenic** có hoạt tính chống oxy hóa và làm dịu dấu ấn viêm IL-6, TNF-alpha.
@@ -861,6 +892,8 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
 | Rong biển sấy thăng hoa | Fucoidan, Alginate, Magie | Hỗ trợ giảm viêm, thải kim loại nặng qua chất xơ |
 | Rễ củ Ngưu Báng | Arctigenin, Inulin | Nuôi lợi khuẩn, hỗ trợ chuyển hóa & thanh lọc |
 | Canh Dưỡng Sinh 5 rau củ | Beta-carotene, Polysaccharide nấm | Bổ sung tổ hợp chất chống oxy hóa thực vật |
+
+![Một chén canh rong biển nấu nóng thanh đạm mỗi tuần 2–4 bữa bổ sung vi chất biển sâu và chất xơ hòa tan nhẹ nhàng cho hệ tiêu hóa](/blog-assets/bai-10-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Lưu ý tuyến giáp
 
@@ -873,7 +906,9 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
 ## 4. Cách kết hợp đơn giản mỗi ngày
 
 - Buổi sáng: 1 tách trà rau củ túi lọc hoặc 1 gói canh dưỡng sinh hòa tan ấm trước ăn 20 phút.
-- Bữa trưa/tối: 1 chén canh rong biển nấu nhanh 3 phút kết hợp cơm gạo lứt và rau củ hấp.`,
+- Bữa trưa/tối: 1 chén canh rong biển nấu nhanh 3 phút kết hợp cơm gạo lứt và rau củ hấp.
+
+![Củ ngưu báng (Arctium lappa) chế biến thanh đạm giàu hoạt chất Arctigenin và Inulin — người bạn đồng hành kháng viêm hoàn hảo cùng rong biển](/blog-assets/bai-10-img-3.webp)`,
     medical_disclaimer:
       'Lưu ý y khoa: Thực phẩm giàu Fucoidan và ngưu báng mang tính hỗ trợ dinh dưỡng, không phải thuốc điều trị ung thư hay bệnh tự miễn. Người mắc bệnh lý tuyến giáp cần tham khảo bác sĩ trước khi tăng lượng rong biển.',
     reading_minutes: 6,
