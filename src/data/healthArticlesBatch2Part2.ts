@@ -847,16 +847,16 @@ Sau ốm dậy là trạng thái *Khí huyết lưỡng hư, Tỳ Vị khí như
     cluster_id: 8,
     cluster_name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-36-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-36-cover.webp',
-    fallback_cover_url: '/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-36-cover.webp',
+    cover_image_url: '/blog-assets/bai-36-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-36-cover.jpg',
     cover_image_alt:
-      'Hiểu đúng thứ tự bảng thành phần và chỉ số %DV giúp bạn chọn gia vị sạch 5 Không chỉ trong 30 giây',
-    infographic_r2_key: 'articles/batch2/bai-36-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-36-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-nem-rau-cu-tu-nhien-450g-my-goi/02.webp',
+      'Gia vị rau củ thảo mộc tự nhiên nguyên bản đạt chuẩn Bếp Sạch 5 Không giúp bạn chọn thực phẩm an toàn trong 30 giây',
+    infographic_r2_key: 'blog-assets/bai-36-img-1.webp',
+    infographic_url: '/blog-assets/bai-36-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-36-img-1.jpg',
     infographic_alt:
-      'So sánh nhãn thành phần nguyên liệu thật 5 Không và thực phẩm siêu chế biến',
+      'Rau củ tươi nguyên bản không siêu chế biến — tiêu chuẩn cốt lõi của Bếp Sạch 5 Không',
     infographic_caption:
       'Nhãn thành phần càng ngắn gọn và dễ nhận diện nguyên liệu thật, mức độ an toàn chuyển hóa càng cao.',
     tags: ['Đọc nhãn 30 giây', 'Bếp sạch 5 Không', 'Bột nêm rau củ', 'Nước tương hữu cơ'],
@@ -884,6 +884,8 @@ Nhiều sản phẩm gắn mác "tự nhiên", "không cholesterol" hay "ít bé
 - **Chất béo chuyển hóa (Trans Fat — WHO REPLACE):** Tiêu thụ chất béo chuyển hóa công nghiệp (từ dầu hydro hóa một phần — PHOs) làm tăng LDL-C, giảm HDL-C và liên quan đến hơn 500.000 ca tử vong/năm do bệnh mạch vành; WHO khuyến cáo giữ tổng TFA **< 1% tổng năng lượng (< 2,2 g/ngày)** và loại bỏ hoàn toàn TFA công nghiệp (WHO REPLACE).
 - **Natri ẩn (Hidden Sodium):** Theo FDA, hơn 70% lượng natri khẩu phần đến từ thực phẩm chế biến sẵn; WHO khuyến cáo **< 2.000 mg Natri/ngày (< 5 g muối/ngày)**, trong khi trung bình toàn cầu đang ở mức 4.278 mg/ngày.
 
+![Rau củ tươi nguyên bản không siêu chế biến là thước đo chuẩn xác nhất khi soi 3 thành phần đầu tiên trên nhãn thực phẩm](/blog-assets/bai-36-img-1.webp)
+
 ## 3. Góc nhìn Đông y & Tiêu chuẩn "Bếp Sạch 5 Không"
 
 Đông y coi thực phẩm nguyên bản giữ trọn khí – vị hài hòa để nuôi Tỳ Vị; ngược lại thực phẩm siêu chế biến giàu đường gắt, muối ẩn và chất béo biến tính dễ sinh *Đàm thấp* làm trệ Tỳ khí. Tiêu chuẩn **5 Không** tại Phúc Thọ *(Không chất bảo quản, Không bột ngọt công nghiệp, Không hương liệu tổng hợp, Không phẩm màu nhân tạo, Không chất biến đổi gen)* giúp rút ngắn bảng thành phần xuống chỉ còn nguyên liệu thật.
@@ -894,11 +896,13 @@ Nhiều sản phẩm gắn mác "tự nhiên", "không cholesterol" hay "ít bé
 | Chỉ số %DV (Natri / Đường thêm) | ≥ 20% DV trên mỗi khẩu phần nhỏ | ≤ 5% DV hoặc ghi rõ lượng muối/đường thấp |
 | Độ dài & tên gọi nguyên liệu | Dài hàng chục mã hóa học, chất điều vị tổng hợp | Ngắn gọn, đọc lên hình dung được ngay nguyên liệu trong bếp |
 
-![So sánh nhãn thành phần nguyên liệu thật 5 Không và thực phẩm siêu chế biến](r2://phuctho-media/articles/batch2/bai-36-diagram.webp)
+![Tinh thể muối biển tự nhiên giúp nhắc nhớ ngưỡng kiểm soát Natri dưới 2.000 mg (dưới 5g muối) mỗi ngày theo WHO](/blog-assets/bai-36-img-2.webp)
 
 [product_practice product_name="BỘT NÊM RAU CỦ TỰ NHIÊN 450g - MỸ (Gói)" tip="Hãy thử áp dụng bài tập 30 giây ngay trên góc gia vị nhà bạn: thay các gói hạt nêm chứa chất điều vị tổng hợp bằng Bột Nêm Rau Củ Tự Nhiên Mỹ hoặc Bột Nêm Ngưu Báng — thành phần chỉ gồm rau củ, nấm, thảo mộc sấy khô tự nhiên, rõ ràng minh bạch."]
 
 ## 4. Checklist quét nhãn 30 giây & Lưu ý an toàn y khoa
+
+![Chén nước tương lên men tự nhiên ít muối thay thế gia vị công nghiệp chứa nhiều Natri ẩn và phụ gia](/blog-assets/bai-36-img-3.webp)
 
 [interactive_widget type="label_scanner_30s" title="Checklist 4 bước đọc nhãn thành phần thực phẩm trong 30 giây"]
 
@@ -1012,15 +1016,15 @@ Nhiều sản phẩm gắn mác "tự nhiên", "không cholesterol" hay "ít bé
     cluster_id: 8,
     cluster_name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-37-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-37-cover.webp',
-    fallback_cover_url: '/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-37-cover.webp',
+    cover_image_url: '/blog-assets/bai-37-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-37-cover.jpg',
     cover_image_alt:
-      'Ăn uống thuận theo 4 mùa Xuân – Hạ – Thu – Đông giúp cơ thể thích nghi nhịp nhàng với biến thiên nhiệt độ và miễn dịch',
-    infographic_r2_key: 'articles/batch2/bai-37-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-37-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g/02.webp',
-    infographic_alt: 'Bản đồ nguyên liệu thực dưỡng xoay vòng theo 4 mùa Xuân Hạ Thu Đông',
+      'Giỏ rau củ tươi thuận mùa Xuân – Hạ – Thu – Đông giúp cơ thể thích nghi nhịp nhàng với biến thiên nhiệt độ và miễn dịch',
+    infographic_r2_key: 'blog-assets/bai-37-img-1.webp',
+    infographic_url: '/blog-assets/bai-37-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-37-img-1.jpg',
+    infographic_alt: 'Hạt đậu đỏ Azuki ngâm nước thanh nhiệt bù khoáng Kali tự nhiên cho mùa nắng nóng',
     infographic_caption:
       'Phối hợp Tứ khí – Ngũ vị cùng nhu cầu điện giải mùa nóng và dưỡng chất miễn dịch mùa lạnh.',
     tags: ['Dưỡng sinh 4 mùa', 'Đậu đỏ Azuki', 'Bột sắn dây', 'Trà rau củ'],
@@ -1047,6 +1051,8 @@ Nhiều người ăn đúng một thực đơn cố định từ mùa nắng g�
 - **Vitamin D & Tâm trạng mùa lạnh:** Bức xạ UVB giảm trong mùa mưa/lạnh làm giảm tổng hợp Vitamin D nội sinh qua da (NIH ODS Vitamin D), liên quan đến suy giảm miễn dịch và tâm trạng mùa lạnh (PubMed 38931257).
 - **Stress nhiệt & Điện giải mùa nóng:** Nghiên cứu thực địa ở mức nhiệt 30,2–39,3°C ghi nhận lượng mồ hôi mất trung bình 3,91 L (0,96 L/giờ), kéo theo mất 4.932 mg natri và 646 mg kali (PMC12786055). Mất nước kết hợp stress nhiệt còn làm tăng tính thấm hàng rào niêm mạc ruột (PMC5356617).
 
+![Hạt đậu đỏ Azuki ngâm nước sạch giàu Kali tự nhiên giúp thanh nhiệt và bù khoáng cho mùa nắng nóng](/blog-assets/bai-37-img-1.webp)
+
 ## 3. Học thuyết Tứ khí – Ngũ vị (Hoàng Đế Nội Kinh) & Bảng ứng dụng 4 mùa
 
 Học thuyết *Thiên nhân hợp nhất* (PMC9009849) chỉ rõ cách điều chỉnh tính vị thực phẩm theo 4 mùa (tại miền Nam Việt Nam ứng dụng linh hoạt giữa mùa nắng nóng tương ứng Hạ – Thu khô và mùa mưa ẩm/se lạnh tương ứng Trường Hạ – Đông):
@@ -1058,11 +1064,13 @@ Học thuyết *Thiên nhân hợp nhất* (PMC9009849) chỉ rõ cách điều 
 | Mùa Thu / Hanh khô | Dưỡng Phế (Hành Kim) | Giữ ẩm niêm mạc hô hấp, giảm đồ cay nóng | Yến mạch Markal, cháo gạo lứt mềm, củ cải trắng, lê hấp |
 | Mùa Đông / Mưa lạnh | Dưỡng Thận (Hành Thủy) | Tăng năng lượng ấm, hỗ trợ miễn dịch & Vitamin D | Gạo lứt đen Huyền Ngọc, nếp cẩm, Canh dưỡng sinh ấm, đậu hầm kỹ |
 
-![Bản đồ nguyên liệu thực dưỡng xoay vòng theo 4 mùa Xuân Hạ Thu Đông](r2://phuctho-media/articles/batch2/bai-37-diagram.webp)
+![Rau xanh non tươi mới đại diện cho hành Mộc mùa Xuân giúp dưỡng Can và hỗ trợ chuyển hóa nhẹ nhàng](/blog-assets/bai-37-img-2.webp)
 
 [product_practice product_name="Đậu Đỏ Azuki Hữu Cơ C'Lavie VN ( Xích Tiểu Đậu ) 200g" tip="Vào những ngày nắng nóng oi bức, nấu nước hoặc chè Đậu Đỏ Azuki không đường tinh luyện (hoặc ngọt nhẹ bằng Mật Dừa Nước) kết hợp Bột Sắn Dây nấu chín giúp thanh nhiệt, bù khoáng Kali tự nhiên mà không gây lạnh bụng như trà đá."]
 
 ## 4. Bảng tra cứu nguyên liệu theo mùa & Lưu ý an toàn y khoa
+
+![Bát canh rau củ và đậu hạt nóng ấm tăng cường năng lượng và dưỡng Phế Thận trong những ngày mưa lạnh](/blog-assets/bai-37-img-3.webp)
 
 [interactive_widget type="four_seasons_selector" title="Chọn mùa / thời tiết hiện tại để xem ngay nguyên tắc ăn uống & món thực dưỡng phù hợp"]
 
@@ -1182,16 +1190,16 @@ Học thuyết *Thiên nhân hợp nhất* (PMC9009849) chỉ rõ cách điều 
     cluster_id: 8,
     cluster_name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-38-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-38-cover.webp',
-    fallback_cover_url: '/media/products/bot-nem-nguu-bang-450g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-38-cover.webp',
+    cover_image_url: '/blog-assets/bai-38-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-38-cover.jpg',
     cover_image_alt:
-      'Ưu tiên hấp, luộc và hầm nhỏ lửa giúp giảm mạnh AGEs, tránh acrylamide và giữ trọn polyphenol rau củ',
-    infographic_r2_key: 'articles/batch2/bai-38-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-38-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-nem-nguu-bang-450g/02.webp',
+      'Rau củ hấp cách thủy trong môi trường ẩm dưới 100°C giúp giảm mạnh AGEs, tránh acrylamide và giữ trọn polyphenol',
+    infographic_r2_key: 'blog-assets/bai-38-img-2.webp',
+    infographic_url: '/blog-assets/bai-38-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-38-img-2.jpg',
     infographic_alt:
-      'So sánh mức sinh AGEs và bảo toàn polyphenol giữa hấp hầm và chiên nướng nhiệt cao',
+      'Nồi rau củ hầm nhỏ lửa trong môi trường ẩm giúp giảm 60–80% AGEs so với chiên nướng nhiệt cao',
     infographic_caption:
       'Nấu trong môi trường ẩm dưới 100°C giúp giảm tới 60–80% lượng AGEs so với nướng cháy hoặc chiên nhiệt khô >120°C.',
     tags: ['Nhiệt độ nấu ăn', 'Dầu dừa ép lạnh', 'AGEs', 'Bếp sạch 5 Không'],
@@ -1219,6 +1227,8 @@ Rất nhiều người cẩn thận chọn rau củ sạch, gạo hữu cơ và 
 - **AGEs theo phương pháp nấu (Uribarri et al.):** Thịt gà nướng khô chứa 5.828 kU AGEs/100g, nhưng giảm tới ~80% xuống chỉ còn 1.124 kU/100g khi luộc/hầm; thịt bò nướng chứa 5.963 kU/100g so với hầm chỉ 2.230 kU/100g (PMC3704564).
 - **Bảo toàn Polyphenol & Flavonoid:** Chiên dầu làm giảm hoạt tính chống oxy hóa ở toàn bộ 6 loại rau lá thử nghiệm (PMC6162770). Luộc bỏ nước có thể làm thất thoát 4,27–82,27% flavonoid, trong khi **hấp (steaming)** bảo toàn phytochemical hiệu quả nhất (PMC10660054).
 
+![Dầu thực vật ép lạnh nguyên chất dùng lượng nhỏ ở lửa vừa giúp hạn chế oxy hóa nhiệt và kiểm soát chất béo bão hòa](/blog-assets/bai-38-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Thủy Hỏa ký tế" — Dùng hơi nước điều hòa lửa
 
 Đông y coi chiên nướng cháy lửa lớn nạp nhiều *Hỏa độc / Nhiệt độc* vào thức ăn, làm hao tân dịch và gây nhiệt miệng, mụn viêm. Phương pháp hấp, hầm nhỏ lửa, kho nhẹ dùng Thủy điều hòa Hỏa (*Thủy Hỏa ký tế*), giữ món ăn ôn hòa, dễ tiêu và trọn vẹn tinh khí nguyên liệu.
@@ -1230,11 +1240,13 @@ Rất nhiều người cẩn thận chọn rau củ sạch, gạo hữu cơ và 
 | Xào nhanh với nước / Áp chảo nhẹ | 110–140°C, thêm chút nước | Thấp – Trung bình | Tốt nếu không để dầu bốc khói xanh |
 | Chiên ngập dầu / Nướng cháy xém | 160–220°C, nhiệt khô | Rất cao (sinh acrylamide & AGEs) | Thấp nhất, dầu dễ bị oxy hóa |
 
-![So sánh mức sinh AGEs và bảo toàn polyphenol giữa hấp hầm và chiên nướng nhiệt cao](r2://phuctho-media/articles/batch2/bai-38-diagram.webp)
+![Nồi rau củ hầm nhỏ lửa trong môi trường ẩm dưới 100°C giúp giảm mạnh AGEs và giữ vị ngọt tự nhiên](/blog-assets/bai-38-img-2.webp)
 
 [product_practice product_name="Dầu Dừa Dưỡng Sanh - Ép lạnh - 500ml" tip="Với các món xào áp chảo lửa vừa cần độ bền nhiệt, chỉ cần 1–2 thìa cà phê Dầu Dừa Ép Lạnh (không đun quá nóng bốc khói) kết hợp kỹ thuật 'xào nước' (thêm 2–3 thìa nước lọc + Bột Nêm Ngưu Báng) để rau chín mướt, giữ trọn sắc xanh và kiểm soát chặt chất béo bão hòa."]
 
 ## 4. Bảng tra cứu nhiệt độ nấu ăn sạch & Lưu ý an toàn y khoa
+
+![Đậu cô ve xào nước lửa vừa giữ trọn màu xanh tươi và hoạt tính chống oxy hóa mà không cần chiên ngập dầu](/blog-assets/bai-38-img-3.webp)
 
 [interactive_widget type="cooking_temp_guide" title="Bảng tra cứu nhanh nhiệt độ nấu an toàn & mẹo giữ polyphenol cho gian bếp"]
 
@@ -1353,16 +1365,16 @@ Rất nhiều người cẩn thận chọn rau củ sạch, gạo hữu cơ và 
     cluster_id: 8,
     cluster_name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-39-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-39-cover.webp',
-    fallback_cover_url: '/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-39-cover.webp',
+    cover_image_url: '/blog-assets/bai-39-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-39-cover.jpg',
     cover_image_alt:
-      'Nước dùng thực vật 15 phút từ nấm đông cô, ngưu báng và tảo biển cho vị ngọt thanh sâu mà không lo chất béo bão hòa',
-    infographic_r2_key: 'articles/batch2/bai-39-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-39-diagram.webp',
-    fallback_infographic_url: '/media/products/nhan-ban-tu-bot-nem-nguu-bang-1kg/02.webp',
+      'Bát nước dùng thực vật trong thanh 15 phút từ nấm đông cô, ngưu báng và tảo biển cho vị ngọt Umami sâu mà không váng mỡ',
+    infographic_r2_key: 'blog-assets/bai-39-img-1.webp',
+    infographic_url: '/blog-assets/bai-39-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-39-img-1.jpg',
     infographic_alt:
-      'Cơ chế cộng hưởng vị Umami tự nhiên từ tảo biển, nấm đông cô và rễ ngưu báng',
+      'Tảo biển Kombu khô giàu L-glutamate tự nhiên kết hợp nấm đông cô tạo cộng hưởng Umami gấp 8 lần',
     infographic_caption:
       'Cộng hưởng dị lập thể giữa Glutamate (tảo biển) và GMP (nấm đông cô) giúp khuếch đại vị Umami tự nhiên gấp ~8 lần.',
     tags: ['Nước dùng thực vật', 'Bột nêm Ngưu báng', 'Bột nêm rau củ', 'Umami tự nhiên'],
@@ -1389,6 +1401,8 @@ Nhiều gia đình tốn 3–4 giờ hầm xương ống vì tin rằng canxi t�
 - **Cộng hưởng Umami gấp ~8 lần:** Khi **L-glutamate** (trong tảo biển kombu) gắn vào thụ thể vị giác T1R1/T1R3 cùng lúc với **5′-guanylate (GMP)** (trong nấm đông cô khô), phức hợp thụ thể đóng chặt và ổn định lâu hơn, khuếch đại cường độ vị ngọt umami lên **gấp khoảng 8 lần** mà không cần bột ngọt công nghiệp (PMC4515277).
 - **Lợi ích cộng thêm từ Ngưu báng:** Rễ ngưu báng (*Arctium lappa*) chứa tới ~50% trọng lượng khô là chất xơ prebiotic inulin/fructan, nuôi dưỡng lợi khuẩn đường ruột (PMC7074855).
 
+![Tảo biển Kombu khô giàu L-glutamate tự nhiên — chìa khóa tạo hiệu ứng cộng hưởng Umami gấp 8 lần cùng nấm đông cô](/blog-assets/bai-39-img-1.webp)
+
 ## 3. Góc nhìn Đông y & So sánh 2 loại nước dùng
 
 Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), tính thanh hòa, không gây trệ khí hay sinh đàm thấp như nước hầm xương nhiều mỡ tủy. Sự phối hợp nấm đông cô (kiện Tỳ ích khí), ngưu báng (thanh nhiệt) và tảo biển (nhuyễn kiên) tạo nồi nước dùng cân bằng Âm – Dương.
@@ -1399,11 +1413,13 @@ Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), t
 | Lượng Canxi thực tế | Rất thấp (~21 mg/khẩu phần, < 5% nhu cầu) | Không phải nguồn canxi chính (cần bổ sung từ đậu phụ, mè, rau xanh) |
 | Vị ngọt & Thời gian nấu | Mất 3–8 giờ ninh, tốn năng lượng | Chỉ 15 phút, vị ngọt Umami cộng hưởng sâu gấp ~8 lần |
 
-![Cơ chế cộng hưởng vị Umami tự nhiên từ tảo biển, nấm đông cô và rễ ngưu báng](r2://phuctho-media/articles/batch2/bai-39-diagram.webp)
+![Món củ rễ thái sợi thanh đạm giàu chất xơ prebiotic inulin giúp bồi bổ Tỳ Vị và nuôi lợi khuẩn đường ruột](/blog-assets/bai-39-img-2.webp)
 
 [product_practice product_name="Bột Nêm Ngưu Báng 1kg" tip="Khi bận rộn không kịp ninh rau củ tươi, chỉ cần đun sôi 1 lít nước với vài lát cà rốt, củ cải và 2 thìa Bột Nêm Ngưu Báng (hoặc Bột Nêm Rau Củ Tự Nhiên Mỹ) trong 10–15 phút là có ngay nồi nước dùng chan Phở Lứt Đỏ thơm ngọt sâu, 0% bột ngọt công nghiệp."]
 
 ## 4. Công thức Nước dùng thực vật 15 phút & Lưu ý an toàn y khoa
+
+![Nồi rau củ tươi gồm cà rốt, củ cải trắng và thảo mộc ninh lửa vừa tạo nước dùng trong ngọt chỉ trong 15 phút](/blog-assets/bai-39-img-3.webp)
 
 [interactive_widget type="umami_broth_15m" title="Công thức chuẩn nấu 1,5 lít Nước Dùng Umami Thực Vật trong 15 phút"]
 
@@ -1518,16 +1534,16 @@ Nước dùng thực vật có vị ngọt tự nhiên (*Cam vị bổ Tỳ*), t
     cluster_id: 8,
     cluster_name: 'BẾP SẠCH 5 KHÔNG, ĐỌC NHÃN & DƯỠNG SINH 4 MÙA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-40-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-40-cover.webp',
-    fallback_cover_url: '/media/products/gao-lut-nau-2kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-40-cover.webp',
+    cover_image_url: '/blog-assets/bai-40-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-40-cover.jpg',
     cover_image_alt:
-      'Tủ bếp thực dưỡng 30 ngày với hũ thủy tinh nắp gioăng kín khí và nguyên tắc bảo quản khô mát dưới ngưỡng ẩm 70%',
-    infographic_r2_key: 'articles/batch2/bai-40-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-40-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/02.webp',
+      'Ngũ cốc nguyên hạt bảo quản trong hũ thủy tinh kín khí và khô mát dưới ngưỡng ẩm 70% giúp phòng ngừa nấm mốc Aflatoxin',
+    infographic_r2_key: 'blog-assets/bai-40-img-2.webp',
+    infographic_url: '/blog-assets/bai-40-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-40-img-2.jpg',
     infographic_alt:
-      'Tủ bếp thực dưỡng 30 ngày bảo quản bằng hũ thủy tinh nắp kín và ghi ngày mở túi',
+      'Các loại hạt có dầu đựng trong hũ thủy tinh sạch cần bảo quản ngăn mát dưới 10°C chặn đứng nấm mốc Aflatoxin',
     infographic_caption:
       'Kiểm soát độ ẩm hạt thấp, dùng hũ kín khí và mua đủ dùng 30 ngày là hàng rào vững chắc nhất ngừa nấm mốc Aflatoxin.',
     tags: ['Bảo quản đậu hạt', 'Aflatoxin', 'Combo liệu trình', 'Tủ bếp 30 ngày'],
@@ -1554,6 +1570,8 @@ Thực phẩm hữu cơ không sử dụng chất chống mốc hóa học là �
 - **Đặc tính bền nhiệt:** WHO nhấn mạnh độc tố nấm mốc sống sót qua các bước vo rửa, ngâm, đun sôi và nấu nướng thông thường — một khi hạt đã mốc thì không thể "rửa sạch rồi rang lại ăn".
 - **Ngưỡng chặn đứng nấm mốc (FAO Codex Alimentarius):** Tiêu chuẩn FAO Codex CXC 55 / CXP 059 và CXS 193 khẳng định *A. flavus* và *A. parasiticus* không thể sinh trưởng hoặc tạo aflatoxin khi: hoạt độ nước **a_w < 0,70**, độ ẩm không khí **< 70%**, độ ẩm hạt có dầu **< 7–8%** và nhiệt độ **< 10°C**.
 
+![Ngũ cốc nguyên hạt chia lượng vừa đủ dùng trong 30 ngày giúp giữ trọn mùi cám thơm mới và tránh tích ẩm kéo dài](/blog-assets/bai-40-img-1.webp)
+
 ## 3. Góc nhìn Đông y & Ma trận "Tủ Bếp Thực Dưỡng 30 Ngày" Tiết Kiệm
 
 Đông y gọi thực phẩm ẩm mốc là mang *"Thấp độc, Hủ bại chi khí"*, trực tiếp hại Tỳ Vị và tạng Can. Thiết kế tủ bếp theo chu kỳ **30 ngày** (vừa hết là đặt mới, luôn tươi ngon) chính là tư duy **Trị vị bệnh** (phòng bệnh từ gốc).
@@ -1564,11 +1582,13 @@ Thực phẩm hữu cơ không sử dụng chất chống mốc hóa học là �
 | Đậu hạt hữu cơ & Bột ngũ cốc | Đậy kín ngay sau mỗi lần múc, để ngăn mát tủ lạnh (< 10°C) với đậu phộng, mè, hạt có dầu | 2–3 gói đậu (Đậu Hà Lan, Đậu Lăng Đỏ, Đậu Đỏ Azuki) + 1 hộp TAMI |
 | Gia vị sạch & Thực phẩm 3 phút | Đặt xa hơi nước bồn rửa và hơi nóng bếp gas, ghi nhãn ngày mở túi (FIFO) | 1 gói Bột Nêm Ngưu Báng + 1 chai Nước tương + 1 lốc Cháo/Canh |
 
-![Tủ bếp thực dưỡng 30 ngày bảo quản bằng hũ thủy tinh nắp kín và ghi ngày mở túi](r2://phuctho-media/articles/batch2/bai-40-diagram.webp)
+![Các loại hạt chứa dầu bảo quản trong hộp thủy tinh sạch ở ngăn mát tủ lạnh dưới 10°C để chặn hoàn toàn Aflatoxin](/blog-assets/bai-40-img-2.webp)
 
 [product_practice product_name="GẠO LỨT NÂU NGUYÊN CÁM (2KG)" tip="Thay vì mua bao lớn để cả nửa năm dễ ẩm mốc và hôi dầu lớp cám, hãy chọn quy cách túi hút chân không 1–2kg như Gạo Lứt Nâu Nguyên Cám 2kg kết hợp Đậu Hà Lan Markal 500g và Bột Ngũ Cốc TAMI — vừa đủ tươi ngon trọn 30 ngày, vừa đạt ngưỡng Freeship 500K + mã COMBO8 giảm 8%."]
 
 ## 4. Checklist Tủ bếp 30 ngày & Cảnh báo an toàn y khoa
+
+![Đậu xanh hữu cơ hạt khô chắc có hoạt độ nước thấp dễ bảo quản an toàn trong tủ bếp thực dưỡng 30 ngày](/blog-assets/bai-40-img-3.webp)
 
 [interactive_widget type="pantry_30d_checklist" title="Checklist 5 nguyên tắc vàng bảo quản Tủ bếp thực dưỡng 30 ngày không nấm mốc"]
 
