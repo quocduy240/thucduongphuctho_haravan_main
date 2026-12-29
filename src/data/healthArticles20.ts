@@ -948,9 +948,10 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
     cover_image_r2_key: 'blog-assets/bai-11-cover.webp',
     cover_image_url: '/blog-assets/bai-11-cover.webp',
     cover_image_alt: 'Chế độ ăn ngũ cốc nguyên cám và trà thảo mộc hỗ trợ giảm gan nhiễm mỡ',
-    infographic_r2_key: 'blog-assets/bai-11-detail.webp',
-    infographic_url: '/blog-assets/bai-10-cover.jpg',
-    infographic_alt: 'Cận cảnh hạt gạo lứt nâu nguyên cám và 5 loại rau củ tươi sạch',
+    infographic_r2_key: 'blog-assets/bai-11-img-1.webp',
+    infographic_url: '/blog-assets/bai-11-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-11-img-1.jpg',
+    infographic_alt: 'Ngũ cốc nguyên cám nguyên hạt giàu chất xơ hòa tan hỗ trợ chuyển hóa mỡ tại gan',
     infographic_caption:
       'Gan nhiễm mỡ không chỉ đến từ mỡ động vật mà phần lớn sinh ra do gan phải chuyển hóa quá tải đường tinh luyện và cơm trắng dư thừa.',
     summary_points: [
@@ -961,6 +962,8 @@ Tổng quan trên *Marine Drugs* và *Inflammopharmacology* chỉ ra rằng Fuco
     content_markdown: `## 1. Nghịch lý: Người gầy, không uống rượu vẫn bị Gan nhiễm mỡ
 
 Nhiều khách hàng bất ngờ khi siêu âm định kỳ thấy gan nhiễm mỡ độ 1–2 dù hầu như không ăn mỡ heo hay uống rượu bia. Nguyên nhân sinh học là quá trình **tân tạo mỡ tại gan (de novo lipogenesis)** khi cơ thể nạp liên tục nước ngọt, bánh kẹo, trà sữa và tinh bột tinh chế.
+
+![Ngũ cốc nguyên cám giàu chất xơ hòa tan giúp ổn định đường huyết và giảm gánh nặng tân tạo mỡ tại gan](/blog-assets/bai-11-img-1.webp)
 
 Bước chuyển đổi thực tế và dễ duy trì nhất là thay thế bữa cơm trắng bằng [GẠO LỨT NÂU NGUYÊN CÁM (2KG)](/products/gao-lut-nau-2kg) hoặc gạo lứt ST25 để giảm đột biến insulin sau ăn.
 
@@ -974,6 +977,8 @@ Các hướng dẫn lâm sàng quốc tế đều xác nhận chưa có "thần 
 | Gạo lứt nâu / Gạo lứt ST25 | Chậm hấp thu đường, tăng nhạy cảm insulin | Dùng thay cơm trắng 1–2 bữa/ngày |
 | Trà rau củ dưỡng sinh 5 loại | Cung cấp chất chống oxy hóa, không calo rỗng | Uống ấm thay đồ uống có đường |
 
+![Trà xanh và trà rau củ thảo mộc không đường cung cấp chất chống oxy hóa thay thế hoàn hảo đồ uống nhiều đường](/blog-assets/bai-11-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Can chủ sơ tiết, ưa thanh đạm mà kỵ uất trệ. Ăn tối nhẹ nhàng trước 19h và ngủ trước 23h là liều thuốc dưỡng Can quý giá nhất."
@@ -983,6 +988,8 @@ Không nên tin vào các mẹo "tẩy sỏi gan bằng dầu ô liu + nước c
 [[PRODUCT_EMBED:gao-lut-nau-2kg,gao-lut-st25-export-tui-2kg,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc|title="Lộ trình Thanh lọc & Hỗ trợ Gan Nhiễm Mỡ tại Phúc Thọ"]]
 
 ## 4. Lộ trình 4 tuần cải thiện gan nhiễm mỡ an toàn
+
+![Bữa ăn cân bằng gồm tinh bột phức hợp, đạm sạch và rau củ hấp xanh tươi giúp giảm dần mỡ gan bền vững](/blog-assets/bai-11-img-3.webp)
 
 - **Tuần 1:** Cắt bỏ 100% nước ngọt đóng chai, thay bằng trà rau củ ấm hoặc trà lá sen không đường.
 - **Tuần 2–4:** Duy trì 1–2 bữa cơm gạo lứt nâu/ST25 mỗi ngày + 30 phút đi bộ nhanh giúp giảm dần mỡ gan bền vững.`,
@@ -1029,9 +1036,10 @@ Không nên tin vào các mẹo "tẩy sỏi gan bằng dầu ô liu + nước c
     cover_image_r2_key: 'blog-assets/bai-12-cover.webp',
     cover_image_url: '/blog-assets/bai-12-cover.webp',
     cover_image_alt: 'Hạt mè đen hữu cơ và tảo biển bổ sung khoáng chất cho xương khớp',
-    infographic_r2_key: 'blog-assets/bai-12-detail.webp',
-    infographic_url: '/blog-assets/bai-01-cover.jpg',
-    infographic_alt: 'Món rau củ trộn sốt mè rang và canh tảo biển thanh mát',
+    infographic_r2_key: 'blog-assets/bai-12-img-1.webp',
+    infographic_url: '/blog-assets/bai-12-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-12-img-1.jpg',
+    infographic_alt: 'Cận cảnh hạt mè đen nguyên vỏ tự nhiên giàu Canxi, Magie và hoạt chất Sesamin',
     infographic_caption:
       'Hạt mè nguyên vỏ chứa lượng Canxi gấp nhiều lần hạt mè đã tách vỏ, nhưng PHẢI rang chín nhẹ và giã vỡ vỏ thì cơ thể mới hấp thu được.',
     summary_points: [
@@ -1043,6 +1051,8 @@ Không nên tin vào các mẹo "tẩy sỏi gan bằng dầu ô liu + nước c
 
 Nhiều người ăn thuần chay hoặc không dung nạp đường sữa lactose luôn băn khoăn lấy nguồn Canxi từ đâu để phòng ngừa loãng xương sau tuổi 45. Trong thế giới thực vật, [Mè Đen Hữu Cơ C'Lavie VN 200g](/products/me-den-huu-co-c-lavie-vn-200g) nguyên vỏ đứng top đầu về mật độ khoáng chất Canxi, Magie, Đồng và hoạt chất chống oxy hóa Sesamin.
 
+![Hạt mè đen nguyên vỏ tập trung phần lớn hàm lượng Canxi tự nhiên và sắc tố chống oxy hóa ở ngay lớp vỏ mỏng bên ngoài](/blog-assets/bai-12-img-1.webp)
+
 ## 2. Dữ liệu dinh dưỡng USDA & Khoa học hấp thu Canxi
 
 Theo cơ sở dữ liệu dinh dưỡng USDA, sự khác biệt giữa mè nguyên vỏ và mè tách vỏ là cực kỳ lớn. Ngoài ra, hoạt chất **Sesamin** trong dầu mè còn được ghi nhận hỗ trợ giảm stress oxy hóa sụn khớp.
@@ -1053,6 +1063,8 @@ Theo cơ sở dữ liệu dinh dưỡng USDA, sự khác biệt giữa mè nguy�
 | Mè đã tách vỏ trắng | ~60 – 100 mg | ~340 mg | Đã mất phần lớn canxi ở lớp vỏ |
 | Tảo biển / Bột nêm tảo biển | Giàu khoáng vi lượng | Giàu Magie & Kali | Kết hợp nêm canh rau củ hằng ngày |
 
+![Bông cải xanh hấp kết hợp sốt mè nghiền giúp cơ thể hấp thu đồng bộ Canxi, Magie và Vitamin K cho hệ xương chắc khỏe](/blog-assets/bai-12-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Hắc chi ma (mè đen) bổ Can Thận, ích tinh huyết, làm đen tóc và nhuận tràng — đặc biệt quý cho phụ nữ tiền mãn kinh và người cao tuổi."
@@ -1062,6 +1074,8 @@ Theo cơ sở dữ liệu dinh dưỡng USDA, sự khác biệt giữa mè nguy�
 [[PRODUCT_EMBED:me-den-huu-co-c-lavie-vn-200g,hat-me-vang-huu-co-c-lavie-200g,bot-nem-tao-bien-hu-350gr|title="Bộ Bổ sung Khoáng chất Thực vật từ Mè & Tảo Biển"]]
 
 ## 4. Cách làm Muối Mè Đen chuẩn vị, không mặn gắt
+
+![Đa dạng nguồn Canxi thực vật mỗi ngày với mè đen rang giã, hạnh nhân và sữa hạt tự nấu không đường](/blog-assets/bai-12-img-3.webp)
 
 - Rửa nhanh mè đen, để ráo rồi rang lửa nhỏ đảo đều tay đến khi nghe tiếng lách tách thơm bùi (không để cháy khét).
 - Giã trong cối sành (hoặc xay dập) theo tỷ lệ **12–15 phần mè : 1 phần muối hồng Himalaya** để dùng rắc cơm gạo lứt, cháo hoặc trộn rau củ hấp (1–2 muỗng canh/ngày).`,
@@ -1104,9 +1118,10 @@ Theo cơ sở dữ liệu dinh dưỡng USDA, sự khác biệt giữa mè nguy�
     cover_image_r2_key: 'blog-assets/bai-13-cover.webp',
     cover_image_url: '/blog-assets/bai-13-cover.webp',
     cover_image_alt: 'Dầu dừa dưỡng sanh ép lạnh nguyên chất dùng đúng liều lượng',
-    infographic_r2_key: 'blog-assets/bai-13-detail.webp',
-    infographic_url: '/blog-assets/bai-12-cover.jpg',
-    infographic_alt: 'Thìa gỗ đong lượng nhỏ dầu dừa bên cạnh chảo xào rau củ xanh',
+    infographic_r2_key: 'blog-assets/bai-13-img-1.webp',
+    infographic_url: '/blog-assets/bai-13-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-13-img-1.jpg',
+    infographic_alt: 'Cơm dừa già tự nhiên nguyên chất — nguồn chiết xuất dầu dừa ép lạnh giàu Acid Lauric',
     infographic_caption:
       'Dầu dừa ép lạnh thơm dịu và bền nhiệt khi áp chảo nhẹ, nhưng cần đong liều vừa phải (1–2 thìa cà phê/ngày) để cân đối chất béo bão hòa.',
     summary_points: [
@@ -1117,6 +1132,8 @@ Theo cơ sở dữ liệu dinh dưỡng USDA, sự khác biệt giữa mè nguy�
     content_markdown: `## 1. Giữa hai thái cực "thần thánh hóa" và "bài trừ" dầu dừa
 
 Trên mạng xã hội từng rộ lên trào lưu uống hàng muỗng canh dầu dừa mỗi sáng để giảm cân, trong khi một số người khác lại sợ hãi tuyệt đối mọi loại dầu dừa. Thực dưỡng hiện đại lựa chọn góc nhìn **trung dung và tôn trọng dữ liệu lâm sàng**.
+
+![Cơm dừa già nguyên chất cung cấp nguồn dầu thực vật tinh khiết giàu Acid Lauric khi được ép lạnh không qua tẩy trắng](/blog-assets/bai-13-img-1.webp)
 
 Khi cần chất béo thực vật tinh khiết, [Dầu Dừa Dưỡng Sanh - Ép lạnh - 500ml](/products/dau-dua-duong-sanh-ep-thu-cong-500ml) ép thủ công không qua tinh luyện nhiệt độ cao là một gia vị gian bếp rất đáng quý nếu dùng đúng liều lượng.
 
@@ -1131,6 +1148,8 @@ Phân tích gộp 16 thử nghiệm lâm sàng công bố trên tạp chí *Circ
 | Súc miệng buổi sáng (Oil pulling) | Rất tốt cho răng miệng | Ngậm 5–10 phút rồi nhổ bỏ, không nuốt |
 | Uống trực tiếp 3–4 muỗng canh/ngày | Không khuyến nghị | Gây dư thừa chất béo bão hòa & calo |
 
+![Luân phiên dầu dừa ép lạnh cho món áp chảo nhẹ cùng rau tươi và dầu không bão hòa giúp cân đối tim mạch](/blog-assets/bai-13-img-3.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Chất béo thực vật nguyên chất là dung môi hòa tan Vitamin A, D, E, K trong rau củ; nhưng cái gì quá thái đều sinh trệ thấp."
@@ -1140,6 +1159,8 @@ Tốt nhất trong gian bếp gia đình nên có 2 loại dầu luân phiên: d
 [[PRODUCT_EMBED:dau-dua-duong-sanh-ep-thu-cong-500ml|title="Dầu Dừa Dưỡng Sanh Ép Lạnh Nguyên Chất 500ml"]]
 
 ## 4. Cách bảo quản dầu dừa ép lạnh tự nhiên
+
+![Dầu dừa ép lạnh nguyên chất tự động đông trắng mịn dưới 24–25°C — dấu hiệu vật lý tự nhiên của dầu tinh khiết](/blog-assets/bai-13-img-2.webp)
 
 - Ở nhiệt độ dưới 25°C, dầu dừa ép lạnh nguyên chất sẽ đông trắng mịn tự nhiên — đây là đặc tính vật lý bình thường chứng tỏ dầu tinh khiết. Chỉ cần ngâm chai vào nước ấm 40°C là dầu hóa lỏng trong suốt trở lại.`,
     medical_disclaimer:
@@ -1179,9 +1200,10 @@ Tốt nhất trong gian bếp gia đình nên có 2 loại dầu luân phiên: d
     cover_image_r2_key: 'blog-assets/bai-14-cover.webp',
     cover_image_url: '/blog-assets/bai-14-cover.webp',
     cover_image_alt: 'Muối hồng Himalaya kiểm soát natri dưới 5g mỗi ngày theo WHO',
-    infographic_r2_key: 'blog-assets/bai-14-detail.webp',
-    infographic_url: '/blog-assets/bai-12-cover.jpg',
-    infographic_alt: 'Tinh thể muối hồng tự nhiên bên cạnh các loại gia vị thảo mộc giảm muối',
+    infographic_r2_key: 'blog-assets/bai-14-img-1.webp',
+    infographic_url: '/blog-assets/bai-14-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-14-img-1.jpg',
+    infographic_alt: 'Tinh thể muối hồng Himalaya cổ đại tự nhiên không chất tẩy trắng',
     infographic_caption:
       'Muối hồng Himalaya tự nhiên có vị mặn dịu không chát gắt, giúp bạn nêm nhạt tay hơn mà món ăn vẫn tròn vị.',
     summary_points: [
@@ -1192,6 +1214,8 @@ Tốt nhất trong gian bếp gia đình nên có 2 loại dầu luân phiên: d
     content_markdown: `## 1. Minh bạch khoa học trước khi chọn mua Muối Hồng Himalaya
 
 Thực Dưỡng Phúc Thọ luôn kiên định nguyên tắc truyền thông trung thực: **muối hồng Himalaya không phải là "muối không làm tăng huyết áp"**. Về bản chất hóa học, gần 98% thành phần muối hồng vẫn là NaCl giống muối biển.
+
+![Tinh thể muối hồng Himalaya khai thác từ mỏ đá muối cổ đại có sắc hồng tự nhiên từ khoáng sắt vi lượng, không chất tẩy trắng](/blog-assets/bai-14-img-1.webp)
 
 Giá trị thật sự của [Muối Hồng Himalaya Xay Nhuyễn Vipep Hũ Nhựa 500g](/products/muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g) nằm ở nguồn mỏ đá muối cổ đại ít nguy cơ ô nhiễm vi nhựa, không tẩy trắng công nghiệp và vị mặn dịu thanh giúp nấu ăn ngon hơn với lượng muối ít hơn.
 
@@ -1206,11 +1230,15 @@ Theo báo cáo toàn cầu của WHO, người trưởng thành Việt Nam đang
 | Cảm nhận vị giác | Mặn gắt | Mặn dịu, hậu ngọt nhẹ |
 | Lưu ý I-ốt cho gia đình | Thường được tăng cường I-ốt | Lượng I-ốt tự nhiên thấp — cần ăn thêm rong biển/tảo |
 
+![Dù dùng muối hồng xay nhuyễn hay muối biển, tổng lượng muối cả ngày vẫn cần kiểm soát dưới 5g (khoảng 1 muỗng cà phê gạt) theo WHO](/blog-assets/bai-14-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Mẹo giảm muối thông minh
 
 > "Vị mặn đi vào kinh Thận: dùng vừa đủ thì bổ Thận cố tinh, dùng quá mặn tất thương huyết mạch."
 
 Để cắt giảm 30% lượng muối hằng ngày mà bữa cơm không bị nhạt nhẽo, hãy kết hợp muối hồng cùng **bột nêm ngưu báng, tỏi, gừng, tiêu và chanh** giúp vị giác thỏa mãn ngay cả khi nêm rất nhạt.
+
+![Tận dụng thảo mộc tươi, tỏi, tiêu và hạt tự nhiên để tạo tầng hương đậm đà giúp giảm 30% lượng muối nêm mỗi bữa](/blog-assets/bai-14-img-3.webp)
 
 [[PRODUCT_EMBED:muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g,muoi-hong-himalaya-nguyen-hat-vipep-hu-nhua-500g|title="Muối Hồng Himalaya Vipep Xay Nhuyễn & Nguyên Hạt 500g"]]
 
@@ -1256,9 +1284,10 @@ Theo báo cáo toàn cầu của WHO, người trưởng thành Việt Nam đang
     cover_image_r2_key: 'blog-assets/bai-15-cover.webp',
     cover_image_url: '/blog-assets/bai-15-cover.webp',
     cover_image_alt: 'Dinh dưỡng thực dưỡng giàu Folate và đạm sạch cho mẹ bầu và trẻ nhỏ',
-    infographic_r2_key: 'blog-assets/bai-15-detail.webp',
-    infographic_url: '/blog-assets/bai-03-cover.jpg',
-    infographic_alt: 'Chén cháo gạo lứt mềm mịn cho trẻ nhỏ đặt trên khay gỗ an toàn',
+    infographic_r2_key: 'blog-assets/bai-15-img-1.webp',
+    infographic_url: '/blog-assets/bai-15-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-15-img-1.jpg',
+    infographic_alt: 'Rau lá xanh đậm tươi sạch giàu Folate tự nhiên thiết yếu cho mẹ bầu và thai nhi',
     infographic_caption:
       'Thai kỳ và giai đoạn phát triển đầu đời cần MẬT ĐỘ DINH DƯỠNG CAO — ưu tiên thực phẩm hữu cơ sạch kết hợp đủ đạm, sắt, folate và DHA.',
     summary_points: [
@@ -1269,6 +1298,8 @@ Theo báo cáo toàn cầu của WHO, người trưởng thành Việt Nam đang
     content_markdown: `## 1. Thực dưỡng cho mẹ bầu & trẻ nhỏ: "Ăn sạch đủ chất", không phải "ăn kiêng"
 
 Phụ nữ mang thai, mẹ sau sinh cho con bú và trẻ đang lớn là nhóm có nhu cầu năng lượng, đạm, sắt, canxi và folate tăng cao vượt bậc. Ứng dụng thực dưỡng đúng nghĩa cho mẹ và bé là **loại bỏ phụ gia hóa học, bột ngọt, đường tinh luyện** và chọn nguyên liệu hữu cơ tinh khiết nhất.
+
+![Rau lá xanh đậm tươi sạch là nguồn Folate tự nhiên (Vitamin B9) và chất xơ quý giá hỗ trợ thai kỳ khỏe mạnh](/blog-assets/bai-15-img-1.webp)
 
 Trong đó, [Đậu Lăng Đỏ Hữu Cơ C’Lavie 200g](/products/dau-lang-do-huu-co-c-lavie-200g) là siêu thực phẩm dễ nấu bậc nhất cho gian bếp mẹ bầu vì chỉ mất 15 phút ninh mềm mịn, giàu Folate và chất xơ chống táo bón thai kỳ.
 
@@ -1282,6 +1313,8 @@ Tổ chức Y tế Thế giới (WHO) nhấn mạnh 4 vi chất thiết yếu m�
 | Mẹ sau sinh lợi sữa | Bột Ngũ Cốc TAMI 900g (hạt nảy mầm) | Ấm bụng, dễ tiêu, bổ sung năng lượng & lợi sữa tự nhiên |
 | Trẻ nhỏ ăn bữa phụ | Cháo Gạo Lứt Rong Biển 45gr | Mềm mịn, không bột ngọt, không chất bảo quản |
 
+![Đậu nành non Edamame và các loại đậu hữu cơ cung cấp nguồn đạm thực vật sạch, sắt và acid amin thiết yếu cho mẹ và bé](/blog-assets/bai-15-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Mẹ sau sinh khí huyết hư hao, nên dùng thức ăn ấm, mềm, ngũ cốc hạt nảy mầm kết hợp canh rau củ bổ huyết, tránh đồ sống lạnh và gia vị hóa học."
@@ -1291,6 +1324,8 @@ Tổ chức Y tế Thế giới (WHO) nhấn mạnh 4 vi chất thiết yếu m�
 [[PRODUCT_EMBED:dau-lang-do-huu-co-c-lavie-200g,bot-ngu-coc-tami-900-g-18-g-x-50-goi,chao-gao-lut-rong-bien-45gr|title="Combo Dinh dưỡng Lành sạch cho Mẹ Bầu, Sau Sinh & Bé"]]
 
 ## 4. Mẹo chế biến cho bé nhỏ và mẹ bầu
+
+![Món rau củ giàu beta-carotene từ khoai lang nướng, đậu xanh và hạt hướng dương vừa giàu năng lượng vừa dễ tiêu hóa](/blog-assets/bai-15-img-3.webp)
 
 - Luôn nấu đậu lăng cùng 1 củ cà rốt nhỏ và vắt nhẹ chút nước cam/chanh sau khi tắt bếp để tối ưu hấp thu sắt.
 - Với mẹ sau sinh: pha 1 gói Bột Ngũ Cốc TAMI 900g ấm nóng trước cữ cho bé bú 20 phút giúp cơ thể ấm áp và giàu năng lượng.`,
@@ -1337,9 +1372,10 @@ Tổ chức Y tế Thế giới (WHO) nhấn mạnh 4 vi chất thiết yếu m�
     cover_image_r2_key: 'blog-assets/bai-16-cover.webp',
     cover_image_url: '/blog-assets/bai-16-cover.webp',
     cover_image_alt: 'Bữa sáng thực dưỡng 3 phút từ thực phẩm sấy thăng hoa giữ trọn vitamin',
-    infographic_r2_key: 'blog-assets/bai-16-detail.webp',
-    infographic_url: '/blog-assets/bai-09-cover.jpg',
-    infographic_alt: 'Kết cấu miếng rau củ, rong biển sấy thăng hoa giữ nguyên màu xanh tự nhiên',
+    infographic_r2_key: 'blog-assets/bai-16-img-1.webp',
+    infographic_url: '/blog-assets/bai-16-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-16-img-1.jpg',
+    infographic_alt: 'Bát bún ngũ cốc không chiên ấm nóng chế biến nhanh gọn chỉ trong 3 phút',
     infographic_caption:
       'Sấy thăng hoa rút nước ở nhiệt độ âm sâu trong môi trường chân không, giữ nguyên cấu trúc tế bào, màu xanh và hơn 90% vitamin của rau củ.',
     summary_points: [
@@ -1350,6 +1386,8 @@ Tổ chức Y tế Thế giới (WHO) nhấn mạnh 4 vi chất thiết yếu m�
     content_markdown: `## 1. Nỗi lo của người đi làm: Bỏ bữa sáng hay ăn mì gói nhiều dầu?
 
 Nhịp sống đô thị khiến rất nhiều nhân viên văn phòng phải chọn giữa việc nhịn đói tới trưa (gây hại dạ dày và tụt năng lượng) hoặc ăn nhanh một gói mì chiên dầu nhiều muối và bột ngọt.
+
+![Bữa sáng 3 phút từ sợi bún ngũ cốc không chiên giúp ấm bụng, nhẹ dạ dày và tỉnh táo suốt buổi làm việc](/blog-assets/bai-16-img-1.webp)
 
 Công nghệ **sấy thăng hoa (Freeze-Drying / Lyophilization)** ứng dụng trong [Canh rong biển 1,2,3 Ngon 55g](/products/canh-rong-bien-1-2-3-ngon-55g) cùng các dòng bún, cháo gạo lứt không chiên đã phá vỡ định kiến "đồ ăn liền là không lành mạnh".
 
@@ -1364,6 +1402,8 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
 | Chất bảo quản & bột ngọt MSG | Thường có | 0% chất bảo quản, 0% bột ngọt |
 | Thời gian chuẩn bị | 3 – 4 phút | Chỉ 3 phút chế nước sôi 100°C |
 
+![Nấm và rau củ sấy tách ẩm tự nhiên bảo toàn trọn vẹn cấu trúc dinh dưỡng mà không cần chiên dầu hay chất bảo quản](/blog-assets/bai-16-img-2.webp)
+
 ## 3. Góc nhìn Thực dưỡng Hiện đại
 
 > "Một bữa sáng ấm nóng, giàu chất xơ phức hợp giúp đánh thức Tỳ Vị nhẹ nhàng và duy trì sự tỉnh táo suốt 4 giờ làm việc buổi sáng mà không gây buồn ngủ."
@@ -1373,6 +1413,8 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
 [[PRODUCT_EMBED:canh-rong-bien-1-2-3-ngon-55g,bun-gao-lut-an-lien-vi-rau-cu-hat-ngu-coc,chao-gao-lut-rong-bien-45gr|title="Combo Văn phòng 3 Phút Lành mạnh — Không chiên dầu"]]
 
 ## 4. Gợi ý xoay vòng bữa sáng 3 phút cả tuần
+
+![Xoay vòng linh hoạt giữa bún ngũ cốc, rong biển thanh mát và cháo gạo lứt ấm giúp bữa sáng cả tuần luôn tươi ngon](/blog-assets/bai-16-img-3.webp)
 
 - **Thứ 2 – Thứ 4:** Bún gạo lứt ăn liền vị rau củ hạt ngũ cốc (23.000₫/gói).
 - **Thứ 3 – Thứ 5:** Cháo gạo lứt rong biển ly 45gr (15.000₫/ly) + mè đen rang.
@@ -1416,9 +1458,10 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
     cover_image_r2_key: 'blog-assets/bai-17-cover.webp',
     cover_image_url: '/blog-assets/bai-17-cover.webp',
     cover_image_alt: '5 loại rau củ trong Canh Dưỡng Sinh theo nguyên lý Ngũ Hành',
-    infographic_r2_key: 'blog-assets/bai-17-detail.webp',
-    infographic_url: '/blog-assets/bai-11-cover.jpg',
-    infographic_alt: 'Ly trà rau củ túi lọc vàng óng ấm áp bên cạnh gói tinh chất hòa tan',
+    infographic_r2_key: 'blog-assets/bai-17-img-1.webp',
+    infographic_url: '/blog-assets/bai-17-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-17-img-1.jpg',
+    infographic_alt: 'Củ cải trắng tươi kèm lá xanh — hai thành phần hành Kim và hành Mộc trong Canh Dưỡng Sinh Ngũ Hành',
     infographic_caption:
       '5 màu sắc tự nhiên (Trắng – Xanh – Đỏ cam – Vàng nâu – Đen) hội tụ tổ hợp carotenoid, glucosinolate, inulin và beta-glucan.',
     summary_points: [
@@ -1430,6 +1473,8 @@ Nghiên cứu trên *Journal of Food Processing and Preservation* xác nhận s�
 
 Canh Dưỡng Sinh (còn gọi là súp rau củ Ngũ Hành do nhà nghiên cứu Lập Thạch Hòa hệ thống hóa) nổi tiếng tại Nhật Bản, Đài Loan và cộng đồng thực dưỡng Việt Nam suốt nhiều thập kỷ. Thay vì phải tìm đủ 5 loại rau củ sạch (đặc biệt là lá củ cải tươi và rễ ngưu báng khó mua) rồi ninh suốt 2 tiếng mỗi ngày, nhiều gia đình chọn [Trà Rau Củ Túi Lọc (Canh dưỡng sinh túi lọc 90 gói/Hộp)](/products/tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc) để duy trì đều đặn.
 
+![Củ cải trắng tươi kèm phần lá xanh cung cấp hoạt chất glucosinolate, diệp lục và khoáng chất kiềm tính tự nhiên](/blog-assets/bai-17-img-1.webp)
+
 ## 2. Phân tích thành phần dinh dưỡng của 5 nguyên liệu
 
 | Nguyên liệu & Hành tương ứng | Hoạt chất sinh học nổi bật | Lợi ích hỗ trợ cơ thể |
@@ -1440,6 +1485,8 @@ Canh Dưỡng Sinh (còn gọi là súp rau củ Ngũ Hành do nhà nghiên cứ
 | Củ Ngưu Báng (Hành Thổ) | Inulin, Arctigenin | Nuôi lợi khuẩn đường ruột, điều hòa chuyển hóa |
 | Nấm Đông Cô (Hành Thủy) | Lentinan (Beta-glucan) | Hỗ trợ nâng cao hệ miễn dịch tự nhiên |
 
+![Nấm đông cô (Shiitake) phơi khô tự nhiên giàu hoạt chất Lentinan (Beta-glucan) hỗ trợ nâng cao hệ miễn dịch](/blog-assets/bai-17-img-2.webp)
+
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
 > "Ngũ sắc nhập Ngũ tạng: nước rau củ hầm ấm có tính thanh hòa, giúp bù khoáng tự nhiên và hỗ trợ cơ thể giảm cảm giác nặng nề sau bữa ăn nhiều đạm."
@@ -1449,6 +1496,8 @@ Canh Dưỡng Sinh (còn gọi là súp rau củ Ngũ Hành do nhà nghiên cứ
 [[PRODUCT_EMBED:tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc,chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi|title="Chọn Canh Dưỡng Sinh Túi Lọc 90 gói hoặc Hòa Tan 60 gói"]]
 
 ## 4. Thời điểm uống Canh Dưỡng Sinh hấp thu tốt nhất
+
+![Một bát canh hoặc ly trà chiết xuất rau củ ấm nóng vào buổi sáng giúp bù khoáng thanh nhẹ và êm dịu đường tiêu hóa](/blog-assets/bai-17-img-3.webp)
 
 - Pha 1 gói với 150–200ml nước nóng 90°C, uống ấm vào **buổi sáng trước ăn 20–30 phút** hoặc giữa buổi chiều.
 - Không pha cùng đường tinh luyện hay sữa đặc để giữ trọn vị ngọt thanh tự nhiên của rau củ.`,
@@ -1491,9 +1540,10 @@ Canh Dưỡng Sinh (còn gọi là súp rau củ Ngũ Hành do nhà nghiên cứ
     cover_image_r2_key: 'blog-assets/bai-18-cover.webp',
     cover_image_url: '/blog-assets/bai-18-cover.webp',
     cover_image_alt: 'Hướng dẫn ngâm gạo lứt đúng cách giúp cơm mềm dẻo và dễ tiêu hóa',
-    infographic_r2_key: 'blog-assets/bai-18-detail.webp',
-    infographic_url: '/blog-assets/bai-02-cover.jpg',
-    infographic_alt: 'Nồi cơm gạo lứt ST25 chín mềm dẻo, hạt nở đều không bị sượng khô',
+    infographic_r2_key: 'blog-assets/bai-18-img-1.webp',
+    infographic_url: '/blog-assets/bai-18-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-18-img-1.jpg',
+    infographic_alt: 'Hạt cơm gạo lứt nấu đúng tỷ lệ nước nở mềm dẻo, không khô sượng hay đầy bụng',
     infographic_caption:
       'Ngâm đúng thời gian + thêm 1 nhúm nhỏ muối hồng + ủ thêm 15 phút sau khi nồi nhảy nút là 3 chìa khóa giúp hạt gạo lứt chín mềm tơi.',
     summary_points: [
@@ -1504,6 +1554,8 @@ Canh Dưỡng Sinh (còn gọi là súp rau củ Ngũ Hành do nhà nghiên cứ
     content_markdown: `## 1. Tại sao nhiều gia đình bỏ cuộc chỉ sau 3 ngày nấu gạo lứt?
 
 Lý do phổ biến nhất khiến cả nhà "ngại" gạo lứt không phải vì hạt gạo không ngon, mà do **chọn nhầm dòng gạo lứt vỏ quá dày** hoặc nấu vội bằng chế độ nấu nhanh khiến cơm bị khô cứng, khó nuốt và gây đầy bụng.
+
+![Khi ngâm đủ thời gian và đong chuẩn nước, hạt cơm gạo lứt chín rền, mềm tơi và rất dễ nhai tiêu hóa](/blog-assets/bai-18-img-1.webp)
 
 Với [Gạo Lứt ST25 Export - túi 2kg](/products/gao-lut-st25-export-tui-2kg), hạt gạo dài thon, giàu độ dẻo thơm đặc trưng của giống lúa ngon nhất thế giới nên nấu bằng nồi cơm điện gia đình thông thường vẫn cực kỳ mềm ngon.
 
@@ -1516,6 +1568,8 @@ Với [Gạo Lứt ST25 Export - túi 2kg](/products/gao-lut-st25-export-tui-2kg
 | Gạo Lứt Nâu Nguyên Cám | 4 – 6 giờ | 1 : 1,6 – 1,8 | Ngon nhất khi nấu nồi áp suất / Brown Rice |
 | Trộn 50% Lứt ST25 + 50% Trắng ST25 | Ngâm riêng lứt 30p | 1 : 1,35 | Cả nhà 3 thế hệ đều khen dễ ăn |
 
+![Phối trộn gạo lứt cùng gạo trắng ST25 hoặc hạt ngũ cốc nguyên cám giúp gia đình 3 thế hệ làm quen mượt mà ngay từ tuần đầu](/blog-assets/bai-18-img-2.webp)
+
 ## 3. Góc nhìn khoa học tiêu hóa & Đông y
 
 > "Cơm gạo lứt muốn biến thành dưỡng chất nuôi tỳ vị cần 2 điều kiện: nấu chín rền vỏ cám và nhai thật kỹ trong khoang miệng."
@@ -1525,6 +1579,8 @@ Khi ngâm gạo đủ thời gian với nước sạch ấm nhẹ (~40°C), nư�
 [[PRODUCT_EMBED:gao-lut-st25-export-tui-2kg,gao-trang-st25-loai-6-thang-tui-5kg,bun-gao-lut-do|title="Combo Chuyển đổi Gạo Lứt ST25 Không Đầy Bụng"]]
 
 ## 4. Quy trình 3 bước nấu cơm Gạo Lứt ST25 hoàn hảo
+
+![Gạo lứt tím than và các dòng gạo lứt nguyên cám cần vo xả nhẹ nhàng một lần để giữ trọn lớp cám giàu Vitamin B1 và Anthocyanin](/blog-assets/bai-18-img-3.webp)
 
 1. **Vo nhẹ 1 lần:** Xả nhanh với nước sạch, không chà mạnh làm trôi lớp cám vitamin B1.
 2. **Ngâm & đong nước chuẩn:** Ngâm 45 phút, đong tỷ lệ 1 chén gạo : 1,5 chén nước, thêm 1/4 muỗng cà phê muối hồng Himalaya.
@@ -1567,9 +1623,10 @@ Khi ngâm gạo đủ thời gian với nước sạch ấm nhẹ (~40°C), nư�
     cover_image_r2_key: 'blog-assets/bai-19-cover.webp',
     cover_image_url: '/blog-assets/bai-19-cover.webp',
     cover_image_alt: 'Mật dừa nước cô đặc hữu cơ và đường mía thô giàu khoáng chất',
-    infographic_r2_key: 'blog-assets/bai-19-detail.webp',
-    infographic_url: '/blog-assets/bai-20-cover.jpg',
-    infographic_alt: 'Đĩa mía tươi, quả dừa nước vùng ngập mặn và bát đường mía hữu cơ',
+    infographic_r2_key: 'blog-assets/bai-19-img-1.webp',
+    infographic_url: '/blog-assets/bai-19-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-19-img-1.jpg',
+    infographic_alt: 'Tinh thể đường mía thô nguyên bản chưa tẩy trắng giữ nguyên sắc hổ phách và mật rỉ khoáng',
     infographic_caption:
       'Mật dừa nước tinh chiết từ cuống hoa dừa nước Cần Giờ giữ trọn khoáng chất điện giải tự nhiên và có chỉ số đường huyết thấp hơn đường tinh luyện.',
     summary_points: [
@@ -1581,6 +1638,8 @@ Khi ngâm gạo đủ thời gian với nước sạch ấm nhẹ (~40°C), nư�
 
 Trong ẩm thực Việt Nam, một chút vị ngọt dịu giúp cân bằng món kho, nước chấm hay ly nước giải khát ngày nóng. Thay vì dùng đường cát trắng tẩy màu hoặc chất tạo ngọt nhân tạo, xu hướng thực dưỡng hiện đại ưu tiên nguồn tạo ngọt nguyên bản chưa tẩy trắng như [Mật Dừa Nước Cô Đặc Hữu Cơ VIETNIPA - Hộp 10 gói](/products/mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi).
 
+![Tinh thể đường mía thô hữu cơ không qua tẩy lưu huỳnh giữ lại sắc nâu hổ phách và khoáng chất tự nhiên](/blog-assets/bai-19-img-1.webp)
+
 ## 2. So sánh các loại chất tạo ngọt phổ biến trên thị trường
 
 | Loại chất tạo ngọt | Quy trình sản xuất | Khoáng chất & Đặc tính | Gợi ý ứng dụng gian bếp |
@@ -1588,6 +1647,8 @@ Trong ẩm thực Việt Nam, một chút vị ngọt dịu giúp cân bằng m�
 | Đường cát trắng tinh luyện | Lọc tinh & tẩy trắng | 0% khoáng chất (calo rỗng), GI cao (~65–70) | Nên thay thế dần |
 | Mật Dừa Nước Cô Đặc VIETNIPA | Thu mật cuống dừa nước, cô chân không | Giàu Kali, Magie, vị thanh nhẹ, GI thấp hơn | Pha trà, sinh tố, kho rim, làm bánh |
 | Đường Mía Hữu Cơ C'Lavie | Ép mía hữu cơ không tẩy trắng | Giữ mật rỉ khoáng tự nhiên, thơm mùi mía | Nấu chè đậu, nêm món kho chay |
+
+![Mật ngọt tự nhiên nguyên bản giữ lại vi khoáng và hương thơm thanh dịu — nhưng vẫn cần kiểm soát dưới 25g đường tự do mỗi ngày theo WHO](/blog-assets/bai-19-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Tư duy phản biện
 
@@ -1598,6 +1659,8 @@ Trong ẩm thực Việt Nam, một chút vị ngọt dịu giúp cân bằng m�
 [[PRODUCT_EMBED:mat-dua-nuoc-co-dac-huu-co-vietnipa-hop-10-goi,duong-mia-huu-co-c-lavie-vn-450g|title="Bộ Tạo ngọt Tự nhiên Gian Bếp — Không tẩy trắng"]]
 
 ## 4. Cách pha thức uống thanh nhiệt từ Mật Dừa Nước
+
+![Một ly nước trà tắc hoặc gừng ấm pha chút mật dừa nước cô đặc giúp bù khoáng điện giải nhẹ nhàng sau vận động](/blog-assets/bai-19-img-3.webp)
 
 - Hòa 1 gói mật dừa nước VIETNIPA với 150ml nước ấm hoặc nước mát + vài lát tắc/gừng tươi cho thức uống bù khoáng điện giải lành mạnh sau khi vận động.`,
     medical_disclaimer:
@@ -1638,9 +1701,10 @@ Trong ẩm thực Việt Nam, một chút vị ngọt dịu giúp cân bằng m�
     cover_image_r2_key: 'blog-assets/bai-20-cover.webp',
     cover_image_url: '/blog-assets/bai-20-cover.webp',
     cover_image_alt: 'Trọn bộ sản phẩm thực dưỡng hiện đại cho lộ trình thanh lọc 7 ngày',
-    infographic_r2_key: 'blog-assets/bai-20-detail.webp',
-    infographic_url: '/blog-assets/bai-01-cover.jpg',
-    infographic_alt: 'Sổ tay thực đơn 7 ngày đặt cạnh ly trà rau củ ấm và bữa trưa thanh đạm',
+    infographic_r2_key: 'blog-assets/bai-20-img-1.webp',
+    infographic_url: '/blog-assets/bai-20-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-20-img-1.jpg',
+    infographic_alt: 'Mâm cơm thực dưỡng quân bình thanh đạm gồm cơm nóng, đậu phụ, rau củ và trà ấm',
     infographic_caption:
       '7 ngày ăn lành không cần nhịn ăn hay ép xác — chỉ cần thay đổi 5 nguyên liệu cốt lõi trong gian bếp để cảm nhận giấc ngủ sâu và bụng nhẹ hơn.',
     summary_points: [
@@ -1652,6 +1716,8 @@ Trong ẩm thực Việt Nam, một chút vị ngọt dịu giúp cân bằng m�
 
 Bạn không cần nghỉ làm hay chuẩn bị hàng chục món cầu kỳ để khởi đầu lối sống thực dưỡng. Điểm mấu chốt để thành công ngay từ tuần đầu tiên là chuẩn bị sẵn một **giỏ thực phẩm nền tảng 5 món chuẩn sạch**, khởi đầu từ [Gạo Lứt ST25 Export - túi 2kg](/products/gao-lut-st25-export-tui-2kg) mềm dẻo để cả gia đình đều hào hứng đồng hành.
 
+![Mâm cơm thực dưỡng cân đối khẩu phần thanh đạm giúp hệ tiêu hóa nhẹ nhõm mà vẫn đảm bảo trọn vẹn năng lượng mỗi ngày](/blog-assets/bai-20-img-1.webp)
+
 ## 2. Bảng Thực đơn Mẫu 7 Ngày Thực Dưỡng Hiện Đại
 
 | Giai đoạn | Bữa sáng (7h00) | Bữa trưa (12h00) | Bữa tối (18h30) |
@@ -1660,6 +1726,8 @@ Bạn không cần nghỉ làm hay chuẩn bị hàng chục món cầu kỳ đ�
 | Ngày 3 – 4 (Nhẹ bụng) | Trà rau củ ấm + Cháo gạo lứt rong biển | Cơm gạo lứt ST25 + súp đậu lăng đỏ cà rốt + cải hấp | Rau củ hấp chấm tương đậu đen + mè đen rang |
 | Ngày 5 – 6 (Quân bình) | 1 gói Ngũ Cốc TAMI + lát táo/ổi ít ngọt | Cơm gạo lứt trộn hạt kê + nấm kho ngưu báng + canh rong biển | Bún gạo lứt rau củ thanh nhẹ trước 19h |
 | Ngày 7 (Củng cố) | Trà rau củ dưỡng sinh + bữa sáng gia đình | Mâm cơm ngũ sắc 4 nhóm chất cùng người thân | Súp rau củ ấm & đi bộ thư giãn 20 phút |
+
+![Đậu hũ áp chảo vàng dịu kết hợp khoai lang nướng mang lại nguồn đạm thực vật sạch và tinh bột chậm lý tưởng cho bữa trưa](/blog-assets/bai-20-img-2.webp)
 
 ## 3. Góc nhìn Đông – Tây y về phản ứng thích nghi tuần đầu
 
@@ -1670,6 +1738,8 @@ Từ ngày thứ 4 trở đi, hệ vi sinh đường ruột thích nghi với l�
 [[PRODUCT_EMBED:gao-lut-st25-export-tui-2kg,bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi,bot-nem-nguu-bang-450g,canh-rong-bien-1-2-3-ngon-55g,tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc|title="Trọn Bộ Giỏ Hàng 7 Ngày Thực Dưỡng Hiện Đại Phúc Thọ"]]
 
 ## 4. Checklist 3 thói quen vàng song hành 7 ngày
+
+![Chuẩn bị sẵn một giỏ rau củ tươi sạch cùng 5 nguyên liệu nền tảng trong gian bếp là bí quyết giúp duy trì 7 ngày ăn lành dễ dàng](/blog-assets/bai-20-img-3.webp)
 
 - **Nhai kỹ tối thiểu 25 lần mỗi miếng** để giảm tải cho dạ dày và giúp tín hiệu no đến não bộ chính xác.
 - **Kết thúc bữa tối trước 19h30** giúp hệ tiêu hóa được nghỉ ngơi hoàn toàn trước khi ngủ.
