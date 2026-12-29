@@ -883,16 +883,16 @@ Hội chứng tay chân lạnh kéo dài đi kèm sắc mặt nhợt nhạt thu�
     cluster_id: 6,
     cluster_name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-26-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-26-cover.webp',
-    fallback_cover_url: '/media/products/pho-lut-do-500g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-26-cover.webp',
+    cover_image_url: '/blog-assets/bai-26-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-26-cover.jpg',
     cover_image_alt:
-      'Quy tắc đĩa ăn mật độ năng lượng thấp giúp no lâu tự nhiên nhờ chất xơ hòa tan và đạm thực vật mà không cần nhịn ăn cực đoan',
-    infographic_r2_key: 'articles/batch2/bai-26-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-26-diagram.webp',
-    fallback_infographic_url: '/media/products/pho-lut-do-500g/02.webp',
+      'Đĩa ăn thực dưỡng cân bằng 50-25-25 giàu rau xanh, đạm thực vật và tinh bột chậm hỗ trợ giảm mỡ nội tạng khoa học',
+    infographic_r2_key: 'blog-assets/bai-26-img-3.webp',
+    infographic_url: '/blog-assets/bai-26-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-26-img-3.jpg',
     infographic_alt:
-      'So sánh mật độ năng lượng giữa bữa ăn giàu xơ và đồ ăn nhanh tinh chế',
+      'Bông cải xanh tươi mật độ năng lượng thấp chiếm 50% khẩu phần đĩa ăn giảm mỡ nội tạng',
     infographic_caption:
       'Cùng một mức năng lượng, thực phẩm nguyên bản giàu xơ tạo thể tích bữa ăn lớn hơn gấp đôi, kích thích hormone no GLP-1 và PYY.',
     tags: ['Giảm mỡ nội tạng', 'Phở lứt đỏ', 'Đậu Hà Lan', 'Chất xơ hòa tan'],
@@ -920,6 +920,8 @@ Cắt giảm năng lượng đột ngột hoặc nhịn ăn kéo dài không có
 - **Cơ chế hormone no GLP-1/PYY & Đạm đậu Hà Lan:** Chất xơ hòa tan tạo gel nhớt làm chậm rỗng dạ dày và lên men sinh axit béo chuỗi ngắn (propionate, butyrate) gắn vào thụ thể GPR41/GPR43 trên tế bào L ruột để kích thích tiết GLP-1 và PYY (PMC6352252). Thử nghiệm RCT cho thấy dùng đạm đậu Hà Lan trước hoặc cùng bữa ăn tinh bột giúp giảm rõ biên độ tăng đường huyết sau ăn (0,46–1,125 mmol/L so với 1,89 mmol/L nhóm chứng) và kéo dài cảm giác no tới 180 phút (PMC13260030).
 - **Khuyến nghị WHO:** Người lớn cần ít nhất 25 g chất xơ tự nhiên/ngày, ≥ 400 g rau quả/ngày và đường tự do < 10% tổng năng lượng (tối ưu < 5%) (WHO Healthy Diet).
 
+![Hạt đậu Hà Lan tách đôi giàu chất xơ hòa tan và đạm thực vật giúp kéo dài cảm giác no tự nhiên](/blog-assets/bai-26-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Tỳ hư đàm thấp" và phép Kiện Tỳ hóa thấp
 
 Đông y nhìn nhận mỡ bụng tích tụ lâu ngày thuộc chứng *Tỳ hư đàm thấp* (Tỳ vận hóa kém khiến tinh chất đồ ăn ứ trệ hóa đàm trọc ở trung tiêu). Nhịn ăn cực đoan làm suy tổn Tỳ Vị khí; ngược lại, dùng bún/phở gạo lứt, đậu Hà Lan và rau củ nấu chín vừa giúp kiện Tỳ, hóa thấp, tiêu tích vừa giữ khí huyết sung mãn.
@@ -930,11 +932,13 @@ Cắt giảm năng lượng đột ngột hoặc nhịn ăn kéo dài không có
 | Khối cơ nạc | Dễ mất cơ nếu thiếu đạm và năng lượng | Đạm đậu Hà Lan + ngũ cốc nguyên cám bảo toàn khối cơ |
 | Tính bền vững | Khó duy trì quá 2–4 tuần | Dễ áp dụng lâu dài cho cả gia đình |
 
-![So sánh mật độ năng lượng giữa bữa ăn giàu xơ và đồ ăn nhanh tinh chế](r2://phuctho-media/articles/batch2/bai-26-diagram.webp)
+![Bát phở thực vật thanh nhẹ giàu chất xơ kết hợp đậu hũ và rau thơm kiểm soát đường huyết sau ăn](/blog-assets/bai-26-img-2.webp)
 
 [product_practice product_name="Phở Lứt Đỏ 500g" tip="Đổi bữa trưa khỏi cơm trắng/mì gói bằng 1 bát Phở Lứt Đỏ Mai Xuân (chỉ cần chần 3–5 phút) ăn kèm Đậu Hà Lan Hữu Cơ Markal hầm mềm và thật nhiều rau xanh. Thể tích bát ăn lớn giúp no bụng mà tổng calo thấp hơn rõ rệt."]
 
 ## 4. Quy tắc đĩa ăn 50–25–25 & Lưu ý an toàn y khoa
+
+![Bông cải xanh tươi mật độ năng lượng thấp chiếm 50% khẩu phần đĩa ăn giúp giảm mỡ nội tạng bền vững](/blog-assets/bai-26-img-3.webp)
 
 [interactive_widget type="plate_50_25_25" title="Công cụ phân bổ nhanh Đĩa ăn giảm mỡ nội tạng 50% Rau – 25% Tinh bột lứt – 25% Đạm hạt"]
 
@@ -1043,15 +1047,15 @@ Cắt giảm năng lượng đột ngột hoặc nhịn ăn kéo dài không có
     cluster_id: 6,
     cluster_name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-27-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-27-cover.webp',
-    fallback_cover_url: '/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-27-cover.webp',
+    cover_image_url: '/blog-assets/bai-27-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-27-cover.jpg',
     cover_image_alt:
-      'Kiểm soát Natri dưới 2.000 mg/ngày và lựa chọn nguồn đạm thực vật hợp lý là nền tảng bảo vệ chức năng thận giai đoạn sớm',
-    infographic_r2_key: 'articles/batch2/bai-27-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-27-diagram.webp',
-    fallback_infographic_url: '/media/products/nuoc-tuong-huu-co-it-muoi-joyspring-210ml/02.webp',
-    infographic_alt: 'Giới hạn dưới 5g muối mỗi ngày và uống đủ nước bảo vệ chức năng thận',
+      'Uống đủ nước tinh khiết kết hợp kiểm soát Natri dưới 2.000 mg/ngày là nền tảng bảo vệ chức năng thận và phòng ngừa sỏi thận',
+    infographic_r2_key: 'blog-assets/bai-27-img-3.webp',
+    infographic_url: '/blog-assets/bai-27-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-27-img-3.jpg',
+    infographic_alt: 'Nước tương hữu cơ ít muối chấm nhẹ giúp kiểm soát giới hạn dưới 5g muối mỗi ngày bảo vệ thận',
     infographic_caption:
       'Giới hạn dưới 5 g muối mỗi ngày theo khuyến cáo WHO/KDIGO kết hợp uống đủ nước giúp giảm gánh nặng lọc cho thận.',
     tags: ['Bảo vệ thận', 'Sỏi thận', 'Ít muối', 'Gạo trắng ST25'],
@@ -1078,6 +1082,8 @@ Trong thực hành chăm sóc sức khỏe, thận là cơ quan đòi hỏi sự
 - **Đạm thực vật & áp lực lọc cầu thận:** KDIGO 2024 khuyến khích khẩu phần giàu thực phẩm thực vật, hạn chế thực phẩm siêu chế biến (và giới hạn tổng đạm **≤ 0,8 g/kg/ngày** ở người CKD 3–5 chưa lọc máu). Nghiên cứu đoàn hệ (*Tehran Lipid and Glucose Study*, n = 4.212) ghi nhận nhóm tiêu thụ đạm thực vật cao nhất có nguy cơ mắc CKD mới thấp hơn rõ rệt (HR = 0,70; p < 0,05) (PMC10954082). Cơ chế nằm ở việc đạm thực vật ít gây giãn tiểu động mạch đến quá mức (giảm siêu lọc cầu thận) và tạo tiền chất kiềm tự nhiên giúp giảm toan chuyển hóa.
 - **Phòng ngừa sỏi thận canxi oxalat:** Theo NIH/NIDDK, khoảng 50% oxalat niệu đến từ khẩu phần (PubMed 30566003). Nguyên tắc cốt lõi gồm: uống đủ nước (6–8 cốc/ngày nếu không có chỉ định hạn chế dịch), giảm Natri, hạn chế thực phẩm giàu oxalat (rau bina, đậu phộng, cám lúa mì quá mức) và duy trì đủ Canxi từ thực phẩm trong bữa ăn để Canxi gắn kết với oxalat ngay tại ruột rồi thải qua phân.
 
+![Cơm gạo trắng nấu mềm ít Kali và Phốt pho là lựa chọn tinh bột an toàn khi cần giảm tải chuyển hóa thận](/blog-assets/bai-27-img-1.webp)
+
 ## 3. Góc nhìn Đông y & Bảng phân tầng dinh dưỡng theo tình trạng thận
 
 Đông y coi Thận là *Tiên thiên chi bản*, chủ thủy dịch, và răn rõ **"Hàm tắc thương Thận"** (ăn quá mặn hại Thận và huyết mạch). Sỏi thận tương ứng chứng *Thạch lâm* do Thấp nhiệt hạ chú, cần ăn thanh đạm, uống đủ nước ấm, tránh đồ quá mặn, cay nóng.
@@ -1088,11 +1094,13 @@ Trong thực hành chăm sóc sức khỏe, thận là cơ quan đòi hỏi sự
 | CKD giai đoạn 1–2 (giai đoạn sớm) | Gạo trắng ST25 phối hợp một phần ngũ cốc theo tư vấn | Nghiêm ngặt < 2.000 mg Natri/ngày, bỏ thực phẩm siêu chế biến | Tăng tỷ trọng đạm thực vật vừa phải, theo dõi eGFR & đạm niệu |
 | CKD giai đoạn 3–5 (suy thận mạn) | Ưu tiên Gạo Trắng ST25 (thấp Kali & Phốt pho hơn gạo lứt) | Kiểm soát chặt Natri, tuyệt đối tránh muối Kali (KCl) | Tổng đạm ≤ 0,8 g/kg/ngày (nếu chưa lọc máu), bắt buộc theo bác sĩ |
 
-![Giới hạn dưới 5g muối mỗi ngày và uống đủ nước bảo vệ chức năng thận](r2://phuctho-media/articles/batch2/bai-27-diagram.webp)
+![Hạt đậu trắng Kidney hữu cơ cung cấp đạm thực vật kiềm tính nhẹ gánh nặng axit cho thận giai đoạn sớm](/blog-assets/bai-27-img-2.webp)
 
 [product_practice product_name="Nước tương hữu cơ ít muối JoySpring" tip="Để giảm lượng Natri xuống dưới 2.000 mg/ngày mà món ăn vẫn đậm đà, hãy dùng Nước tương hữu cơ ít muối JoySpring nêm sau khi tắt bếp thay vì nêm nhiều muối tinh luyện. Với người cần khẩu phần thấp Kali/Phốt pho, Gạo Trắng ST25 loại 6 tháng là lựa chọn dịu nhẹ và an toàn."]
 
 ## 4. Phân tầng thực hành & Cảnh báo y khoa bắt buộc
+
+![Chén nước tương hữu cơ ít muối chấm nhẹ giúp duy trì giới hạn dưới 5g muối mỗi ngày theo KDIGO 2024](/blog-assets/bai-27-img-3.webp)
 
 [interactive_widget type="kidney_tier_checker" title="Bảng phân tầng dinh dưỡng thận: Phòng ngừa sỏi thận vs. CKD giai đoạn 3–5"]
 
@@ -1201,16 +1209,16 @@ Trong thực hành chăm sóc sức khỏe, thận là cơ quan đòi hỏi sự
     cluster_id: 6,
     cluster_name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-28-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-28-cover.webp',
-    fallback_cover_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-28-cover.webp',
+    cover_image_url: '/blog-assets/bai-28-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-28-cover.jpg',
     cover_image_alt:
-      'Phối hợp beta-glucan từ yến mạch và nấm đông cô trong bữa ăn ấm nóng giúp hỗ trợ hàng rào miễn dịch hô hấp lúc giao mùa',
-    infographic_r2_key: 'articles/batch2/bai-28-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-28-diagram.webp',
-    fallback_infographic_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/02.webp',
+      'Bát canh nấm đông cô và rau củ nóng ấm phối hợp beta-glucan từ yến mạch giúp hỗ trợ hàng rào miễn dịch hô hấp lúc giao mùa',
+    infographic_r2_key: 'blog-assets/bai-28-img-1.webp',
+    infographic_url: '/blog-assets/bai-28-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-28-img-1.jpg',
     infographic_alt:
-      'Phối hợp nấm đông cô, yến mạch và rau củ Ngũ Hành hỗ trợ miễn dịch giao mùa',
+      'Nấm đông cô khô giàu hoạt chất Lentinan beta-glucan phối hợp yến mạch và rau củ Ngũ Hành hỗ trợ miễn dịch giao mùa',
     infographic_caption:
       'Sự giao thoa giữa nấm đông cô giàu lentinan, yến mạch giàu beta-glucan và nhóm rau củ Ngũ Hành ấm bụng.',
     tags: ['Miễn dịch giao mùa', 'Yến mạch', 'Canh dưỡng sinh', 'Beta-glucan'],
@@ -1237,6 +1245,8 @@ Khi trời chuyển mùa, cụm từ "beta-glucan tăng đề kháng" xuất hi�
 - **Thử nghiệm nấm đông cô (*Lentinula edodes*) trên người:** Nghiên cứu can thiệp ngẫu nhiên trên 52 người trưởng thành khỏe mạnh ăn 5–10 g nấm đông cô khô/ngày trong 4 tuần ghi nhận tăng hoạt hóa tế bào miễn dịch, tăng tiết kháng thể bảo vệ niêm mạc sIgA và giảm chỉ dấu viêm CRP (PubMed 25866155).
 - **Cơ chế "Miễn dịch huấn luyện" (*Trained Immunity*):** Qua tế bào M tại mảng Peyer ruột non, Lentinan và β-glucan gắn vào thụ thể Dectin-1 (trên đại thực bào, tế bào tua) và CR3 (trên tế bào tiêu diệt tự nhiên NK), kích hoạt chuỗi tín hiệu Syk–PKC/MAPK giúp đại thực bào phản ứng nhanh nhạy hơn và tăng tiết IFN-γ (PMC6618291, PMC10763102).
 
+![Nấm đông cô khô giàu hoạt chất Lentinan β-(1,3/1,6)-glucan hỗ trợ kích hoạt miễn dịch niêm mạc đường hô hấp](/blog-assets/bai-28-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Bồi Thổ sinh Kim" — Dưỡng Tỳ Vị để vững Vệ khí
 
 Đông y quan niệm Phế chủ khí, chủ bì mao, quản lý lớp Vệ khí che chắn cơ thể trước Phong – Hàn – Thấp khi giao mùa. Theo Ngũ hành tương sinh (*Thổ sinh Kim*), muốn Phế khí khỏe thì phải nuôi dưỡng Tỳ Vị (Thổ). Bát cháo yến mạch ấm (bổ Tỳ ích khí) đi cùng nước canh rau củ 5 vị chứa nấm đông cô, củ cải trắng, ngưu báng (nhuận Phế, phù chính) chính là bài thực hành **Bồi Thổ sinh Kim** rất tròn vị.
@@ -1247,11 +1257,13 @@ Khi trời chuyển mùa, cụm từ "beta-glucan tăng đề kháng" xuất hi�
 | Yến mạch nguyên cán | β-(1,3/1,4)-glucan hòa tan | Nuôi lợi khuẩn ruột (70% tế bào miễn dịch nằm ở ruột), ổn định đường huyết | Nấu cháo sáng Yến Mạch Markal hoặc Cháo Yến Mạch Tâm Minh |
 | Ngưu báng & Củ cải trắng | Arctigenin, Inulin, Isothiocyanates | Hỗ trợ kháng viêm, hành khí hóa đàm nhẹ | Nêm Bột Nêm Ngưu Báng cho các món canh ấm |
 
-![Phối hợp nấm đông cô, yến mạch và rau củ Ngũ Hành hỗ trợ miễn dịch giao mùa](r2://phuctho-media/articles/batch2/bai-28-diagram.webp)
+![Cháo yến mạch nấu mềm ấm nóng giàu β-(1,3/1,4)-glucan hòa tan giúp dưỡng Tỳ Vị và nuôi lợi khuẩn đường ruột](/blog-assets/bai-28-img-2.webp)
 
 [product_practice product_name="Yến Mạch Cán Mỏng Hữu Cơ Markal" tip="Sáng trời se lạnh, nấu 50g Yến Mạch Cán Mỏng Hữu Cơ Markal với 1 muỗng Bột Nêm Ngưu Báng và nấm đông cô cắt nhỏ thành bát cháo mặn ấm nóng, sau đó uống thêm 1 tách Canh Dưỡng Sinh ấm giữa buổi để vừa êm bụng vừa hỗ trợ đề kháng."]
 
 ## 4. Thực đơn ấm Phế giao mùa & Lưu ý an toàn y khoa
+
+![Cà rốt tươi nguyên lá giàu beta-carotene — nhóm rau củ Ngũ Hành ấm bụng trong bài Canh Dưỡng Sinh](/blog-assets/bai-28-img-3.webp)
 
 [interactive_widget type="seasonal_immunity_menu" title="Gợi ý thực đơn 3 bữa ấm Phế – dưỡng Tỳ trong những ngày giao mùa"]
 
@@ -1361,16 +1373,16 @@ Khi trời chuyển mùa, cụm từ "beta-glucan tăng đề kháng" xuất hi�
     cluster_id: 6,
     cluster_name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-29-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-29-cover.webp',
-    fallback_cover_url: '/media/products/bot-san-day-460gr/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-29-cover.webp',
+    cover_image_url: '/blog-assets/bai-29-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-29-cover.jpg',
     cover_image_alt:
-      'Cháo gạo lứt nấu nhừ và bột sắn dây nấu chín ấm là lựa chọn êm dịu cho đường ruột nhạy cảm trong giai đoạn kiểm soát IBS',
-    infographic_r2_key: 'articles/batch2/bai-29-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-29-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-san-day-460gr/02.webp',
+      'Bát cháo gạo nấu nhừ ấm nóng với rong biển và thảo mộc là lựa chọn êm dịu cho đường ruột nhạy cảm trong giai đoạn kiểm soát IBS',
+    infographic_r2_key: 'blog-assets/bai-29-img-2.webp',
+    infographic_url: '/blog-assets/bai-29-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-29-img-2.jpg',
     infographic_alt:
-      'Phân biệt nhóm tinh bột Low-FODMAP êm ruột và nhóm đậu nguyên vỏ cần tránh khi IBS bùng phát',
+      'Bát phở thực vật sợi gạo nghiền mịn mềm ấm dễ dung nạp cho người hội chứng ruột kích thích IBS',
     infographic_caption:
       'Phân biệt nhóm tinh bột Low-FODMAP dễ dung nạp và nhóm đậu hạt giàu GOS cần tạm giảm khi IBS bùng phát.',
     tags: ['Ruột kích thích IBS', 'Phục hồi tiêu hóa', 'Cháo gạo lứt', 'Bột sắn dây'],
@@ -1397,6 +1409,8 @@ Nhiều người mắc Hội chứng ruột kích thích (IBS) nghe khuyên "ăn
 - **Chế độ Low-FODMAP (Monash University):** Khoảng 70% người bệnh IBS cải thiện triệu chứng khi giảm ngắn hạn nhóm đường lên men nhanh FODMAP, và theo dõi sau 7,1 năm cho thấy gần 2/3 vẫn duy trì ổn định sau khi tái giới thiệu cá nhân hóa (Monash FODMAP). Các loại đậu nguyên vỏ chứa nhiều GOS (galacto-oligosaccharides) bị vi khuẩn đại tràng lên men sinh khí ồ ạt, dễ kích hoạt cơn đau ở người tăng nhạy cảm nội tạng.
 - **Gạo, yến mạch & bột sắn dây:** Gạo và yến mạch thuộc nhóm Low-FODMAP dễ dung nạp. Với sắn dây (*Pueraria lobata*), nghiên cứu tiền lâm sàng trên mô hình IBS thể tiêu chảy ghi nhận hoạt chất puerarin giúp hỗ trợ phục hồi biểu mô đại tràng và giảm biểu hiện thụ thể stress CRF1 trên trục HPA (PubMed 33595580), dù vẫn cần thêm RCT quy mô lớn trên người. Theo NIH/NIDDK, người IBS chỉ nên tăng chất xơ rất chậm (2–3 g/ngày).
 
+![Củ gừng tươi tính ấm thuộc nhóm Low-FODMAP hỗ trợ làm dịu co thắt và ấm bụng cho người IBS](/blog-assets/bai-29-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Can khí phạm Tỳ" & Thức ăn chín ấm, mềm nhừ
 
 Đông y lý giải IBS gắn chặt với *Can khí phạm Tỳ* (căng thẳng tâm lý trên trục Não – Ruột làm Can khắc Tỳ gây đau bụng, đi lỏng ngay sau khi lo âu) trên nền *Tỳ Vị hư hàn*. Vì vậy, khi bụng đang nhạy cảm, nguyên tắc vàng là ăn chín nhừ, ấm nóng, ít mảnh thô cứng: cháo gạo lứt nấu nhừ dưỡng Vị khí và bột sắn dây khuấy chín trong (*Cát căn thăng dương chỉ tả* — lưu ý tuyệt đối không pha sống lạnh).
@@ -1406,11 +1420,13 @@ Nhiều người mắc Hội chứng ruột kích thích (IBS) nghe khuyên "ăn
 | Pha bùng phát (2–4 tuần) | Cháo gạo lứt nấu nhừ, bún/phở gạo lứt mềm, bột sắn dây nấu chín ấm, yến mạch nấu kỹ | Đậu nguyên vỏ (giàu GOS), cơm lứt khô cứng chưa ngâm, tỏi, hành tây, đồ uống lạnh |
 | Pha ổn định (Tái giới thiệu) | Thử từng lượng nhỏ đậu lăng đỏ tách vỏ đã ngâm kỹ, tăng chất xơ chậm 2–3 g/ngày | Tăng đột ngột nhiều món mới cùng lúc trong một bữa |
 
-![Phân biệt nhóm tinh bột Low-FODMAP êm ruột và nhóm đậu nguyên vỏ cần tránh khi IBS bùng phát](r2://phuctho-media/articles/batch2/bai-29-diagram.webp)
+![Bát phở thực vật sợi gạo nghiền mịn mềm ấm giúp giảm kích thích cơ học lên niêm mạc ruột nhạy cảm](/blog-assets/bai-29-img-2.webp)
 
 [product_practice product_name="Cháo Gạo Lứt Rong Biển - Ly 45gr" tip="Những ngày đường ruột nhạy cảm hoặc phải di chuyển, 1 ly Cháo Gạo Lứt Rong Biển (hạt mềm mịn, sấy thăng hoa không bột ngọt công nghiệp) hoặc 1 chén Bột Sắn Dây khuấy chín ấm (thêm 2 lát gừng) giúp lót dạ cực kỳ nhẹ bụng."]
 
 ## 4. Ma trận chọn chất xơ 2 pha & Cảnh báo an toàn y khoa
+
+![Cháo nấu nhừ sánh mịn ấm bụng là lựa chọn ưu tiên trong các đợt bùng phát hội chứng ruột kích thích](/blog-assets/bai-29-img-3.webp)
 
 [interactive_widget type="ibs_two_phase_matrix" title="Ma trận thực dưỡng 2 pha cho người IBS (Pha bùng phát vs. Pha ổn định)"]
 
@@ -1519,16 +1535,16 @@ Nhiều người mắc Hội chứng ruột kích thích (IBS) nghe khuyên "ăn
     cluster_id: 6,
     cluster_name: 'CÂN NẶNG, THẬN – TIÊU HÓA & LÀN DA',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-30-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-30-cover.webp',
-    fallback_cover_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-30-cover.webp',
+    cover_image_url: '/blog-assets/bai-30-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-30-cover.jpg',
     cover_image_alt:
-      'Chế độ ăn tải đường huyết thấp giàu anthocyanin từ gạo lứt đen giúp hạn chế phản ứng đường hóa collagen từ bên trong',
-    infographic_r2_key: 'articles/batch2/bai-30-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-30-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/02.webp',
+      'Hạt gạo lứt đen giàu sắc tố Anthocyanin C3G kết hợp chế độ ăn tải đường huyết thấp giúp hạn chế phản ứng đường hóa collagen từ bên trong',
+    infographic_r2_key: 'blog-assets/bai-30-img-2.webp',
+    infographic_url: '/blog-assets/bai-30-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-30-img-2.jpg',
     infographic_alt:
-      'So sánh phương pháp hấp luộc giàu anthocyanin và đồ chiên nướng sinh nhiều AGEs đường hóa',
+      'Phương pháp hấp luộc rau củ kết hợp cơm gạo lứt giúp giảm mạnh sản phẩm đường hóa AGEs',
     infographic_caption:
       'Phương pháp nấu hấp, luộc cùng thực phẩm GI thấp giúp giảm đáng kể lượng AGEs đường hóa so với đồ chiên nướng nhiệt cao.',
     tags: ['Lão hóa da', 'Mụn viêm', 'Gạo lứt đen', 'Anthocyanin'],
@@ -1555,6 +1571,8 @@ Nhiều người chăm sóc da bên ngoài rất kỹ nhưng da vẫn nhanh xỉ
 - **Tốc độ đường hóa collagen (AGEs):** Collagen type I và IV có chu kỳ thay mới rất chậm (~10 năm). Collagen bị glycation xuất hiện từ khoảng tuổi 20, tích tụ trung bình ~3,7%/năm và có thể tăng 30–50% ở tuổi 80, làm sợi collagen mất đàn hồi và khó tái tạo (PMC3583887). Nghiên cứu tổng quan 2025 nhấn mạnh việc giảm đường huyết và giảm đồ ăn chiên rán/nướng cháy nhiệt cao giúp hạn chế nguồn AGEs nội sinh và ngoại sinh (PubMed 40298870).
 - **Anthocyanin gạo lứt đen (*Oryza sativa L.*):** Lớp cám gạo lứt đen giàu cyanidin-3-O-glucoside (C3G) và peonidin-3-O-glucoside. Thử nghiệm trên nguyên bào sợi da người (*primary dermal fibroblasts*) cho thấy chiết xuất anthocyanin từ gạo đen giúp ức chế hoạt hóa NF-κB gây viêm và hỗ trợ tổng hợp collagen bảo vệ da trước stress oxy hóa (PMC6701313).
 
+![Ngũ cốc nguyên cám và gạo lứt đen tải đường huyết thấp giúp ổn định insulin và giảm mụn viêm từ bên trong](/blog-assets/bai-30-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Hữu chư nội tất hình chư ngoại" & Thanh nhiệt lương huyết
 
 Đông y có câu **"Hữu chư nội tất hình chư ngoại"** (bên trong thế nào sẽ hiện ra làn da thế ấy). Mụn viêm, da dầu sạm thường liên quan đến *Phế Vị uất nhiệt* và *Thấp nhiệt tích tụ* do ăn nhiều đồ ngọt béo, chiên rán. Gạo lứt đen (sắc đen nhập Thận — tư âm dưỡng huyết) kết hợp trà rau củ thanh mát giúp thanh nhiệt lương huyết, giảm hỏa độc từ gốc.
@@ -1565,11 +1583,13 @@ Nhiều người chăm sóc da bên ngoài rất kỹ nhưng da vẫn nhanh xỉ
 | Cách chế biến | Chiên ngập dầu, nướng cháy xém (tạo rất nhiều AGEs) | Hấp, luộc, hầm mềm nhiệt độ ẩm (giảm mạnh AGEs) |
 | Hoạt chất bảo vệ | Thiếu chất xơ và chất chống oxy hóa | Dồi dào Anthocyanin (C3G) và polyphenol thực vật |
 
-![So sánh phương pháp hấp luộc giàu anthocyanin và đồ chiên nướng sinh nhiều AGEs đường hóa](r2://phuctho-media/articles/batch2/bai-30-diagram.webp)
+![Phương pháp hấp luộc rau củ ẩm kết hợp cơm gạo lứt giúp hạn chế đáng kể sản phẩm đường hóa AGEs](/blog-assets/bai-30-img-2.webp)
 
 [product_practice product_name="Gạo Lứt Đen Huyền Ngọc (2kg)" tip="Thay 1 bữa cơm trắng mỗi ngày bằng Gạo Lứt Đen Huyền Ngọc nấu mềm (ngâm 4 giờ, giữ nguyên nước ngâm sạch đã vo kỹ để không mất sắc tố anthocyanin). Kết hợp 1 ly Bột Ngũ Cốc Tami Green không đường tinh luyện cho bữa phụ xế chiều thay trà sữa."]
 
 ## 4. Checklist giảm 50% AGEs trong gian bếp & Lưu ý an toàn y khoa
+
+![Trà thảo mộc ấm không đường tinh luyện thay thế đồ uống ngọt giúp thanh nhiệt và dịu trục Ruột – Da](/blog-assets/bai-30-img-3.webp)
 
 [interactive_widget type="anti_ages_checklist" title="Checklist 4 thói quen nhà bếp giúp giảm mạnh AGEs đường hóa da"]
 
