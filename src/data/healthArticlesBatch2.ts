@@ -22,16 +22,16 @@ export const HEALTH_ARTICLES_BATCH2: HealthArticleRecord[] = [
     cluster_id: 5,
     cluster_name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-21-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-21-cover.webp',
-    fallback_cover_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-21-cover.webp',
+    cover_image_url: '/blog-assets/bai-21-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-21-cover.jpg',
     cover_image_alt:
       'Bữa tối thực dưỡng nhẹ nhàng giàu ngũ cốc nguyên hạt và trà rau củ ấm hỗ trợ nhịp sinh học tự nhiên',
-    infographic_r2_key: 'articles/batch2/bai-21-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-21-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/02.webp',
+    infographic_r2_key: 'blog-assets/bai-21-img-1.webp',
+    infographic_url: '/blog-assets/bai-21-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-21-img-1.jpg',
     infographic_alt:
-      'Bộ ba dưỡng chất Tryptophan – Magie – GABA trong ngũ cốc nguyên hạt và gạo lứt nảy mầm',
+      'Hạt nảy mầm và ngũ cốc nguyên hạt giàu GABA tự nhiên hỗ trợ nhịp sinh học và giấc ngủ sâu',
     infographic_caption:
       'Bộ ba dưỡng chất Tryptophan – Magie – GABA hội tụ tự nhiên trong ngũ cốc nguyên cám và hạt nảy mầm.',
     tags: ['Mất ngủ', 'Nhịp sinh học', 'GABA', 'Gạo lứt nảy mầm'],
@@ -53,6 +53,8 @@ export const HEALTH_ARTICLES_BATCH2: HealthArticleRecord[] = [
 
 Một quan niệm khá phổ biến là cắt hoàn toàn tinh bột vào bữa tối để giữ dáng, nhưng không ít người gặp tình trạng trằn trọc, tỉnh giấc lúc 2–3 giờ sáng. Ở góc độ sinh lý học, não bộ cần một lượng L-tryptophan ổn định để tổng hợp serotonin và chuyển hóa thành hormone ngủ melatonin tại tuyến tùng. Nếu bữa tối chỉ có đạm nặng mà thiếu hoàn toàn tinh bột chậm, tryptophan phải cạnh tranh gay gắt với các axit amin chuỗi nhánh (LNAA) tại hàng rào máu não. Ngược lại, ăn tối quá no hoặc quá muộn (gần sát thời điểm cơ thể bắt đầu tiết melatonin) lại làm tăng cortisol ban đêm và đẩy lệch nhịp sinh học ngoại biên (PMC12127805).
 
+![Quá trình ngâm ủ hạt nảy mầm tự nhiên giúp kích hoạt enzyme nâng cao hàm lượng GABA và giảm axit phytic khó tiêu](/blog-assets/bai-21-img-1.webp)
+
 ## 2. Bằng chứng khoa học về Tryptophan, Magie và GABA trong ngũ cốc nguyên hạt
 
 - **GABA từ gạo lứt nảy mầm (GBR):** Quá trình ngâm ủ nảy mầm kích hoạt enzyme tự nhiên làm tăng hàm lượng GABA từ 0,6–7,1 mg/100g ở gạo lứt thường lên 2,1–253,4 mg/100g, đồng thời giảm axit phytic từ 820–2.620 mg/100g xuống 230–1.000 mg/100g (PMC13443118). Trong thử nghiệm lâm sàng ngẫu nhiên mù đôi, nhóm dùng 300 mg GABA/ngày từ mầm gạo lên men rút ngắn thời gian đi vào giấc ngủ từ 13,4 ± 15,7 phút xuống 5,7 ± 6,2 phút (p < 0,0001) mà không ảnh hưởng xấu đến giấc ngủ sâu sóng chậm hay giấc ngủ REM (PMC6031986).
@@ -69,11 +71,13 @@ Trong Đông y, mất ngủ (*Thất miên*) gắn chặt với Tâm (tàng Th�
 | Áp lực tiêu hóa | Dễ đầy trướng, trào ngược khi nằm | Gạo lứt nảy mầm/ngũ cốc mịn dễ tiêu, êm dạ dày |
 | Góc nhìn Đông y | Sinh Thực tích, nhiễu loạn Tâm Thần | Vị hòa, giúp Dương khí thu vào phần Âm đúng nhịp |
 
-![Bộ ba dưỡng chất Tryptophan – Magie – GABA trong ngũ cốc nguyên hạt](r2://phuctho-media/articles/batch2/bai-21-diagram.webp)
+![Ngũ cốc nguyên hạt phối hợp hạt bí, hạt hướng dương và sữa hạt cung cấp bộ ba Tryptophan – Magie tự nhiên](/blog-assets/bai-21-img-2.webp)
 
 [product_practice product_name="Bột Ngũ Cốc TAMI Không Đường 900G" tip="Nếu bữa tối ăn nhẹ sớm (trước 18h30) và thấy đói nhẹ lúc 20h, hãy pha 1 gói Bột Ngũ Cốc TAMI Không Đường (chứa gạo lứt, đậu đỏ, đậu gà nảy mầm tự nhiên) với 150ml nước ấm. Không đường tinh luyện nên không gây kích thích đường huyết ban đêm."]
 
 ## 4. Hướng dẫn thực hành buổi tối & Lưu ý an toàn y khoa
+
+![Một bát cháo ngũ cốc ấm nhẹ dùng trước giờ ngủ 2–3 giờ giúp dạ dày êm dịu và nhịp melatonin tiết ra tự nhiên](/blog-assets/bai-21-img-3.webp)
 
 [interactive_widget type="checklist_sleep" title="Checklist 4 bước thiết lập bữa tối thực dưỡng hỗ trợ giấc ngủ"]
 
@@ -193,16 +197,16 @@ Trong Đông y, mất ngủ (*Thất miên*) gắn chặt với Tâm (tàng Th�
     cluster_id: 5,
     cluster_name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-22-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-22-cover.webp',
-    fallback_cover_url: '/media/products/chao-yen-mach-tam-minh-goi-50g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-22-cover.webp',
+    cover_image_url: '/blog-assets/bai-22-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-22-cover.jpg',
     cover_image_alt:
       'Khởi đầu ngày mới bằng tinh bột chậm giàu beta-glucan giúp ổn định đường huyết và giảm áp lực trục căng thẳng HPA',
-    infographic_r2_key: 'articles/batch2/bai-22-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-22-diagram.webp',
-    fallback_infographic_url: '/media/products/chao-yen-mach-tam-minh-goi-50g/02.webp',
+    infographic_r2_key: 'blog-assets/bai-22-img-1.webp',
+    infographic_url: '/blog-assets/bai-22-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-22-img-1.jpg',
     infographic_alt:
-      'So sánh bữa sáng giàu đường tinh luyện và bữa sáng yến mạch giàu beta-glucan',
+      'Yến mạch nguyên cán hữu cơ giàu chất xơ hòa tan beta-glucan giúp làm phẳng đỉnh đường huyết sau ăn',
     infographic_caption:
       'Đối chiếu khẩu phần đường tinh luyện dễ gây dao động đường huyết và ngũ cốc giàu chất xơ hòa tan bền năng lượng.',
     tags: ['Stress', 'Cortisol', 'Yến mạch', 'Bữa sáng 3 phút'],
@@ -223,6 +227,8 @@ Trong Đông y, mất ngủ (*Thất miên*) gắn chặt với Tâm (tàng Th�
 
 Nhiều người làm việc trí óc thường chọn bánh ngọt, trà sữa hoặc cà phê đường cho nhanh, nhưng chỉ 2–3 giờ sau lại thấy run tay, mất tập trung, bồn chồn và thèm đồ ngọt dữ dội. Đó không chỉ là áp lực công việc mà là phản ứng sinh hóa mang tên **hạ đường huyết phản ứng sau ăn (postprandial reactive hypoglycemia)**: khi đường huyết tăng vọt rồi tụt dốc nhanh, tuyến thượng thận buộc phải xả adrenaline và kích hoạt trục HPA tiết cortisol để huy động đường dự trữ tại gan (PMC12986748).
 
+![Yến mạch nguyên cán chứa hàm lượng cao chất xơ hòa tan beta-glucan giúp tạo gel nhớt làm chậm hấp thu glucose sau ăn](/blog-assets/bai-22-img-1.webp)
+
 ## 2. Bằng chứng lâm sàng về Đường huyết, Cortisol và Beta-Glucan Yến Mạch
 
 - **Cortisol & dao động đường huyết:** Nghiên cứu theo dõi đường huyết liên tục (CGM) trên 310 bệnh nhân cho thấy cortisol huyết thanh buổi sáng tương quan nghịch với thời gian đường huyết ổn định trong ngày (p < 0,01) và tương quan thuận với thời gian tăng đường huyết (p < 0,01) (PMC11606128).
@@ -239,11 +245,13 @@ Nhiều người làm việc trí óc thường chọn bánh ngọt, trà sữa 
 | Phản ứng trục HPA | Kích thích xả adrenaline/cortisol đột ngột | Giảm gánh nặng lên tuyến thượng thận |
 | Tác động hệ vi sinh | Ít chất xơ, dễ gây viêm nhẹ niêm mạc ruột | Giàu prebiotic sinh SCFA hỗ trợ trục Não – Ruột |
 
-![So sánh bữa sáng giàu đường tinh luyện và bữa sáng yến mạch giàu beta-glucan](r2://phuctho-media/articles/batch2/bai-22-diagram.webp)
+![Cháo yến mạch nấu ấm kèm hạt dinh dưỡng giải phóng năng lượng đều 3–4 giờ mà không gây tụt đường huyết giữa buổi](/blog-assets/bai-22-img-2.webp)
 
 [product_practice product_name="Cháo Yến Mạch Tâm Minh Gói 50g" tip="Vào những sáng bận rộn, chỉ cần 3 phút chế nước sôi với 1 gói Cháo Yến Mạch Tâm Minh (hoặc nấu Yến Mạch Cán Mỏng Markal kèm 1 muỗng Bột Ngũ Cốc Tami Green) để tạo lớp gel beta-glucan tự nhiên, giữ đầu óc tỉnh táo đều đến tận trưa."]
 
 ## 4. Tự kiểm tra dấu hiệu tụt đường huyết & Lưu ý an toàn y khoa
+
+![Thay trà sữa và bánh ngọt buổi chiều bằng bữa phụ thực vật xanh giàu chất xơ giúp đầu óc minh mẫn và giảm áp lực cortisol](/blog-assets/bai-22-img-3.webp)
 
 [interactive_widget type="self_check_stress_glucose" title="Bảng tự kiểm tra 4 dấu hiệu đường huyết đang làm tăng stress của bạn"]
 
@@ -362,15 +370,15 @@ Nhiều người làm việc trí óc thường chọn bánh ngọt, trà sữa 
     cluster_id: 5,
     cluster_name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-23-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-23-cover.webp',
-    fallback_cover_url: '/media/products/1071825815/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-23-cover.webp',
+    cover_image_url: '/blog-assets/bai-23-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-23-cover.jpg',
     cover_image_alt:
       'Rau họ cải nấu chín kỹ và lượng rong biển kiểm soát là chìa khóa dinh dưỡng an toàn cho người quan tâm tuyến giáp',
-    infographic_r2_key: 'articles/batch2/bai-23-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-23-diagram.webp',
-    fallback_infographic_url: '/media/products/1071825815/02.webp',
-    infographic_alt: 'So sánh hàm lượng I-ốt giữa các loài rong biển Kombu, Wakame và Nori',
+    infographic_r2_key: 'blog-assets/bai-23-img-1.webp',
+    infographic_url: '/blog-assets/bai-23-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-23-img-1.jpg',
+    infographic_alt: 'Tảo bẹ Kombu khô chứa hàm lượng I-ốt rất cao cần phân biệt rõ với rong biển Wakame và Nori',
     infographic_caption:
       'Hàm lượng i-ốt chênh lệch rất lớn giữa các loại rong biển: cần phân biệt rõ để tránh vượt ngưỡng an toàn.',
     tags: ['Tuyến giáp', 'Rong biển', 'I-ốt', 'Selen'],
@@ -391,6 +399,8 @@ Nhiều người làm việc trí óc thường chọn bánh ngọt, trà sữa 
 
 Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực trái ngược: hoặc kiêng tuyệt đối mọi loại rau họ cải (bông cải xanh, cải bắp, củ cải) vì sợ chất goitrogen, hoặc ăn thật nhiều tảo bẹ/rong biển với niềm tin "bổ sung i-ốt tự nhiên càng nhiều càng tốt". Cả hai hiểu lầm này đều có thể làm mất cân bằng vi chất hoặc khiến bệnh tuyến giáp khó kiểm soát hơn.
 
+![Tảo bẹ Kombu khô có mật độ I-ốt gấp hàng chục lần rong biển Nori — người bệnh tuyến giáp cần hiểu rõ ngưỡng an toàn trước khi dùng](/blog-assets/bai-23-img-1.webp)
+
 ## 2. Số liệu kiểm chứng từ WHO, NIH và PubMed về I-ốt, Rau họ cải & Selen
 
 - **Ngưỡng I-ốt chuẩn:** WHO và NIH ODS khuyến nghị người trưởng thành nạp 150 mcg I-ốt/ngày (mang thai 220–250 mcg/ngày), và ngưỡng dung nạp tối đa (UL) là 1.100 mcg/ngày.
@@ -408,11 +418,13 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
 | Rau họ cải | Ăn bình thường khi đã nấu chín kỹ | Có thể dùng đa dạng rau củ nấu chín, thanh mát |
 | Ngũ cốc & Đậu hạt | Dùng gạo lứt, đậu hạt cách xa thuốc Levothyroxine tối thiểu 30–60 phút | Ưu tiên ngũ cốc nguyên cám, đậu lăng giàu đạm sạch bù năng lượng tiêu hao |
 
-![So sánh hàm lượng I-ốt giữa các loài rong biển Kombu, Wakame và Nori](r2://phuctho-media/articles/batch2/bai-23-diagram.webp)
+![Rau xanh và rau họ cải khi hấp luộc chín kỹ đã bất hoạt enzyme myrosinase, hoàn toàn an toàn trong khẩu phần hằng ngày](/blog-assets/bai-23-img-2.webp)
 
 [product_practice product_name="Canh rong biển 1,2,3 Ngon 55g" tip="Với người khỏe mạnh muốn bổ sung khoáng vi lượng tự nhiên (không bị cường giáp), 1 chén Canh rong biển 1,2,3 Ngon nấu sẵn lượng vừa phải (kết hợp lúa mạch, mè, ngưu báng, nấm đông cô) giúp cung cấp vị ngọt thanh mà không lo quá tải I-ốt như nấu đặc từ tảo bẹ Kombu."]
 
 ## 4. Bảng chọn thực phẩm an toàn & Cảnh báo y khoa bắt buộc
+
+![Các loại hạt giàu Selen thực vật (như hạt quả hạch Brazil, đậu hạt hữu cơ) giúp bảo vệ tế bào nang giáp trước stress oxy hóa](/blog-assets/bai-23-img-3.webp)
 
 [interactive_widget type="thyroid_selector" title="Chọn thể tuyến giáp để xem nhanh nguyên tắc ăn uống an toàn"]
 
@@ -531,16 +543,16 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
     cluster_id: 5,
     cluster_name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-24-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-24-cover.webp',
-    fallback_cover_url: '/media/products/dau-nanh-huu-co-c-lavie-vn-450g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-24-cover.webp',
+    cover_image_url: '/blog-assets/bai-24-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-24-cover.jpg',
     cover_image_alt:
       'Nguồn phytoestrogen tự nhiên từ đậu nành nguyên hạt và các loại đậu truyền thống đồng hành cùng phụ nữ giai đoạn tiền mãn kinh',
-    infographic_r2_key: 'articles/batch2/bai-24-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-24-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-nanh-huu-co-c-lavie-vn-450g/02.webp',
+    infographic_r2_key: 'blog-assets/bai-24-img-1.webp',
+    infographic_url: '/blog-assets/bai-24-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-24-img-1.jpg',
     infographic_alt:
-      'Nhóm đậu hạt nguyên bản giàu phytoestrogen tự nhiên cho phụ nữ tiền mãn kinh',
+      'Hạt đậu nành hữu cơ nguyên bản giàu isoflavone tự nhiên ở nồng độ sinh lý hài hòa',
     infographic_caption:
       'Thực phẩm đậu hạt nguyên bản cung cấp isoflavone và lignan ở nồng độ sinh lý hài hòa, khác biệt với viên chiết xuất cô đặc.',
     tags: ['Tiền mãn kinh', 'Nội tiết nữ', 'Đậu nành hữu cơ', 'Isoflavone'],
@@ -561,6 +573,8 @@ Nhiều người mắc bệnh tuyến giáp thường rơi vào hai thái cực 
 
 Rất nhiều phụ nữ bước vào tuổi 40–55 muốn dùng thực phẩm đậu nành để làm dịu cơn bốc hỏa, mất ngủ và khô hạn, nhưng lại lo ngại tin đồn "phytoestrogen kích thích khối u". Sự nhầm lẫn xuất phát từ việc đánh đồng estrogen nội sinh/tổng hợp với phytoestrogen trong thực phẩm nguyên hạt, vốn có ái lực yếu hơn rất nhiều và ưu tiên gắn vào thụ thể ER-β thay vì thụ thể tăng sinh ER-α (PMC12389242).
 
+![Đậu nành hữu cơ nguyên hạt cung cấp isoflavone ở ngưỡng sinh lý tự nhiên đi kèm đạm thực vật và chất xơ nguyên bản](/blog-assets/bai-24-img-1.webp)
+
 ## 2. Bằng chứng thử nghiệm lâm sàng về Isoflavone & Lignan
 
 - **Triệu chứng bốc hỏa & tâm lý tiền mãn kinh:** Phân tích gộp mô hình thời gian – hiệu quả (16 nghiên cứu, n = 1.710) cho thấy isoflavone đậu nành giảm tối đa 25,2% cơn bốc hỏa sau khi trừ giả dược (bằng 57% hiệu quả của estradiol), nhưng cần kiên trì 13,4 tuần mới đạt 50% hiệu quả tối đa (PMC4386944). Phân tích gộp năm 2025 trên phụ nữ tiền mãn kinh (12 nghiên cứu) tiếp tục ghi nhận isoflavone cải thiện tổng điểm triệu chứng mãn kinh (p < 0,05), đau đầu (p < 0,05), hồi hộp (p < 0,05) và tâm trạng (p < 0,05) (PMC12296567).
@@ -577,11 +591,13 @@ Theo *Hoàng Đế Nội Kinh*, quanh tuổi 49 mạch Nhâm hư, mạch Xung su
 | Độ an toàn mô vú (EFSA) | An toàn trong các nghiên cứu dịch tễ & mật độ nhũ ảnh Á Đông | Chưa đủ dữ liệu an toàn cho người có tiền sử ung thư nội tiết |
 | Cách dùng tối ưu | Nấu chín kỹ, làm sữa hạt, nấu cùng đậu đỏ/ngũ cốc đều đặn > 12 tuần | Chỉ dùng khi có tư vấn trực tiếp của bác sĩ chuyên khoa |
 
-![Nhóm đậu hạt nguyên bản giàu phytoestrogen tự nhiên cho phụ nữ tiền mãn kinh](r2://phuctho-media/articles/batch2/bai-24-diagram.webp)
+![Các loại hạt giàu chất xơ hòa tan và phyto-lignan hỗ trợ chuyển hóa estrogen lành mạnh và cân bằng hệ vi sinh ruột](/blog-assets/bai-24-img-2.webp)
 
 [product_practice product_name="Đậu Nành Hữu Cơ C'Lavie VN 450g" tip="Ngâm Đậu Nành Hữu Cơ C'Lavie (không biến đổi gen) 8–10 giờ, đãi sạch vỏ rồi nấu chín kỹ thành sữa đậu nành ấm không đường hoặc hầm cùng Đậu Đỏ Azuki. Duy trì 1 ly ấm mỗi sáng giúp bổ sung đạm sạch và isoflavone ở ngưỡng sinh lý an toàn."]
 
 ## 4. Lộ trình thực hành 12 tuần & Cảnh báo an toàn y khoa
+
+![Đậu đỏ Azuki (Xích tiểu đậu) giúp dưỡng huyết, tư bổ Thận âm và phối hợp đa dạng trong thực đơn 12 tuần tiền mãn kinh](/blog-assets/bai-24-img-3.webp)
 
 [interactive_widget type="perimenopause_12w" title="Lộ trình 12 tuần đồng hành tiền mãn kinh bằng thực phẩm nguyên bản"]
 
@@ -700,16 +716,16 @@ Theo *Hoàng Đế Nội Kinh*, quanh tuổi 49 mạch Nhâm hư, mạch Xung su
     cluster_id: 5,
     cluster_name: 'GIẤC NGỦ, THẦN KINH & NỘI TIẾT CÂN BẰNG',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-25-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-25-cover.webp',
-    fallback_cover_url: '/media/products/nep-cam-nguyen-cam-1kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-25-cover.webp',
+    cover_image_url: '/blog-assets/bai-25-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-25-cover.jpg',
     cover_image_alt:
       'Phối hợp đậu lăng đỏ, đậu đỏ Azuki, nếp cẩm nguyên cám cùng nguồn Vitamin C tự nhiên giúp tối ưu hấp thu sắt thực vật',
-    infographic_r2_key: 'articles/batch2/bai-25-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-25-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/02.webp',
+    infographic_r2_key: 'blog-assets/bai-25-img-1.webp',
+    infographic_url: '/blog-assets/bai-25-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-25-img-1.jpg',
     infographic_alt:
-      'Nguyên tắc ghép đôi Vitamin C và tách trà đặc để tăng hấp thu sắt từ đậu lăng đỏ',
+      'Súp đậu lăng đỏ nấu cùng rau lá xanh giàu sắt không-heme dễ tiêu hóa',
     infographic_caption:
       'Nguyên tắc vàng khi bổ sung sắt thực vật: ghép đôi Vitamin C và tách trà đặc xa bữa ăn ít nhất 1–2 giờ.',
     tags: ['Thiếu máu', 'Đậu lăng đỏ', 'Nếp cẩm', 'Sắt thực vật'],
@@ -730,6 +746,8 @@ Theo *Hoàng Đế Nội Kinh*, quanh tuổi 49 mạch Nhâm hư, mạch Xung su
 
 Thiếu sắt là tình trạng phổ biến nhất toàn cầu (chẩn đoán khi ferritin huyết thanh < 15–30 µg/L; thiếu máu khi Hemoglobin < 12 g/dL ở nữ và < 13 g/dL ở nam), với biểu hiện điển hình là mệt mỏi, kém tập trung và tay chân lạnh. Rất nhiều người ăn thực dưỡng nạp đủ tổng lượng sắt trên giấy tờ từ đậu hạt, nhưng vẫn thiếu sắt thực tế vì bỏ qua hai rào cản sinh học: axit phytic trong vỏ đậu chưa ngâm và thói quen uống trà đặc ngay sau khi ăn.
 
+![Súp đậu lăng đỏ nấu mềm cùng rau lá xanh mang lại nguồn sắt thực vật dồi dào, nhẹ bụng và ít phytate hơn đậu còn vỏ cứng](/blog-assets/bai-25-img-1.webp)
+
 ## 2. Số liệu sinh hóa về Sắt thực vật, Phytate, Trà đặc & Nếp cẩm
 
 - **Sinh khả dụng sắt không-heme:** Theo NIH ODS, tỷ lệ hấp thu sắt từ khẩu phần thực vật đạt 5–12% so với 14–18% ở chế độ ăn hỗn hợp. Nửa chén đậu lăng nấu chín cung cấp khoảng 3,3 mg sắt; 100 g đậu đỏ Azuki khô chứa khoảng 5,4 mg sắt.
@@ -747,11 +765,13 @@ Hội chứng tay chân lạnh kéo dài đi kèm sắc mặt nhợt nhạt thu�
 | Kết hợp trong bữa | Ăn kèm phô mai/canxi liều cao hoặc uống trà đặc | Ăn kèm rau giàu Vitamin C (ớt chuông, bông cải, chanh nhẹ) |
 | Thời điểm uống trà | Uống trà đen/trà xanh/cà phê ngay sau bữa ăn | Tách trà và cà phê xa bữa ăn chính tối thiểu 1–2 giờ |
 
-![Nguyên tắc ghép đôi Vitamin C và tách trà đặc để tăng hấp thu sắt từ đậu lăng đỏ](r2://phuctho-media/articles/batch2/bai-25-diagram.webp)
+![Ghép đôi rau củ giàu Vitamin C như ớt chuông đỏ, cà chua tươi giúp khử Fe³⁺ thành Fe²⁺ và tăng gấp nhiều lần hấp thu sắt thực vật](/blog-assets/bai-25-img-2.webp)
 
 [product_practice product_name="Nếp Cẩm Nguyên Cám 1kg" tip="Ngâm Nếp Cẩm Nguyên Cám 4–6 giờ rồi nấu cùng Gạo Lứt ST25 (tỷ lệ 1:3) và một nắm Đậu Lăng Đỏ Markal. Ăn nóng kèm rau củ xào nhẹ vắt vài giọt chanh tươi để Vitamin C kích hoạt hấp thu sắt không-heme tối đa."]
 
 ## 4. Bảng ghép đôi bữa ăn giàu sắt & Cảnh báo y khoa
+
+![Một bát cháo đậu đỏ Azuki nấu ấm cùng nếp cẩm giúp dưỡng huyết, ôn ấm Tỳ Vị và cải thiện cảm giác tay chân lạnh](/blog-assets/bai-25-img-3.webp)
 
 [interactive_widget type="iron_pairing_guide" title="Bảng ghép đôi thực phẩm tăng hấp thu sắt thực vật & khung giờ tránh trà đặc"]
 
