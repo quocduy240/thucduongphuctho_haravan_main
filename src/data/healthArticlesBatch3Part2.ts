@@ -20,18 +20,18 @@ export const HEALTH_ARTICLES_BATCH3_PART2: HealthArticleRecord[] = [
     tags: ['Buồng trứng đa nang', 'Bột ngũ cốc TAMI', 'Yến mạch', 'Đậu nành hữu cơ'],
     cluster_id: 11,
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
-    cover_image_r2_key: 'articles/batch3/bai-51-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-51-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-51-cover.webp',
+    cover_image_url: '/blog-assets/bai-51-cover.webp',
     fallback_cover_url: '/blog-assets/bai-51-cover.jpg',
     cover_image_alt:
-      'Bữa ăn chỉ số đường huyết thấp giàu chất xơ hòa tan và đậu nành nguyên bản đồng hành cùng phụ nữ PCOS kiểm soát kháng insulin',
-    infographic_r2_key: 'articles/batch3/bai-51-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-51-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi/03.webp',
+      'Bữa sáng thực dưỡng chỉ số đường huyết thấp với rau củ tươi, ngũ cốc nguyên hạt và sữa đậu nành không đường cho phụ nữ PCOS',
+    infographic_r2_key: 'blog-assets/bai-51-img-3.webp',
+    infographic_url: '/blog-assets/bai-51-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-51-img-3.jpg',
     infographic_alt:
-      'Bộ nền dinh dưỡng hỗ trợ độ nhạy insulin: chất xơ hòa tan từ yến mạch, magie từ ngũ cốc nguyên hạt và isoflavone tự nhiên từ đậu nành',
+      'Bát yến mạch kết hợp các loại hạt và trái cây tươi cung cấp tinh bột chậm và chất xơ hòa tan ổn định đường huyết',
     infographic_caption:
-      'Bộ nền dinh dưỡng hỗ trợ độ nhạy insulin: chất xơ hòa tan từ yến mạch, magie từ ngũ cốc nguyên hạt và isoflavone tự nhiên từ đậu nành.',
+      'Bữa sáng với yến mạch nguyên hạt, hạt dinh dưỡng và trái cây ít ngọt giúp giảm dao động đường huyết và hỗ trợ độ nhạy insulin ở phụ nữ PCOS.',
     summary_points: [
       'Kháng insulin không chỉ gặp ở người thừa cân mà xuất hiện ở tới 75% phụ nữ PCOS có cân nặng bình thường, thúc đẩy tăng tiết androgen và rối loạn rụng trứng.',
       'Guideline PCOS Quốc tế 2023 (39 tổ chức y khoa) và phân tích gộp 10 RCT ghi nhận khẩu phần GI thấp, giàu chất xơ và isoflavone đậu nành hỗ trợ hạ HOMA-IR, insulin đói và testosterone toàn phần.',
@@ -50,11 +50,15 @@ export const HEALTH_ARTICLES_BATCH3_PART2: HealthArticleRecord[] = [
 
 Hội chứng buồng trứng đa nang (PCOS) ảnh hưởng khoảng **10–13%** phụ nữ trong độ tuổi sinh sản trên toàn cầu (PMC10505534). Nhiều bạn trẻ lầm tưởng chỉ người thừa cân mới bị kháng insulin, nhưng dữ liệu lâm sàng cho thấy tình trạng này gặp ở tới **75% phụ nữ PCOS có cân nặng bình thường** (PMC10421037). Khi insulin máu tăng cao kéo dài, buồng trứng bị kích thích tăng tiết nội tiết tố nam (androgen), gây kinh nguyệt thưa, mụn nội tiết và rối loạn rụng trứng.
 
+![Đậu nành xanh nguyên hạt giàu chất xơ hòa tan và đạm thực vật có chỉ số đường huyết thấp giúp ổn định insulin](/blog-assets/bai-51-img-1.webp)
+
 ## 2. Bằng chứng từ Hướng dẫn PCOS Quốc tế 2023 & Các thử nghiệm RCT
 
 - **Nguyên tắc nền tảng (Guideline PCOS 2023):** Hướng dẫn quốc tế hợp nhất từ 39 tổ chức y khoa (PMC10505534, PubMed 37589624) nhấn mạnh lối sống (dinh dưỡng cân bằng + vận động **150–300 phút/tuần** aerobic kèm **2 buổi/tuần** tập kháng lực) là nền tảng đầu tay, đồng thời khuyến cáo tránh các chế độ ăn kiêng quá cực đoan hoặc mất cân bằng vi chất.
 - **Hiệu quả của khẩu phần GI thấp (10 RCTs):** Phân tích gộp của Kazemi và cộng sự (PMC7850057) ghi nhận khẩu phần GI thấp giúp giảm **HOMA-IR −0,78**, giảm insulin đói **−2,39 μIU/mL** (giảm sâu tới **−4,07 μIU/mL** ở nữ ≤30 tuổi), hạ testosterone toàn phần **−0,21 nmol/L** (p < 0,001), thu gọn vòng eo **−2,81 cm** và cải thiện LDL-C, triglyceride.
 - **Chất xơ & Isoflavone đậu nành:** Phụ nữ PCOS thường nạp ít chất xơ hơn đáng kể so với nhóm chứng (**19,6 vs. 24,7 g/ngày**, PMC9785338, PMC6475723). Thử nghiệm mù đôi 12 tuần dùng **50 mg/ngày isoflavone đậu nành** giúp giảm insulin huyết thanh, HOMA-IR và chỉ số androgen tự do FAI (PubMed 27490918); phân tích gộp 4 RCT cũng ghi nhận xu hướng giảm testosterone toàn phần (PubMed 32436742).
+
+![Đậu hũ nguyên chất áp chảo ít dầu cung cấp đạm thực vật sạch và isoflavone tự nhiên cho thực đơn PCOS](/blog-assets/bai-51-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tỳ hư đàm thấp – Can khí uất kết" & Phép ăn lành bền vững
 
@@ -66,7 +70,7 @@ Hội chứng buồng trứng đa nang (PCOS) ảnh hưởng khoảng **10–13%
 | Nguồn đạm & Isoflavone | Thịt chế biến sẵn, đồ chiên rán nhiều dầu | Đậu Nành Hữu Cơ C'Lavie nấu sữa/đậu hũ không đường, đậu lăng đỏ |
 | Vận động & Giấc ngủ | Ngồi lâu, thức khuya sau 23h | 150–300 phút vận động/tuần + 2 buổi tập cơ + ngủ trước 23h |
 
-![Bộ nguyên liệu thực dưỡng GI thấp giàu chất xơ, magie và isoflavone tự nhiên hỗ trợ phụ nữ PCOS](r2://phuctho-media/articles/batch3/bai-51-diagram.webp)
+![Bữa sáng yến mạch nguyên hạt phối hợp hạt dinh dưỡng và trái cây tươi giúp giải phóng năng lượng chậm và êm đường huyết](/blog-assets/bai-51-img-3.webp)
 
 [product_practice product_name="Bột Ngũ Cốc TAMI Không Đường 900G (18 G X 50 gói)" tip="Khi cơn thèm đồ ngọt buổi chiều ập đến — dấu hiệu quen thuộc của dao động insulin ở phụ nữ PCOS — hãy pha 1 gói Bột Ngũ Cốc TAMI Không Đường (18g) với nước ấm thay cho trà sữa. Kết hợp bữa sáng bằng Yến Mạch Cán Mỏng Markal giúp đường huyết êm mượt suốt ngày mà không lo nạp đường ẩn."]
 
@@ -185,18 +189,18 @@ Hội chứng buồng trứng đa nang (PCOS) ảnh hưởng khoảng **10–13%
     tags: ['Sức khỏe nam giới 40+', 'Đậu nành hữu cơ', 'Ngũ cốc TAMI', 'Gạo lứt đen'],
     cluster_id: 11,
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
-    cover_image_r2_key: 'articles/batch3/bai-52-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-52-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-52-cover.webp',
+    cover_image_url: '/blog-assets/bai-52-cover.webp',
     fallback_cover_url: '/blog-assets/bai-52-cover.jpg',
     cover_image_alt:
-      'Bộ tứ thực phẩm thân thiện với sức khỏe tim mạch và tuyến tiền liệt nam giới sau tuổi 40: cà chua chín, hạt bí, đậu nành và gạo lứt',
-    infographic_r2_key: 'articles/batch3/bai-52-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-52-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/03.webp',
+      'Cà chua chín đỏ tươi giàu lycopene — dưỡng chất chống oxy hóa nổi bật cho tim mạch và tuyến tiền liệt nam giới sau tuổi 40',
+    infographic_r2_key: 'blog-assets/bai-52-img-3.webp',
+    infographic_url: '/blog-assets/bai-52-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-52-img-3.jpg',
     infographic_alt:
-      'Phối hợp lycopene từ cà chua nấu chín kèm dầu thực vật, kẽm từ hạt bí và isoflavone đậu nành trong khẩu phần nam giới tuổi trung niên',
+      'Súp cà chua nấu chín kèm lá thơm và chút dầu thực vật giúp tối ưu hóa khả năng hấp thu lycopene cho nam giới trung niên',
     infographic_caption:
-      'Phối hợp lycopene từ cà chua nấu chín kèm dầu thực vật, kẽm từ hạt bí và isoflavone đậu nành trong khẩu phần nam giới tuổi trung niên.',
+      'Chế biến cà chua chín ấm cùng dầu thực vật ép lạnh giúp giải phóng lycopene tối đa, hỗ trợ kép cho tim mạch và sức khỏe tuyến tiền liệt nam giới 40+.',
     summary_points: [
       'Phân tích gộp 8 thử nghiệm RCT khẳng định đậu nành thực phẩm và isoflavone KHÔNG làm giảm testosterone ở nam giới; đồng thời phân tích 30 nghiên cứu ghi nhận mối liên hệ bảo vệ sức khỏe tuyến tiền liệt.',
       'Lycopene từ cà chua nấu chín kèm dầu thực vật (9–21 mg/ngày), hạt bí nguyên hạt (thử nghiệm GRANU n=1.431) và 90 g ngũ cốc nguyên hạt/ngày (BMJ) hỗ trợ kép tim mạch và đường tiểu dưới.',
@@ -215,11 +219,15 @@ Hội chứng buồng trứng đa nang (PCOS) ảnh hưởng khoảng **10–13%
 
 Nhiều nam giới sau tuổi 40 thường tránh xa đậu nành vì tin đồn "đậu nành làm giảm testosterone", trong khi lại tiêu thụ quá nhiều thịt đỏ, rượu bia và cơm trắng tinh chế — những yếu tố làm tăng đồng thời mỡ máu, huyết áp và phì đại lành tính tuyến tiền liệt (BPH). Dữ liệu thử nghiệm lâm sàng hiện đại đã bác bỏ hoàn toàn nỗi sợ này.
 
+![Món đậu hũ kho thanh đạm cung cấp đạm thực vật và isoflavone tự nhiên hoàn toàn không làm giảm testosterone ở nam giới](/blog-assets/bai-52-img-1.webp)
+
 ## 2. Bằng chứng khoa học quy mô lớn cho Tim mạch & Tuyến tiền liệt nam giới
 
 - **Đậu nành & Nội tiết nam giới:** Phân tích gộp 30 nghiên cứu (PMC5793268) cho thấy ăn đậu nành nguyên bản (đậu phụ, sữa đậu nành, đậu hạt) liên quan giảm nguy cơ ung thư tuyến tiền liệt (**RR 0,71**); cập nhật 2024 trên 1,4 triệu người tiếp tục xác nhận xu hướng bảo vệ với đậu nành không lên men (**OR 0,93**, PMC11543648). Đặc biệt, phân tích gộp 8 RCT của van Die và cộng sự (PubMed 24053483) khẳng định đậu nành/isoflavone **không làm thay đổi** nồng độ testosterone, testosterone tự do, DHT hay estradiol ở nam giới.
 - **Lycopene (Cà chua chín) & Hạt bí ngô:** Phân tích 42 nghiên cứu (PubMed 28440323) ghi nhận khẩu phần giàu lycopene (đạt tuyến tính tốt ở mức **9–21 mg/ngày**, PMC4616444) liên quan giảm nguy cơ ung thư tuyến tiền liệt (**RR 0,88**; đoàn hệ PREDIMED 2025 ghi nhận **HR 0,46**, PMC12604356). Với triệu chứng tiểu đêm/tiểu khó do BPH, thử nghiệm đa trung tâm **GRANU** (1.431 nam giới 50–80 tuổi, PubMed 25196580) cho thấy dùng hạt bí nguyên hạt (5 g × 2 lần/ngày) giúp **58,5%** người tham gia cải thiện điểm IPSS ≥5 điểm (so với 47,3% giả dược) mà không ảnh hưởng chức năng sinh lý (PMC9236993).
 - **Ngũ cốc nguyên hạt bảo vệ tim mạch:** Phân tích 45 nghiên cứu đoàn hệ trên *BMJ* (BMJ i2716) chứng minh mỗi **90 g ngũ cốc nguyên hạt/ngày** (~3 khẩu phần) liên quan giảm **19% bệnh mạch vành** (RR 0,81) và **22% bệnh tim mạch** (RR 0,78); phân tích 2025 cũng ghi nhận giảm **26%** nguy cơ tăng huyết áp (PMC12214891).
+
+![Hạt bí ngô rang nguyên vị giàu kẽm và phytosterol hỗ trợ sức khỏe đường tiểu dưới và tuyến tiền liệt nam giới](/blog-assets/bai-52-img-2.webp)
 
 ## 3. Góc nhìn Đông y: Chu kỳ "Ngũ bát" (tuổi 40) — Dưỡng Thận tinh, thông huyết mạch
 
@@ -231,7 +239,7 @@ Nhiều nam giới sau tuổi 40 thường tránh xa đậu nành vì tin đồn
 | Lycopene + Kẽm/Phytosterol | Cà chua nấu chín kèm dầu ép lạnh + Bột Ngũ Cốc TAMI (có hạt bí) | Hỗ trợ giảm stress oxy hóa tuyến tiền liệt & triệu chứng đường tiểu dưới |
 | Chất xơ nguyên cám & Anthocyanin | Gạo Lứt Đen Huyền Ngọc, Gạo Lứt ST25 | Bảo vệ thành mạch, giảm nguy cơ mạch vành & tăng huyết áp |
 
-![Bộ tứ dưỡng chất lycopene, hạt bí, đậu nành và gạo lứt bảo vệ tim mạch và tuyến tiền liệt nam giới sau 40](r2://phuctho-media/articles/batch3/bai-52-diagram.webp)
+![Súp cà chua nấu chín kèm dầu thực vật giúp cơ thể hấp thu lycopene cao gấp nhiều lần so với ăn cà chua sống](/blog-assets/bai-52-img-3.webp)
 
 [product_practice product_name="Đậu Nành Hữu Cơ C'Lavie VN 450g" tip="Thay vì lo ngại tin đồn sai lệch, nam giới sau 40 nên dùng 2–3 bữa/tuần món đậu hũ hoặc sữa đậu nành nấu từ Đậu Nành Hữu Cơ C'Lavie không đường, kết hợp sốt cà chua nấu chín và 1 gói Bột Ngũ Cốc TAMI (có sẵn hạt bí ngô nảy mầm) mỗi sáng để bảo vệ kép cả tim mạch lẫn tuyến tiền liệt."]
 
@@ -349,18 +357,18 @@ Nhiều nam giới sau tuổi 40 thường tránh xa đậu nành vì tin đồn
     tags: ['Viêm khớp kháng viêm', 'Gạo lứt đen', 'Dầu dừa ép lạnh', 'Trà rau củ'],
     cluster_id: 11,
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
-    cover_image_r2_key: 'articles/batch3/bai-53-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-53-cover.webp',
+    cover_image_r2_key: 'blog-assets/bai-53-cover.webp',
+    cover_image_url: '/blog-assets/bai-53-cover.webp',
     fallback_cover_url: '/blog-assets/bai-53-cover.jpg',
     cover_image_alt:
-      'Khẩu phần kháng viêm thực vật giàu polyphenol, gừng nghệ ấm và ngũ cốc nguyên hạt hỗ trợ giảm cứng khớp khi thời tiết giao mùa',
-    infographic_r2_key: 'articles/batch3/bai-53-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-53-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-den-huyen-ngoc-2kg/03.webp',
+      'Tinh bột nghệ vàng tự nhiên giàu curcumin — gia vị thực dưỡng kháng viêm hỗ trợ giảm đau nhức xương khớp khi giao mùa',
+    infographic_r2_key: 'blog-assets/bai-53-img-3.webp',
+    infographic_url: '/blog-assets/bai-53-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-53-img-3.jpg',
     infographic_alt:
-      'Chuyển dịch từ đường tinh luyện và dầu chiên nhiệt cao sang nhóm thực phẩm giàu polyphenol, chất xơ và chất béo không bão hòa',
+      'Tách trà gừng ấm nóng giúp làm ấm cơ thể, hỗ trợ lưu thông khí huyết và làm dịu cảm giác cứng khớp ngày chuyển lạnh',
     infographic_caption:
-      'Chuyển dịch từ đường tinh luyện và dầu chiên nhiệt cao sang nhóm thực phẩm giàu polyphenol, chất xơ và chất béo không bão hòa.',
+      'Duy trì đồ uống ấm như trà gừng hoặc trà rau củ không đường kết hợp khẩu phần thực vật giàu polyphenol giúp ôn thông kinh lạc và giảm nền viêm mạn.',
     summary_points: [
       'Thử nghiệm Plants for Joints (theo dõi 1 năm) và phân tích gộp 7 RCT chứng minh khẩu phần thực vật nguyên bản giàu polyphenol giúp cải thiện điểm đau khớp, DAS28, WOMAC và chỉ số viêm CRP.',
       'Minh bạch theo khuyến nghị WHO 2023 và Circulation: giữ tổng chất béo bão hòa ≤10% tổng năng lượng/ngày; dùng Dầu Dừa Ép Lạnh điều độ xen kẽ dầu mè, dầu ô liu và hạt óc chó giàu omega-3 ALA.',
@@ -379,10 +387,14 @@ Nhiều nam giới sau tuổi 40 thường tránh xa đậu nành vì tin đồn
 
 Khi thời tiết chuyển lạnh ẩm, sự thay đổi áp suất khí quyển và co mạch ngoại vi khiến các khớp vốn đang có nền viêm mạn tính mức độ thấp (*low-grade systemic inflammation*) dễ sưng cứng và đau nhức hơn. Ăn nhiều đường tinh luyện, tinh bột trắng và đồ chiên ngập dầu tiếp tục kích hoạt các cytokine tiền viêm (CRP, IL-6), làm cơn đau kéo dài dai dẳng.
 
+![Việt quất tươi giàu anthocyanin và polyphenol tự nhiên giúp giảm stress oxy hóa trong khẩu phần kháng viêm xương khớp](/blog-assets/bai-53-img-1.webp)
+
 ## 2. Bằng chứng lâm sàng về Khẩu phần kháng viêm thực vật & Chất béo chuẩn WHO
 
 - **Thử nghiệm Plants for Joints & Phân tích gộp:** Phân tích gộp 7 RCT của Schönenberger và cộng sự (PMC8706441) ghi nhận chế độ ăn kháng viêm giúp giảm điểm đau viêm khớp dạng thấp trên thang 100 mm VAS trung bình **−9,22 mm**; tổng quan 7 thử nghiệm của Genel và cộng sự (PMC7503186) ghi nhận giảm đáng kể chỉ số viêm (**SMD −2,33**) và cân nặng (**SMD −0,45**). Thử nghiệm **Plants for Joints** theo dõi 1 năm (PMC10900348) chứng minh chế độ ăn thực vật nguyên bản kết hợp vận động giúp cải thiện bền vững điểm hoạt động bệnh **DAS28 (−1,0)** ở viêm khớp dạng thấp và **WOMAC (−10 đến −12 điểm)** ở thoái hóa khớp gối/háng kèm giảm CRP. Ở thoái hóa khớp gối, nhóm ăn nhiều rau quả và ngũ cốc nguyên hạt có tỷ lệ đau khớp nặng thấp hơn tới **41%** (OR 0,59, PMC11614952, PMC11184961).
 - **Góc nhìn minh bạch về Dầu dừa ép lạnh & Khuyến nghị WHO 2023:** WHO (2023) khuyến nghị giới hạn chất béo bão hòa **≤10% tổng năng lượng/ngày** và ưu tiên thay thế bằng chất béo không bão hòa từ thực vật. Phân tích gộp 16 thử nghiệm trên *Circulation* (PubMed 31928080) chỉ ra dầu dừa làm tăng LDL-C (+10,47 mg/dL) so với dầu thực vật không nhiệt đới và không chứng minh được tác dụng giảm CRP trực tiếp (PubMed 28620111). Vì vậy, tại Phúc Thọ, Dầu Dừa Ép Lạnh được khuyên dùng điều độ để tạo hương vị/áp chảo nhanh trong ngưỡng ≤10% SFA, kết hợp xen kẽ dầu mè, dầu ô liu và hạt óc chó/hạt lanh giàu omega-3 ALA.
+
+![Hạt óc chó nguyên vỏ cung cấp axit béo không bão hòa omega-3 ALA thực vật thay thế chất béo bão hòa vượt ngưỡng WHO](/blog-assets/bai-53-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tý chứng" (Phong – Hàn – Thấp) & Phép "Ôn thông kinh lạc"
 
@@ -394,7 +406,7 @@ Khi thời tiết chuyển lạnh ẩm, sự thay đổi áp suất khí quyển
 | Chất béo nấu ăn | Mỡ động vật chiên đi chiên lại, dầu tinh luyện công nghiệp | Dùng xen kẽ dầu mè/ô liu + Dầu Dừa Ép Lạnh lượng vừa (tổng SFA ≤10% WHO) |
 | Gia vị & Thức uống ấm | Rượu bia, đồ uống lạnh đá | Gừng, nghệ tươi, Trà Rau Củ Túi Lọc / Canh Dưỡng Sinh ấm |
 
-![So sánh thực phẩm kháng viêm thực vật giàu polyphenol và đồ chiên nhiều đường dễ kích hoạt phản ứng viêm](r2://phuctho-media/articles/batch3/bai-53-diagram.webp)
+![Tách trà gừng ấm nóng giúp ôn thông kinh lạc và làm dịu cảm giác ê ẩm xương khớp khi trời trở lạnh](/blog-assets/bai-53-img-3.webp)
 
 [product_practice product_name="Gạo Lứt Đen Huyền Ngọc (2kg)" tip="Khi thời tiết trở lạnh, hãy phối 30% Gạo Lứt Đen Huyền Ngọc giàu polyphenol cùng Gạo Lứt ST25 nấu cơm dẻo, xào nhẹ rau củ xanh với 1 thìa cà phê Dầu Dừa Ép Lạnh kèm gừng nghệ tươi và nhâm nhi 1 tách Trà Rau Củ ấm buổi chiều để giữ ấm khí huyết, nhẹ nhàng cho ổ khớp."]
 
@@ -513,18 +525,18 @@ Khi thời tiết chuyển lạnh ẩm, sự thay đổi áp suất khí quyển
     tags: ['Đau nửa đầu', 'Bột nêm rau củ Mỹ', 'Yến mạch', 'Gạo lứt nâu'],
     cluster_id: 11,
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
-    cover_image_r2_key: 'articles/batch3/bai-54-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-54-cover.webp',
-    fallback_cover_url: '/media/products/yen-mach-can-mong-huu-co-markal-500g/03.webp',
+    cover_image_r2_key: 'blog-assets/bai-54-cover.webp',
+    cover_image_url: '/blog-assets/bai-54-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-54-cover.jpg',
     cover_image_alt:
-      'Ăn đúng giờ không bỏ bữa, bổ sung thực phẩm giàu magie – vitamin B2 và tránh gia vị siêu chế biến giúp giảm tác nhân khởi phát cơn đau nửa đầu',
-    infographic_r2_key: 'articles/batch3/bai-54-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-54-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/04.webp',
+      'Đĩa cơm ngũ cốc nguyên hạt kết hợp rau thơm hầm và salad tươi không phụ gia giúp giữ đường huyết não ổn định cho người hay đau nửa đầu',
+    infographic_r2_key: 'blog-assets/bai-54-img-3.webp',
+    infographic_url: '/blog-assets/bai-54-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-54-img-3.jpg',
     infographic_alt:
-      'Nguồn Magie và Vitamin B2 tự nhiên từ yến mạch, gạo lứt, nấm đông cô và hạt bí kết hợp lịch ăn đều đặn ổn định đường huyết não bộ',
+      'Bát canh rau xanh nấu nấm thanh ngọt tự nhiên không dùng bột ngọt hay phụ gia công nghiệp, dịu nhẹ cho người đau nửa đầu và tiền đình',
     infographic_caption:
-      'Nguồn Magie và Vitamin B2 tự nhiên từ yến mạch, gạo lứt, nấm đông cô và hạt bí kết hợp lịch ăn đều đặn ổn định đường huyết não bộ.',
+      'Bữa ăn đúng giờ với canh rau nấm thanh đạm, ngũ cốc giàu magie và nấm đông cô giàu vitamin B2 giúp giảm tác nhân kích hoạt cơn đau nửa đầu.',
     summary_points: [
       'Tổng quan 36 nghiên cứu (2025) khẳng định bỏ bữa sáng hoặc nhịn đói quá 4–5 giờ là tác nhân kích hoạt mạnh cơn đau nửa đầu qua cơ chế hạ đường huyết não.',
       'Phân tích gộp 21 RCT về Magie và RCT kinh điển về Vitamin B2 cho thấy lợi ích rõ rệt trong hỗ trợ giảm tần suất cơn migraine; đồng thời chuyển sang gia vị rau củ tự nhiên không MSG giúp giảm tải natri và dễ truy vết tác nhân.',
@@ -543,11 +555,15 @@ Khi thời tiết chuyển lạnh ẩm, sự thay đổi áp suất khí quyển
 
 Khác với đau đầu căng cơ thông thường, não bộ người mắc Migraine rất nhạy cảm với những biến động đột ngột: bỏ bữa quá 4–5 giờ, thiếu nước, thay đổi giấc ngủ hoặc ăn đồ siêu chế biến quá mặn. Vì vậy, nguyên tắc số 1 của thực dưỡng cho người đau nửa đầu là **tính đều đặn** (đúng giờ – đủ nước – tinh bột chậm).
 
+![Nấm đông cô tươi tự nhiên giàu vitamin B2 (riboflavin) và khoáng chất giúp hỗ trợ chuyển hóa năng lượng tế bào thần kinh](/blog-assets/bai-54-img-1.webp)
+
 ## 2. Bằng chứng thần kinh học về Magie, Vitamin B2, Bỏ bữa & Sự thật về Bột ngọt (MSG)
 
 - **Tác hại của bỏ bữa:** Tổng quan phạm vi năm 2025 trên 36 nghiên cứu khẳng định nhịn ăn kéo dài và bỏ bữa (đặc biệt là bữa sáng) kích hoạt rõ rệt cơn đau nửa đầu thông qua cơ chế giảm đường huyết não và hạ đường huyết phản ứng (PMC11938733).
 - **Magie & Vitamin B2 (Riboflavin):** Theo NIH ODS, nhu cầu Magie nền hằng ngày là **310–320 mg (nữ)** và **400–420 mg (nam)**; phân tích gộp 21 RCT của Chiu và cộng sự (PubMed 26752497) ghi nhận bổ sung Magie đường uống (400–600 mg/ngày trong nghiên cứu) giúp giảm mạnh tần suất (**OR 0,20**) và cường độ đau nửa đầu (**OR 0,27**). Với Vitamin B2, thử nghiệm RCT kinh điển của Schoenen và cộng sự (PubMed 9484373) ghi nhận liều 400 mg/ngày đạt tỷ lệ giảm ≥50% cơn đau ở **59%** người dùng (so với 15% giả dược, NNT = 2,3). *(Lưu ý minh bạch: Hướng dẫn bổ sung AAN 2012 từng xếp Magie và B2 mức độ B và chỉ rút lại năm 2015 do lo ngại độc gan của cây butterbur, không phải do Magie hay B2 — PMC3335449).*
 - **Góc nhìn khách quan về Bột ngọt (MSG) & Thực phẩm kích hoạt:** Các tác nhân như rượu vang, thịt nguội nhiều nitrat, phô mai ủ lâu giàu tyramine hay cà phê thất thường mang tính cá thể hóa (PMC11858445). Tổng quan hệ thống của Obayashi & Nagamura (PMC4870486) cho thấy trong 6 nghiên cứu dùng MSG kèm thức ăn, không ghi nhận bằng chứng nhân quả đồng nhất gây đau đầu (chỉ xuất hiện ở liều lỏng đậm đặc lúc bụng rỗng). Dù vậy, chuyển sang gia vị rau củ tự nhiên không bột ngọt, ít muối giúp giảm hẳn tải natri và phụ gia siêu chế biến, đồng thời giúp bạn dễ theo dõi nhật ký đau đầu chính xác hơn.
+
+![Hạnh nhân nguyên hạt và sữa hạnh nhân tự làm cung cấp nguồn magie tự nhiên dồi dào cho người hay bị đau nửa đầu](/blog-assets/bai-54-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Can Dương thượng cang – Đàm trọc trung trở"
 
@@ -559,7 +575,7 @@ Khác với đau đầu căng cơ thông thường, não bộ người mắc Mig
 | Gia vị & Phụ gia | Đồ hộp, mì gói siêu chế biến nhiều muối & phụ gia | Bột Nêm Rau Củ Tự Nhiên Mỹ (100% rau củ, không MSG) |
 | Nguồn Magie & B2 tự nhiên | Tinh bột trắng đã xát bỏ lớp cám | Gạo lứt nguyên cám, yến mạch, hạt bí, nấm đông cô, rau lá xanh đậm |
 
-![Nguồn Magie và Vitamin B2 tự nhiên từ yến mạch, gạo lứt, nấm đông cô và hạt bí hỗ trợ người hay đau nửa đầu](r2://phuctho-media/articles/batch3/bai-54-diagram.webp)
+![Canh rau xanh nấu nấm thanh đạm không dùng bột ngọt giúp giảm tải natri và làm dịu hệ thần kinh tiền đình](/blog-assets/bai-54-img-3.webp)
 
 [product_practice product_name="BỘT NÊM RAU CỦ TỰ NHIÊN 450g - MỸ (Gói)" tip="Hãy làm sạch gian bếp khỏi các gói gia vị siêu chế biến bằng Bột Nêm Rau Củ Tự Nhiên 450g (không bột ngọt, không phẩm màu), đồng thời giữ thói quen không bao giờ bỏ bữa sáng nhờ 1 bát Yến Mạch Cán Mỏng Markal giàu magie kết hợp nấm đông cô và rau lá xanh."]
 
@@ -672,18 +688,18 @@ Khác với đau đầu căng cơ thông thường, não bộ người mắc Mig
     tags: ['Rụng tóc sau stress', 'Nếp cẩm nguyên cám', 'Đậu đỏ Azuki', 'Ngũ cốc TAMI'],
     cluster_id: 11,
     cluster_name: 'CHUYỂN HÓA CHUYÊN SÂU, VIÊM MẠN & SỨC KHỎE NAM – NỮ',
-    cover_image_r2_key: 'articles/batch3/bai-55-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-55-cover.webp',
-    fallback_cover_url: '/media/products/xich-tieu-dau-song-1-kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-55-cover.webp',
+    cover_image_url: '/blog-assets/bai-55-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-55-cover.jpg',
     cover_image_alt:
-      'Nuôi dưỡng nang tóc và móng từ bên trong bằng đủ đạm thực vật, sắt, kẽm từ nếp cẩm nguyên cám, đậu đỏ và ngũ cốc nảy mầm',
-    infographic_r2_key: 'articles/batch3/bai-55-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-55-diagram.webp',
-    fallback_infographic_url: '/media/products/nep-cam-nguyen-cam-1kg/02.webp',
+      'Hỗn hợp hạt óc chó, hạnh nhân và hạt điều nguyên vị giàu đạm thực vật, kẽm và biotin sinh lý nuôi dưỡng nang tóc và móng khỏe',
+    infographic_r2_key: 'blog-assets/bai-55-img-3.webp',
+    infographic_url: '/blog-assets/bai-55-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-55-img-3.jpg',
     infographic_alt:
-      'Nang tóc cấu tạo chủ yếu từ keratin: cần cung cấp đều đạm, sắt (ferritin) và kẽm từ thực phẩm thay vì lạm dụng viên uống biotin liều cao',
+      'Trái cây tươi giàu vitamin C như cam, chanh và táo giúp tăng mạnh khả năng hấp thu sắt thực vật từ nếp cẩm và đậu đỏ cho nang tóc',
     infographic_caption:
-      'Nang tóc cấu tạo chủ yếu từ keratin: cần cung cấp đều đạm, sắt (ferritin) và kẽm từ thực phẩm thay vì lạm dụng viên uống biotin liều cao.',
+      'Kết hợp trái cây tươi giàu vitamin C cùng nếp cẩm nguyên cám, mè đen và đậu hạt giúp tối ưu hấp thu sắt (ferritin) nuôi dưỡng mái tóc từ bên trong.',
     summary_points: [
       'Rụng tóc pha nghỉ (Telogen Effluvium) thường xuất hiện trễ 2–4 tháng sau đợt stress nặng, sốt cao, sau sinh hoặc ăn kiêng ép cân thiếu đạm.',
       'Nang tóc cần bộ ba Đạm (tạo keratin) – Sắt (ferritin) – Kẽm đều đặn từ thực phẩm nguyên bản (Nếp Cẩm Nguyên Cám, Đậu Đỏ Azuki, Đậu Lăng Đỏ, Bột Ngũ Cốc TAMI) hơn là viên uống mọc tóc liều cực cao.',
@@ -702,10 +718,14 @@ Khác với đau đầu căng cơ thông thường, não bộ người mắc Mig
 
 Không ít người hoảng hốt khi thấy tóc rụng đột ngột dù hiện tại đang cảm thấy ổn. Trong da liễu học, hiện tượng này gọi là **rụng tóc pha nghỉ (Telogen Effluvium)** (PMC4606321). Khi cơ thể trải qua stress tâm lý lớn, sốt cao, sau sinh hoặc cắt giảm calo và đạm quá khắc nghiệt, cơ thể sẽ ưu tiên năng lượng cho cơ quan sinh tồn và đẩy sớm nang tóc sang pha nghỉ — kết quả là **2–4 tháng sau**, tóc bắt đầu rụng lan tỏa khắp da đầu.
 
+![Viên mè đen nguyên hạt truyền thống giàu sắt, kẽm và chất béo lành mạnh dưỡng huyết cho mái tóc khỏe](/blog-assets/bai-55-img-1.webp)
+
 ## 2. Bằng chứng da liễu về Đạm – Sắt – Kẽm & Cảnh báo an toàn của FDA về Biotin
 
 - **Bộ ba nền tảng của nang tóc (Đạm – Ferritin – Kẽm):** Nang tóc là một trong những mô phân chia tế bào nhanh nhất cơ thể, đòi hỏi dòng chảy ổn định của axit amin (nhất là cysteine tạo keratin), sắt (dự trữ ferritin) để vận chuyển oxy và tổng hợp DNA nang tóc, cùng kẽm cho quá trình tổng hợp protein (PMC4606321). Ăn kiêng nghèo đạm hoặc thiếu sắt kéo dài (ngay cả khi chưa thiếu máu rõ) đều có thể kéo dài tình trạng rụng tóc.
 - **Cảnh báo chính thức từ Cục Quản lý Thực phẩm & Dược phẩm Hoa Kỳ (FDA):** Trong thông báo an toàn cập nhật (*FDA Safety Communication*, *FDA Troponin Interference*), FDA cảnh báo nhu cầu biotin bình thường chỉ là **0,03 mg/ngày (30 mcg)** — rất dễ đạt từ thực phẩm — nhưng nhiều viên uống làm đẹp tóc chứa tới **20–100 mg biotin/viên**. Nồng độ biotin quá cao trong máu có thể làm kết quả **xét nghiệm troponin âm tính giả** (bỏ sót chẩn đoán nhồi máu cơ tim nguy hiểm tính mạng) và gây **sai lệch xét nghiệm tuyến giáp** (TSH thấp giả, FT4 cao giả). Vì vậy, ưu tiên nuôi tóc từ thực phẩm nguyên bản và chỉ bổ sung vi chất khi có xét nghiệm thiếu hụt là lựa chọn khôn ngoan nhất.
+
+![Nếp cẩm nguyên cám giàu sắt, kẽm và sắc tố anthocyanin dưỡng huyết tự nhiên cho chu kỳ phục hồi của nang tóc](/blog-assets/bai-55-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Phát vi huyết chi dư, Thận kỳ hoa tại phát"
 
@@ -717,7 +737,7 @@ Không ít người hoảng hốt khi thấy tóc rụng đột ngột dù hiệ
 | Thiếu dự trữ Sắt (Ferritin) & Kẽm | Uống trà đặc ngay sau ăn làm cản sắt | Nếp Cẩm Nguyên Cám + Đậu Đỏ kèm Vitamin C; tách trà xa bữa ăn 1–2 giờ |
 | Lạm dụng viên uống mọc tóc | Tự uống biotin 10.000–20.000 mcg/ngày | Bổ sung biotin sinh lý từ yến mạch, hạt, đậu; xét nghiệm máu trước khi uống viên |
 
-![Bốn nhóm thực phẩm thực dưỡng giàu đạm, sắt, kẽm và anthocyanin nuôi dưỡng mái tóc từ bên trong](r2://phuctho-media/articles/batch3/bai-55-diagram.webp)
+![Trái cây tươi giàu vitamin C hỗ trợ tăng mạnh hiệu quả hấp thu sắt thực vật từ ngũ cốc và đậu hạt](/blog-assets/bai-55-img-3.webp)
 
 [product_practice product_name="Nếp Cẩm Nguyên Cám 1kg" tip="Phối 1 nắm Nếp Cẩm Nguyên Cám và Đậu Đỏ Azuki nấu mềm cùng cơm lứt (hoặc chè ít đường) 3–4 bữa/tuần, kèm 1 ly Bột Ngũ Cốc TAMI 900g giàu đạm hạt và kẽm từ hạt bí mỗi ngày giúp bổ sung nền dưỡng chất bền bỉ cho chu kỳ mọc lại của nang tóc."]
 
