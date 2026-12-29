@@ -20,18 +20,18 @@ export const HEALTH_ARTICLES_BATCH3_PART1: HealthArticleRecord[] = [
     tags: ['Mẹ bầu & GDM', 'Gạo lứt ST25', 'Đậu lăng đỏ', 'Tinh bột chậm'],
     cluster_id: 9,
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
-    cover_image_r2_key: 'articles/batch3/bai-41-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-41-cover.webp',
-    fallback_cover_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-41-cover.webp',
+    cover_image_url: '/blog-assets/bai-41-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-41-cover.jpg',
     cover_image_alt:
       'Khẩu phần thực dưỡng cân bằng giàu folate, sắt và tinh bột chậm giúp mẹ bầu ổn định đường huyết suốt 3 tam cá nguyệt',
-    infographic_r2_key: 'articles/batch3/bai-41-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-41-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-lang-do-cam-san-ho-huu-co-markal-500g/03.webp',
+    infographic_r2_key: 'blog-assets/bai-41-img-3.webp',
+    infographic_url: '/blog-assets/bai-41-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-41-img-3.jpg',
     infographic_alt:
-      'Nguyên tắc phân bổ khẩu phần cho mẹ bầu cần kiểm soát đường huyết thai kỳ: tinh bột chậm vừa đủ, không kiêng cực đoan',
+      'Súp đậu lăng đỏ nấu ấm giàu folate và tinh bột chậm giúp mẹ bầu chia bữa nhỏ ổn định đường huyết thai kỳ (GDM)',
     infographic_caption:
-      'Biểu đồ khẩu phần thai kỳ cân bằng ADA 2026: giữ ≥ 175 g tinh bột chậm/ngày, không áp dụng Thực dưỡng số 7.',
+      'Khẩu phần thai kỳ cân bằng ADA 2026: giữ ≥ 175 g tinh bột chậm/ngày, chia bữa ấm nhẹ bụng, không áp dụng Thực dưỡng số 7.',
     summary_points: [
       'Mẹ bầu không được cắt tinh bột cực đoan: chuẩn y khoa yêu cầu tối thiểu 175 g carbohydrate/ngày kèm 600 mcg DFE folate, 27 mg sắt và tăng năng lượng theo từng tam cá nguyệt (+0 / +340 / +450 kcal).',
       'Khẩu phần GI thấp (<55) từ Gạo Lứt ST25, Đậu Lăng Đỏ và rau xanh giúp đáp ứng mục tiêu ADA 2026 cho GDM (đói <95 mg/dL, sau ăn 1h <140 mg/dL hoặc 2h <120 mg/dL).',
@@ -50,11 +50,15 @@ export const HEALTH_ARTICLES_BATCH3_PART1: HealthArticleRecord[] = [
 
 Nhiều mẹ bầu khi nhận kết quả tăng đường huyết thai kỳ (GDM) thường hoang mang cắt gần hết tinh bột hoặc chuyển sang ăn kiêng quá đơn điệu. Ngược lại, không ít mẹ lại bị áp lực "ăn cho hai người" với nhiều cơm trắng và đồ ngọt làm đường huyết sau ăn tăng vọt. Thực dưỡng hiện đại tiếp cận cân bằng hơn: giữ đủ lượng tinh bột tối thiểu **175 g/ngày** theo khuyến nghị y khoa, nhưng chuyển dịch sang ngũ cốc nguyên hạt, họ đậu giàu folate và rau xanh hấp chín để giải phóng glucose êm dịu.
 
+![Đậu lăng đỏ tách vỏ giàu folate tự nhiên, sắt thực vật và tinh bột chậm phù hợp cho bữa ăn của mẹ bầu](/blog-assets/bai-41-img-1.webp)
+
 ## 2. Số liệu chuẩn từ WHO, NIH ODS và Hiệp hội Đái tháo đường Hoa Kỳ (ADA 2026)
 
 - **Vi chất nền tảng cho thai kỳ:** NIH ODS khuyến nghị mẹ bầu nạp **600 mcg DFE folate/ngày** và **27 mg sắt/ngày** (cùng 1.000 mg canxi, 200–250 mcg i-ốt, 2,6 mcg vitamin B12). WHO khuyến cáo bổ sung **400 µg axit folic** và **30–60 mg sắt nguyên tố/ngày** theo chỉ định bác sĩ sản khoa để phòng dị tật ống thần kinh và thiếu máu thai kỳ.
 - **Năng lượng & Đạm theo từng tam cá nguyệt:** Nhu cầu năng lượng tăng **+0 kcal** (tam cá nguyệt 1), **+340 kcal** (tam cá nguyệt 2) và **+450 kcal/ngày** (tam cá nguyệt 3); đạm tăng lên **1,1 g/kg/ngày** (~60–71 g/ngày) và tối thiểu **175 g carbohydrate/ngày** kèm **25–34 g chất xơ** (PMC5104202). WHO cũng lưu ý không tự ý bổ sung đạm quá cao (>25% tổng năng lượng).
 - **Kiểm soát GDM bằng khẩu phần GI thấp:** Tiêu chuẩn ADA 2026 (PMC12690181) đặt mục tiêu đường huyết cho GDM là đói **<95 mg/dL**, sau ăn 1 giờ **<140 mg/dL** hoặc sau ăn 2 giờ **<120 mg/dL**, đồng thời khuyến khích sử dụng họ đậu và ngũ cốc nguyên hạt. Phân tích gộp 11 thử nghiệm RCT ghi nhận chế độ ăn GI thấp (GI <55) hỗ trợ hạ đường huyết đói, đường huyết sau ăn 2 giờ, HbA1c và hạn chế tăng cân thai kỳ quá mức (PMC13676173, PMC4900719).
+
+![Bông cải xanh và rau lá xanh đậm cung cấp chất xơ hòa tan, folate tự nhiên giúp làm chậm hấp thu đường sau ăn](/blog-assets/bai-41-img-2.webp)
 
 ## 3. Góc nhìn Đông y qua 3 tam cá nguyệt & Bảng thực hành
 
@@ -66,7 +70,7 @@ Nhiều mẹ bầu khi nhận kết quả tăng đường huyết thai kỳ (GDM
 | Tam cá nguyệt 2 (+340 kcal) | Tăng Sắt (27 mg), đạm sạch và chất xơ ổn định đường huyết | Dưỡng Huyết an thai, tránh đồ ngọt béo sinh đàm | Cơm gạo lứt ST25 (1 bát vừa) + đậu lăng đỏ + rau xanh + nguồn Vitamin C |
 | Tam cá nguyệt 3 (+450 kcal) | Giữ đường huyết sau ăn 1h <140 / 2h <120 mg/dL, đủ 175 g carb | Thanh nhiệt dưỡng Âm, ăn 5–6 bữa nhỏ đỡ chèn ép dạ dày | Chia 3 bữa chính + 2 bữa phụ với Bột Ngũ Cốc TAMI Không Đường |
 
-![Nguyên tắc phân bổ khẩu phần cho mẹ bầu cần kiểm soát đường huyết thai kỳ: tinh bột chậm vừa đủ, không kiêng cực đoan](r2://phuctho-media/articles/batch3/bai-41-diagram.webp)
+![Súp đậu lăng đỏ nấu ấm giàu folate và tinh bột chậm giúp mẹ bầu chia bữa nhỏ ổn định đường huyết thai kỳ (GDM)](/blog-assets/bai-41-img-3.webp)
 
 [product_practice product_name="Gạo Lứt ST25 Export - túi 2kg" tip="Với mẹ bầu cần giữ đường huyết êm dịu mà vẫn dễ ăn, hãy nấu Gạo Lứt ST25 Export (hạt dẻo thơm, không bị khô cứng) kết hợp 1 nắm Đậu Lăng Đỏ giàu folate tự nhiên. Chia nhỏ khẩu phần tinh bột thành 3 bữa chính + 2 bữa phụ bằng Bột Ngũ Cốc TAMI Không Đường giúp hạn chế đỉnh đường huyết sau ăn."]
 
@@ -184,18 +188,18 @@ Nhiều mẹ bầu khi nhận kết quả tăng đường huyết thai kỳ (GDM
     tags: ['Lợi sữa sau sinh', 'Ngũ cốc TAMI', 'Đậu đỏ Azuki', 'Nếp cẩm'],
     cluster_id: 9,
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
-    cover_image_r2_key: 'articles/batch3/bai-42-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-42-cover.webp',
-    fallback_cover_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-42-cover.webp',
+    cover_image_url: '/blog-assets/bai-42-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-42-cover.jpg',
     cover_image_alt:
       'Ngũ cốc nảy mầm, đậu đỏ Azuki và nếp cẩm nguyên cám cung cấp năng lượng thanh lành, nhẹ bụng cho mẹ sau sinh',
-    infographic_r2_key: 'articles/batch3/bai-42-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-42-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-ngu-coc-tami-900-g-18-g-x-50-goi/02.webp',
+    infographic_r2_key: 'blog-assets/bai-42-img-3.webp',
+    infographic_url: '/blog-assets/bai-42-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-42-img-3.jpg',
     infographic_alt:
-      'So sánh giữa canh móng giò giàu chất béo bão hòa dễ gây đầy bụng và thực đơn thanh bổ từ đậu hạt nảy mầm, ngũ cốc nguyên cám',
+      'Bát chè đậu đỏ Azuki nấu nhừ ấm bụng giúp mẹ sau sinh bù nước ấm và năng lượng thanh bổ mà không gây đầy trướng',
     infographic_caption:
-      '4 trụ cột gọi sữa sau sinh chuẩn ABM/WHO: cung–cầu 8–10 cữ, đủ 2,5–3L nước ấm, đạm–tinh bột thanh nhẹ và nghỉ ngơi.',
+      'Phép thanh bổ sau sinh chuẩn ABM/WHO: ưu tiên đậu hạt nấu nhừ ấm nóng, ngũ cốc nảy mầm và đủ 2,5–3L nước ấm mỗi ngày.',
     summary_points: [
       'Cơ chế tạo sữa cốt lõi là nguyên tắc cung – cầu (bú/hút đều 8–10 cữ/ngày), đủ năng lượng (+330–400 kcal), đủ đạm và đặc biệt là đủ 2,7–3,8 lít chất lỏng ấm mỗi ngày.',
       'ABM Clinical Protocol #36 chỉ rõ "tắc tia sữa" thực chất là hẹp lòng ống sữa do viêm và phù nề mô kẽ; cắt giảm mỡ bão hòa dư thừa từ móng giò giúp bảo vệ cân nặng và chuyển hóa cho mẹ.',
@@ -214,11 +218,15 @@ Nhiều mẹ bầu khi nhận kết quả tăng đường huyết thai kỳ (GDM
 
 Từ xưa, nhiều gia đình tin rằng mẹ mới sinh phải ăn thật nhiều móng giò hầm để sữa đặc và nhiều. Nhưng thực tế, nhiều mẹ ăn liên tục móng giò lại rơi vào cảnh ngán ăn, đầy bụng, tăng cân khó kiểm soát, thậm chí lo lắng hơn khi gặp tình trạng căng tức ngực. Hiểu đúng sinh lý tiết sữa hiện đại giúp mẹ phục hồi nhẹ nhàng hơn rất nhiều.
 
+![Đậu đỏ Azuki (Xích tiểu đậu) ngâm sạch chuẩn bị nấu nhừ — nguồn đạm thực vật, sắt và chất xơ thanh bổ cho mẹ sau sinh](/blog-assets/bai-42-img-1.webp)
+
 ## 2. Bằng chứng khoa học từ CDC, ABM Protocol #36 và Tổng quan Cochrane
 
 - **Nhu cầu năng lượng, đạm & nước khi cho con bú:** CDC khuyến nghị mẹ cho con bú bổ sung thêm **+330 đến +400 kcal/ngày** cùng nhu cầu vi chất tăng cao (như 290 mcg i-ốt/ngày, choline, vitamin B12, D). Nhu cầu đạm theo chuẩn DRI tăng thêm **+25 g/ngày** (tổng ~71 g/ngày; thử nghiệm chuyển hóa IAAO gợi ý nhu cầu thực tế ở giai đoạn bú mẹ hoàn toàn có thể đạt ~1,7–1,9 g/kg/ngày — PMC7257931). Tổng lượng nước cần đạt **2,7 L/ngày (EFSA)** đến **3,8 L/ngày (IOM)**, nhưng khảo sát cho thấy chỉ 27% mẹ cho con bú đạt ngưỡng này (PMC6521377).
 - **Sự thật về tắc tia sữa (ABM Protocol #36):** Viện Hàn lâm Y học Nuôi con bằng Sữa mẹ (ABM Clinical Protocol #36, PMC10481477) định nghĩa lại hiện tượng "tắc tia" là **hẹp lòng ống sữa do viêm và phù nề mô kẽ**, thường nặng thêm khi kích sữa quá mức hoặc day bóp mạnh. Các tổng quan NIH LactMed cũng nêu rõ chưa có RCT chất lượng cao nào chứng minh chỉ kiêng chất béo bão hòa hay uống lecithin sẽ ngăn tắc tia; tuy nhiên, cắt giảm mỡ bão hòa dư thừa từ móng giò giúp bảo vệ cân nặng và chuyển hóa mỡ máu cho mẹ.
 - **Sự thật về thực phẩm lợi sữa (Cochrane 2020):** Tổng quan hệ thống Cochrane (PMC7388198, PubMed 32421208) ghi nhận bằng chứng cho các chất lợi sữa đường uống mới ở mức rất thấp. Khảo sát 1.876 bà mẹ cho thấy ngũ cốc, yến mạch và họ đậu có độ an toàn cao (~3% tác dụng phụ so với >23% ở thuốc domperidone — PMC8248610), phát huy giá trị nhờ bù năng lượng, đạm thực vật, sắt, chất xơ và chất lỏng ấm song hành với cơ chế hút kiệt sữa sinh lý.
+
+![Họ đậu và ngũ cốc nảy mầm giúp phân giải chất kháng dinh dưỡng, tăng sinh khả dụng khoáng chất và nhẹ nhàng với Tỳ Vị sau sinh](/blog-assets/bai-42-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Sản hậu đa hư đa ứ" — Chọn "Thanh bổ" thay vì "Nê trệ"
 
@@ -230,7 +238,7 @@ Từ xưa, nhiều gia đình tin rằng mẹ mới sinh phải ăn thật nhi�
 | Ảnh hưởng tiêu hóa (Tỳ Vị) | Dễ gây ngán, đầy trướng (nê trệ) | Dễ tiêu hóa nhờ hạt đã ngâm nảy mầm, ấm bụng |
 | Hiệu quả thực tế với sữa mẹ | Dễ làm mẹ tăng cân khó giảm | Bù nước ấm + năng lượng sạch cho cữ bú/hút đều đặn |
 
-![So sánh giữa canh móng giò giàu chất béo bão hòa dễ gây đầy bụng và thực đơn thanh bổ từ đậu hạt nảy mầm, ngũ cốc nguyên cám](r2://phuctho-media/articles/batch3/bai-42-diagram.webp)
+![Bát chè đậu đỏ Azuki nấu nhừ ấm bụng giúp mẹ sau sinh bù nước ấm và năng lượng thanh bổ mà không gây đầy trướng](/blog-assets/bai-42-img-3.webp)
 
 [product_practice product_name="Bột Ngũ Cốc TAMI 900 G (18 G X 50 gói)" tip="Trước mỗi cữ cho bé bú hoặc hút sữa 20–30 phút, mẹ pha 1 gói Bột Ngũ Cốc TAMI 900g (gạo lứt, đậu đỏ, đậu gà, hạt bí, óc chó đã nảy mầm) với 200ml nước ấm. Vừa bù đủ nước ấm kích thích phản xạ xuống sữa, vừa cung cấp năng lượng sạch mà không lo béo ngấy như móng giò."]
 
@@ -353,18 +361,18 @@ Từ xưa, nhiều gia đình tin rằng mẹ mới sinh phải ăn thật nhi�
     tags: ['Ăn dặm thực dưỡng', 'Yến mạch', 'Mì Ý hữu cơ', 'Trẻ nhỏ'],
     cluster_id: 9,
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
-    cover_image_r2_key: 'articles/batch3/bai-43-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-43-cover.webp',
-    fallback_cover_url: '/media/products/gao-trang-st25-loai-6-thang-tui-5kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-43-cover.webp',
+    cover_image_url: '/blog-assets/bai-43-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-43-cover.jpg',
     cover_image_alt:
       'Thực dưỡng hiện đại cho trẻ nhỏ chú trọng kết cấu mềm dễ tiêu và mật độ dinh dưỡng cao thay vì ép bé ăn 100% gạo lứt thô',
-    infographic_r2_key: 'articles/batch3/bai-43-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-43-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-trang-st25-loai-6-thang-tui-5kg/02.webp',
+    infographic_r2_key: 'blog-assets/bai-43-img-3.webp',
+    infographic_url: '/blog-assets/bai-43-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-43-img-3.jpg',
     infographic_alt:
-      'Lộ trình tăng dần tỷ lệ ngũ cốc nguyên hạt theo độ tuổi giúp bảo vệ hấp thu sắt, kẽm và tốc độ tăng trưởng của trẻ',
+      'Mì Spaghetti hữu cơ luộc mềm sốt cà chua rau củ giàu Vitamin C giúp bé 4–10 tuổi hào hứng đổi bữa và tăng hấp thu sắt',
     infographic_caption:
-      'Tỷ lệ phối gạo trắng ST25 : gạo lứt ST25 an toàn theo từng giai đoạn 1–3, 4–6 và 7–10 tuổi theo chuẩn EFSA/WHO.',
+      'Bữa ăn mềm dễ tiêu cho trẻ 1–10 tuổi: kết hợp tinh bột vừa chất xơ theo chuẩn EFSA với rau củ giàu Vitamin C.',
     summary_points: [
       'Ngưỡng chất xơ EFSA cho trẻ là 10 g/ngày (1–3 tuổi), 14 g/ngày (4–6 tuổi) và 16 g/ngày (7–10 tuổi); nạp quá nhiều cám thô sớm gây đầy bụng, thấp năng lượng và cản trở hấp thu sắt – kẽm.',
       'Ngâm gạo lứt/đậu hạt 4–24 giờ giảm tới 32,8% axit phytic (nảy mầm giảm tới 54,4%), kết hợp Vitamin C tại bữa giúp bảo toàn sinh khả dụng sắt và kẽm cho trẻ.',
@@ -383,11 +391,15 @@ Từ xưa, nhiều gia đình tin rằng mẹ mới sinh phải ăn thật nhi�
 
 Nhiều cha mẹ yêu thực dưỡng muốn con ăn sạch ngay từ khi tập ăn dặm nên chuyển thẳng sang cháo hoặc cơm 100% gạo lứt chưa ngâm ủ. Tuy nhiên, cơ thể trẻ từ 1–10 tuổi đang trong giai đoạn tăng trưởng thần tốc, hoàn toàn khác với người trưởng thành cần kiểm soát thừa cân hay đường huyết. Hiểu đúng giới hạn chất xơ và axit phytic là ranh giới giữa thực dưỡng khoa học và suy dinh dưỡng do ăn kiêng sai cách.
 
+![Yến mạch cán mỏng hữu cơ có kết cấu mềm mịn, giàu beta-glucan dịu nhẹ cho hệ tiêu hóa non nớt của trẻ nhỏ](/blog-assets/bai-43-img-1.webp)
+
 ## 2. Bằng chứng nhi khoa từ EFSA, IOM, AAP & Nghiên cứu Axit Phytic
 
 - **Ngưỡng chất xơ khuyến nghị theo độ tuổi:** Cơ quan An toàn Thực phẩm Châu Âu (EFSA) khuyến nghị trẻ cần **10 g chất xơ/ngày (1–3 tuổi)**, **14 g/ngày (4–6 tuổi)** và **16 g/ngày (7–10 tuổi)**; quy tắc thực hành nhi khoa phổ biến là **Tuổi + 5 g/ngày** (ví dụ trẻ 5 tuổi cần tối thiểu ~10 g/ngày), trong khi mức chuẩn của IOM (14 g/1.000 kcal) tương ứng 19 g (1–3 tuổi) và 25 g (4–8 tuổi) (PMC13244058, BMJ ADC).
 - **Axit Phytic & Hấp thu Sắt – Kẽm:** Tổng quan 42 nghiên cứu can thiệp ở người (1990–2024) ghi nhận 77% (13/17) nghiên cứu dùng thực phẩm giàu axit phytic làm suy giảm hấp thu sắt và kẽm; ngược lại, 79% (11/14) nghiên cứu áp dụng phương pháp khử phytate (ngâm, ủ nảy mầm, lên men) giúp cải thiện rõ rệt hấp thu sắt và kẽm (PMC11643945). Với gạo lứt, ngâm 4–24 giờ ở 25°C giảm **6,4–32,8%** axit phytic, còn nảy mầm 12–72 giờ giảm tới **54,4%** (PMC10290024).
 - **Bài học từ chế độ thực dưỡng quá hà khắc ở trẻ nhỏ:** Các nghiên cứu nhi khoa chỉ ra chế độ thực dưỡng thuần túy quá nhiều xơ, ít béo có mật độ năng lượng thấp nhất vào giai đoạn ăn dặm 10–12 tháng, khiến tốc độ tăng cân và chiều cao của trẻ dưới 2 tuổi thấp hơn chuẩn tham chiếu, kèm nguy cơ thiếu vitamin B12, sắt, kẽm, canxi và vitamin D (PMC2528709, PMC4596721).
+
+![Đậu Hà Lan tách vỏ xanh và vàng không còn lớp vỏ xơ cứng, dễ nấu nhừ nghiền mịn để bổ sung đạm sạch cho bé](/blog-assets/bai-43-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tiểu nhi Tỳ thường bất túc" & Lộ trình phối hạt theo tuổi
 
@@ -399,7 +411,7 @@ Nhi khoa Đông y có câu *"Tiểu nhi tạng phủ kiều nộn, Tỳ thườn
 | 4 – 6 tuổi | 14 g/ngày (hoặc 9–11 g) | 50–60% Gạo trắng ST25 + 40–50% Gạo lứt ST25 nấu dẻo | Đổi bữa bằng Mì Spaghetti Hữu Cơ Markal sốt cà chua đậu lăng đỏ |
 | 7 – 10 tuổi | 16 g/ngày (hoặc 12–15 g) | Tới 50%+ ngũ cốc nguyên cám đa dạng | Cơm phối lứt ST25, phở lứt đỏ, bánh kếp từ bột mì nguyên cám |
 
-![Lộ trình tăng dần tỷ lệ ngũ cốc nguyên hạt theo độ tuổi giúp bảo vệ hấp thu sắt, kẽm và tốc độ tăng trưởng của trẻ](r2://phuctho-media/articles/batch3/bai-43-diagram.webp)
+![Mì Spaghetti hữu cơ luộc mềm sốt cà chua rau củ giàu Vitamin C giúp bé 4–10 tuổi hào hứng đổi bữa và tăng hấp thu sắt](/blog-assets/bai-43-img-3.webp)
 
 [product_practice product_name="Yến Mạch Cán Mỏng Hữu Cơ Markal 500g" tip="Yến Mạch Cán Mỏng Hữu Cơ Markal có kết cấu mềm mịn, giàu chất xơ hòa tan beta-glucan dịu nhẹ với dạ dày non nớt của bé hơn vỏ cám gạo lứt thô. Nấu 5 phút cùng Đậu Hà Lan tách vỏ Markal nghiền mịn và rau củ giàu Vitamin C giúp bé dễ nhai nuốt, tăng hấp thu sắt mà vẫn đủ năng lượng."]
 
@@ -518,18 +530,18 @@ Nhi khoa Đông y có câu *"Tiểu nhi tạng phủ kiều nộn, Tỳ thườn
     tags: ['Bảo vệ mắt', 'Gạo lứt đen', 'Tami Green', 'Học sinh'],
     cluster_id: 9,
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
-    cover_image_r2_key: 'articles/batch3/bai-44-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-44-cover.webp',
-    fallback_cover_url: '/media/products/gao-lut-tim-than-export-1kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-44-cover.webp',
+    cover_image_url: '/blog-assets/bai-44-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-44-cover.jpg',
     cover_image_alt:
       'Gạo lứt đen giàu anthocyanin C3G kết hợp rau lá xanh đậm hỗ trợ bảo vệ võng mạc và duy trì năng lượng bền cho người học tập, làm việc trước màn hình',
-    infographic_r2_key: 'articles/batch3/bai-44-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-44-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-tim-than-export-1kg/02.webp',
+    infographic_r2_key: 'blog-assets/bai-44-img-3.webp',
+    infographic_url: '/blog-assets/bai-44-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-44-img-3.jpg',
     infographic_alt:
-      'Sự kết hợp giữa anthocyanin (gạo lứt đen), lutein (rau lá xanh) và tinh bột chậm tạo bộ đệm bảo vệ mắt và sự tỉnh táo',
+      'Bữa sáng cân bằng với ngũ cốc nguyên hạt, trái cây giàu sắc tố tự nhiên và chất béo tốt giúp học sinh duy trì sự tỉnh táo suốt buổi học',
     infographic_caption:
-      'Bộ đôi Anthocyanin (Gạo lứt đen) + Lutein/Zeaxanthin kèm chất béo tốt và Quy tắc 20-20-20 bảo vệ điểm vàng.',
+      'Bữa sáng đều đặn giàu tinh bột chậm, anthocyanin và lutein kết hợp Quy tắc 20-20-20 bảo vệ điểm vàng.',
     summary_points: [
       'Gạo lứt đen Huyền Ngọc giàu sắc tố anthocyanin C3G giúp dọn gốc tự do ROS tại võng mạc; thử nghiệm RCT 2024–2025 khẳng định 10 mg lutein + 2 mg zeaxanthin giúp tăng mật độ sắc tố điểm vàng (~25%) và giảm mỏi mắt màn hình.',
       'Duy trì bữa sáng đều đặn (thay vì bỏ bữa) với tinh bột chậm từ yến mạch và Bột Ngũ Cốc Tami Green giúp ổn định nguồn glucose cho não bộ và tăng khả năng tập trung học tập.',
@@ -547,11 +559,15 @@ Nhi khoa Đông y có câu *"Tiểu nhi tạng phủ kiều nộn, Tỳ thườn
 
 Học sinh ôn thi và nhân viên văn phòng hiện nay thường nhìn màn hình từ 6 đến 10 giờ mỗi ngày, dễ gặp tình trạng khô mắt, nhòe chữ cuối buổi chiều kèm cảm giác mệt mỏi đầu óc. Đáng chú ý, nhiều bạn trẻ lại có thói quen bỏ bữa sáng hoặc chỉ ăn bánh mì ngọt, khiến năng lượng cung cấp cho não bộ trồi sụt thất thường ngay trong những tiết học đòi hỏi tập trung cao nhất.
 
+![Hạt gạo lứt đen nguyên cám chứa lớp cám giàu sắc tố anthocyanin C3G tự nhiên giúp chống oxy hóa võng mạc](/blog-assets/bai-44-img-1.webp)
+
 ## 2. Bằng chứng lâm sàng mới nhất về Anthocyanin, Lutein & Bữa sáng học đường
 
 - **Anthocyanin (C3G) & Bảo vệ võng mạc:** Gạo lứt đen/tím than chứa tỷ lệ cao sắc tố **cyanidin-3-glucoside (C3G)** giúp dọn gốc tự do ROS và hỗ trợ tái tạo rhodopsin (PMC6767261, PMC9570730). Nghiên cứu tiền lâm sàng cho thấy chiết xuất anthocyanidin từ gạo đen giúp giảm tổn thương quang hóa tế bào võng mạc dưới cường độ sáng cao (PMC3788161); ở người, thử nghiệm RCT mù đôi 6 tuần ghi nhận nhóm phối hợp anthocyanin + lutein + astaxanthin hạn chế đáng kể sự suy giảm chức năng điều tiết mắt khi làm việc trước màn hình (PMC8325772).
 - **Lutein & Zeaxanthin ở người dùng màn hình nhiều & trẻ em (RCT 2024–2025):** Thử nghiệm RCT 6 tháng năm 2025 (nhóm dùng màn hình >6 giờ/ngày) cho thấy dùng **10 mg lutein + 2 mg zeaxanthin/ngày** cải thiện có ý nghĩa thống kê nghiệm pháp tiết nước mắt Schirmer, thời gian vỡ phim nước mắt và tốc độ phục hồi sau lóa sáng (PMC11830589, PubMed 39963662). Ở trẻ tiền thiếu niên, thử nghiệm RCT 180 ngày năm 2024 ghi nhận liều tương tự giúp tăng mật độ sắc tố điểm vàng (MPOD) **~25% (p < 0,05)**, giảm mỏi mắt và cải thiện tốc độ xử lý thông tin, chú ý và yếu tố thần kinh BDNF (PMC10960892).
 - **Bữa sáng đều đặn & Tinh bột chậm cho học sinh:** Phân tích gộp năm 2019 cho thấy dù khác biệt ngắn hạn giữa bữa sáng GI thấp và GI cao trên bài kiểm tra trí nhớ tức thời chưa đồng nhất về mặt thống kê (PMC6723033), nhưng các nghiên cứu hành vi lớp học khẳng định duy trì bữa sáng đều đặn (thay vì bỏ bữa) và chọn bữa sáng tải đường huyết thấp giúp tăng thời gian tập trung vào bài học và giảm đáng kể nguy cơ rối loạn hành vi (**AOR = 0,29**, PMC3737458).
+
+![Rau lá xanh đậm như cải xoăn chứa hàm lượng lutein và zeaxanthin cao giúp lọc ánh sáng xanh bảo vệ điểm vàng](/blog-assets/bai-44-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Can khai khiếu ra mắt" & "Cửu thị thương Huyết"
 
@@ -563,7 +579,7 @@ Học sinh ôn thi và nhân viên văn phòng hiện nay thường nhìn màn h
 | Lutein & Zeaxanthin | Cải bó xôi, cải xoăn, rau lá xanh đậm, lòng đỏ trứng | Lọc ánh sáng xanh, tăng mật độ sắc tố điểm vàng | Ăn kèm một ít chất béo tốt (dầu dừa ép lạnh, dầu mè, hạt) |
 | Tinh bột chậm & B-vitamins | Yến mạch, Bột Ngũ Cốc Tami Green | Duy trì nguồn glucose đều cho tế bào thần kinh | Không bỏ bữa sáng; tránh nước ngọt có đường khi học |
 
-![Sự kết hợp giữa anthocyanin (gạo lứt đen), lutein (rau lá xanh) và tinh bột chậm tạo bộ đệm bảo vệ mắt và sự tỉnh táo](r2://phuctho-media/articles/batch3/bai-44-diagram.webp)
+![Bữa sáng cân bằng với ngũ cốc nguyên hạt, trái cây giàu sắc tố tự nhiên và chất béo tốt giúp học sinh duy trì sự tỉnh táo suốt buổi học](/blog-assets/bai-44-img-3.webp)
 
 [product_practice product_name="Gạo Lứt Đen Huyền Ngọc (2kg)" tip="Phối 20–30% Gạo Lứt Đen Huyền Ngọc cùng Gạo Lứt ST25 (hoặc gạo trắng ST25) nấu cơm dẻo thơm cho bữa tối gia đình, và chuẩn bị 1 gói Cháo Yến Mạch Tâm Minh hoặc ly Bột Ngũ Cốc Tami Green vào buổi sáng để con không bao giờ phải đến lớp với cái bụng rỗng."]
 
@@ -685,18 +701,18 @@ Học sinh ôn thi và nhân viên văn phòng hiện nay thường nhìn màn h
     tags: ['Huyết áp DASH', 'Nước tương ít muối', 'Bột nêm rau củ', 'Đậu trắng Kidney'],
     cluster_id: 9,
     cluster_name: 'THAI SẢN, TRẺ NHỎ, THỊ LỰC & HUYẾT ÁP DASH',
-    cover_image_r2_key: 'articles/batch3/bai-45-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-45-cover.webp',
-    fallback_cover_url: '/media/homepage/banner-01-gia-vi-tu-nhien.webp',
+    cover_image_r2_key: 'blog-assets/bai-45-cover.webp',
+    cover_image_url: '/blog-assets/bai-45-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-45-cover.jpg',
     cover_image_alt:
       'Khẩu phần DASH kiểu Việt cân bằng tỷ lệ Kali : Natri từ họ đậu, rau luộc và gia vị hữu cơ ít muối',
-    infographic_r2_key: 'articles/batch3/bai-45-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-45-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-nem-tao-bien-hu-350gr/01.webp',
+    infographic_r2_key: 'blog-assets/bai-45-img-3.webp',
+    infographic_url: '/blog-assets/bai-45-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-45-img-3.jpg',
     infographic_alt:
-      'Chuyển đổi từ gia vị nhiều natri ẩn sang thảo mộc tươi, nước tương ít muối và nhóm đậu giàu kali theo khuyến nghị WHO/AHA',
+      'Rau củ hấp chín giữ nguyên vị ngọt tự nhiên và khoáng chất Kali, giúp giảm mạnh lượng muối chấm theo khẩu phần DASH',
     infographic_caption:
-      'Sơ đồ hoán đổi gia vị giảm muối < 5 g/ngày chuẩn DASH & WHO, cân bằng tỷ lệ Kali : Natri tự nhiên.',
+      'Khẩu phần rau củ hấp thanh đạm chuẩn DASH & WHO: giảm muối < 5 g/ngày và cân bằng tỷ lệ Kali : Natri tự nhiên.',
     summary_points: [
       'Gia vị chấm/nêm thường là nguồn Natri ẩn lớn nhất (nước tương thường ~7.000 mg Na/100g, hạt nêm công nghiệp tới ~20.000 mg Na/100g); WHO khuyến nghị giữ Natri <2.000 mg và Kali ≥3.510 mg/ngày.',
       'Thử nghiệm kinh điển DASH-Sodium (NEJM) và phân tích gộp 2025 ghi nhận khẩu phần DASH ít muối kết hợp >55–95 g họ đậu/ngày giúp hỗ trợ hạ rõ rệt huyết áp tâm thu.',
@@ -714,11 +730,15 @@ Học sinh ôn thi và nhân viên văn phòng hiện nay thường nhìn màn h
 
 Không ít người nghĩ chỉ cần ăn chay hoặc ăn thực dưỡng là huyết áp sẽ tự đẹp. Nhưng thực tế, WHO chỉ rõ lượng Natri ẩn cực lớn nằm ngay trong các loại gia vị chấm và nêm quen thuộc: nước tương thường chứa **~7.000 mg Natri/100 g**, còn viên gia vị/hạt nêm công nghiệp có thể lên tới **~20.000 mg Natri/100 g**. Nếu bữa cơm thực dưỡng chấm nhiều tương mặn hoặc ăn nhiều muối mè, tỷ lệ Natri : Kali vẫn mất cân bằng nghiêm trọng.
 
+![Đậu trắng Kidney giàu Kali và Magie tự nhiên giúp cân bằng tỷ lệ Kali : Natri trong chế độ ăn DASH hỗ trợ ổn định huyết áp](/blog-assets/bai-45-img-1.webp)
+
 ## 2. Số liệu lâm sàng từ WHO, AHA/ACC 2025 & Các thử nghiệm DASH
 
 - **Ngưỡng Natri & Kali chuẩn:** WHO khuyến nghị nạp **<2.000 mg Natri/ngày** và **≥3.510 mg Kali/ngày** (tỷ lệ mol Na:K tiến gần 1:1) nhờ nguồn thực phẩm tự nhiên giàu Kali như họ đậu (~1.300 mg/100 g), các loại hạt (~600 mg/100 g) và rau lá xanh (~550 mg/100 g). Hướng dẫn AHA/ACC 2025 xếp mức **120–129 / <80 mmHg** là huyết áp tăng cao (tiền cao huyết áp) và khuyến nghị giới hạn <2.300 mg Natri/ngày, lý tưởng hướng tới <1.500 mg/ngày.
 - **Hiệu quả hạ huyết áp của DASH-Sodium:** Thử nghiệm đối chứng kinh điển của Sacks và cộng sự (PubMed 11136953) ghi nhận khẩu phần DASH ít muối làm giảm huyết áp tâm thu trung bình **−7,1 mmHg** ở người bình thường và **−11,5 mmHg** ở người tăng huyết áp so với nhóm đối chứng nhiều muối. Phân tích gộp 8 RCT năm 2025 tái khẳng định DASH giúp hạ đáng kể cả huyết áp tâm thu và tâm trương (PMC11975635).
 - **Sức mạnh của họ đậu trong DASH:** Thử nghiệm RCT 16 tuần cho thấy bổ sung **>95,8 g họ đậu/ngày** vào chế độ DASH giúp giảm thêm **−3,8 mmHg** huyết áp tâm thu (p < 0,05) (PMC9107125). Nghiên cứu đoàn hệ EPIC-Norfolk cũng ghi nhận nhóm ăn nhiều họ đậu nhất (>55 g/ngày) giảm **29%** nguy cơ mắc tăng huyết áp mới (**OR = 0,71**, PMC9415844).
+
+![Thảo mộc tươi, chanh, gừng và gia vị tự nhiên tạo hương vị đậm đà cho món ăn mà không cần lạm dụng muối hay hạt nêm nhiều Natri](/blog-assets/bai-45-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Hàm thương huyết" & Phép "Thanh đạm bình Can"
 
@@ -730,7 +750,7 @@ Kinh điển *Hoàng Đế Nội Kinh* đã cảnh báo *"Vị hàm nhập Thậ
 | Nguồn Kali tự nhiên | Ít ăn họ đậu, chỉ ăn thịt cá mặn | Đậu Trắng Kidney C’Lavie, đậu đỏ Azuki, rau luộc (rau muống, mồng tơi, rau ngót) |
 | Tinh bột nền | Cơm trắng + dưa cà muối mặn | Gạo Lứt ST25 nấu dẻo kết hợp mè rang nhạt (giảm 70% tỷ lệ muối) |
 
-![Chuyển đổi từ gia vị nhiều natri ẩn sang thảo mộc tươi, nước tương ít muối và nhóm đậu giàu kali theo khuyến nghị WHO/AHA](r2://phuctho-media/articles/batch3/bai-45-diagram.webp)
+![Rau củ hấp chín giữ nguyên vị ngọt tự nhiên và khoáng chất Kali, giúp giảm mạnh lượng muối chấm theo khẩu phần DASH](/blog-assets/bai-45-img-3.webp)
 
 [product_practice product_name="Nước tương hữu cơ ít muối JoySpring 210ml" tip="Cách đơn giản nhất để cắt 30–40% lượng Natri mỗi ngày mà bữa cơm vẫn ngon miệng là đổi chai nước chấm trên bàn ăn sang Nước Tương Hữu Cơ Ít Muối JoySpring (pha thêm chút nước ấm, chanh tươi, gừng tỏi), kết hợp thêm 1 bát nhỏ Đậu Trắng Kidney hầm mềm giàu Kali 4–5 bữa/tuần."]
 
