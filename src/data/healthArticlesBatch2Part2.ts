@@ -22,15 +22,15 @@ export const HEALTH_ARTICLES_BATCH2_PART2: HealthArticleRecord[] = [
     cluster_id: 7,
     cluster_name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-31-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-31-cover.webp',
-    fallback_cover_url: '/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-31-cover.webp',
+    cover_image_url: '/blog-assets/bai-31-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-31-cover.jpg',
     cover_image_alt:
-      'Phối hợp nhóm họ đậu giàu Lysine và ngũ cốc giàu Methionine giúp tối ưu chất lượng đạm thực vật bảo vệ khối cơ',
-    infographic_r2_key: 'articles/batch2/bai-31-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-31-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-ha-lan-huu-co-markal-xanh-vang-500g/02.webp',
-    infographic_alt: 'Nguyên lý phối hợp axit amin bổ trợ giữa họ đậu và ngũ cốc nguyên cám',
+      'Phối hợp đa dạng các loại đậu giàu Lysine cùng ngũ cốc nguyên cám giàu Methionine giúp tối ưu chất lượng đạm thực vật bảo vệ khối cơ',
+    infographic_r2_key: 'blog-assets/bai-31-img-2.webp',
+    infographic_url: '/blog-assets/bai-31-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-31-img-2.jpg',
+    infographic_alt: 'Đậu lăng đỏ tách vỏ giàu Lysine phối hợp cùng ngũ cốc nguyên cám hoàn thiện axit amin cho khối cơ',
     infographic_caption:
       'Nguyên lý axit amin bổ trợ: họ đậu cung cấp Lysine kết hợp ngũ cốc và hạt cung cấp Methionine – Leucine.',
     tags: ['Chống teo cơ', 'Đạm thực vật', 'Đậu Hà Lan', 'Người lớn tuổi'],
@@ -57,6 +57,8 @@ Rất nhiều người bước qua tuổi 60 tự cắt giảm gần hết ngu�
 - **Nhu cầu đạm cho người > 65 tuổi:** Nhóm chuyên gia ESPEN & PROT-AGE khuyến nghị **1,0–1,2 g đạm/kg cân nặng/ngày** cho người lớn tuổi khỏe mạnh, và **1,2–1,5 g/kg/ngày** nếu đang suy dinh dưỡng hoặc có bệnh cấp/mạn tính (trừ người suy thận nặng chưa lọc máu) (PMC4208946, PMC11150820).
 - **Ngưỡng Leucine & Phối hợp thực vật:** Do hiện tượng đề kháng đồng hóa (*anabolic resistance*), người lớn tuổi cần khoảng 0,4 g đạm/kg/bữa (~25–30 g đạm, chứa 2–3 g leucine) để kích hoạt tổng hợp protein cơ (PMC10400406). Ngũ cốc thiếu lysine nhưng đủ methionine, còn họ đậu lại dồi dào lysine — kết hợp cả hai trong ngày giúp hoàn thiện hồ sơ axit amin thiết yếu (PMC13377661).
 
+![Súp đậu Hà Lan nấu nhừ mềm mịn giàu đạm thực vật và chất xơ dễ tiêu hóa cho người lớn tuổi](/blog-assets/bai-31-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Tỳ chủ cơ nhục, Thận chủ cốt tủy"
 
 Đông y lý giải bắp thịt teo yếu là do *Tỳ khí suy nhược* (Tỳ chủ cơ nhục) đi kèm *Thận tinh hao tổn* theo tuổi. Phép dưỡng sinh là **Kiện Tỳ ích khí, bổ Thận tráng cốt**: dùng đậu hạt nấu chín nhừ hoặc nghiền mịn (như bột ngũ cốc nảy mầm, súp đậu Hà Lan, đậu trắng hầm mềm) kết hợp vận động dưỡng sinh đều đặn để khí huyết chạy tới tứ chi, tránh *"cửu ngọa thương khí"*.
@@ -67,11 +69,13 @@ Rất nhiều người bước qua tuổi 60 tự cắt giảm gần hết ngu�
 | Ngũ cốc nguyên cám (Gạo lứt, Yến mạch) | Cung cấp Methionine, Cysteine | Thấp Lysine | Nấu cơm trộn đậu hoặc ăn kèm món hầm họ đậu |
 | Ngũ cốc nảy mầm phối hạt (Bột TAMI) | Phối sẵn gạo lứt + đậu đỏ + đậu gà + hạt bí + óc chó | Cần dùng đều đặn 1–2 ly/ngày | Pha ấm vào bữa phụ giúp đạt ngưỡng đạm cả ngày |
 
-![Nguyên lý phối hợp axit amin bổ trợ giữa họ đậu và ngũ cốc nguyên cám](r2://phuctho-media/articles/batch2/bai-31-diagram.webp)
+![Hạt đậu lăng đỏ tách vỏ giàu Lysine nấu nhanh nhừ giúp hoàn thiện hồ sơ axit amin thiết yếu](/blog-assets/bai-31-img-2.webp)
 
 [product_practice product_name="ĐẬU HÀ LAN HỮU CƠ MARKAL (xanh & vàng ) 500G" tip="Đậu Hà Lan hữu cơ Markal đã tách vỏ nên nấu rất nhanh nhừ, vị bùi béo tự nhiên và giàu đạm dễ tiêu. Hầm 1 nắm đậu Hà Lan với rau củ ăn kèm cơm gạo lứt ST25, bổ sung thêm 1 ly Bột Ngũ Cốc TAMI vào bữa xế giúp người lớn tuổi đạt đủ đạm mà không bị ngán thịt."]
 
 ## 4. Bảng tính nhu cầu đạm & Cảnh báo an toàn y khoa
+
+![Ngũ cốc nguyên cám phối hợp hạt dinh dưỡng bổ sung Methionine và Leucine vào bữa phụ hằng ngày](/blog-assets/bai-31-img-3.webp)
 
 [interactive_widget type="protein_calculator_seniors" title="Bảng ước tính nhanh nhu cầu đạm hằng ngày cho người >65 tuổi & người tập luyện"]
 
@@ -180,16 +184,16 @@ Rất nhiều người bước qua tuổi 60 tự cắt giảm gần hết ngu�
     cluster_id: 7,
     cluster_name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-32-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-32-cover.webp',
-    fallback_cover_url: '/media/products/chao-yen-mach-ly/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-32-cover.webp',
+    cover_image_url: '/blog-assets/bai-32-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-32-cover.jpg',
     cover_image_alt:
-      'Bữa trưa giàu chất xơ hòa tan và bữa phụ 3 phút không đường giúp dân văn phòng duy trì tỉnh táo suốt buổi chiều',
-    infographic_r2_key: 'articles/batch2/bai-32-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-32-diagram.webp',
-    fallback_infographic_url: '/media/products/chao-yen-mach-ly/02.webp',
+      'Bữa trưa thực dưỡng cân bằng đạm đậu phụ, rau xanh và tinh bột chậm giúp dân văn phòng duy trì tỉnh táo suốt buổi chiều',
+    infographic_r2_key: 'blog-assets/bai-32-img-2.webp',
+    infographic_url: '/blog-assets/bai-32-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-32-img-2.jpg',
     infographic_alt:
-      'So sánh bữa ăn văn phòng gây buồn ngủ và bữa ăn thực dưỡng 3 phút giữ tỉnh táo',
+      'Bát rau xanh giàu chất xơ ăn trước tinh bột giúp làm phẳng đỉnh đường huyết và chống buồn ngủ sau ăn trưa',
     infographic_caption:
       'So sánh khẩu phần dễ gây "cơn buồn ngủ sau ăn" (GI cao) với bữa ăn văn phòng giàu chất xơ và tinh bột chậm.',
     tags: ['Dân văn phòng', 'Bữa sáng 3 phút', 'Cháo gạo lứt', 'Ngũ cốc TAMI'],
@@ -216,6 +220,8 @@ Cứ sau 13h30, mí mắt nặng trĩu, đầu óc chậm chạp dù mới ngủ
 - **Ức chế tế bào thần kinh Orexin:** Các nghiên cứu thần kinh học chứng minh nồng độ glucose ngoại bào tăng vọt trực tiếp ức chế xung điện của tế bào thần kinh Orexin (*hypocretin*) ở vùng hạ đồi — nhóm tế bào có nhiệm vụ giữ não bộ tỉnh táo — bằng cách mở kênh ion kali (K⁺) (PubMed 18983451, PubMed 16321792).
 - **Giải pháp chất xơ theo WHO & RCT:** WHO (2023) khuyến nghị tối thiểu **25 g chất xơ/ngày** (giảm 15–30% nguy cơ bệnh tim mạch và đái tháo đường type 2). Tổng quan các thử nghiệm RCT cho thấy bổ sung chất xơ hòa tan/tinh bột kháng giúp hạ GI bữa ăn tới **43–47%** và kéo chậm đỉnh đường huyết từ 30 phút lên 45–60 phút (PMC10223420).
 
+![Yến mạch nguyên cán giàu chất xơ beta-glucan pha nhanh 3 phút giúp duy trì năng lượng não bền vững](/blog-assets/bai-32-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Thanh dương bất thăng" ở người ngồi lâu
 
 Ngồi nhiều làm khí huyết ứ trệ ở trung tiêu (*Tỳ khí hư, thấp trọc nội sinh*). Ăn quá no đồ ngọt béo khiến Tỳ Vị phải dồn toàn bộ khí huyết xuống tiêu hóa, thanh dương không thăng lên được đầu mặt, sinh nặng đầu, buồn ngủ. Quy tắc vàng là **ăn 7–8 phần no**, ưu tiên tinh bột nguyên cám, rau xanh và đi bộ nhẹ 10 phút sau ăn.
@@ -226,11 +232,13 @@ Ngồi nhiều làm khí huyết ứ trệ ở trung tiêu (*Tỳ khí hư, th�
 | Bữa xế (15h30) | Trà sữa, bánh ngọt, cà phê sữa đặc | 1 gói Bột Ngũ Cốc TAMI Không Đường (18g) pha nước ấm hoặc nguội |
 | Hôm tăng ca / bận họp | Mì gói chiên dầu, đồ ăn nhanh | 1 ly Cháo Gạo Lứt Rong Biển 45g hoặc Cháo Yến Mạch Tâm Minh (3 phút) |
 
-![So sánh bữa ăn văn phòng gây buồn ngủ và bữa ăn thực dưỡng 3 phút giữ tỉnh táo](r2://phuctho-media/articles/batch2/bai-32-diagram.webp)
+![Bát rau xanh giàu chất xơ ăn trước bữa trưa giúp làm phẳng đỉnh đường huyết và giữ tỉnh táo buổi chiều](/blog-assets/bai-32-img-2.webp)
 
 [product_practice product_name="Cháo Gạo Lứt Rong Biển - Ly 45gr" tip="Cất sẵn 5 ly Cháo Gạo Lứt Rong Biển (chỉ 15.000₫/ly, sấy thăng hoa không bột ngọt) và vài gói lẻ Bột Ngũ Cốc TAMI Không Đường tại hộc bàn. Chỉ cần 3 phút chế nước sôi là có ngay bữa nhẹ ấm bụng, không làm vọt đường huyết và giữ đầu óc sắc bén suốt buổi chiều."]
 
 ## 4. Lịch bữa ăn văn phòng tỉnh táo & Lưu ý an toàn y khoa
+
+![Ấm trà thanh nhẹ không đường thay thế trà sữa và nước ngọt cho giờ giải lao buổi chiều tại văn phòng](/blog-assets/bai-32-img-3.webp)
 
 [interactive_widget type="office_energy_schedule" title="Lịch bữa trưa & bữa phụ 3 phút chống Food Coma cho dân văn phòng"]
 
@@ -339,15 +347,15 @@ Ngồi nhiều làm khí huyết ứ trệ ở trung tiêu (*Tỳ khí hư, th�
     cluster_id: 7,
     cluster_name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-33-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-33-cover.webp',
-    fallback_cover_url: '/media/products/mi-spaghetti-trang-huu-co-markal-500gr/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-33-cover.webp',
+    cover_image_url: '/blog-assets/bai-33-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-33-cover.jpg',
     cover_image_alt:
-      'Đổi món thực dưỡng đa dạng cho cả gia đình với bún phở lứt đỏ, mì Ý hữu cơ và bột mì nguyên cám',
-    infographic_r2_key: 'articles/batch2/bai-33-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-33-diagram.webp',
-    fallback_infographic_url: '/media/products/mi-spaghetti-trang-huu-co-markal-500gr/02.webp',
-    infographic_alt: 'So sánh cấu trúc sợi mì Ý hữu cơ và phở gạo lứt đỏ nguyên cám',
+      'Mì Ý Spaghetti sốt cà chua thảo mộc luộc vừa chín tới cùng bún phở lứt đỏ giúp đổi món thực dưỡng phong phú cho cả gia đình',
+    infographic_r2_key: 'blog-assets/bai-33-img-1.webp',
+    infographic_url: '/blog-assets/bai-33-img-1.webp',
+    fallback_infographic_url: '/blog-assets/bai-33-img-1.jpg',
+    infographic_alt: 'Sợi mì lúa mì cứng ép đùn có mạng gluten chặt giúp làm chậm tốc độ thủy phân tinh bột',
     infographic_caption:
       'Cấu trúc mạng gluten chặt của mì Ý và lớp cám nguyên vẹn của phở lứt giúp làm chậm tốc độ thủy phân tinh bột.',
     tags: ['Bún phở lứt', 'Mì Ý hữu cơ', 'Bột mì nguyên cám', 'Gia đình'],
@@ -373,6 +381,8 @@ Rất nhiều gia đình hào hứng mua gạo lứt về ăn được 1 tuần 
 - **Mạng Gluten – Tinh bột của Mì Ý (Pasta):** Quá trình ép đùn áp lực cao và sấy khô bột lúa mì cứng (*durum semolina*) tạo mạng lưới protein gluten đặc chắc bao bọc các hạt tinh bột, cản trở vật lý enzyme **α-amylase** tiếp cận. Nhờ đó, tổng quan bảng GI quốc tế 2021 ghi nhận mì Ý nguyên cám có GI trung bình ~52, spaghetti thường ~45,7–51,5 và mì Ý họ đậu ~46 — thấp hơn rõ rệt so với mì sợi tinh luyện châu Á (~74,0) hay cơm trắng (69,7–79,6) (PMC8623826, PMC8971003, PMC7911001, PubMed 34258626).
 - **Bún & Phở gạo lứt đỏ:** Gạo không chứa gluten (an toàn cho người nhạy cảm gluten), nhưng khi giữ nguyên lớp cám đỏ, chất xơ và polyphenol tạo phức tinh bột–protein–lipid làm chậm thủy phân tinh bột hơn sợi gạo trắng (PMC10572933).
 
+![Sợi mì lúa mì cứng có mạng lưới tinh bột chặt chẽ giúp giữ chỉ số đường huyết ở mức dịu khi luộc al dente](/blog-assets/bai-33-img-1.webp)
+
 ## 3. Góc nhìn Đông y & Bảng so sánh các dòng sợi thực dưỡng
 
 Lúa mì (*Tiểu mạch*) vị ngọt, tính mát giúp dưỡng Tâm ích Tỳ; gạo lứt (*Ngạnh mễ* nguyên cám) vị ngọt bình, bổ trung ích khí. Nấu phở lứt hay mì Ý kèm nước dùng rau củ ấm, sốt cà chua thảo mộc hoặc gừng/tiêu giúp điều hòa tính mát của lúa mì và dễ tiêu cho mọi lứa tuổi.
@@ -383,11 +393,13 @@ Lúa mì (*Tiểu mạch*) vị ngọt, tính mát giúp dưỡng Tâm ích Tỳ
 | Phở Lứt Đỏ / Bún Gạo Lứt Mai Xuân | Trung bình – Thấp (tùy cách nấu) | Không gluten, 100% gạo lứt đỏ sạch, không chất bảo quản | Chần/luộc đúng thời gian trên bao bì rồi xả nước nguội cho sợi dai |
 | Bột Mì Nguyên Cám Ý Le Centenarie | Thấp hơn bột mì tẩy trắng | Giữ nguyên cám & mầm lúa mì hữu cơ | Dùng làm bánh mì sourdough, bánh kếp sáng kèm rau củ |
 
-![So sánh cấu trúc sợi mì Ý hữu cơ và phở gạo lứt đỏ nguyên cám](r2://phuctho-media/articles/batch2/bai-33-diagram.webp)
+![Bát mì sợi nguyên cám nóng ấm ăn kèm nước dùng thanh ngọt giúp đổi vị bữa ăn cả tuần cho gia đình](/blog-assets/bai-33-img-2.webp)
 
 [product_practice product_name="Mì Spaghetti Trắng Hữu Cơ Markal 500gr" tip="Cuối tuần đổi gió cho các bé bằng Mì Spaghetti Hữu Cơ Markal luộc kiểu al dente (hơi dai nhẹ ở lõi sợi), trộn sốt cà chua tươi nấu cùng Đậu Lăng Đỏ nghiền và nêm Bột Nêm Rau Củ Tự Nhiên — vừa ngon miệng chuẩn Âu vừa giữ tải đường huyết êm dịu."]
 
 ## 4. Thực đơn đổi món 5 ngày & Lưu ý an toàn y khoa
+
+![Bánh mì làm từ bột mì nguyên cám hữu cơ phủ hạt vừng và hạt lanh giàu chất xơ cho bữa sáng cả nhà](/blog-assets/bai-33-img-3.webp)
 
 [interactive_widget type="family_noodle_5days" title="Gợi ý thực đơn đổi món 5 ngày không ngán với Bún – Phở – Mì thực dưỡng"]
 
@@ -496,16 +508,16 @@ Lúa mì (*Tiểu mạch*) vị ngọt, tính mát giúp dưỡng Tâm ích Tỳ
     cluster_id: 7,
     cluster_name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-34-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-34-cover.webp',
-    fallback_cover_url: '/media/products/gao-lut-st25-export-tui-2kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-34-cover.webp',
+    cover_image_url: '/blog-assets/bai-34-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-34-cover.jpg',
     cover_image_alt:
-      'Ba dòng gạo chủ lực tại Phúc Thọ giúp gia đình dễ dàng phối trộn tỷ lệ phù hợp cho từng độ tuổi và hệ tiêu hóa',
-    infographic_r2_key: 'articles/batch2/bai-34-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-34-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-st25-export-tui-2kg/02.webp',
+      'Phối trộn hài hòa giữa gạo trắng ST25, gạo lứt nâu và gạo lứt đen giúp cân bằng độ mềm dẻo và chất chống oxy hóa cho từng độ tuổi',
+    infographic_r2_key: 'blog-assets/bai-34-img-2.webp',
+    infographic_url: '/blog-assets/bai-34-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-34-img-2.jpg',
     infographic_alt:
-      'Tỷ lệ phối trộn gạo trắng ST25, gạo lứt ST25 và gạo lứt đen theo từng độ tuổi',
+      'Nồi cơm phối trộn gạo trắng, gạo lứt và đậu hạt mềm dẻo phù hợp cho gia đình 3 thế hệ',
     infographic_caption:
       'Gợi ý phối trộn tỷ lệ gạo trắng ST25 – gạo lứt ST25 – gạo lứt đen theo sức tiêu hóa của từng thành viên.',
     tags: ['Phối gạo ST25', 'Gạo lứt ST25', 'Gạo lứt đen', 'Gạo trắng ST25'],
@@ -537,6 +549,8 @@ Nhiều gia đình gặp cảnh bố mẹ ăn gạo lứt, con nhỏ ăn nồi c
   - **Người lớn tuổi tiêu hóa yếu:** Nghiên cứu công nghệ thực phẩm trên gạo đen và gạo lứt (PMC8626305) khuyến nghị trộn gạo lứt/gạo đen với một phần gạo trắng (30–50% lứt) giúp hạt cơm mềm dễ nhai, giảm áp lực dạ dày mà vẫn bảo toàn anthocyanin.
 - **Kỹ thuật ngâm giảm phytate:** Ngâm gạo lứt trong nước ấm (tối ưu quanh 50°C) kích hoạt enzyme phytase nội sinh giúp thủy phân axit phytic và tăng sinh khả dụng kẽm (PMC7824421).
 
+![Hỗn hợp gạo lứt nâu, gạo lứt đỏ và gạo lứt đen nguyên cám giàu phenolic và sắc tố anthocyanin tự nhiên](/blog-assets/bai-34-img-1.webp)
+
 ## 3. Góc nhìn Đông y & Bảng Tỷ Lệ Phối Gạo Vàng
 
 Theo Ngũ sắc – Ngũ tạng: Gạo trắng (sắc trắng) quy kinh **Phế**, dễ tiêu, sinh tân dịch; Gạo lứt nâu (sắc vàng nâu) quy kinh **Tỳ Vị**, kiện Tỳ ích khí; Gạo lứt đen (sắc đen) quy kinh **Thận**, tư âm bổ huyết. Phối 3 loại gạo chính là hài hòa **Phế – Tỳ – Thận**.
@@ -547,11 +561,13 @@ Theo Ngũ sắc – Ngũ tạng: Gạo trắng (sắc trắng) quy kinh **Phế*
 | Người lớn tuổi / Người mới tập ăn | 50% Gạo trắng ST25 + 40% Gạo lứt ST25 + 10% Gạo lứt đen | Ngâm gạo lứt 4–6 giờ, nấu nhiều nước hơn gạo trắng 15% |
 | Người trưởng thành khỏe / Kiểm soát đường huyết | 75–80% Gạo lứt ST25 + 20–25% Gạo lứt đen Huyền Ngọc | Ngâm nước ấm 4–6 giờ, giữ nguyên nước ngâm sạch khi nấu |
 
-![Tỷ lệ phối trộn gạo trắng ST25, gạo lứt ST25 và gạo lứt đen theo từng độ tuổi](r2://phuctho-media/articles/batch2/bai-34-diagram.webp)
+![Bát cơm phối trộn ngũ cốc và hạt đậu nấu mềm dẻo cân bằng Phế – Tỳ – Thận cho gia đình 3 thế hệ](/blog-assets/bai-34-img-2.webp)
 
 [product_practice product_name="Gạo Lứt ST25 Export - túi 2kg" tip="Gạo Lứt ST25 Export có ưu điểm là hạt dài, thơm lá dứa và mềm dẻo hơn hẳn gạo lứt truyền thống. Bạn chỉ cần trộn 7 phần Gạo Lứt ST25 + 2 phần Gạo Lứt Đen Huyền Ngọc (hoặc trộn 50/50 với Gạo Trắng ST25 loại 6 tháng cho ông bà) là cả nhà có nồi cơm tím bóng, dẻo thơm."]
 
 ## 4. Công cụ chọn tỷ lệ gạo & Lưu ý an toàn y khoa
+
+![Hạt gạo trắng thơm hạt dài sạch không đánh bóng là nền tảng dịu nhẹ cho trẻ nhỏ dưới 2 tuổi và người cần giảm tải tiêu hóa](/blog-assets/bai-34-img-3.webp)
 
 [interactive_widget type="rice_ratio_selector" title="Chọn đối tượng trong gia đình để xem tỷ lệ phối gạo ST25 & lượng nước chuẩn"]
 
@@ -660,15 +676,15 @@ Theo Ngũ sắc – Ngũ tạng: Gạo trắng (sắc trắng) quy kinh **Phế*
     cluster_id: 7,
     cluster_name: 'THỂ THAO, NGƯỜI CAO TUỔI & GIA ĐÌNH HIỆN ĐẠI',
     author: AUTHOR_NAME,
-    cover_image_r2_key: 'articles/batch2/bai-35-cover.webp',
-    cover_image_url: '/r2/articles/batch2/bai-35-cover.webp',
-    fallback_cover_url: '/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-35-cover.webp',
+    cover_image_url: '/blog-assets/bai-35-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-35-cover.jpg',
     cover_image_alt:
-      'Thực đơn mềm, chín ấm và dễ tiêu từ cháo gạo lứt, bột sắn dây nấu chín và canh dưỡng sinh hỗ trợ phục hồi nhẹ nhàng',
-    infographic_r2_key: 'articles/batch2/bai-35-diagram.webp',
-    infographic_url: '/r2/articles/batch2/bai-35-diagram.webp',
-    fallback_infographic_url: '/media/products/chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi/02.webp',
-    infographic_alt: 'Lộ trình tái nuôi dưỡng 3 giai đoạn từ lỏng đến sệt và mềm đặc sau ốm',
+      'Bát canh rau củ thanh ngọt nóng ấm cùng cháo mềm giúp tái nuôi dưỡng êm dịu cho người sau ốm dậy và sau phẫu thuật',
+    infographic_r2_key: 'blog-assets/bai-35-img-2.webp',
+    infographic_url: '/blog-assets/bai-35-img-2.webp',
+    fallback_infographic_url: '/blog-assets/bai-35-img-2.jpg',
+    infographic_alt: 'Cháo trắng nấu nhừ sánh mịn bảo vệ Vị khí trong lộ trình tái nuôi dưỡng 3 giai đoạn sau ốm',
     infographic_caption:
       'Lộ trình tái nuôi dưỡng êm dịu từ lỏng → sệt → mềm đặc giúp bảo vệ Vị khí và đường tiêu hóa sau ốm.',
     tags: ['Phục hồi sau ốm', 'Canh dưỡng sinh', 'Cháo gạo lứt', 'Bột sắn dây'],
@@ -695,6 +711,8 @@ Nhiều gia đình vì lo "ăn đạm bị lồi sẹo" hoặc nghe truyền mi�
 - **Bù nước – điện giải chuẩn WHO:** Khi sốt cao hoặc tiêu chảy mất nước, dung dịch điện giải giảm áp lực thẩm thấu (245 mOsm/L gồm Natri 75 mmol/L, Glucose 75 mmol/L, Kali 20 mmol/L) giúp bù dịch hiệu quả và an toàn nhất (PMC6532752).
 - **Cảnh báo Hội chứng Nuôi Ăn Lại (*Refeeding Syndrome*):** Ở người vừa trải qua đợt suy kiệt nặng hoặc nhịn ăn > 5–10 ngày, việc nạp tinh bột trở lại quá ồ ạt làm insulin kéo mạnh Phosphate, Kali, Magie vào tế bào và làm cạn kiệt Thiamine (Vitamin B1) — có thể gây biến chứng tim mạch, thần kinh nguy hiểm (NCBI NBK564513, PMC6947262). Vì vậy, luôn bắt đầu từ lượng nhỏ, tăng chậm và có giám sát y tế nếu suy kiệt nặng.
 
+![Súp bí đỏ cà rốt hầm mềm ấm bụng dễ nuốt và giàu tiền chất vitamin A hỗ trợ tái tạo mô giai đoạn phục hồi](/blog-assets/bai-35-img-1.webp)
+
 ## 3. Góc nhìn Đông y: "Phù chính cố bản, dưỡng Vị khí"
 
 Sau ốm dậy là trạng thái *Khí huyết lưỡng hư, Tỳ Vị khí nhược*. Đông y đặt lên hàng đầu nguyên tắc **"Dưỡng Vị khí"**: ưu tiên cháo loãng ấm (*mễ du*), nước canh rau củ 5 vị thanh nhẹ, tuyệt đối tránh đồ sống lạnh, chiên rán nhiều dầu mỡ hay xơ thô cứng, rồi tăng dần độ đặc theo sức tiêu hóa của từng ngày.
@@ -705,11 +723,13 @@ Sau ốm dậy là trạng thái *Khí huyết lưỡng hư, Tỳ Vị khí như
 | Giai đoạn 2 (Ngày 3–5) | Sệt mịn, dễ nuốt, ít xơ thô | Cháo Gạo Lứt Rong Biển nấu mềm, Bột Sắn Dây khuấy chín ấm, súp rau củ nêm Bột Nêm Rau Củ Tự Nhiên |
 | Giai đoạn 3 (Từ ngày 6 trở đi) | Mềm đặc, tăng dần đạm & vi chất | Cơm phối gạo trắng ST25 – lứt ST25 mềm, đậu lăng đỏ hầm nhừ (kết hợp thêm trứng/cá hấp nếu không ăn thuần chay) |
 
-![Lộ trình tái nuôi dưỡng 3 giai đoạn từ lỏng đến sệt và mềm đặc sau ốm](r2://phuctho-media/articles/batch2/bai-35-diagram.webp)
+![Bát cháo nấu nhừ sánh mịn ấm nóng giúp dưỡng Vị khí và bảo vệ niêm mạc tiêu hóa sau đợt ốm](/blog-assets/bai-35-img-2.webp)
 
 [product_practice product_name="Chiết xuất rau củ hỗn hợp (Canh dưỡng sinh hòa tan 60 gói/H)" tip="Với người mới ốm dậy miệng đắng, chán ăn, 1 tách Canh Dưỡng Sinh Hòa Tan pha ấm (chiết xuất từ 5 loại rau củ Ngũ Hành sạch, không chất bảo quản) giúp làm dịu cổ họng, bổ sung dưỡng chất thực vật nhẹ nhàng trước khi chuyển sang ăn Cháo Gạo Lứt mềm."]
 
 ## 4. Lộ trình 3 giai đoạn & Cảnh báo an toàn y khoa
+
+![Tách canh rau củ nóng hổi giàu khoáng chất thực vật giúp làm ấm bụng và phù chính cố bản giai đoạn tái nuôi dưỡng](/blog-assets/bai-35-img-3.webp)
 
 [interactive_widget type="recovery_3stages" title="Lộ trình 3 giai đoạn dinh dưỡng phục hồi sau ốm dậy & sau phẫu thuật"]
 
