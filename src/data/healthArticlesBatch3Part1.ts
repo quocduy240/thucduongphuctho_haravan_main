@@ -871,18 +871,18 @@ Kinh điển *Hoàng Đế Nội Kinh* đã cảnh báo *"Vị hàm nhập Thậ
     tags: ['Ngâm nảy mầm đậu', 'Đậu trắng Kidney', 'Đậu đỏ Azuki', 'Đậu nành'],
     cluster_id: 10,
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
-    cover_image_r2_key: 'articles/batch3/bai-46-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-46-cover.webp',
-    fallback_cover_url: '/media/products/dau-trang-kidney-huu-co-clavievn-200g/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-46-cover.webp',
+    cover_image_url: '/blog-assets/bai-46-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-46-cover.jpg',
     cover_image_alt:
       'Ngâm xả nước và ủ nảy mầm đúng kỹ thuật giúp giảm mạnh axit phytic, đường oligosaccharide gây đầy hơi và nâng cao khả năng tiêu hóa đạm đậu',
-    infographic_r2_key: 'articles/batch3/bai-46-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-46-diagram.webp',
-    fallback_infographic_url: '/media/products/dau-trang-kidney-huu-co-clavievn-200g/02.webp',
+    infographic_r2_key: 'blog-assets/bai-46-img-3.webp',
+    infographic_url: '/blog-assets/bai-46-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-46-img-3.jpg',
     infographic_alt:
-      'Quy trình 3 bước an toàn với họ đậu: ngâm đủ giờ → đổ bỏ nước ngâm → đun sôi kỹ ở 100°C (tối thiểu 30 phút với đậu thận)',
+      'Súp đậu trắng hầm mềm nhừ cùng rau củ sau khi ngâm xả nước và đun sôi kỹ ở 100°C giúp dễ tiêu hóa và không gây đầy hơi',
     infographic_caption:
-      'Quy trình 3 bước ngâm – bỏ nước ngâm – đun sôi 100°C chuẩn FDA giúp giảm lectin PHA, phytate và hạn chế đầy hơi.',
+      'Quy trình 3 bước ngâm – bỏ nước ngâm – đun sôi 100°C chuẩn FDA cho món đậu hầm mềm bùi, nhẹ bụng.',
     summary_points: [
       'Ủ nảy mầm 72 giờ trên đậu đỏ Azuki giảm 51,54% axit phytic, 61,16% tannin và tăng sinh khả dụng kẽm +50,11%, sắt +41,86%; ngâm xả nước giúp loại bỏ phần lớn đường stachyose/raffinose gây đầy hơi.',
       'Cảnh báo FDA: chỉ 4–5 hạt đậu thận sống/chưa chín kỹ đủ gây ngộ độc lectin PHA; nồi nấu chậm (~75°C) KHÔNG phá hủy được PHA — bắt buộc ngâm ≥5 giờ, đổ bỏ nước ngâm và đun sôi mạnh ở 100°C ≥30 phút.',
@@ -901,11 +901,15 @@ Kinh điển *Hoàng Đế Nội Kinh* đã cảnh báo *"Vị hàm nhập Thậ
 
 Họ đậu là kho báu đạm thực vật, chất xơ hòa tan và khoáng chất, nhưng nhiều gia đình e ngại vì ăn vào hay sôi bụng, đầy hơi hoặc lo ngại chất kháng dinh dưỡng (axit phytic, lectin). Thực chất, gần như toàn bộ những trở ngại này xuất phát từ việc bỏ qua bước ngâm xả nước hoặc nấu chưa đạt nhiệt độ sôi chuẩn.
 
+![So sánh hạt đậu đã ngâm nở (trái) và hạt khô (phải): ngâm xả nước giúp loại bỏ phần lớn đường oligosaccharide gây đầy hơi](/blog-assets/bai-46-img-1.webp)
+
 ## 2. Số liệu phòng thí nghiệm & Quy chuẩn an toàn FDA về xử lý họ đậu
 
 - **Giảm axit phytic, tannin & tăng tiêu hóa đạm:** Nghiên cứu trên đậu đỏ Azuki (*Vigna angularis*) cho thấy ủ nảy mầm 72 giờ giảm **51,54% axit phytic**, **61,16% tannin** và **71,01% chất ức chế trypsin**, đồng thời tăng khả năng tiêu hóa đạm (IVPD) thêm **10,98%**, kẽm **+50,11%** và sắt **+41,86%** (PMC11083788). Ở đậu thận đỏ (*Phaseolus vulgaris*), nảy mầm giảm **42,62% axit phytic** và **68,85% tannin**; kích hoạt enzyme phytase nội sinh đạt hiệu quả tối ưu ở nước ấm nhẹ kết hợp xả bỏ nước ngâm (PMC4325021).
 - **Loại bỏ đường gây đầy hơi (Raffinose & Stachyose):** Ruột non người không có enzyme α-galactosidase để tiêu hóa raffinose và stachyose, nên chúng xuống đại tràng lên men sinh khí. Ngâm đậu nành 12–14 giờ giảm **20–26%** cả hai loại đường này (PMC5332905); tổng quan trên nhiều loại đậu ghi nhận ngâm nước giảm trung bình **51,2% stachyose** và **21,2% raffinose** (PMC9976781). Khi kết hợp ngâm + nấu áp suất trên đậu lăng, raffinose giảm tới **75%**; còn ủ nảy mầm >48 giờ kết hợp nấu áp suất gần như loại bỏ hoàn toàn α-galactoside (PMC7919342).
 - **Cảnh báo độc tố Lectin PHA & Nồi nấu chậm (FDA):** Theo FDA Bad Bug Book và FDA Natural Toxins, chỉ **4–5 hạt đậu thận đỏ sống hoặc nấu chưa chín kỹ** (chứa 20.000–70.000 HAU lectin PHA; đậu thận trắng chứa bằng ~1/3) đủ gây buồn nôn, nôn mửa và tiêu chảy nặng sau 1–3 giờ. Nồi nấu chậm (*slow cooker*) thường chỉ đạt ~75°C nên không thể phá hủy PHA mà thậm chí làm tăng hoạt tính độc tố. Đun sôi mạnh ở **100°C ≥10 phút** phá hủy PHA, và FDA khuyến cáo quy trình chuẩn: **ngâm ≥5 giờ → đổ bỏ nước ngâm → đun sôi mạnh ở 100°C ≥30 phút** trong nước sạch mới.
+
+![Hạt đậu thận (Kidney beans) chứa lectin PHA tự nhiên cần bắt buộc ngâm xả nước và đun sôi mạnh ở 100°C tối thiểu 30 phút theo chuẩn FDA](/blog-assets/bai-46-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Thủy hỏa chế hóa" & "Phát nha sinh khí"
 
@@ -918,7 +922,7 @@ Họ đậu là kho báu đạm thực vật, chất xơ hòa tan và khoáng ch
 | Đậu Nành Hữu Cơ C’Lavie | 8 – 12 giờ | Sôi kỹ ≥20 phút (khi làm sữa đậu nành) | Đãi bỏ vỏ lụa giúp sữa mịn và ít sinh khí |
 | Đậu Lăng Đỏ / Đậu Hà Lan tách vỏ | 30 – 60 phút (rửa sạch) | Sôi nhẹ 15–20 phút là chín nhừ | Đã tách vỏ sẵn nên ít gây đầy hơi nhất cho người mới |
 
-![Quy trình 3 bước an toàn với họ đậu: ngâm đủ giờ → đổ bỏ nước ngâm → đun sôi kỹ ở 100°C (tối thiểu 30 phút với đậu thận)](r2://phuctho-media/articles/batch3/bai-46-diagram.webp)
+![Súp đậu trắng hầm mềm nhừ cùng rau củ sau khi ngâm xả nước và đun sôi kỹ ở 100°C giúp dễ tiêu hóa và không gây đầy hơi](/blog-assets/bai-46-img-3.webp)
 
 [product_practice product_name="Đậu Trắng Kidney Hữu Cơ CLavieVN 200g" tip="Ngâm Đậu Trắng Kidney Hữu Cơ C’Lavie qua đêm (8–12 giờ), sáng hôm sau xả sạch nước ngâm rồi đun sôi mạnh ở 100°C đúng 30 phút trước khi hầm nhỏ lửa với rau củ và Bột Nêm Ngưu Báng. Hạt đậu mềm bùi tan trong miệng, giàu đạm và Kali mà hoàn toàn nhẹ bụng."]
 
@@ -1048,18 +1052,18 @@ Họ đậu là kho báu đạm thực vật, chất xơ hòa tan và khoáng ch
     tags: ['Tinh bột kháng RS3', 'Gạo lứt nâu', 'Gạo lứt ST25', 'An toàn thực phẩm'],
     cluster_id: 10,
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
-    cover_image_r2_key: 'articles/batch3/bai-47-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-47-cover.webp',
-    fallback_cover_url: '/media/products/gao-lut-dinh-duong-phuc-tho-1kg/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-47-cover.webp',
+    cover_image_url: '/blog-assets/bai-47-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-47-cover.jpg',
     cover_image_alt:
       'Làm lạnh nhanh ở 4°C rồi hâm nóng kỹ trên 74°C giúp hình thành tinh bột kháng RS3 an toàn cho đường huyết và hệ vi sinh đại tràng',
-    infographic_r2_key: 'articles/batch3/bai-47-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-47-diagram.webp',
-    fallback_infographic_url: '/media/products/gao-lut-nau-2kg/03.webp',
+    infographic_r2_key: 'blog-assets/bai-47-img-3.webp',
+    infographic_url: '/blog-assets/bai-47-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-47-img-3.jpg',
     infographic_alt:
-      'Quy tắc an toàn Bacillus cereus khi tạo tinh bột kháng RS3: chia khay nông làm lạnh sớm ≤2 giờ, giữ ≤4°C và chỉ hâm nóng 1 lần đạt ≥74°C',
+      'Hấp cách thủy nóng hổi đạt ≥74°C trong xửng hấp giúp bảo toàn cấu trúc tinh bột kháng RS3 và giữ ấm Tỳ Vị theo Đông y',
     infographic_caption:
-      '4 bước tạo tinh bột kháng RS3 an toàn tuyệt đối tránh độc tố cereulide của Bacillus cereus theo chuẩn FDA/USDA.',
+      '4 bước tạo tinh bột kháng RS3 an toàn chuẩn FDA/USDA: làm nguội nhanh ≤2 giờ, giữ ≤4°C và hấp nóng kỹ ≥74°C.',
     summary_points: [
       'Làm lạnh cơm chín ở 4°C trong 12–24 giờ rồi hâm nóng giúp tăng hàm lượng tinh bột kháng RS3 gấp ~2,58 lần, giảm đáp ứng đường huyết sau ăn và nuôi lợi khuẩn đại tràng sinh butyrate.',
       'Quy tắc an toàn Bacillus cereus chuẩn USDA/FDA: chia cơm vào hộp nông làm lạnh ≤4°C trong vòng ≤2 giờ (≤1 giờ khi trời >32°C), chỉ hâm nóng 1 lần đạt ≥74°C và dùng hết trong 24–48 giờ.',
@@ -1078,11 +1082,15 @@ Họ đậu là kho báu đạm thực vật, chất xơ hòa tan và khoáng ch
 
 Gần đây, mẹo nấu cơm rồi để tủ lạnh qua đêm ăn lại để tăng tinh bột kháng (*Resistant Starch — RS3*) lan truyền rất mạnh. Về mặt hóa sinh thực phẩm, cơ chế này có cơ sở khoa học thực sự; tuy nhiên, nếu làm sai khâu bảo quản trong khí hậu nóng ẩm Việt Nam, cơm để nguội bên ngoài lại là môi trường lý tưởng cho vi khuẩn *Bacillus cereus* sinh độc tố gây ngộ độc cấp tính.
 
+![Hạt gạo lứt nâu nguyên cám giữ nguyên lớp cám giàu chất xơ, magie và tinh bột amylose tạo nền tối ưu cho tinh bột kháng RS3](/blog-assets/bai-47-img-1.webp)
+
 ## 2. Bằng chứng lâm sàng về RS3 & Quy chuẩn an toàn thực phẩm USDA / FDA
 
 - **Tăng RS3 & Hạ đỉnh đường huyết:** Thử nghiệm chéo ngẫu nhiên của Sonia và cộng sự (PubMed 26693746) ghi nhận cơm nấu chín đem làm lạnh 24 giờ ở 4°C rồi hâm nóng có hàm lượng tinh bột kháng tăng từ **0,64 g lên 1,65 g/100 g** (gấp ~2,58 lần) và làm giảm diện tích đáp ứng đường huyết sau ăn từ 152 xuống 125 mmol·min/L (**p < 0,05**, giảm ~17,8%). Trên bệnh nhân đái tháo đường type 1, thử nghiệm của Strozyk và cộng sự (PMC9013350) cho thấy cơm làm lạnh có RS cao hơn (11,96 so với 7,52 g/100 g), giúp giảm rõ rệt đỉnh đường huyết tối đa (9,9 vs. 11,0 mmol/L) và iAUC 180 phút (~60%). Ở gạo lứt và gạo có sắc tố, làm lạnh ở 4°C trong 24–48 giờ cũng làm tăng dần hàm lượng RS (PMC3551136).
 - **Nuôi lợi khuẩn sinh Butyrate:** Tinh bột kháng RS3 thoát khỏi enzyme amylase ở ruột non và được nhóm lợi khuẩn đại tràng (*Ruminococcus bromii, Faecalibacterium prausnitzii, Bifidobacterium*) lên men sinh axit béo chuỗi ngắn **butyrate**, hỗ trợ làm kín mối nối chặt niêm mạc ruột, điều hòa viêm NF-κB và kích thích tiết GLP-1/PYY (PMC10819196).
 - **Quy tắc an toàn Bacillus cereus (USDA FSIS & FDA Food Code):** Gạo sống tự nhiên có thể mang bào tử *Bacillus cereus* chịu được nhiệt độ sôi khi nấu cơm. Nếu cơm chín bị để trong "Vùng nguy hiểm" (**4°C – 60°C**), bào tử nảy mầm và tiết ra độc tố gây nôn *cereulide* cực kỳ bền nhiệt (cần 121°C trong >80 phút mới phá hủy — hâm nóng thông thường không diệt được độc tố đã tạo ra). Do đó, USDA FSIS và FDA Food Code (UF/IFAS FS269) quy định nghiêm ngặt: **chia cơm ra hộp nông, cho vào ngăn mát ≤4°C trong vòng tối đa 2 giờ (hoặc ≤1 giờ khi nhiệt độ phòng >32°C)**, khi ăn phải **hâm nóng kỹ đạt tâm cơm ≥74°C**, chỉ hâm 1 lần và không để quá lâu (khuyến nghị dùng trong 24–48 giờ).
+
+![Xới tơi và làm nguội nhanh cơm chín trong khay nông trước khi cấp mát ở ≤4°C trong vòng 1–2 giờ giúp phòng ngừa tuyệt đối Bacillus cereus](/blog-assets/bai-47-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tỳ hỉ ôn ố hàn" — Làm lạnh để tạo RS3, nhưng ăn phải "Hấp nóng lại"
 
@@ -1094,7 +1102,7 @@ Gần đây, mẹo nấu cơm rồi để tủ lạnh qua đêm ăn lại để 
 | Lưu trữ tạo RS3 | Ngăn mát quá đông đúc (>7°C) hoặc để 4–5 ngày | Giữ ổn định ở ≤4°C trong 12–24 giờ, dùng hết trong 24–48 giờ |
 | Trước khi ăn | Ăn cơm lạnh trực tiếp hoặc hâm đi hâm lại nhiều lần | Hấp nóng kỹ ≥74°C một lần duy nhất rồi thưởng thức ấm |
 
-![Quy tắc an toàn Bacillus cereus khi tạo tinh bột kháng RS3: chia khay nông làm lạnh sớm ≤2 giờ, giữ ≤4°C và chỉ hâm nóng 1 lần đạt ≥74°C](r2://phuctho-media/articles/batch3/bai-47-diagram.webp)
+![Hấp cách thủy nóng hổi đạt ≥74°C trong xửng hấp giúp bảo toàn cấu trúc tinh bột kháng RS3 và giữ ấm Tỳ Vị theo Đông y](/blog-assets/bai-47-img-3.webp)
 
 [product_practice product_name="GẠO LỨT NÂU NGUYÊN CÁM (2KG)" tip="Nấu 1 mẻ Gạo Lứt Nâu Nguyên Cám hoặc Gạo Lứt ST25 Export cho 2 ngày: chia phần ăn ngày hôm sau vào hộp thủy tinh nông ngay khi cơm bớt khói nóng (trong vòng 45–60 phút), đậy kín cất ngăn mát 4°C. Hôm sau chỉ cần hấp cách thủy nóng hổi 7–10 phút là có ngay bát cơm dẻo ấm giàu tinh bột kháng RS3."]
 
@@ -1203,18 +1211,18 @@ Gần đây, mẹo nấu cơm rồi để tủ lạnh qua đêm ăn lại để 
     tags: ['Nhai kỹ no lâu', 'Gạo lứt nâu', 'Bún gạo lứt', 'Tiêu hóa'],
     cluster_id: 10,
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
-    cover_image_r2_key: 'articles/batch3/bai-48-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-48-cover.webp',
-    fallback_cover_url: '/media/products/bun-gao-lut-do/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-48-cover.webp',
+    cover_image_url: '/blog-assets/bai-48-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-48-cover.jpg',
     cover_image_alt:
       'Nhai kỹ và ăn chậm giúp enzyme amylase nước bọt khởi động tiêu hóa tinh bột ngay tại miệng và kích hoạt tín hiệu no tự nhiên GLP-1, CCK',
-    infographic_r2_key: 'articles/batch3/bai-48-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-48-diagram.webp',
-    fallback_infographic_url: '/media/products/bun-gao-lut-do/02.webp',
+    infographic_r2_key: 'blog-assets/bai-48-img-3.webp',
+    infographic_url: '/blog-assets/bai-48-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-48-img-3.jpg',
     infographic_alt:
-      'Kết cấu tự nhiên giàu chất xơ của gạo lứt và rau củ nguyên bản giúp kéo dài nhịp nhai tự nhiên mà không cần ép buộc cứng nhắc',
+      'Thưởng thức bát canh ấm đậu phụ rong biển trước bữa ăn thay vì chan ngập cơm giúp duy trì nhịp nhai kỹ 25–30 lần tự nhiên',
     infographic_caption:
-      'Cơ chế nhai chậm 25–30 lần kích hoạt enzyme α-amylase nước bọt và bộ 3 hormone no CCK, GLP-1, PYY.',
+      'Cơ chế nhai chậm 25–30 lần kích hoạt enzyme α-amylase nước bọt, húp canh ấm riêng và nuôi dưỡng bộ 3 hormone no CCK, GLP-1, PYY.',
     summary_points: [
       'Thử nghiệm RCT của Li et al. chứng minh tăng số nhịp nhai từ 15 lên 40 lần/miếng giúp tự động giảm 11,9% lượng calo nạp, hạ hormone đói ghrelin và tăng hormone no GLP-1, CCK.',
       'Enzyme α-amylase trong nước bọt có thể thủy phân tới 43% tinh bột ngay từ giai đoạn miệng – dạ dày sớm, giúp giảm tải cơ học cho dạ dày và hạn chế đầy hơi.',
@@ -1232,11 +1240,15 @@ Gần đây, mẹo nấu cơm rồi để tủ lạnh qua đêm ăn lại để 
 
 Bạn đã bao giờ để ý rằng khi nhai kỹ một miếng cơm gạo lứt, ban đầu thấy hơi bùi nhưng càng nhai càng tiết ra vị ngọt thanh rất dễ chịu? Đó không phải cảm giác chủ quan — mà là kết quả trực tiếp của **enzyme α-amylase trong nước bọt** cắt chuỗi tinh bột phức thành đường maltose ngay trong khoang miệng. Trong kỷ nguyên ăn vội trước màn hình điện thoại, khôi phục thói quen nhai kỹ chính là "liệu pháp tiêu hóa miễn phí" mạnh mẽ nhất.
 
+![Mì và bún sợi ngũ cốc nguyên cám ăn kèm rau củ có kết cấu dai tự nhiên giúp kéo chậm tốc độ ăn và tăng nhịp nhai mỗi miếng](/blog-assets/bai-48-img-1.webp)
+
 ## 2. Bằng chứng từ các thử nghiệm lâm sàng (RCT) & Phân tích gộp về Nhai kỹ
 
 - **Giảm 11,9% calo nạp & Điều hòa hormone no – đói:** Thử nghiệm có đối chứng của Li và cộng sự (PubMed 21775556) cho thấy khi tăng số lần nhai từ 15 lên 40 lần mỗi miếng 10 g, cả nhóm người gầy lẫn nhóm thừa cân đều tự động ăn ít hơn **11,9% năng lượng**, đi kèm nồng độ hormone đói **ghrelin thấp hơn** và nồng độ hormone no **GLP-1, CCK cao hơn rõ rệt** sau bữa ăn.
 - **Phân tích gộp 17 thử nghiệm:** Tổng quan hệ thống của Miquel-Kergoat và cộng sự (PubMed 26188140) ghi nhận 10/16 thí nghiệm cho thấy nhai kỹ hơn làm giảm lượng thức ăn tiêu thụ và phân tích gộp xác nhận nhai kéo dài làm giảm cảm giác đói rõ rệt (p < 0,05). Tương tự, các thử nghiệm ăn chậm 30 phút so với 5 phút cho đường cong PYY và GLP-1 cao hơn hẳn (PMC8323852). Thử nghiệm RCT 6 tháng năm 2023 cho thấy bổ sung hướng dẫn nhai kỹ vào chế độ ăn giúp cải thiện tốc độ giảm BMI và chuyển hóa đường huyết tốt hơn nhóm chỉ ăn kiêng đơn thuần (PMC10283287).
 - **Vai trò của α-Amylase nước bọt:** Nghiên cứu của Woolnough và cộng sự (PMC2996734) chứng minh tiếp xúc ngắn với α-amylase nước bọt khi nhai giúp thủy phân tới **43% tổng lượng tinh bột** ngay từ giai đoạn miệng – dạ dày sớm, hỗ trợ phản xạ insulin pha đầu (*cephalic-phase insulin*).
+
+![Đĩa rau củ hấp chín tới còn độ giòn tự nhiên đòi hỏi hoạt động nhai đều đặn, giúp não bộ nhận tín hiệu no GLP-1 và CCK kịp thời](/blog-assets/bai-48-img-2.webp)
 
 ## 3. Góc nhìn Đông y: Nước bọt là "Kim tân ngọc dịch" & Phép dưỡng Tỳ
 
@@ -1248,7 +1260,7 @@ Bạn đã bao giờ để ý rằng khi nhai kỹ một miếng cơm gạo lứ
 | Hormone no GLP-1, CCK, PYY | Tiết chậm hơn tốc độ nuốt → dễ ăn quá no | Đủ thời gian báo tín hiệu no lên não → giảm ~11,9% calo |
 | Kết cấu thực phẩm hỗ trợ | Đồ mềm nhão, tinh bột tinh chế dễ nuốt chửng | Gạo lứt nguyên cám, bún lứt dai, rau củ hấp kéo chậm nhịp nhai tự nhiên |
 
-![Kết cấu tự nhiên giàu chất xơ của gạo lứt và rau củ nguyên bản giúp kéo dài nhịp nhai tự nhiên mà không cần ép buộc cứng nhắc](r2://phuctho-media/articles/batch3/bai-48-diagram.webp)
+![Thưởng thức bát canh ấm đậu phụ rong biển trước bữa ăn thay vì chan ngập cơm giúp duy trì nhịp nhai kỹ 25–30 lần tự nhiên](/blog-assets/bai-48-img-3.webp)
 
 [product_practice product_name="Bún Gạo Lứt Đỏ 500g" tip="Bên cạnh cơm Gạo Lứt ST25 dẻo thơm, hãy đổi bữa bằng Bún Gạo Lứt Đỏ Mai Xuân (sợi dai tự nhiên từ 100% gạo lứt đỏ, không chất tẩy) ăn kèm rau củ hấp giòn nhẹ. Kết cấu sợi dai và hạt cám nguyên bản giúp bạn tự động nhai chậm lại 25–30 nhịp/miếng mà không cần đếm gượng gạo."]
 
@@ -1367,18 +1379,18 @@ Bạn đã bao giờ để ý rằng khi nhai kỹ một miếng cơm gạo lứ
     tags: ['Nhịn ăn gián đoạn', 'Canh dưỡng sinh', 'Bột sắn dây', 'Cháo gạo lứt'],
     cluster_id: 10,
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
-    cover_image_r2_key: 'articles/batch3/bai-49-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-49-cover.webp',
-    fallback_cover_url: '/media/products/tra-la-sen-20-goi/01.webp',
+    cover_image_r2_key: 'blog-assets/bai-49-cover.webp',
+    cover_image_url: '/blog-assets/bai-49-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-49-cover.jpg',
     cover_image_alt:
       'Phá nhịn êm dịu bằng canh rau củ ấm hoặc cháo gạo lứt loãng giúp đánh thức Vị khí nhẹ nhàng mà không gây đỉnh đường huyết đột ngột',
-    infographic_r2_key: 'articles/batch3/bai-49-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-49-diagram.webp',
-    fallback_infographic_url: '/media/products/tra-la-sen-20-goi/02.webp',
+    infographic_r2_key: 'blog-assets/bai-49-img-3.webp',
+    infographic_url: '/blog-assets/bai-49-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-49-img-3.jpg',
     infographic_alt:
-      'Thứ tự ăn phá nhịn chuẩn khoa học: canh ấm & rau xanh trước → đạm thực vật → tinh bột nguyên cám sau cùng để làm phẳng đường huyết',
+      'Bát cháo ngũ cốc nấu loãng ấm nóng giúp đánh thức niêm mạc dạ dày êm dịu khi mở khung ăn sáng 14:10',
     infographic_caption:
-      'Khung ăn sớm eTRE 14:10 (08:00–18:00) kèm sàng lọc 6 nhóm chống chỉ định y khoa và 3 bước mở bữa êm bụng.',
+      'Khung ăn sớm eTRE 14:10 (08:00–18:00) mở bữa bằng canh ấm hoặc cháo loãng dịu Vị, kết hợp sàng lọc 6 nhóm chống chỉ định.',
     summary_points: [
       'Ăn sớm thuận nhịp sinh học (eTRE) khung 14:10 (ví dụ 8h00–18h00) đạt tỷ lệ tuân thủ cao 85,6% (Cell Metabolism), trùng khớp với giờ Vị – Tỳ vượng theo học thuyết Tý Ngọ Lưu Chú Đông y.',
       'Kỹ thuật phá nhịn an toàn cho dạ dày: khởi đầu bằng 1 tách Canh Dưỡng Sinh Hòa Tan ấm hoặc Bột Sắn Dây khuấy chín loãng → rau xanh trước → đạm thực vật → tinh bột lứt sau cùng.',
@@ -1399,11 +1411,15 @@ Bạn đã bao giờ để ý rằng khi nhai kỹ một miếng cơm gạo lứ
 
 Nhiều người thử nhịn ăn gián đoạn 16:8 theo cách bỏ hẳn bữa sáng, uống cà phê sữa lúc bụng rỗng, rồi đến trưa đói cồn cào liền ăn một bữa quá no nhiều tinh bột tinh luyện và ăn tối lúc 20h30. Cách làm này vừa dễ gây cồn cào dạ dày, vừa đi ngược đồng hồ sinh học tiết insulin của cơ thể.
 
+![Trong khung giờ nhịn nên ưu tiên nước lọc ấm hoặc trà lá thảo mộc pha loãng không đường thay vì cà phê đậm đặc lúc bụng rỗng](/blog-assets/bai-49-img-1.webp)
+
 ## 2. Bằng chứng từ các thử nghiệm lâm sàng (Cell Metabolism & Meta-Analyses)
 
 - **Ưu thế của Ăn sớm thuận nhịp sinh học (eTRE):** Phân tích gộp 18 nghiên cứu có đối chứng cho thấy ăn giới hạn thời gian (TRE) giúp giảm có ý nghĩa HbA1c và insulin đói; đặc biệt chỉ nhóm **eTRE (ăn sớm ban ngày)** mới hạ rõ rệt đường huyết đói (**p < 0,05**), còn ăn trễ buổi tối thì không (PMC10943166). Thử nghiệm chéo đồng calo của Sutton và cộng sự (*Cell Metabolism*, PMC5990470) trên người tiền đái tháo đường chứng minh eTRE giúp giảm insulin đói **3,4 mU/L**, giảm kháng insulin **36 U/mg** và hạ huyết áp **11/10 mmHg** ngay cả khi không giảm cân.
 - **Khung 14:10 dễ duy trì hơn cho người Việt:** Thử nghiệm 12 tuần của Wilkinson và cộng sự (*Cell Metabolism*, PMC6953486) với khung ăn 10 giờ (nhịn 14 giờ, ví dụ **8h00–18h00**) ghi nhận mức tuân thủ lên tới **85,6%**, giảm trung bình 3,3 kg, vòng eo −4,46 cm, LDL-C −11% và huyết áp −5,12 / −6,47 mmHg. Phân tích gộp mạng lưới 27 RCT cũng cho thấy cả 14:10 và 16:8 đều cải thiện cân nặng và insulin đói tương đương (PMC10594936).
 - **Sinh lý "Phá nhịn" & Thứ tự ăn (Meal Sequencing):** Sau khoảng nhịn kéo dài, nạp ngay tinh bột tinh chế GI cao dễ làm vọt đường huyết và gây căng tức dạ dày. Thử nghiệm chéo ngẫu nhiên chứng minh ăn theo thứ tự **canh/rau xanh giàu xơ trước → đạm → tinh bột sau cùng** giúp làm phẳng rõ rệt đường cong glucose và insulin sau ăn (PMC10005673).
+
+![Áp dụng thứ tự ăn phá nhịn Meal Sequencing: dùng rau lá xanh giàu chất xơ trước giúp tạo lớp đệm làm phẳng đường huyết sau ăn](/blog-assets/bai-49-img-2.webp)
 
 ## 3. Góc nhìn Đông y: "Tý Ngọ Lưu Chú" trùng khớp hoàn hảo với eTRE (14:10)
 
@@ -1415,7 +1431,7 @@ Theo học thuyết **Tý Ngọ Lưu Chú**, giờ Thìn (7h–9h) là giờ kin
 | Thứ tự bữa chính đầu tiên | Ăn cơm trắng/bún trắng trước khi bụng đang rỗng | Canh ấm & rau xanh trước → Đạm họ đậu → Cơm/Cháo gạo lứt sau cùng |
 | Giờ kết thúc bữa tối | Ăn khuya lúc 20h30–21h30 | Kết thúc bữa tối nhẹ trước 18h00–18h30 |
 
-![Thứ tự ăn phá nhịn chuẩn khoa học: canh ấm & rau xanh trước → đạm thực vật → tinh bột nguyên cám sau cùng để làm phẳng đường huyết](r2://phuctho-media/articles/batch3/bai-49-diagram.webp)
+![Bát cháo ngũ cốc nấu loãng ấm nóng giúp đánh thức niêm mạc dạ dày êm dịu khi mở khung ăn sáng 14:10](/blog-assets/bai-49-img-3.webp)
 
 [product_practice product_name="Chiết xuất rau củ hỗn hợp ( Canh dưỡng sinh hòa tan 60 gói/H )" tip="Khi kết thúc khung nhịn 14 giờ vào lúc 8h00 sáng, hãy pha 1 gói Canh Dưỡng Sinh Hòa Tan với nước ấm uống từng ngụm nhỏ (hoặc ăn 1 ly Cháo Gạo Lứt Rong Biển ấm) trước bữa chính 10–15 phút. Cách phá nhịn ấm và dịu này giúp đánh thức niêm mạc dạ dày êm ái mà không gây đỉnh đường huyết đột ngột."]
 
@@ -1533,18 +1549,18 @@ Theo học thuyết **Tý Ngọ Lưu Chú**, giờ Thìn (7h–9h) là giờ kin
     tags: ['Lộ trình 14 ngày', 'Gạo trắng ST25', 'Gạo lứt ST25', 'Người mới bắt đầu'],
     cluster_id: 10,
     cluster_name: 'KHOA HỌC CHẾ BIẾN, NGÂM Ủ & LỘ TRÌNH 14 NGÀY',
-    cover_image_r2_key: 'articles/batch3/bai-50-cover.webp',
-    cover_image_url: 'r2://phuctho-media/articles/batch3/bai-50-cover.webp',
-    fallback_cover_url: '/media/homepage/banner-02-gao-sach-huu-co.webp',
+    cover_image_r2_key: 'blog-assets/bai-50-cover.webp',
+    cover_image_url: '/blog-assets/bai-50-cover.webp',
+    fallback_cover_url: '/blog-assets/bai-50-cover.jpg',
     cover_image_alt:
       'Bộ 5 nguyên liệu thực dưỡng thân thiện kết hợp uống đủ nước giúp gia đình chuyển đổi nhẹ nhàng trong 14 ngày không bị sốc tiêu hóa',
-    infographic_r2_key: 'articles/batch3/bai-50-diagram.webp',
-    infographic_url: 'r2://phuctho-media/articles/batch3/bai-50-diagram.webp',
-    fallback_infographic_url: '/media/products/bot-nem-nguu-bang-200-g/01.webp',
+    infographic_r2_key: 'blog-assets/bai-50-img-3.webp',
+    infographic_url: '/blog-assets/bai-50-img-3.webp',
+    fallback_infographic_url: '/blog-assets/bai-50-img-3.jpg',
     infographic_alt:
-      'Lộ trình 14 ngày tăng dần chất xơ (+5 g/tuần) và uống đủ 1,5–2,0 lít nước giúp hệ vi sinh đường ruột thích nghi êm ái',
+      'Đĩa cơm thực dưỡng Việt Nam hài hòa với gạo dẻo sạch, đậu phụ, nấm và rau xanh dễ ăn cho mọi thế hệ trong gia đình',
     infographic_caption:
-      'Biểu đồ chuyển đổi 14 ngày không sốc tiêu hóa: nâng dần tỷ lệ Gạo Lứt ST25 và xây tủ bếp 5 món khởi đầu.',
+      'Chuyển đổi 14 ngày không sốc tiêu hóa: nâng dần tỷ lệ gạo lứt cùng mâm cơm gia đình thanh lành, đủ 1,5–2L nước mỗi ngày.',
     summary_points: [
       'Đổi đột ngột 100% gạo lứt và đậu hạt ngay ngày đầu dễ gây đầy hơi, táo bón ("sốc tiêu hóa"); nghiên cứu trên Nature và mSystems khẳng định hệ vi sinh đường ruột cần 3–14 ngày để tái cấu trúc lợi khuẩn.',
       'Thử nghiệm RCT của Anti et al. chứng minh đạt ngưỡng 25 g chất xơ/ngày (WHO 2023) phải đi kèm uống đủ 1,5–2,0 lít nước/ngày mới tối ưu nhu động ruột.',
@@ -1562,11 +1578,15 @@ Theo học thuyết **Tý Ngọ Lưu Chú**, giờ Thìn (7h–9h) là giờ kin
 
 Khi một gia đình đang quen ăn cơm trắng, đồ chiên xào và ít rau đột ngột đổi 100% sang cơm gạo lứt, đậu hạt hầm và ngũ cốc nguyên cám ngay từ ngày thứ nhất, tổng lượng chất xơ có thể nhảy vọt gấp đôi chỉ trong 24 giờ. Hệ vi sinh đường ruột chưa kịp tăng sinh đủ chủng phân giải chất xơ, kết hợp với việc uống ít nước, sẽ tạo ra phản ứng lên men sinh khí mạnh và làm khô phân — hiện tượng thường gọi là **"sốc tiêu hóa"**.
 
+![Uống đủ 1,5–2,0 lít nước tinh khiết mỗi ngày là điều kiện bắt buộc song hành cùng tăng chất xơ để ngăn táo bón trong 14 ngày đầu](/blog-assets/bai-50-img-1.webp)
+
 ## 2. Cơ sở khoa học về thích nghi hệ vi sinh 14 ngày & Vai trò của Nước
 
 - **Mục tiêu chất xơ WHO 2023:** WHO (2023) khuyến nghị người trưởng thành tiêu thụ tối thiểu **25 g chất xơ tự nhiên/ngày** từ ngũ cốc nguyên hạt, rau củ, trái cây và họ đậu (cùng ≥400 g rau quả/ngày).
 - **Nhịp thích nghi 3–14 ngày của hệ vi sinh:** Nghiên cứu nổi tiếng trên *Nature* của David và cộng sự (PMC3957428) chứng minh hệ vi sinh đường ruột bắt đầu dịch chuyển nhanh chỉ trong vài ngày sau khi đổi chế độ ăn. Sau đó, thử nghiệm can thiệp toàn phần giàu chất xơ trong **2 tuần (14 ngày)** của Oliver và cộng sự (PMC8546969, PMC10479438) cho thấy hệ vi sinh tái cấu trúc rõ rệt, làm giàu các nhóm lợi khuẩn lên men chất xơ như *Bifidobacterium* và *Lactobacillus*.
 - **Tăng xơ bắt buộc phải tăng nước (RCT):** Thử nghiệm RCT kéo dài 2 tháng của Anti và cộng sự (PubMed 9684123) chứng minh trên nền khẩu phần chuẩn 25 g chất xơ/ngày, nhóm bổ sung đủ **1,5–2,0 lít nước/ngày** đạt tần suất đi tiêu tốt hơn rõ rệt (**p < 0,001**) và giảm mạnh nhu cầu dùng thuốc nhuận tràng (**p < 0,001**) so với nhóm uống nước ít (~1,1 L/ngày).
+
+![Gạo lứt nguyên cám ngâm mềm trước khi trộn dần tỷ lệ 30% rồi 50% với gạo trắng ST25 giúp Tỳ Vị và hệ vi sinh thích nghi êm ái](/blog-assets/bai-50-img-2.webp)
 
 ## 3. Góc nhìn Đông y & Lộ trình 14 ngày "Tiệm tiến dưỡng Tỳ"
 
@@ -1578,7 +1598,7 @@ Khi một gia đình đang quen ăn cơm trắng, đồ chiên xào và ít rau 
 | Ngày 5 – 9 (Đổi bữa sợi & ngũ cốc) | 50% Gạo Trắng ST25 + 50% Gạo Lứt ST25; xen kẽ 2 bữa Phở Lứt Đỏ Mai Xuân | Thay bánh ngọt chiều bằng 1 gói Bột Ngũ Cốc TAMI Không Đường; thêm 2 thìa đậu lăng đỏ | Đạt ~20–22 g chất xơ/ngày; tập nhai chậm 25–30 nhịp |
 | Ngày 10 – 14 (Cân bằng bền vững) | 70–100% Gạo Lứt ST25 (tùy độ tuổi); giữ tỷ lệ 50/50 cho trẻ nhỏ & ông bà | Duy trì bếp sạch 5 Không, bổ sung 1 bát đậu hầm mềm 3–4 bữa/tuần | Ổn định ≥25 g chất xơ/ngày (chuẩn WHO) nhẹ bụng |
 
-![Lộ trình 14 ngày tăng dần chất xơ (+5 g/tuần) và uống đủ 1,5–2,0 lít nước giúp hệ vi sinh đường ruột thích nghi êm ái](r2://phuctho-media/articles/batch3/bai-50-diagram.webp)
+![Đĩa cơm thực dưỡng Việt Nam hài hòa với gạo dẻo sạch, đậu phụ, nấm và rau xanh dễ ăn cho mọi thế hệ trong gia đình](/blog-assets/bai-50-img-3.webp)
 
 [product_practice product_name="Gạo Trắng ST25 loại 6 tháng - túi 5kg" tip="Bí quyết để cả gia đình chuyển sang thực dưỡng mà không ai phàn nàn là dùng Gạo Trắng ST25 loại 6 tháng (thơm dẻo, không tẩy bóng) làm nền trong Tuần 1, trộn dần 30% → 50% Gạo Lứt ST25 Export đã ngâm mềm. Sau 14 ngày, vị giác và hệ vi sinh cả nhà sẽ tự nhiên yêu thích vị ngọt bùi của ngũ cốc nguyên cám."]
 
