@@ -89,37 +89,100 @@ async function driveGetJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function listFolderChildren(folderId: string, apiKey: string): Promise<DriveFileEntry[]> {
-  const all: DriveFileEntry[] = [];
-  let pageToken = '';
-  let safety = 0;
+function decodeBasicHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
 
-  while (safety < 15) {
-    safety += 1;
-    const params = new URLSearchParams({
-      q: `'${folderId}' in parents and trashed = false`,
-      fields:
-        'nextPageToken,files(id,name,mimeType,modifiedTime,size,shortcutDetails(targetId,targetMimeType))',
-      pageSize: '200',
-      supportsAllDrives: 'true',
-      includeItemsFromAllDrives: 'true',
-      key: apiKey,
-    });
-    if (pageToken) params.set('pageToken', pageToken);
-
-    const data = await driveGetJson<{
-      files?: DriveFileEntry[];
-      nextPageToken?: string;
-    }>(`${DRIVE_API_BASE}/files?${params.toString()}`);
-
-    if (Array.isArray(data.files)) {
-      all.push(...data.files);
+/**
+ * Pure Web-Standard keyless fallback for public Google Drive folders ("Anyone with link").
+ * Parses Google Drive's official public `embeddedfolderview` list HTML so sync works even
+ * when GOOGLE_DRIVE_API_KEY is not configured or rate-limited.
+ */
+async function listFolderChildrenPublicFallback(folderId: string): Promise<DriveFileEntry[]> {
+  const url = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#list`;
+  const res = await globalThis.fetch(url, {
+    headers: { Accept: 'text/html' },
+  });
+  if (!res.ok) {
+    throw new Error(`Không thể đọc thư mục Drive công khai (${folderId}, HTTP ${res.status})`);
+  }
+  const html = await res.text();
+  const entries: DriveFileEntry[] = [];
+  const entryRegex =
+    /id="entry-([^"]+)"[\s\S]*?href="([^"]+)"[\s\S]*?class="flip-entry-title">([^<]+)</g;
+  let match: RegExpExecArray | null;
+  while ((match = entryRegex.exec(html)) !== null) {
+    const id = match[1].trim();
+    const href = match[2].trim();
+    const name = decodeBasicHtmlEntities(match[3].trim());
+    let mimeType = 'application/octet-stream';
+    if (href.includes('/folders/')) {
+      mimeType = FOLDER_MIME;
+    } else if (href.includes('/spreadsheets/')) {
+      mimeType = SHEET_MIME;
+    } else if (/\.csv$/i.test(name)) {
+      mimeType = 'text/csv';
+    } else if (/\.(webp)$/i.test(name)) {
+      mimeType = 'image/webp';
+    } else if (/\.(png)$/i.test(name)) {
+      mimeType = 'image/png';
+    } else if (/\.(jpe?g)$/i.test(name)) {
+      mimeType = 'image/jpeg';
     }
-    if (!data.nextPageToken) break;
-    pageToken = data.nextPageToken;
+    entries.push({ id, name, mimeType });
+  }
+  return entries;
+}
+
+async function listFolderChildren(folderId: string, apiKey: string): Promise<DriveFileEntry[]> {
+  if (!apiKey) {
+    return listFolderChildrenPublicFallback(folderId);
   }
 
-  return all;
+  try {
+    const all: DriveFileEntry[] = [];
+    let pageToken = '';
+    let safety = 0;
+
+    while (safety < 15) {
+      safety += 1;
+      const params = new URLSearchParams({
+        q: `'${folderId}' in parents and trashed = false`,
+        fields:
+          'nextPageToken,files(id,name,mimeType,modifiedTime,size,shortcutDetails(targetId,targetMimeType))',
+        pageSize: '200',
+        supportsAllDrives: 'true',
+        includeItemsFromAllDrives: 'true',
+        key: apiKey,
+      });
+      if (pageToken) params.set('pageToken', pageToken);
+
+      const data = await driveGetJson<{
+        files?: DriveFileEntry[];
+        nextPageToken?: string;
+      }>(`${DRIVE_API_BASE}/files?${params.toString()}`);
+
+      if (Array.isArray(data.files)) {
+        all.push(...data.files);
+      }
+      if (!data.nextPageToken) break;
+      pageToken = data.nextPageToken;
+    }
+
+    return all;
+  } catch (apiErr) {
+    // Graceful fallback to keyless public folder listing if API key fails
+    try {
+      return await listFolderChildrenPublicFallback(folderId);
+    } catch {
+      throw apiErr;
+    }
+  }
 }
 
 function isImageMimeOrName(mimeType: string, name: string): boolean {
@@ -149,22 +212,38 @@ function inferTopicFromName(fileName: string, folderTopic?: string): string {
 }
 
 async function fetchSheetCsvText(file: DriveFileEntry, apiKey: string): Promise<string> {
-  // Strategy 1: Official Google Drive CSV export (works reliably with API key for public sheets)
+  // Strategy 1: Official Google Drive CSV export (when API key is configured)
   if (file.mimeType === SHEET_MIME) {
-    const exportUrl = `${DRIVE_API_BASE}/files/${encodeURIComponent(file.id)}/export?mimeType=text%2Fcsv&key=${encodeURIComponent(apiKey)}`;
+    if (apiKey) {
+      const exportUrl = `${DRIVE_API_BASE}/files/${encodeURIComponent(file.id)}/export?mimeType=text%2Fcsv&key=${encodeURIComponent(apiKey)}`;
+      try {
+        const res = await globalThis.fetch(exportUrl);
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.trim().length > 0 && !txt.trim().startsWith('<!DOCTYPE')) {
+            return txt;
+          }
+        }
+      } catch {
+        // Fallback to keyless public export below
+      }
+    }
+
+    // Strategy 2: Public direct CSV export (works without API key for "Anyone with link")
     try {
-      const res = await globalThis.fetch(exportUrl);
-      if (res.ok) {
-        const txt = await res.text();
-        if (txt && txt.trim().length > 0 && !txt.trim().startsWith('<!DOCTYPE')) {
-          return txt;
+      const publicExportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(file.id)}/export?format=csv`;
+      const pubRes = await globalThis.fetch(publicExportUrl);
+      if (pubRes.ok) {
+        const pubTxt = await pubRes.text();
+        if (pubTxt && pubTxt.trim().length > 0 && !pubTxt.trim().startsWith('<!DOCTYPE')) {
+          return pubTxt;
         }
       }
     } catch {
-      // Fallback to public gviz CSV export below
+      // Fallback to gviz below
     }
 
-    // Strategy 2: Public Google Visualization CSV export (works for "Anyone with link")
+    // Strategy 3: Public Google Visualization CSV export
     const gvizUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(file.id)}/gviz/tq?tqx=out:csv`;
     const gvizRes = await globalThis.fetch(gvizUrl);
     if (!gvizRes.ok) {
@@ -180,7 +259,9 @@ async function fetchSheetCsvText(file: DriveFileEntry, apiKey: string): Promise<
   }
 
   // Raw .csv file in Drive
-  const mediaUrl = `${DRIVE_API_BASE}/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`;
+  const mediaUrl = apiKey
+    ? `${DRIVE_API_BASE}/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`
+    : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(file.id)}`;
   const res = await globalThis.fetch(mediaUrl);
   if (!res.ok) {
     throw new Error(`Không thể tải tệp CSV "${file.name}" (HTTP ${res.status})`);
@@ -229,12 +310,6 @@ export async function scanGoogleDriveQuickQa(
   options: ScanQuickQaOptions,
 ): Promise<ScanQuickQaResult> {
   const apiKey = (options.apiKey || '').trim();
-  if (!apiKey) {
-    throw new Error(
-      'Chưa cấu hình GOOGLE_DRIVE_API_KEY trên máy chủ để đồng bộ Google Sheets và thư mục MEDIA.',
-    );
-  }
-
   const sheetsFolderId = normalizeQaFolderId(
     options.sheetsFolderId,
     DEFAULT_QA_SHEETS_FOLDER_ID,
@@ -245,6 +320,12 @@ export async function scanGoogleDriveQuickQa(
   );
   const maxDepth = options.maxDepth ?? 3;
   const warnings: string[] = [];
+
+  if (!apiKey) {
+    warnings.push(
+      'Đang đồng bộ ở chế độ thư mục công khai không cần API Key (nên cấu hình GOOGLE_DRIVE_API_KEY để tăng tốc độ quét thư mục lớn & theo dõi modifiedTime chính xác).',
+    );
+  }
 
   // 1. Index MEDIA folder images (optional R2 mirroring when Worker R2 bucket is available)
   const mediaAssets: QuickQaMediaAsset[] = [];
@@ -261,7 +342,9 @@ export async function scanGoogleDriveQuickQa(
 
         if (options.mirrorImageToR2) {
           try {
-            const downloadUrl = `${DRIVE_API_BASE}/files/${encodeURIComponent(img.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`;
+            const downloadUrl = apiKey
+              ? `${DRIVE_API_BASE}/files/${encodeURIComponent(img.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`
+              : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(img.id)}`;
             const mirrored = await options.mirrorImageToR2({
               fileId: img.id,
               fileName: img.name,

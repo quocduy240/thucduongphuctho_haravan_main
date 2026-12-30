@@ -32,12 +32,12 @@ Module **Hỏi Nhanh** đóng vai trò một **trợ lý hỏi–đáp giống c
 | Thành phần | Đường dẫn | Vai trò |
 | --- | --- | --- |
 | Kiểu dữ liệu chuẩn | `src/types/quickQa.ts` | Định nghĩa `QuickQaItem`, `QuickQaUnansweredItem`, `QuickQaMediaAsset`, `QuickQaSyncLog`, API responses |
-| Kho tri thức lõi (Seed) | `src/data/quickQaCoreSeed.ts` | 24 câu hỏi nền tảng Thực Dưỡng Hiện Đại & bệnh mạn tính (luôn sẵn sàng ngay cả khi offline/chưa sync Sheet) |
-| Bộ máy NLP & Tìm kiếm | `src/utils/quickQaEngine.ts` | Sửa chính tả tiếng Việt, Damerau-Levenshtein, chỉ mục đảo (`buildQuickQaSearchIndex`), bộ chấm điểm 3 tầng, parser CSV RFC-4180, xuất mẫu/xuất Gap CSV |
-| Đồng bộ Google Drive | `src/utils/quickQaDriveSync.ts` | Quét đệ quy Google Sheets & thư mục MEDIA bằng Google Drive API v3 (kèm export CSV / `gviz` fallback), nhân bản ảnh sang R2 |
+| Kho tri thức lõi (Seed) | `src/data/quickQaCoreSeed.ts` | 200 câu hỏi chuẩn Đông – Tây Y (Đợt 1: 100 câu × 10 nhóm + Đợt 2: 100 câu Tiểu đường, Giảm cân & Chuyển hóa — tổng 11 nhóm chuyên đề) |
+| Bộ máy NLP & Tìm kiếm | `src/utils/quickQaEngine.ts` | Sửa chính tả tiếng Việt & thuật ngữ y khoa (`PCOS`, `IBS`, `eGFR`, `MASLD`, `HbA1c`, `HOMA-IR`, `SGLT2i`, `GLP-1`, `16:8`...), Damerau-Levenshtein, chỉ mục đảo (`buildQuickQaSearchIndex`), bộ chấm điểm 3 tầng, parser CSV RFC-4180, xuất mẫu/xuất Gap CSV |
+| Đồng bộ Google Drive | `src/utils/quickQaDriveSync.ts` | Quét đệ quy Google Sheets & thư mục MEDIA bằng Google Drive API v3 kèm **fallback không cần API key** cho thư mục công khai (`embeddedfolderview` + export CSV/`gviz`), nhân bản ảnh sang R2 |
 | Backend Cloudflare Worker | `src/routes/quickQaWorkerRoutes.ts` | Route `/api/quick-qa/*` & `/api/admin/quick-qa/*` với kiến trúc đệm L0/L1/L2/L3 + `db.batch` + incremental R2 |
 | Backend Express (Dev) | `src/routes/quickQaExpressRoutes.ts` | Bản phản chiếu 1:1 cho máy chủ dev cục bộ (`.data/quick-qa-store.json` + `.data/quickqa-media/`) |
-| Gọi API + Cache trình duyệt | `src/services/api.ts` | `PhucThoApi.getQuickQaKnowledgeCached()` (L-1 `localStorage` 15 phút + `If-None-Match` ETag `304`) |
+| Gọi API + Cache trình duyệt | `src/services/api.ts` | `PhucThoApi.getQuickQaKnowledgeCached()` (L-1 `localStorage` `phuctho_quickqa_kb_v4` + fallback RAM tự động khi kho vượt 1.000+ câu tránh `QuotaExceededError` + `If-None-Match` ETag `304`) |
 | Giao diện hội thoại AI | `src/components/QuickQaExperience.tsx` | Component dùng chung cho cả `mode="widget"` (khung nổi) và `mode="page"` (trang đầy đủ) |
 | Nút nổi góc dưới phải | `src/components/OmniConsultationDock.tsx` | Tích hợp nút **Hỏi nhanh** hòa hợp cạnh `Chat Zalo` + `Tư vấn` (desktop) và nút nổi gọn trên `MobileBottomBar` (mobile), lazy-load panel |
 | Trang chuyên mục đầy đủ | `src/pages/QuickQaPage.tsx` | Route `/hoi-nhanh` (cùng alias `/hoi-dap`, `/hoi-nhanh-thuc-duong`) gồm khung hội thoại + danh bạ lọc theo nhóm bệnh |
@@ -101,7 +101,7 @@ Mỗi file Google Sheet (hoặc CSV) trong thư mục Q&A (kể cả trong các 
 [L1: Cloudflare Edge Cache API]        ──► caches.default, s-maxage=3600 (0 KV / 0 D1)
    │
    ▼
-[L2: Cloudflare KV Snapshot]           ──► key `quick_qa:knowledge:v2`, TTL 24h (0 D1)
+[L2: Cloudflare KV Snapshot]           ──► key `quick_qa:knowledge:v4`, TTL 24h (0 D1)
    │ (chỉ chạm D1 khi KV cold miss hoặc Admin vừa sửa/sync)
    ▼
 [L3: Cloudflare D1 Database]           ──► Rebuild snapshot 1 lần → ghi ngược L2/L1/L0
@@ -167,7 +167,7 @@ Tự động khởi tạo bằng `CREATE TABLE IF NOT EXISTS` trong `ensureQuick
 1. **`quick_qa_settings`** (`id = 1`):
    - `sheets_folder_id`, `media_folder_id`, `auto_sync_interval_minutes`, `is_auto_sync_enabled`, `last_synced_at`, `last_sync_error`, `total_sheets_scanned`, `updated_at`.
 2. **`quick_qa_items`**:
-   - `id PRIMARY KEY`, `topic`, `question`, `aliases_json`, `short_answer`, `answer`, `caution`, `image_url`, `image_alt`, `product_handles_json`, `article_slugs_json`, `book_slugs_json`, `follow_ups_json`, `priority`, `source` (`seed` | `google_sheet` | `admin`), `source_sheet_name`, `hit_count`, `is_active`, `updated_at`.
+   - `id PRIMARY KEY`, `topic`, `question`, `aliases_json`, `short_answer`, `answer`, `caution`, `image_url`, `image_alt`, `product_handles_json`, `article_slugs_json`, `book_slugs_json`, `follow_ups_json`, `priority`, `source` (`core` | `google_sheet` | `admin`), `source_sheet_name`, `hit_count`, `is_active`, `updated_at`.
 3. **`quick_qa_unanswered`** (Hàng đợi mở rộng độ phủ):
    - `id PRIMARY KEY`, `original_query`, `corrected_query`, `normalized_key UNIQUE`, `hit_count`, `matched_topic`, `best_score`, `status` (`pending` | `answered` | `dismissed`), `first_asked_at`, `last_asked_at`.
 4. **`quick_qa_media`** (Chỉ mục ảnh MEDIA & metadata tránh ghi R2 trùng):

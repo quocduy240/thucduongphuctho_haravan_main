@@ -38,11 +38,11 @@ import type { D1Database, Env, KVNamespace, R2Bucket } from '../../worker';
 
 type WorkerExecCtx = { waitUntil?(promise: Promise<unknown>): void } | undefined;
 
-const KV_CACHE_KEY = 'quick_qa:knowledge:v2';
+const KV_CACHE_KEY = 'quick_qa:knowledge:v4';
 const KV_TTL_SECONDS = 86_400; // 24 hours free KV snapshot (invalidated explicitly on write/sync)
 const L0_TTL_MS = 5 * 60_000; // 5 minutes isolate memory cache
 const GAP_DEDUPE_TTL_MS = 10 * 60_000;
-const EDGE_CACHE_KEY_URL = 'https://cache.thucduongphuctho.internal/api/quick-qa/knowledge-v2';
+const EDGE_CACHE_KEY_URL = 'https://cache.thucduongphuctho.internal/api/quick-qa/knowledge-v4';
 
 let l0Cache: { payload: QuickQaPublicResponse; etag: string; expiresAt: number } | null = null;
 let tablesEnsured = false;

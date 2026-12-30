@@ -102,6 +102,12 @@ import type {
 } from '../data/healthArticles20';
 import type { CartItem } from '../types/commerce';
 
+let quickQaBrowserMemCache: {
+  savedAt: number;
+  etag?: string;
+  data: QuickQaPublicResponse;
+} | null = null;
+
 export interface HomeBootstrapResponse {
   settings: StoreSettings;
   collections: Collection[];
@@ -2268,13 +2274,16 @@ export const PhucThoApi = {
   },
 
   // Quick Q&A ("Hỏi nhanh Thực Dưỡng") Public & Admin APIs
-  // Multi-layer browser SWR + ETag 304 cache => ZERO KV/D1/R2 reads on repeat visits
+  // Multi-layer browser SWR (RAM + localStorage + ETag 304) => ZERO KV/D1/R2 reads on repeat visits
   async getQuickQaKnowledge(): Promise<QuickQaPublicResponse> {
     return fetchJson<QuickQaPublicResponse>('/api/quick-qa/knowledge');
   },
 
   clearQuickQaKnowledgeCache(): void {
+    quickQaBrowserMemCache = null;
     try {
+      localStorage.removeItem('phuctho_quickqa_kb_v4');
+      localStorage.removeItem('phuctho_quickqa_kb_v3');
       localStorage.removeItem('phuctho_quickqa_kb_v2');
     } catch {
       // ignore storage errors
@@ -2282,11 +2291,16 @@ export const PhucThoApi = {
   },
 
   async getQuickQaKnowledgeCached(forceRefresh = false): Promise<QuickQaPublicResponse> {
-    const STORAGE_KEY = 'phuctho_quickqa_kb_v2';
+    const STORAGE_KEY = 'phuctho_quickqa_kb_v4';
     const FRESH_MS = 15 * 60 * 1000; // 15 minutes instant browser hit (0 network / 0 KV / 0 D1)
-    let cached: { savedAt: number; etag?: string; data: QuickQaPublicResponse } | null = null;
+    let cached: { savedAt: number; etag?: string; data: QuickQaPublicResponse } | null =
+      !forceRefresh ? quickQaBrowserMemCache : null;
 
-    if (!forceRefresh) {
+    if (!forceRefresh && cached && Date.now() - cached.savedAt < FRESH_MS) {
+      return cached.data;
+    }
+
+    if (!forceRefresh && !cached) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -2301,6 +2315,7 @@ export const PhucThoApi = {
               etag: parsed.etag,
               data: parsed.data,
             };
+            quickQaBrowserMemCache = cached;
             if (Date.now() - cached.savedAt < FRESH_MS) {
               return cached.data;
             }
@@ -2318,13 +2333,12 @@ export const PhucThoApi = {
       }
       const res = await fetch('/api/quick-qa/knowledge', { headers });
       if (res.status === 304 && cached) {
+        const refreshed = { savedAt: Date.now(), etag: cached.etag, data: cached.data };
+        quickQaBrowserMemCache = refreshed;
         try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({ savedAt: Date.now(), etag: cached.etag, data: cached.data }),
-          );
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(refreshed));
         } catch {
-          // ignore quota
+          // QuotaExceededError fallback handled safely by quickQaBrowserMemCache
         }
         return cached.data;
       }
@@ -2334,13 +2348,12 @@ export const PhucThoApi = {
       }
       const data = (await res.json()) as QuickQaPublicResponse;
       const etag = res.headers.get('ETag') || undefined;
+      const entry = { savedAt: Date.now(), etag, data };
+      quickQaBrowserMemCache = entry;
       try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ savedAt: Date.now(), etag, data }),
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
       } catch {
-        // ignore storage quota errors
+        // QuotaExceededError on 1,000+ Q&A payloads handled safely by in-memory cache + Edge 304
       }
       return data;
     } catch (err) {

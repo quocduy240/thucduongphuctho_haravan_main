@@ -75,29 +75,52 @@ const PHRASE_CORRECTION_MAP: Array<[RegExp, string, string]> = [
   [/\b(duong\s*huyet|duog\s*huyet)\b/gi, 'đường huyết', 'duong huyet'],
   [/\b(thuc\s*duong|thuc\s*duog|thuwcj\s*duowngx|thuc\s*duowng)\b/gi, 'thực dưỡng', 'thuc duong'],
   [/\b(da\s*day|da\s*dey|daj\s*dayf|bao\s*tu)\b/gi, 'dạ dày', 'da day'],
-  [/\b(trao\s*nguoc|chao\s*nguoc|trao\s*nguooc)\b/gi, 'trào ngược', 'trao nguoc'],
+  [/\b(trao\s*nguoc|chao\s*nguoc|trao\s*nguooc|gerd)\b/gi, 'trào ngược', 'trao nguoc'],
   [/\b(dai\s*trang|dai\s*chang)\b/gi, 'đại tràng', 'dai trang'],
+  [/\b(ruot\s*kich\s*thich|ibs)\b/gi, 'hội chứng ruột kích thích IBS', 'ibs ruot kich thich'],
   [/\b(huyet\s*ap|huyeets\s*aps|tang\s*xong)\b/gi, 'huyết áp', 'huyet ap'],
   [/\b(tim\s*mach|tim\s*mac)\b/gi, 'tim mạch', 'tim mach'],
   [/\b(mo\s*mau|mau\s*nhiem\s*mo|choles?terol)\b/gi, 'mỡ máu', 'mo mau'],
-  [/\b(gan\s*nhiem\s*mo|men\s*gan)\b/gi, 'gan nhiễm mỡ', 'gan nhiem mo'],
+  [/\b(gan\s*nhiem\s*mo|men\s*gan|nafld|masld)\b/gi, 'gan nhiễm mỡ', 'gan nhiem mo'],
   [/\b(benh\s*gut|benh\s*gout|axit\s*uric|acid\s*uric)\b/gi, 'bệnh gout', 'gout'],
-  [/\b(suy\s*than|benh\s*than|soi\s*than)\b/gi, 'bệnh thận', 'suy than'],
-  [/\b(xuong\s*khop|suong\s*khop|xuong\s*khoc|loang\s*xuong|thoai\s*hoa\s*khop)\b/gi, 'xương khớp', 'xuong khop'],
+  [/\b(suy\s*than|benh\s*than|than\s*man|ckd|egfr)\b/gi, 'bệnh thận mạn', 'suy than ckd'],
+  [/\b(soi\s*than|oxalat|oxalate)\b/gi, 'sỏi thận oxalat', 'soi than oxalat'],
+  [/\b(xuong\s*khop|suong\s*khop|xuong\s*khoc)\b/gi, 'xương khớp', 'xuong khop'],
+  [/\b(viem\s*khop|thoai\s*hoa\s*khop|loang\s*xuong)\b/gi, 'viêm khớp loãng xương', 'viem khop loang xuong'],
+  [/\b(suy\s*giap|hashimoto)\b/gi, 'suy giáp Hashimoto', 'suy giap hashimoto'],
+  [/\b(cuong\s*giap|basedow)\b/gi, 'cường giáp Basedow', 'cuong giap basedow'],
+  [/\b(tuyen\s*giap|i\s*ot|iot)\b/gi, 'tuyến giáp', 'tuyen giap'],
+  [/\b(buong\s*trung\s*da\s*nang|pcos)\b/gi, 'PCOS buồng trứng đa nang', 'pcos'],
+  [/\b(tien\s*man\s*kinh|man\s*kinh|boc\s*hoa)\b/gi, 'tiền mãn kinh', 'tien man kinh'],
+  [/\b(dau\s*nua\s*dau|migraine|tyramine)\b/gi, 'đau nửa đầu Migraine', 'migraine dau nua dau'],
   [/\b(mat\s*ngu|kho\s*ngu)\b/gi, 'mất ngủ', 'mat ngu'],
   [/\b(ung\s*thu|hoa\s*tri|xa\s*tri)\b/gi, 'ung thư', 'ung thu'],
+  [/\b(khang\s*dong|warfarin|dat\s*stent|stent)\b/gi, 'thuốc kháng đông Warfarin', 'warfarin stent'],
+  [/\b(thieu\s*mau|thieu\s*sat|vitamin\s*b12|b12)\b/gi, 'thiếu máu vi chất B12', 'thieu mau b12'],
+  [/\b(mat\s*co|teo\s*co|sarcopenia)\b/gi, 'mất cơ Sarcopenia', 'sarcopenia'],
+  [/\b(asen|arsenic|phuong\s*phap\s*pba|nau\s*chan\s*pba)\b/gi, 'asen gạo lứt PBA', 'asen pba'],
+  [/\b(xich\s*tieu\s*dau|dau\s*do\s*azuki|azuki)\b/gi, 'xích tiểu đậu', 'xich tieu dau'],
   [/\b(canh\s*duong\s*sinh|canh\s*duog\s*sinh)\b/gi, 'canh dưỡng sinh', 'canh duong sinh'],
   [/\b(tra\s*binh\s*minh|tra\s*bih\s*minh)\b/gi, 'trà bình minh', 'tra binh minh'],
   [/\b(bot\s*san\s*day|san\s*day|xan\s*day)\b/gi, 'bột sắn dây', 'bot san day'],
   [/\b(tuong\s*tamari|tamri|tamarri|nuoc\s*tuong\s*tamari)\b/gi, 'tương tamari', 'tuong tamari'],
   [/\b(tuong\s*miso|misso|sup\s*miso)\b/gi, 'tương miso', 'tuong miso'],
-  [/\b(mo\s*muoi|mo\s*lau\s*nam)\b/gi, 'mơ muối', 'mo muoi'],
+  [/\b(mo\s*muoi|mo\s*lau\s*nam|umeboshi)\b/gi, 'mơ muối Umeboshi', 'mo muoi umeboshi'],
   [/\b(cu\s*sen|tra\s*cu\s*sen)\b/gi, 'củ sen', 'cu sen'],
   [/\b(me\s*den|vung\s*den)\b/gi, 'mè đen', 'me den'],
-  [/\b(rong\s*bien|pho\s*tai|wakame)\b/gi, 'rong biển', 'rong bien'],
+  [/\b(rong\s*bien|pho\s*tai|wakame|kombu|hijiki|nori)\b/gi, 'rong biển', 'rong bien'],
   [/\b(nguu\s*bang|ngu\s*bang)\b/gi, 'ngưu bàng', 'nguu bang'],
   [/\b(nhai\s*ky|nhai\s*ki)\b/gi, 'nhai kỹ', 'nhai ky'],
   [/\b(thieu\s*chat|sut\s*can)\b/gi, 'thiếu chất', 'thieu chat'],
+  [/\b(giam\s*can|beo\s*phi|thua\s*can)\b/gi, 'giảm cân béo phì', 'giam can beo phi'],
+  [/\b(mo\s*noi\s*tang|mo\s*bung)\b/gi, 'mỡ nội tạng', 'mo noi tang'],
+  [/\b(nhin\s*an\s*gian\s*doan|16\s*[:/]\s*8|14\s*[:/]\s*10)\b/gi, 'nhịn ăn gián đoạn 16:8', 'nhin an gian doan 16 8'],
+  [/\b(khang\s*insulin|homa\s*[-]?\s*ir)\b/gi, 'kháng insulin HOMA-IR', 'khang insulin homa ir'],
+  [/\b(sglt2i?|jardiance|forxiga)\b/gi, 'thuốc SGLT2i', 'sglt2i jardiance forxiga'],
+  [/\b(glp\s*[-]?\s*1|ozempic|rybelsus)\b/gi, 'thuốc GLP-1 Ozempic', 'glp 1 ozempic rybelsus'],
+  [/\b(chung\s*can|plateau)\b/gi, 'chững cân plateau', 'chung can plateau'],
+  [/\b(bun\s*gao\s*lut)\b/gi, 'bún gạo lứt', 'bun gao lut'],
+  [/\b(pho\s*gao\s*lut)\b/gi, 'phở gạo lứt', 'pho gao lut'],
   [/\b(tai\s*sach|sach\s*pdf|thu\s*vien\s*sach)\b/gi, 'sách PDF', 'sach pdf'],
 ];
 
@@ -112,27 +135,44 @@ const DOMAIN_VOCABULARY: Array<{ normalized: string; display: string }> = [
   { normalized: 'duong', display: 'dưỡng' },
   { normalized: 'tieu', display: 'tiểu' },
   { normalized: 'huyet', display: 'huyết' },
+  { normalized: 'hba1c', display: 'HbA1c' },
+  { normalized: 'insulin', display: 'insulin' },
   { normalized: 'trao', display: 'trào' },
   { normalized: 'nguoc', display: 'ngược' },
   { normalized: 'da', display: 'dạ' },
   { normalized: 'day', display: 'dày' },
   { normalized: 'dai', display: 'đại' },
   { normalized: 'trang', display: 'tràng' },
+  { normalized: 'fodmap', display: 'FODMAP' },
   { normalized: 'mach', display: 'mạch' },
   { normalized: 'mau', display: 'máu' },
+  { normalized: 'warfarin', display: 'Warfarin' },
+  { normalized: 'stent', display: 'stent' },
   { normalized: 'gout', display: 'gout' },
   { normalized: 'uric', display: 'uric' },
+  { normalized: 'purin', display: 'purin' },
   { normalized: 'than', display: 'thận' },
+  { normalized: 'oxalat', display: 'oxalat' },
   { normalized: 'xuong', display: 'xương' },
   { normalized: 'khop', display: 'khớp' },
   { normalized: 'canxi', display: 'canxi' },
+  { normalized: 'sarcopenia', display: 'Sarcopenia' },
+  { normalized: 'giap', display: 'giáp' },
+  { normalized: 'hashimoto', display: 'Hashimoto' },
+  { normalized: 'basedow', display: 'Basedow' },
+  { normalized: 'migraine', display: 'Migraine' },
   { normalized: 'ngu', display: 'ngủ' },
   { normalized: 'ung', display: 'ung' },
   { normalized: 'thu', display: 'thư' },
   { normalized: 'tamari', display: 'tamari' },
   { normalized: 'miso', display: 'miso' },
   { normalized: 'natto', display: 'natto' },
+  { normalized: 'umeboshi', display: 'Umeboshi' },
   { normalized: 'bancha', display: 'bancha' },
+  { normalized: 'wakame', display: 'Wakame' },
+  { normalized: 'kombu', display: 'Kombu' },
+  { normalized: 'hijiki', display: 'Hijiki' },
+  { normalized: 'asen', display: 'asen' },
   { normalized: 'canh', display: 'canh' },
   { normalized: 'sinh', display: 'sinh' },
   { normalized: 'binh', display: 'bình' },
@@ -145,42 +185,106 @@ const DOMAIN_VOCABULARY: Array<{ normalized: string; display: string }> = [
   { normalized: 'sen', display: 'sen' },
   { normalized: 'muoi', display: 'muối' },
   { normalized: 'nhai', display: 'nhai' },
+  { normalized: 'metformin', display: 'Metformin' },
+  { normalized: 'acarbose', display: 'Acarbose' },
+  { normalized: 'ozempic', display: 'Ozempic' },
+  { normalized: 'jardiance', display: 'Jardiance' },
+  { normalized: 'stevia', display: 'Stevia' },
+  { normalized: 'erythritol', display: 'Erythritol' },
+  { normalized: 'quinoa', display: 'quinoa' },
+  { normalized: 'kombucha', display: 'kombucha' },
+  { normalized: 'plateau', display: 'plateau' },
+  { normalized: 'gastroparesis', display: 'gastroparesis' },
   { normalized: 'sach', display: 'sách' },
   { normalized: 'pdf', display: 'PDF' },
 ];
 
 const TOPIC_SIGNAL_KEYWORDS: Array<{ topic: string; keywords: string[] }> = [
   {
-    topic: 'Tiểu đường & Đường huyết',
-    keywords: ['tieu duong', 'duong huyet', 'dai thao duong', 'insulin', 'chi so gi', 'bua sang tieu duong'],
+    topic: 'Nền tảng Thực Dưỡng Hiện Đại',
+    keywords: [
+      'thuc duong hien dai', 'thuc duong so 7', 'am duong', 'homeostasis', 'nhai ky',
+      'quy tac 80 20', 'dia an', 'kieng thit ca', 'nguoi moi', 'lo trinh 4 tuan', 'vegan', 'dia trung hai',
+    ],
   },
   {
-    topic: 'Dạ dày & Tiêu hóa',
-    keywords: ['da day', 'trao nguoc', 'bao tu', 'dai trang', 'tieu hoa', 'di ngoai', 'o chua', 'viem loet'],
+    topic: 'Tiểu đường & Đường huyết',
+    keywords: [
+      'tieu duong', 'duong huyet', 'dai thao duong', 'insulin', 'hba1c', 'chi so gi', 'tai luong duong huyet',
+      'tinh bot khang', 'rs3', 'metformin', 'sglt2i', 'sglt2', 'jardiance', 'forxiga', 'glp 1', 'ozempic',
+      'rybelsus', 'acarbose', 'thai ky', 'gdm', 'bua sang tieu duong', 'hien tuong binh minh', 'tuyp 1',
+      'gastroparesis', 'loet ban chan', 'vong mac', 'te bi', 'remission', 'thuyen giam', 'stevia',
+      'la han qua', 'erythritol', 'bun gao lut', 'pho gao lut', 'chuot rut', 'ha duong huyet',
+    ],
+  },
+  {
+    topic: 'Giảm cân & Chuyển hóa',
+    keywords: [
+      'giam can', 'beo phi', 'thua can', 'mo noi tang', 'mo bung', 'chung can', 'plateau',
+      'tham hut calo', 'calo', 'nhin an gian doan', '16 8', '14 10', 'homa ir', 'khang insulin',
+      'hoi chung chuyen hoa', 'metabolic syndrome', 'metabolic flexibility', 'linh hoat chuyen hoa',
+      'bmi', 'whtr', 'vong eo', 'keto', 'low carb', 'them duong', 'them ngot', 'duong long',
+      'osa', 'ngu ngay', 'ngung tho khi ngu', 'mo nau', 'mo trang', 'water fasting', 'tap khang luc',
+    ],
   },
   {
     topic: 'Tim mạch, Huyết áp & Mỡ máu',
-    keywords: ['huyet ap', 'tim mach', 'mo mau', 'cholesterol', 'triglyceride', 'xo vua', 'tang xong'],
+    keywords: [
+      'huyet ap', 'tim mach', 'mo mau', 'cholesterol', 'ldl', 'triglyceride', 'xo vua',
+      'tang xong', 'dash', 'natri', 'giam muoi', 'warfarin', 'stent', 'natto', 'dot quy',
+    ],
+  },
+  {
+    topic: 'Dạ dày & Tiêu hóa',
+    keywords: [
+      'da day', 'trao nguoc', 'gerd', 'bao tu', 'dai trang', 'ibs', 'ruot kich thich',
+      'fodmap', 'tieu hoa', 'di ngoai', 'o chua', 'viem loet', 'tao bon', 'day bung', 'hp',
+    ],
   },
   {
     topic: 'Gan, Thận & Gout',
-    keywords: ['gan', 'men gan', 'gout', 'gut', 'acid uric', 'than', 'suy than', 'soi than'],
+    keywords: [
+      'gan', 'gan nhiem mo', 'nafld', 'masld', 'men gan', 'gout', 'gut', 'acid uric',
+      'purin', 'than', 'suy than', 'ckd', 'egfr', 'loc mau', 'chay than', 'soi than', 'oxalat', 'xich tieu dau',
+    ],
   },
   {
-    topic: 'Xương khớp, Giấc ngủ & Phục hồi',
-    keywords: ['xuong khop', 'loang xuong', 'canxi', 'mat ngu', 'kho ngu', 'stress', 'ung thu', 'hoa tri', 'xa tri'],
+    topic: 'Hỗ trợ Dinh dưỡng Ung thư & Miễn dịch',
+    keywords: [
+      'ung thu', 'hoa tri', 'xa tri', 'mien dich', 'khoi u', 'bo doi te bao', 'suy mon',
+      'cachexia', 'canh duong sinh', 'fucoidan', 'nam dong co', 'phuc hoi sau dieu tri',
+    ],
   },
   {
-    topic: 'Gia vị & Thực phẩm Thực Dưỡng',
-    keywords: ['tamari', 'miso', 'san day', 'mo muoi', 'cu sen', 'tra gao lut', 'me den', 'rong bien', 'natto'],
+    topic: 'Xương khớp & Bệnh Tự miễn',
+    keywords: [
+      'xuong khop', 'viem khop', 'thoai hoa khop', 'loang xuong', 'tu mien', 'canxi',
+      'omega 3', 'sarcopenia', 'khoi co', 'gay xuong', 'leaky gut', 'dau nhuc',
+    ],
   },
   {
-    topic: 'Nền tảng Thực Dưỡng',
-    keywords: ['thuc duong', 'gao lut', 'nhai ky', 'tra binh minh', 'canh duong sinh', 'nguoi moi', 'thieu chat', 'sut can'],
+    topic: 'Nội tiết, Tuyến giáp & Giấc ngủ',
+    keywords: [
+      'tuyen giap', 'suy giap', 'cuong giap', 'hashimoto', 'basedow', 'goitrogen', 'iot',
+      'mat ngu', 'kho ngu', 'stress', 'cortisol', 'tien man kinh', 'man kinh', 'pcos',
+      'migraine', 'dau nua dau', 'tyramine', 'tri nho', 'nhip sinh hoc', 'gio an toi',
+    ],
   },
   {
-    topic: 'Tài liệu & Học Thực Dưỡng',
-    keywords: ['sach', 'pdf', 'tai lieu', 'thu vien'],
+    topic: 'An toàn Dinh dưỡng & Vi chất',
+    keywords: [
+      'thieu chat', 'vi chat', 'vitamin b12', 'b12', 'asen', 'pba', 'hijiki', 'kim loai nang',
+      'mang thai', 'me bau', 'tre nho', 'nguoi cao tuoi', 'sut can', 'thieu mau',
+      'healing crisis', 'thai doc', 'xet nghiem',
+    ],
+  },
+  {
+    topic: 'Thực hành Bếp & Lối sống Thực Dưỡng',
+    keywords: [
+      'phan biet gao lut', 'cach nau com', 'tamari', 'miso', 'mo muoi', 'umeboshi',
+      'tra gao lut', 'bancha', 'kukicha', 'dam thuc vat', 'dau ep lanh', 'van phong',
+      '5 tru cot', 'loi song', 'san day', 'me den', 'rong bien',
+    ],
   },
 ];
 
@@ -196,12 +300,22 @@ export function normalizeVietnameseText(input: string): string {
     .trim();
 }
 
+const PROTECTED_MEDICAL_TOKENS = new Set([
+  'gout', 'stress', 'pdf', 'miso', 'natto', 'pcos', 'ibs', 'ckd', 'egfr',
+  'gerd', 'hba1c', 'masld', 'nafld', 'fodmap', 'dash', 'pba', 'b12', 'rs3', 'ldl', 'hdl',
+  'glp1', 'sglt2', 'sglt2i', 'homa', 'whtr', 'bmi', 'osa', 'gdm', 'cgm', 'scfa', 'cck', 'pyy',
+  'glut4', 'keto', 'acarbose', 'metformin', 'ozempic', 'rybelsus', 'jardiance', 'forxiga',
+  'gastroparesis', 'remission', 'plateau', 'stevia', 'erythritol', 'quinoa', 'kombucha',
+]);
+
 /**
  * Strips stray uncomposed Vietnamese Telex suffixes on mis-typed words
  * e.g. "gaoj" -> "gao", "luwts" -> "lut", "duowngf" -> "duong", "thuwcj" -> "thuc".
  */
 function repairTelexGlitchToken(token: string): string {
-  if (token.length < 3 || token.length > 10) return token;
+  if (token.length < 3 || token.length > 10 || PROTECTED_MEDICAL_TOKENS.has(token)) {
+    return token;
+  }
   let repaired = token
     .replace(/dd/g, 'd')
     .replace(/aa/g, 'a')
@@ -212,7 +326,7 @@ function repairTelexGlitchToken(token: string): string {
     .replace(/aw/g, 'a');
 
   // Strip trailing stray Telex tone keys (s/f/r/x/j) when preceded by a consonant or vowel cluster
-  if (/[aeiou][a-z]*[fsrxj]$/.test(repaired) && !['gout', 'stress', 'pdf', 'miso'].includes(repaired)) {
+  if (/[aeiou][a-z]*[fsrxj]$/.test(repaired) && !PROTECTED_MEDICAL_TOKENS.has(repaired)) {
     const candidate = repaired.slice(0, -1);
     if (candidate.length >= 2) {
       repaired = candidate;
@@ -397,9 +511,9 @@ function scoreQaItem(item: QuickQaItem, corrected: CorrectedQueryResult): number
 
   let score = 0;
 
-  // Exact or near-exact full-phrase match
+  // Exact or near-exact full-phrase match (raw 1000 always outranks partial matches)
   if (qNorm === corrected.normalized || aliasNorms.includes(corrected.normalized)) {
-    return 100;
+    return 1000;
   }
 
   let exactOrAliasHit = false;
@@ -497,8 +611,36 @@ function scoreQaItem(item: QuickQaItem, corrected: CorrectedQueryResult): number
     score = Math.min(score, 44);
   }
 
-  return Math.min(99, Math.round(score));
+  // Return unclamped raw score so specific high-overlap questions strictly outrank generic pillar items
+  return Math.round(score);
 }
+
+const PRODUCT_HANDLE_ALIASES: Record<string, string> = {
+  'gao-lut-do-huu-co': 'gao-lut-dinh-duong-phuc-tho-1kg',
+  'gao-lut-tim-than': 'gao-lut-tim-than-export-1kg',
+  'gao-lut-st25': 'gao-lut-st25-export-tui-2kg',
+  'gao-lut-nay-mam': 'gao-lut-den-huyen-ngoc-2kg',
+  'bun-gao-lut-huyet-rong': 'bun-gao-lut-do',
+  'pho-gao-lut': 'pho-lut-do-500g',
+  'tuong-tamari-lau-nam': 'nuoc-tuong-dau-den-huu-co-joyspring-210ml',
+  'tuong-miso-huu-co': 'nuoc-tuong-huu-co-it-muoi-joyspring-210ml',
+  'dau-me-ep-lanh': 'dau-dua-duong-sanh-ep-thu-cong-500ml',
+  'muoi-me-gomasio': 'muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g',
+  'tra-bancha-lau-nam': 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc',
+  'tra-gao-lut-rang': 'tra-la-sen-20-goi',
+  'tra-dau-den-xanh-long': 'tra-la-sen-20-goi',
+  'bot-ngu-coc-dinh-duong': 'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi',
+  'bot-san-day-nguyen-chat': 'bot-san-day-460gr',
+  'rong-bien-wakame': 'canh-rong-bien-1-2-3-ngon-55g',
+  'rong-bien-kombu': 'bot-nem-tao-bien-hu-350gr',
+  'xich-tieu-dau': 'xich-tieu-dau-song-1-kg',
+  'dau-den-xanh-long': 'dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g',
+  'me-vang-nguyen-vo': 'hat-me-vang-huu-co-c-lavie-200g',
+  'me-den-nguyen-vo': 'me-den-huu-co-c-lavie-vn-200g',
+  'mo-muoi-lau-nam': 'giam-tao-huu-co-bragg-473ml',
+  'canh-duong-sinh-hoa-tan': 'chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi',
+  'nam-dong-co-huu-co': 'bot-nem-nguu-bang-450g',
+};
 
 function resolveRelatedProducts(
   allProducts: Product[],
@@ -512,10 +654,12 @@ function resolveRelatedProducts(
   const picked: Product[] = [];
   const seenIds = new Set<number>();
 
-  // 1. Explicit handle / keyword matches specified by the Q&A entry
-  for (const hint of explicitHandles) {
-    const normHint = normalizeVietnameseText(hint).replace(/\s+/g, '-');
-    const normWords = normalizeVietnameseText(hint);
+  // 1. Explicit handle / alias / keyword matches specified by the Q&A entry (supports Google Sheet shorthand handles)
+  for (const rawHint of explicitHandles) {
+    const rawSlug = normalizeVietnameseText(rawHint).replace(/\s+/g, '-');
+    const resolvedHint = PRODUCT_HANDLE_ALIASES[rawSlug] || rawHint;
+    const normHint = normalizeVietnameseText(resolvedHint).replace(/\s+/g, '-');
+    const normWords = normalizeVietnameseText(resolvedHint);
     if (!normWords) continue;
 
     const match = activeProducts.find((p) => {
@@ -748,7 +892,7 @@ export function answerQuickQuestion(
 
     return {
       confidence: top.score >= 82 ? 'exact' : 'high',
-      score: top.score,
+      score: Math.min(100, top.score),
       shouldLogGap: false,
       correction,
       primaryItem: item,

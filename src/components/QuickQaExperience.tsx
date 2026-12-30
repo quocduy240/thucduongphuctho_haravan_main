@@ -54,21 +54,26 @@ export interface QuickQaExperienceProps {
 }
 
 const FEATURED_STARTER_TOPICS = [
-  'Nền tảng Thực Dưỡng',
+  'Nền tảng Thực Dưỡng Hiện Đại',
   'Tiểu đường & Đường huyết',
-  'Dạ dày & Tiêu hóa',
+  'Giảm cân & Chuyển hóa',
   'Tim mạch, Huyết áp & Mỡ máu',
+  'Dạ dày & Tiêu hóa',
   'Gan, Thận & Gout',
-  'Xương khớp, Giấc ngủ & Phục hồi',
+  'Hỗ trợ Dinh dưỡng Ung thư & Miễn dịch',
+  'Xương khớp & Bệnh Tự miễn',
+  'Nội tiết, Tuyến giáp & Giấc ngủ',
+  'An toàn Dinh dưỡng & Vi chất',
+  'Thực hành Bếp & Lối sống Thực Dưỡng',
 ];
 
 const FEATURED_STARTER_QUESTIONS = [
-  'Người mới bắt đầu ăn Thực Dưỡng Hiện Đại nên bắt đầu từ đâu?',
-  'Người bị tiểu đường ăn gạo lứt có ổn định đường huyết không?',
-  'Người bị đau dạ dày, trào ngược axit ăn gạo lứt thế nào?',
-  'Người cao huyết áp và mỡ máu ăn thực dưỡng cần lưu ý gì?',
-  'Người bị bệnh Gout có ăn được đậu và nấm không?',
-  'Trà Bình Minh và Canh Dưỡng Sinh uống lúc nào tốt nhất?',
+  'Thực dưỡng là gì và Thực Dưỡng Hiện Đại khác gì thực dưỡng cổ điển?',
+  'Người bị tiểu đường tuýp 2 ăn gạo lứt có giúp ổn định đường huyết không?',
+  'Ăn cơm gạo lứt giảm cân có hiệu quả thật không? Nguyên tắc thâm hụt calo an toàn là gì?',
+  'Nhịn ăn gián đoạn (16:8 hoặc 14:10) kết hợp Thực Dưỡng Hiện Đại có an toàn và hiệu quả không?',
+  'Người bị đau dạ dày, trào ngược axit (GERD) ăn gạo lứt thế nào để không bị đầy chướng?',
+  'Người tăng huyết áp ăn thực dưỡng có phải lo tương Tamari, Miso và muối mè quá mặn không?',
 ];
 
 export const QuickQaExperience: React.FC<QuickQaExperienceProps> = ({
