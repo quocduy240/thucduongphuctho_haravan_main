@@ -2282,6 +2282,7 @@ export const PhucThoApi = {
   clearQuickQaKnowledgeCache(): void {
     quickQaBrowserMemCache = null;
     try {
+      localStorage.removeItem('phuctho_quickqa_kb_v5');
       localStorage.removeItem('phuctho_quickqa_kb_v4');
       localStorage.removeItem('phuctho_quickqa_kb_v3');
       localStorage.removeItem('phuctho_quickqa_kb_v2');
@@ -2291,7 +2292,7 @@ export const PhucThoApi = {
   },
 
   async getQuickQaKnowledgeCached(forceRefresh = false): Promise<QuickQaPublicResponse> {
-    const STORAGE_KEY = 'phuctho_quickqa_kb_v4';
+    const STORAGE_KEY = 'phuctho_quickqa_kb_v5';
     const FRESH_MS = 15 * 60 * 1000; // 15 minutes instant browser hit (0 network / 0 KV / 0 D1)
     let cached: { savedAt: number; etag?: string; data: QuickQaPublicResponse } | null =
       !forceRefresh ? quickQaBrowserMemCache : null;

@@ -1,11 +1,12 @@
 /**
- * Kho Tri Thức Lõi 200 Câu Hỏi (Đợt 1 + Đợt 2) — Hỏi Nhanh Thực Dưỡng Hiện Đại Phúc Thọ
+ * Kho Tri Thức Lõi 300 Câu Hỏi (Đợt 1 + Đợt 2 + Đợt 3) — Hỏi Nhanh Thực Dưỡng Hiện Đại Phúc Thọ
  * Nguồn biên soạn chuẩn Đông – Tây Y:
  * - Đợt 1 (100 câu): quick_qa_100_thuc_duong_hien_dai (10 nhóm chuyên đề × 10 câu).
  * - Đợt 2 (100 câu): 02_tieu_duong_chuyen_hoa_va_giam_can (60 câu Tiểu đường & Đường huyết + 40 câu Giảm cân & Chuyển hóa).
+ * - Đợt 3 (100 câu): 03_tim_mach_huyet_ap_va_dot_quy (100 câu Tim mạch, Huyết áp, Mỡ máu, Đột quỵ & Tương tác thuốc tim mạch).
  * - Đồ thị câu hỏi gợi ý khép kín (Closed-Loop Follow-ups) khớp Tầng 1 trực tiếp.
  * - Ánh xạ chính xác sản phẩm thực tế & 60 bài viết Cẩm Nang Sức Khỏe trên thucduongphuctho.net.
- * - Tự động hợp nhất & mở rộng không giới hạn khi đồng bộ thêm các đợt Google Sheets (Đợt 3 → Đợt 10, hướng tới 1.000+ câu).
+ * - Tự động hợp nhất & mở rộng không giới hạn khi đồng bộ thêm các đợt Google Sheets (Đợt 4 → Đợt 10, hướng tới 1.000+ câu).
  */
 
 import type { QuickQaItem } from '../types/quickQa';
@@ -6936,6 +6937,3398 @@ export const QUICK_QA_CORE_SEED: QuickQaItem[] = [
     "priority": 94,
     "source": "core",
     "source_sheet_name": "02_tieu_duong_chuyen_hoa_va_giam_can",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-001",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người tăng huyết áp độ 1 (mới phát hiện) áp dụng Thực Dưỡng Hiện Đại giảm muối có thể giảm được bao nhiêu mmHg?",
+    "aliases": [
+      "tang huyet ap do 1 an thuc duong",
+      "giảm huyết áp tự nhiên bằng ăn uống",
+      "ăn nhạt dash giảm bao nhiêu mmhg"
+    ],
+    "short_answer": "Theo các tổng quan tim mạch học (AHA/ESC), ăn nhạt dưới 5g muối/ngày kết hợp chế độ giàu rau củ ngũ cốc nguyên cám tương tự DASH giúp giảm trung bình khoảng 5–11 mmHg huyết áp tâm thu tùy cơ địa.",
+    "answer": "Tăng huyết áp độ 1 (130–139/80–89 mmHg theo AHA hoặc 140–159/90–99 theo ESC) là giai đoạn vàng để điều chỉnh lối sống. Thực Dưỡng Hiện Đại giảm muối kết hợp giàu Kali/Magie (rau xanh, đậu hạt, gạo lứt), giảm cân nếu thừa cân và đi bộ nhanh 150 phút/tuần có thể giúp hạ huyết áp tương đương một thuốc liều thấp.\nTuy nhiên, quyết định chỉ dùng lối sống hay bắt đầu thuốc luôn phải do bác sĩ tim mạch đánh giá dựa trên tổng nguy cơ tim mạch (tuổi, tiểu đường, mỡ máu, tổn thương cơ quan đích).",
+    "caution": "Đo huyết áp tại nhà sáng – tối bằng máy bắp tay và tái khám đúng hẹn; không tự ý trì hoãn thuốc khi bác sĩ đã kê đơn.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Ăn thực dưỡng có hỗ trợ kiểm soát tăng huyết áp không?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?"
+    ],
+    "priority": 91,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-002",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm hay tương tamari?",
+    "aliases": [
+      "nguoi cao huyet ap an bao nhieu muoi",
+      "định mức natri mỗi ngày who",
+      "quy đổi muối sang tương tamari"
+    ],
+    "short_answer": "WHO khuyến nghị dưới 5g muối/ngày (tương đương <2.000 mg Natri, khoảng 1 thìa cà phê gạt ngang). Vì tương tamari/miso/mơ muối đều mặn, người tăng huyết áp chỉ nên dùng tổng cộng tối đa ~1/2 đến 1 thìa cà phê tương cho cả bữa nếu không thêm muối khác.",
+    "answer": "Rất nhiều người tưởng mình ăn nhạt vì không chấm muối, nhưng lại nêm tương tamari, súp miso, dưa muối, nước mắm và ăn đồ đóng gói sẵn. Tham khảo hàm lượng Natri:\n- 1 thìa cà phê muối biển (~5g) ≈ 2.000 mg Natri.\n- 1 thìa canh (15 ml) tương Tamari ≈ 900–1.000 mg Natri.\n- 1 thìa canh (18g) tương Miso ≈ 650–700 mg Natri.\n- 1 trái mơ muối (Umeboshi) ≈ 600–800 mg Natri.\nMẹo Thực Dưỡng Hiện Đại: giảm muối từ từ trong 2–3 tuần để nụ vị giác thích nghi lại, ưu tiên hương vị tự nhiên từ gừng, hành baro, tỏi, chanh, ngò rí và nấm đông cô.",
+    "caution": "Người suy tim, tăng huyết áp kháng trị hoặc bệnh thận mạn có phù thường cần giới hạn chặt hơn (<1.500 mg Natri/ngày theo AHA).",
+    "product_handles": [
+      "nuoc-tuong-dau-den-huu-co-joyspring-210ml",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tương Tamari, Miso và Mơ muối có nhiều muối — người tăng huyết áp có dùng được không?",
+      "Muối biển thô, muối hồng Himalaya có 'an toàn cho huyết áp' hơn muối tinh luyện không?",
+      "Muối mè (Gomasio) có thay thế hoàn toàn muối ăn cho người tim mạch không?"
+    ],
+    "priority": 92,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-003",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Muối biển thô, muối hồng Himalaya hay muối hầm có 'an toàn cho huyết áp' hơn muối tinh luyện không?",
+    "aliases": [
+      "muoi hong himalaya cao huyet ap",
+      "muối biển thô thực dưỡng tăng huyết áp không",
+      "muối hầm có tốt cho tim mạch"
+    ],
+    "short_answer": "KHÔNG. Thành phần chính của muối biển thô, muối hồng Himalaya hay muối hầm vẫn là khoảng 95–98% Natri Clorua (NaCl) — ăn quá nhiều đều làm tăng huyết áp y hệt muối tinh luyện.",
+    "answer": "Một ngộ nhận rất phổ biến trong thực dưỡng truyền miệng là 'muối biển tự nhiên dương tính không gây cao huyết áp'. Thực tế phân tích hóa học cho thấy lượng khoáng vi lượng (magie, kali, sắt) trong muối hồng hay muối biển cực kỳ nhỏ (dưới 2%), không thể trung hòa tác động giữ nước tăng huyết áp của 97% NaCl.\nGiá trị đúng đắn của muối biển sạch là không có chất chống vón cục hóa học — nhưng nguyên tắc sống còn cho người tim mạch vẫn là GIẢM TỔNG LƯỢNG MUỐI.",
+    "caution": "Lưu ý: nếu dùng hoàn toàn muối biển chưa tăng cường I-ốt và không ăn rong biển/hải sản, cần kiểm tra nguồn cung cấp I-ốt để tránh bướu cổ thiếu I-ốt.",
+    "product_handles": [
+      "muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Muối mè (Gomasio) có thay thế hoàn toàn muối ăn cho người tim mạch không?",
+      "Tương Tamari, Miso và Mơ muối có nhiều muối — người tăng huyết áp có dùng được không?"
+    ],
+    "priority": 90,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-004",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp theo cơ chế nào?",
+    "aliases": [
+      "ty le kali natri huyet ap",
+      "kali giúp đào thải natri",
+      "thực phẩm giàu kali hạ huyết áp"
+    ],
+    "short_answer": "Kali đối kháng sinh lý với Natri: giúp thận tăng đào thải Natri dư qua nước tiểu và làm thư giãn cơ trơn thành mạch máu; ăn nhiều rau củ tươi, đậu hạt và ít muối tạo tỷ lệ Kali/Natri lý tưởng giúp hạ huyết áp tự nhiên.",
+    "answer": "Người hiện đại thường ăn thừa gấp đôi Natri và thiếu một nửa Kali. Thực Dưỡng Hiện Đại điều chỉnh lại cán cân này một cách tự nhiên qua các nguồn Kali an toàn: rau lá xanh đậm (cải ngọt, bông cải, cải xoăn), đậu đỏ/đậu đen, củ cải trắng, bí đỏ, cà rốt và gạo lứt nguyên cám.\nLưu ý: luôn ưu tiên lấy Kali từ thực phẩm toàn phần thay vì tự ý uống viên bổ sung Kali.",
+    "caution": "Ngoại lệ cực kỳ quan trọng: người bệnh thận mạn (eGFR giảm) hoặc đang dùng thuốc lợi tiểu giữ Kali (như Spironolactone) cần hỏi bác sĩ trước khi ăn tăng mạnh thực phẩm giàu Kali.",
+    "product_handles": [
+      "xich-tieu-dau-song-1-kg",
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bệnh thận mạn (CKD giai đoạn 3–5) ăn gạo lứt, đậu và rong biển có nguy hiểm không?",
+      "Người đang dùng thuốc lợi tiểu hạ huyết áp cần lưu ý gì về Kali và Magie?",
+      "Ăn thực dưỡng có hỗ trợ kiểm soát tăng huyết áp không?"
+    ],
+    "priority": 86,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-005",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người tăng huyết áp kháng trị (dùng từ 3 loại thuốc trở lên) ăn thực dưỡng cần siết chặt những gì?",
+    "aliases": [
+      "tang huyet ap khang tri an gi",
+      "huyết áp cao uống thuốc không hạ",
+      "ăn nhạt tuyệt đối huyết áp"
+    ],
+    "short_answer": "Cần rà soát cắt sạch 'muối ẩn' (bột canh, hạt nêm, dưa muối, mì gói, tương mặn, mơ muối), kiêng rượu bia và cà phê đặc, giảm cân nếu thừa mỡ bụng và tầm soát thêm nguyên nhân thứ phát (như ngưng thở khi ngủ, hẹp động mạch thận, cường aldosterone).",
+    "answer": "Tăng huyết áp kháng trị đòi hỏi độ chính xác rất cao trong gian bếp: nấu riêng món không nêm muối cho người bệnh (hoặc nêm rất nhạt dưới 1.500 mg Natri/ngày), đọc kỹ nhãn Natri trên mọi gói thực phẩm và ghi nhật ký huyết áp sáng – tối trước khi uống thuốc.",
+    "caution": "Huyết áp tăng vọt trên 180/120 mmHg kèm đau ngực, khó thở, nhìn mờ hoặc yếu tay chân là cấp cứu y khoa — cần đến bệnh viện ngay.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Ăn thực dưỡng có giúp giảm chứng ngủ ngáy, ngưng thở khi ngủ (OSA) không?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?"
+    ],
+    "priority": 85,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-006",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Huyết áp tâm thu cao kèm chênh lệch mạch áp lớn ở người lớn tuổi: ăn thực dưỡng hỗ trợ độ đàn hồi mạch máu ra sao?",
+    "aliases": [
+      "huyet ap tam thu cao nguoi gia",
+      "xơ cứng động mạch tuổi già",
+      "cải thiện độ đàn hồi mạch máu thực dưỡng"
+    ],
+    "short_answer": "Người lớn tuổi hay gặp xơ cứng thành động mạch khiến số trên (tâm thu) cao trong khi số dưới thấp; ăn thực dưỡng giàu chất xơ, rau giàu nitrat tự nhiên (cần tây, rau lá xanh), Omega-3 và giảm muối giúp tăng sản xuất Oxit Nitric (NO) hỗ trợ thành mạch mềm mại hơn.",
+    "answer": "Oxit Nitric (NO) là phân tử tín hiệu do lớp nội mô mạch máu tiết ra giúp thành mạch giãn mở tự nhiên. Rau lá xanh (rau diếp, cải xoăn, cải thìa, cần tây) và củ dền lượng vừa giàu nitrat thực vật an toàn — khi nhai kỹ cùng vi khuẩn khoang miệng sẽ chuyển hóa thành NO có lợi cho mạch máu.\nBên cạnh đó, kiểm soát tốt mỡ máu LDL và đường huyết giúp làm chậm quá trình vôi hóa và xơ cứng động mạch theo tuổi.",
+    "caution": "Tránh hạ huyết áp quá nhanh ở người cao tuổi dễ gây chóng mặt té ngã khi đứng dậy đột ngột.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Vai trò của chất xơ hòa tan, phytosterol và dầu mè trong phòng ngừa xơ vữa động mạch?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Người cao tuổi ăn thực dưỡng thế nào để dễ nhai nuốt, đủ đạm?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-007",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả của chế độ ăn Thực Dưỡng Hiện Đại?",
+    "aliases": [
+      "cach do huyet ap dung",
+      "theo dõi huyết áp tại nhà",
+      "đo huyết áp tay nào chuẩn"
+    ],
+    "short_answer": "Ngồi nghỉ yên 5 phút trên ghế có tựa lưng, bàn chân đặt phẳng trên sàn, tay để ngang mức tim, không nói chuyện khi đo; đo 2 lần cách nhau 1 phút vào buổi sáng (trước ăn, trước uống thuốc) và buổi tối trước ngủ.",
+    "answer": "Sai tư thế, vừa uống cà phê/trà đặc hoặc bàng quang căng đầy đều có thể làm con số huyết áp cao giả thêm 10–15 mmHg. Ghi lại con số trung bình vào sổ tay hoặc ứng dụng điện thoại suốt 1 tuần trước mỗi kỳ tái khám giúp bác sĩ thấy rõ hiệu quả thực sự của việc giảm muối và ăn thực dưỡng.",
+    "caution": "Luôn dùng máy đo bắp tay đã hiệu chuẩn (chính xác hơn máy cổ tay ở người lớn tuổi) và đo cùng một khung giờ mỗi ngày.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối có thể giảm bao nhiêu mmHg?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Huyết áp sáng sớm tăng vọt (morning surge) ăn tối và uống nước thế nào để giảm nguy cơ?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-008",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Huyết áp sáng sớm tăng vọt (Morning Surge): ăn tối và uống nước thế nào để giảm nguy cơ tim mạch?",
+    "aliases": [
+      "huyet ap sang som cao",
+      "morning surge đột quỵ sáng sớm",
+      "phòng tăng huyết áp lúc mới ngủ dậy"
+    ],
+    "short_answer": "Cắt rượu bia, ăn tối nhạt trước 19h, ngủ đủ giấc, giữ ấm cơ thể khi rời giường và uống 1 ly nhỏ nước ấm ngay sau khi thức dậy (không bật dậy đột ngột) giúp giảm bớt đỉnh huyết áp sáng sớm.",
+    "answer": "Khoảng 6h–9h sáng là khung giờ dễ xảy ra đột quỵ và nhồi máu cơ tim nhất trong ngày do hệ thần kinh giao cảm hoạt động mạnh trở lại sau giấc ngủ và máu hơi cô đặc hơn. Chế độ ăn tối nhẹ nhàng ít muối của Thực Dưỡng Hiện Đại giúp giảm tải cho tim suốt đêm.",
+    "caution": "Hỏi bác sĩ tim mạch về thời điểm uống thuốc huyết áp tối ưu nếu bạn thường xuyên có chỉ số huyết áp sáng sớm cao hơn hẳn ban ngày.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?",
+      "Thực dưỡng cho người phục hồi sau đột quỵ cần ưu tiên gì?",
+      "Nhịp sinh học ăn uống: giờ ăn tối lý tưởng theo Đông – Tây Y?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-009",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị tăng huyết áp có uống được trà Bancha, trà gừng hoặc cà phê buổi sáng không?",
+    "aliases": [
+      "cao huyet ap uong tra gung duoc khong",
+      "huyết áp cao uống cà phê",
+      "trà bancha huyết áp"
+    ],
+    "short_answer": "Trà Bancha (ít caffeine) và trà đậu đen/gạo lứt rang an toàn và thân thiện với huyết áp; riêng trà gừng đặc và cà phê đậm có thể làm tăng huyết áp tạm thời ở người nhạy cảm nên cần hạn chế hoặc tránh.",
+    "answer": "Caffeine trong cà phê có thể đẩy huyết áp tăng thêm 5–10 mmHg trong 1–3 giờ sau uống ở người ít quen dùng. Chuyển sang trà Bancha/Kukicha hoặc trà gạo lứt rang giúp bạn vẫn giữ thói quen uống tách trà ấm thư thái buổi sáng mà không làm tim đập nhanh hay huyết áp dao động.",
+    "caution": "Tránh uống cà phê hoặc trà gừng đậm đặc trong vòng 30–60 phút trước khi đo huyết áp.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?",
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?",
+      "Trà gạo lứt rang, trà Bancha và trà đậu đen xanh lòng: cách pha và thời điểm uống?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-010",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người huyết áp cao ăn rau cần tây, tỏi đen và hành tây mỗi ngày theo thực dưỡng có tác dụng gì?",
+    "aliases": [
+      "can tay ha huyet ap",
+      "tỏi đen cho người cao huyết áp",
+      "hành tây quercetin tim mạch"
+    ],
+    "short_answer": "Cần tây giàu phthalide/kali, hành tây giàu quercetin và tỏi đen giàu S-allyl cysteine hỗ trợ giãn mạch nhẹ, giảm oxy hóa LDL và tăng độ đàn hồi thành mạch — dùng tốt như gia vị/rau ăn kèm nhưng không thay thế phác đồ điều trị y khoa.",
+    "answer": "Đưa các loại rau gia vị này vào món canh, món xào nước ít dầu mỗi ngày là cách tuyệt vời để tăng hương thơm tự nhiên, giúp bạn dễ dàng cắt giảm một nửa lượng muối/tương mà món ăn vẫn ngon miệng.",
+    "caution": "Người đang dùng thuốc chống đông máu hoặc sắp phẫu thuật cần tránh ăn tỏi/tỏi đen dạng viên cô đặc liều cao vì có thể tăng nhẹ nguy cơ chảy máu.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Người đang dùng thuốc chống đông máu ăn rong biển, Natto và rau xanh đậm cần lưu ý gì?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-011",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Dưa muối cám (nukazuke), cà muối, cải muối chua trong thực dưỡng: người tăng huyết áp ăn được không?",
+    "aliases": [
+      "dua muoi thuc duong huyet ap",
+      "cà muối cải chua tăng huyết áp",
+      "ăn dưa muối đúng cách"
+    ],
+    "short_answer": "Nên HẠN CHẾ tối đa vì quá trình muối chua luôn đòi hỏi nồng độ muối rất cao (100g dưa muối có thể chứa 1,5–2g muối). Nếu muốn dùng lấy vị ngon miệng và lợi khuẩn, chỉ ăn 1–2 miếng nhỏ đã vắt ráo nước và không chấm thêm tương.",
+    "answer": "Thực phẩm muối chua thủ công chứa vi khuẩn lactic có lợi cho đường ruột, nhưng với người tăng huyết áp, suy tim hoặc bệnh thận, gánh nặng Natri vượt xa lợi ích lợi khuẩn. Bạn có thể thay thế bằng súp miso loãng (dùng ít tương, nhiều rau) hoặc dưa leo trộn giấm táo rất ít muối.",
+    "caution": "Không ăn dưa cà muối còn xổi quá hăng hoặc để quá lâu bị nhớt mốc vì nguy cơ nitrit và nhiễm khuẩn.",
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tương Tamari, Miso và Mơ muối có nhiều muối — người tăng huyết áp có dùng được không?",
+      "Tại sao có người ăn thực dưỡng bị đầy hơi, béo giả do giữ nước?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-012",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Hội chứng 'tăng huyết áp áo choàng trắng' (vào bệnh viện mới cao) có cần điều chỉnh ăn uống thực dưỡng không?",
+    "aliases": [
+      "huyet ap ao choang trang",
+      "vào bệnh viện đo huyết áp cao",
+      "lo âu tăng huyết áp"
+    ],
+    "short_answer": "Có. Nghiên cứu cho thấy người có huyết áp áo choàng trắng vẫn có nguy cơ tiến triển thành tăng huyết áp thật cao hơn người bình thường; duy trì Thực Dưỡng Hiện Đại giảm muối, giảm stress và tập thở sâu giúp ổn định cả huyết áp nền lẫn phản ứng giao cảm.",
+    "answer": "Áp dụng kỹ thuật thở bụng chậm 4–6 (hít vào 4 giây, thở ra 6 giây) trong 5 phút trước khi đo giúp kích hoạt dây thần kinh phế vị làm giảm nhanh phản ứng hồi hộp. Đồng thời theo dõi huyết áp tại nhà thường xuyên theo hướng dẫn bác sĩ.",
+    "caution": "Không tự kết luận mình chỉ bị 'áo choàng trắng' khi chưa có kết quả theo dõi huyết áp tại nhà hoặc Holter huyết áp 24 giờ.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-den-huyen-ngoc-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "stress-keo-dai-cortisol-cao-on-dinh-duong-huyet-beta-glucan-yen-mach"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp do rối loạn thần kinh thực vật không?",
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?",
+      "Căng thẳng kéo dài, lo âu: ăn uống thực dưỡng điều chỉnh ra sao?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-013",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Phụ nữ mang thai có nguy cơ tăng huyết áp thai kỳ / tiền sản giật nên ăn thực dưỡng thế nào?",
+    "aliases": [
+      "tang huyet ap thai ky an thuc duong",
+      "tiền sản giật ăn nhạt",
+      "mẹ bầu cao huyết áp ăn gì"
+    ],
+    "short_answer": "Ăn nhạt vừa phải (tránh tương mặn, mơ muối, đồ đóng gói), đảm bảo ĐỦ đạm sạch, Canxi, Magie, chất xơ và Omega-3 (cá nhỏ ít thủy ngân); tuyệt đối không ăn kiêng thiếu calo hay thiếu đạm vì có thể làm thai chậm tăng trưởng.",
+    "answer": "Tăng huyết áp thai kỳ và tiền sản giật liên quan đến rối loạn mạch máu nhau thai và stress oxy hóa. Chế độ ăn thực phẩm toàn phần giàu rau củ, đậu hạt, canxi tự nhiên và ngủ đủ giúp hỗ trợ kiểm soát tốt huyết áp mẹ bầu bên cạnh theo dõi sản khoa sát sao.",
+    "caution": "Đau đầu dữ dội, nhìn mờ, đau thượng vị hoặc phù mặt/tay nhanh ở mẹ bầu là dấu hiệu cảnh báo tiền sản giật — phải đi cấp cứu sản khoa ngay.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "dinh-duong-thuc-duong-cho-me-bau-3-tam-ca-nguyet-tieu-duong-thai-ky-gdm"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Phụ nữ mang thai và đang cho con bú có nên ăn thực dưỡng không?",
+      "Thực dưỡng cho phụ nữ tiểu đường thai kỳ cần những lưu ý bắt buộc nào?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-014",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Huyết áp thấp (mạn tính, dưới 90/60 mmHg) ăn thực dưỡng có được ăn mặn hơn một chút không?",
+    "aliases": [
+      "huyet ap thap an man duoc khong",
+      "tụt huyết áp khi ăn thực dưỡng",
+      "ăn gì nâng huyết áp tự nhiên"
+    ],
+    "short_answer": "Người huyết áp thấp có triệu chứng chóng mặt KHÔNG cần kiêng muối khắt khe như người tăng huyết áp — có thể nêm vừa miệng (khoảng 5g muối/ngày hoặc dùng 1 chén súp miso ấm/ngày), uống đủ 2 lít nước ấm và ăn đủ đạm/sắt/B12.",
+    "answer": "Nhiều người có huyết áp thấp lại đọc theo lời khuyên của người tăng huyết áp (ăn nhạt tuyệt đối + uống ít nước) khiến thể tích tuần hoàn giảm, đứng dậy tối sầm mặt mũi. Kết hợp súp miso ấm hoặc trà bình minh nhạt vào buổi sáng, ăn thêm gừng và đảm bảo đủ calo giúp cải thiện huyết áp thấp rất rõ.",
+    "caution": "Nếu huyết áp thấp kèm tim đập nhanh, ngất xỉu, da xanh xao hoặc khó thở, cần khám tìm nguyên nhân thiếu máu, rối loạn điện giải hoặc bệnh tim.",
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "bot-san-day-460gr",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "phong-chong-teo-co-nguoi-lon-tuoi-sarcopenia-phoi-hop-dam-thuc-vat"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Người gầy yếu, thiếu máu, huyết áp thấp ăn thực dưỡng bị sụt cân phải điều chỉnh ra sao?",
+      "Trà Bình Minh uống khi nào tốt nhất và ai không nên uống?",
+      "Uống nước trong thực dưỡng: quan niệm 'uống ít nước' có đúng không?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-015",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Rong biển giàu Kali nhưng cũng giàu Natri — người tăng huyết áp chọn loại rong biển nào?",
+    "aliases": [
+      "cao huyet ap an rong bien duoc khong",
+      "rong biển wakame nori tăng huyết áp",
+      "natri trong rong biển"
+    ],
+    "short_answer": "Chọn Nori (lá mỏng, ít Natri) hoặc Wakame ngâm xả kỹ 2 lần nước trước khi nấu súp, chỉ ăn 2–3g khô/lần; tránh các loại rong biển ăn liền tẩm muối dầu hay gia vị rắc cơm nhiều Natri.",
+    "answer": "Bản thân rong biển tươi sống trong nước mặn nên bề mặt luôn đọng muối biển. Ngâm rửa rong biển wakame trong nước sạch 10 phút rồi chắt bỏ nước ngâm giúp giảm đáng kể lượng Natri bám ngoài mặt và vẫn giữ được chất xơ hòa tan alginate có lợi cho tim mạch.",
+    "caution": "Nếu có kèm bệnh tuyến giáp (Hashimoto/Basedow) hoặc suy thận, cần hạn chế hoặc tránh rong biển.",
+    "product_handles": [
+      "canh-rong-bien-1-2-3-ngon-55g"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "dinh-duong-cho-tuyen-giap-suy-giap-cuong-giap-iot-rong-bien-selen"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Rủi ro kim loại nặng và asen vô cơ trong một số loại rong biển?",
+      "Người bị suy giáp và cường giáp ăn rong biển cần lưu ý gì về I-ốt?",
+      "Tương Tamari, Miso và Mơ muối có nhiều muối — người tăng huyết áp có dùng được không?"
+    ],
+    "priority": 77,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-016",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Ăn thực dưỡng có giúp giảm nhẹ tình trạng giãn tĩnh mạch chân không?",
+    "aliases": [
+      "gian tinh mach chan an thuc duong",
+      "thực phẩm bảo vệ thành tĩnh mạch",
+      "flavonoid rút giảm phù chân"
+    ],
+    "short_answer": "Dinh dưỡng không làm biến mất các búi tĩnh mạch đã giãn nhưng giúp giảm sưng nặng chân nhờ chống táo bón (tránh tăng áp lực ổ bụng), giảm cân thừa, ăn nhạt giảm giữ nước và bổ sung flavonoid/Vitamin C làm bền thành mạch.",
+    "answer": "Các loại thực phẩm giàu rutin, hesperidin và anthocyanin (gạo lứt tím than, đậu đen xanh lòng, kiều mạch, rau xanh, cam bưởi nguyên múi) giúp bảo vệ thành tĩnh mạch và giảm tính thấm mao mạch. Kết hợp gác chân cao khi nghỉ và tránh đứng/ngồi bất động quá lâu.",
+    "caution": "Nếu chân sưng to một bên đột ngột kèm đau nóng đỏ, cần đi khám ngay để loại trừ huyết khối tĩnh mạch sâu (DVT).",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "hoi-chung-ruot-kich-thich-ibs-thuc-duong-chat-xo-hoa-tan-low-fodmap"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bị táo bón mạn tính áp dụng thực dưỡng sao cho đi tiêu đều đặn?",
+      "Tại sao có người ăn thực dưỡng bị đầy hơi, béo giả do giữ nước?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-017",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Món súp rau củ nấu đậu đỏ/đậu đen không muối có tác dụng gì cho người tăng huyết áp?",
+    "aliases": [
+      "sup dau do khong muoi huyet ap",
+      "nấu canh nhạt ngon cho người tim mạch"
+    ],
+    "short_answer": "Nước dùng nấu từ củ cải trắng, cà rốt, hành tây, nấm đông cô và xích tiểu đậu tạo vị ngọt umami tự nhiên cực kỳ dễ ăn mà hầu như không cần muối, cung cấp dồi dào Kali, Magie và chất xơ hòa tan bảo vệ mạch máu.",
+    "answer": "Bí quyết nấu món thực dưỡng nhạt mà vẫn đậm đà: hầm chậm hành tây + cà rốt + củ cải trắng lấy vị ngọt, thêm nấm đông cô khô (giàu guanylate tạo vị umami tự nhiên), rắc tiêu đen hoặc hành lá/ngò rí lúc tắt bếp để đánh thức khứu giác.",
+    "caution": "Người bệnh thận mạn giai đoạn muộn cần giới hạn lượng nước canh đậu và rau củ giàu Kali.",
+    "product_handles": [
+      "xich-tieu-dau-song-1-kg",
+      "bot-nem-nguu-bang-450g"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Xích tiểu đậu và bí đỏ trong thực dưỡng có thật sự tốt cho người tiểu đường?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-018",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thời tiết nắng nóng kéo dài: người tăng huyết áp ăn thực dưỡng cần lưu ý gì để không sốc nhiệt hay tụt áp?",
+    "aliases": [
+      "nang nong nguoi cao huyet ap an gi",
+      "ăn thực dưỡng mùa hè tim mạch",
+      "giữ nước mùa nóng huyết áp"
+    ],
+    "short_answer": "Uống đủ nước ấm/nguội rải đều trong ngày (tránh mất nước cô đặc máu), tăng rau củ mát giàu nước (bí đao, mướp, cải ngọt), giảm món chiên nướng và hạn chế ra ngoài nắng gắt giữa trưa.",
+    "answer": "Vào mùa hè, cơ thể đổ mồ hôi nhiều làm mất nước và giãn mạch ngoại vi — người đang uống thuốc lợi tiểu hoặc thuốc giãn mạch huyết áp dễ bị choáng khi đứng dậy. Bổ sung canh rau củ nhạt, đậu xanh nguyên vỏ nấu loãng và trà gạo lứt rang loãng giúp giải nhiệt lành mạnh theo Đông Y mà vẫn giữ ổn định tuần hoàn.",
+    "caution": "Nếu chóng mặt, buồn nôn, tim đập nhanh nhiều dưới nắng nóng, hãy vào nơi mát nghỉ ngơi và đo huyết áp ngay.",
+    "product_handles": [
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "khoa-hoc-uong-nuoc-dung-cach-trong-thuc-duong-efsa-iom-uong-nuoc-khi-an"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Uống nước trong thực dưỡng: quan niệm 'uống ít nước' có đúng không?",
+      "Người đang dùng thuốc lợi tiểu hạ huyết áp cần lưu ý gì về Kali và Magie?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-019",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tại sao người tăng huyết áp ăn thực dưỡng lại ngủ ngon hơn và huyết áp đêm ổn định hơn?",
+    "aliases": [
+      "mat ngu tang huyet ap",
+      "ngủ ngon hạ huyết áp tự nhiên",
+      "huyết áp về đêm không hạ"
+    ],
+    "short_answer": "Ăn tối nhẹ ít muối giúp giảm thể tích dịch tuần hoàn và nhịp tim về đêm, tránh trào ngược và cắt caffeine/rượu bia — tạo điều kiện cho huyết áp hạ sinh lý 10–20% khi ngủ sâu (trạng thái 'dipping' bảo vệ tim).",
+    "answer": "Người mất ngủ mạn tính hoặc ăn tối quá mặn thường bị 'non-dipping' (huyết áp ban đêm không chịu hạ xuống), làm tăng rõ rệt nguy cơ đột quỵ và dày thất trái. Kết hợp bữa tối nhẹ trước 19h với trà bancha loãng buổi chiều là giải pháp kép bảo vệ cả giấc ngủ lẫn trái tim.",
+    "caution": "Ngủ ngáy to kèm ngưng thở khi ngủ là nguyên nhân lớn khiến huyết áp đêm tăng cao — cần tầm soát chuyên khoa.",
+    "product_handles": [
+      "gao-lut-den-huyen-ngoc-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "mat-ngu-man-tinh-nhip-sinh-hoc-tryptophan-magie-gaba-thuc-duong"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại hỗ trợ người mất ngủ mạn tính theo cơ chế nào?",
+      "Ăn thực dưỡng có giúp giảm chứng ngủ ngáy, ngưng thở khi ngủ (OSA) không?",
+      "Huyết áp sáng sớm tăng vọt: ăn tối và uống nước thế nào để giảm nguy cơ?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-020",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người tăng huyết áp ăn thực dưỡng theo lối 80/20 có bị huyết áp tăng vọt sau 1 bữa tiệc mặn không?",
+    "aliases": [
+      "an man 1 bua co tang huyet ap khong",
+      "tiệc mặn người cao huyết áp",
+      "cách xử lý sau bữa ăn quá mặn"
+    ],
+    "short_answer": "Một bữa tiệc nhiều muối/mì chính có thể làm huyết áp nhích lên trong 12–24 giờ ở người nhạy cảm muối; cách xử lý nhanh là uống thêm nước ấm rải đều, bữa tiếp theo ăn hoàn toàn nhạt giàu rau xanh Kali và đi bộ nhẹ.",
+    "answer": "Hãy duy trì thói quen tại bàn tiệc: không chan nước sốt đậm đặc, ưu tiên món hấp/luộc, uống nước lọc thay bia rượu và giữ vững liều thuốc huyết áp hằng ngày. Kỷ luật 80% ngày thường chính là chiếc đệm an toàn bảo vệ sức khỏe của bạn.",
+    "caution": "Nếu sau tiệc thấy đau đầu dữ dội, tức ngực hoặc huyết áp tăng trên 180/120 mmHg, cần liên hệ cơ sở y tế ngay.",
+    "product_handles": [
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bình thường khỏe mạnh có cần ăn thực dưỡng 100% nghiêm ngặt không?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-021",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt như thế nào?",
+    "aliases": [
+      "suy tim an thuc duong",
+      "giới hạn nước muối suy tim",
+      "suy tim ăn gạo lứt súp miso"
+    ],
+    "short_answer": "Người suy tim cần hạn chế chặt Natri (thường <1.500–2.000 mg/ngày — tránh tương tamari, miso, mơ muối, dưa chua) và tuân thủ định mức tổng dịch nhập (thường 1,5–2 lít/ngày tùy bác sĩ, tính cả canh, trà và súp).",
+    "answer": "Khi tim bơm máu yếu, cơ thể rất dễ ứ dịch ở phổi (gây khó thở nằm ngang) và ứ dịch ở chân (gây phù). Thực dưỡng cho người suy tim nên chọn món khô mềm dễ tiêu, nêm thật nhạt bằng gia vị thơm (gừng, hành, tiêu, chanh) thay muối, chia nhỏ 4–5 bữa để không làm tim phải làm việc quá sức sau một bữa ăn quá no.",
+    "caution": "Cân nặng tăng vọt trên 1 kg/ngày hoặc 2 kg/tuần kèm khó thở tăng là dấu hiệu ứ dịch suy tim mất bù — cần đi khám bác sĩ tim mạch ngay.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Người bệnh mạch vành và sau đặt stent nên ăn gì và tránh gì?",
+      "Suy tim kèm thiếu máu thiếu sắt cần bổ sung dinh dưỡng thực dưỡng thế nào?"
+    ],
+    "priority": 89,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-022",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Suy tim kèm suy dinh dưỡng (suy mòn tim – cardiac cachexia) cần điều chỉnh thực dưỡng thế nào?",
+    "aliases": [
+      "suy tim sut can",
+      "cardiac cachexia ăn gì",
+      "người bệnh tim gầy yếu ăn thực dưỡng"
+    ],
+    "short_answer": "Không ăn thực dưỡng đơn điệu ít đạm/ít calo; cần tăng mật độ dinh dưỡng bằng bữa nhỏ giàu đạm dễ tiêu (đậu phụ, đậu lăng, cá trắng, trứng sạch) và chất béo tốt (dầu ô-liu, dầu mè, bơ hạt) để giữ khối cơ tim và cơ hô hấp.",
+    "answer": "Ở người suy tim mạn nặng, ứ máu ruột làm người bệnh nhanh đầy bụng và chán ăn. Nếu áp dụng kiêng khem quá mức, cơ thể tự tiêu hủy khối cơ dẫn đến suy kiệt nhanh chóng. Hãy ưu tiên món nấu mềm cô đặc dinh dưỡng (cháo đậu lăng đỏ thêm dầu ô-liu, súp bí đỏ đậu phụ xay) ít nước để không vượt định mức dịch.",
+    "caution": "Theo dõi cân nặng khô và trao đổi cùng chuyên gia dinh dưỡng tim mạch khi thấy bắp tay/bắp chân teo nhỏ.",
+    "product_handles": [
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-phuc-hoi-sau-om-day-sau-phau-thuat-mem-am-phu-chinh"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?",
+      "Cách kết hợp đạm thực vật hoàn chỉnh để đủ 9 axit amin thiết yếu?",
+      "Người gầy yếu, thiếu máu, huyết áp thấp ăn thực dưỡng bị sụt cân phải điều chỉnh ra sao?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-023",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị rung nhĩ (rối loạn nhịp tim) ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?",
+    "aliases": [
+      "rung nhi an thuc duong",
+      "rối loạn nhịp tim ăn gì",
+      "phòng cơn rung nhĩ bằng lối sống"
+    ],
+    "short_answer": "Kiêng tuyệt đối rượu bia, giảm/cắt caffeine đậm và đồ uống tăng lực, ngủ đủ giấc, giữ ổn định Kali – Magie (từ rau xanh, ngũ cốc lứt, hạt bí, đậu hạt) và kiểm soát tốt huyết áp/cân nặng.",
+    "answer": "Rượu bia là tác nhân kích hoạt rung nhĩ nổi tiếng ('holiday heart syndrome'). Chế độ ăn thực dưỡng chống viêm giàu Omega-3 (cá béo 2–3 bữa/tuần, hạt lanh xay) và không đường tinh luyện giúp giảm viêm cơ nhĩ. Lưu ý: người rung nhĩ thường phải dùng thuốc chống đông để ngừa đột quỵ — cần đặc biệt để ý tương tác Vitamin K nếu dùng Warfarin.",
+    "caution": "Người rung nhĩ dùng thuốc Warfarin tuyệt đối tránh Natto và giữ lượng rau xanh đậm ổn định hằng ngày.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?",
+      "Ăn thực dưỡng có giúp giảm chứng ngủ ngáy, ngưng thở khi ngủ (OSA) không?"
+    ],
+    "priority": 86,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-024",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị ngoại tâm thu (nhịp tim bỏ nhịp, hẫng nhịp) ăn thực dưỡng bổ sung gì để ổn định hơn?",
+    "aliases": [
+      "ngoai tam thu an gi",
+      "tim đập hẫng nhịp thực dưỡng",
+      "thiếu magie gây ngoại tâm thu"
+    ],
+    "short_answer": "Bổ sung thực phẩm giàu Magie và Kali (rau lá xanh, gạo lứt, hạt bí, đậu đen, mè), ngủ đủ giấc, tránh ăn quá no chèn cơ hoành và cắt sạch cà phê đặc, thuốc lá, rượu bia.",
+    "answer": "Trào ngược dạ dày hoặc ăn quá no vào buổi tối có thể kích thích dây thần kinh phế vị nằm sát thực quản gây ra cơn ngoại tâm thu lành tính (hội chứng Roemheld). Ăn nhẹ, đúng giờ, nhai chậm theo Thực Dưỡng Hiện Đại giúp giảm rõ rệt tần suất cảm giác tim hẫng nhịp.",
+    "caution": "Cần đo điện tâm đồ (ECG) hoặc Holter 24h tại bác sĩ tim mạch để xác định ngoại tâm thu lành tính hay bệnh lý.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "stress-keo-dai-cortisol-cao-on-dinh-duong-huyet-beta-glucan-yen-mach"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?",
+      "Trào ngược dạ dày thực quản (GERD) ăn thực dưỡng thế nào để giảm ợ chua?",
+      "Nhịp sinh học ăn uống: giờ ăn tối lý tưởng theo Đông – Tây Y?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-025",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chế độ ăn thực vật toàn phần (tương đồng Thực Dưỡng Hiện Đại) có làm thoái lui mảng xơ vữa mạch vành không?",
+    "aliases": [
+      "thoai lui xo vua mach vanh",
+      "ornish esselstyn thực dưỡng tim mạch",
+      "làm sạch lòng mạch tự nhiên"
+    ],
+    "short_answer": "Các nghiên cứu can thiệp nổi tiếng (như Dean Ornish & Caldwell Esselstyn) chứng minh chế độ ăn thực vật toàn phần rất ít chất béo bão hòa kết hợp lối sống lành mạnh có thể làm chậm tiến triển, ổn định và ở một số ca ghi nhận thoái lui nhẹ mức độ hẹp mạch vành.",
+    "answer": "Điểm mấu chốt để mảng xơ vữa không nứt vỡ là kéo giảm LDL-C xuống mức rất thấp (thường <55–70 mg/dL ở người đã có bệnh mạch vành), giảm viêm nội mô và duy trì uống thuốc Statin + kháng tiểu cầu đều đặn. Thực Dưỡng Hiện Đại ít dầu bão hòa, giàu chất xơ, không đường tinh luyện đóng vai trò nền tảng cực mạnh phối hợp với điều trị nội khoa.",
+    "caution": "Chế độ ăn không thay thế được đặt stent hay phẫu thuật bắc cầu khi mạch vành đã hẹp nặng gây thiếu máu cơ tim cấp.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Vai trò của chất xơ hòa tan, phytosterol và dầu mè trong phòng ngừa xơ vữa?"
+    ],
+    "priority": 85,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-026",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị hẹp động mạch cảnh hoặc đau cách hồi (bệnh động mạch chi dưới) ăn thực dưỡng thế nào?",
+    "aliases": [
+      "hep dong mach canh an gi",
+      "bệnh động mạch chi dưới thực dưỡng",
+      "đi bộ đau bắp chân xơ vữa"
+    ],
+    "short_answer": "Áp dụng cùng nguyên tắc chống xơ vữa mạch vành: cắt sạch thuốc lá, thịt đỏ nhiều mỡ và đồ chiên, ăn nhiều rau xanh/đậu hạt/ngũ cốc lứt ít muối, dùng dầu ô-liu/mè ép lạnh và duy trì bài tập đi bộ đều đặn theo chỉ dẫn bác sĩ.",
+    "answer": "Xơ vữa động mạch là bệnh toàn thân: hẹp mạch cảnh (nguy cơ đột quỵ) và hẹp mạch chân đều xuất phát từ cùng cơ chế viêm nội mô, LDL-C cao, đường máu cao và tăng huyết áp. Thực Dưỡng Hiện Đại giúp kiểm soát đồng thời cả 4 yếu tố này.",
+    "caution": "Nếu đột ngột yếu nửa người, méo miệng, nói khó hoặc bàn chân lạnh tím đau dữ dội, cần đi cấp cứu ngay.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn thực vật toàn phần có làm thoái lui mảng xơ vữa mạch vành không?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Thực dưỡng cho người phục hồi sau đột quỵ cần ưu tiên gì?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-027",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chứng đau thắt ngực khi gắng sức: cách ăn uống thực dưỡng để giảm gánh nặng cho tim sau bữa ăn?",
+    "aliases": [
+      "dau that nguc an gi",
+      "ăn no bị đau ngực khó thở",
+      "bữa ăn nhẹ cho người thiếu máu cơ tim"
+    ],
+    "short_answer": "Tránh ăn một bữa quá no và quá nhiều dầu mỡ (sau bữa ăn lớn, máu dồn về hệ tiêu hóa làm tăng nhịp tim và tiêu thụ oxy cơ tim — dễ khởi phát cơn đau thắt ngực); nên chia 4 bữa nhỏ nhẹ, ấm nóng và nghỉ 30 phút trước khi vận động.",
+    "answer": "Một bữa ăn vừa phải gồm cơm gạo lứt mềm, súp rau củ nhạt, đậu phụ hoặc cá hấp nhẹ giúp dạ dày tiêu hóa êm ái mà không gây áp lực lên mạch vành.",
+    "caution": "Cơn đau tức nặng ngực lan lên hàm/tay trái kéo dài trên 15 phút kèm vã mồ hôi là dấu hiệu nhồi máu cơ tim — gọi cấp cứu 115 ngay lập tức.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?",
+      "Nhai kỹ trong thực dưỡng có cơ sở sinh học nào theo Tây Y?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-028",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chỉ số Homocysteine cao gây tổn thương mạch máu: ăn thực dưỡng cần chú ý những vitamin nào?",
+    "aliases": [
+      "homocysteine cao an gi",
+      "vitamin b6 b9 b12 bảo vệ tim mạch",
+      "folate thực dưỡng"
+    ],
+    "short_answer": "Homocysteine cao thường do thiếu Folate (B9), Vitamin B6 hoặc Vitamin B12; người ăn thực dưỡng thuần chay dễ bị tăng homocysteine nếu thiếu B12 dù ăn rất nhiều rau xanh giàu folate.",
+    "answer": "Homocysteine là axit amin trung gian nếu tích tụ cao sẽ kích thích viêm nội mô và tăng nguy cơ hình thành cục máu đông. Bổ sung đủ rau lá xanh đậm (B9), ngũ cốc nguyên cám/đậu hạt (B6) và đặc biệt là viên uống Vitamin B12 (nếu ăn ít thịt cá/trứng) giúp đưa homocysteine về mức an toàn.",
+    "caution": "Luôn xét nghiệm Vitamin B12 định kỳ nếu bạn ăn thuần chay hoặc đang uống thuốc Metformin lâu năm.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "thieu-mau-thieu-sat-tay-chan-lanh-dau-lang-do-azuki-nep-cam"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Dấu hiệu thiếu Vitamin B12 ở người ăn thực dưỡng thuần chay và cách bổ sung?",
+      "Ăn thực dưỡng lâu dài có nguy cơ thiếu hụt những vi chất nào nhất?",
+      "Các xét nghiệm máu định kỳ người ăn thực dưỡng lâu dài nên làm?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-029",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Bệnh cơ tim do thiếu vitamin B1 (Beriberi tim) ở người ăn thực dưỡng quá đơn điệu: dấu hiệu phòng ngừa?",
+    "aliases": [
+      "thieu vitamin b1 tim mach",
+      "gạo lứt có nhiều vitamin b1 không",
+      "phòng thiếu b1 thực dưỡng"
+    ],
+    "short_answer": "Lớp cám gạo lứt rất giàu Vitamin B1 (cao gấp 3–4 lần gạo trắng) nên ăn gạo lứt nguyên cám giúp phòng thiếu B1 rất tốt; chỉ lưu ý không vo gạo quá mạnh hoặc chắt bỏ hết nước luộc làm trôi mất B1.",
+    "answer": "Vitamin B1 (thiamin) tan trong nước và đóng vai trò thiết yếu cho chuyển hóa năng lượng tế bào cơ tim. Trong thực dưỡng, gạo lứt, đậu hạt, hạt hướng dương và mè đều là nguồn B1 dồi dào.",
+    "caution": "Lưu ý: nếu nấu gạo lứt theo phương pháp chần PBA để giảm asen, vẫn giữ lại được đa số khoáng chất nhưng cần đa dạng thêm đậu hạt, yến mạch và rau xanh để bù vitamin nhóm B.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "xich-tieu-dau-song-1-kg",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "ky-thuat-ngam-va-nau-gao-lut-st25-mem-deo-khong-day-bung"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Vấn đề Asen vô cơ trong gạo lứt và phương pháp nấu chần PBA?",
+      "Ăn thực dưỡng lâu dài có nguy cơ thiếu hụt những vi chất nào nhất?",
+      "Cách nấu cơm gạo lứt dẻo ngon không bị khô cứng?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-030",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Sau phẫu thuật tim hở hoặc thay van tim: áp dụng Thực Dưỡng Hiện Đại giai đoạn hồi phục thế nào?",
+    "aliases": [
+      "sau mo tim an thuc duong",
+      "thay van tim ăn gạo lứt được không",
+      "chế độ ăn sau phẫu thuật tim"
+    ],
+    "short_answer": "Giai đoạn 1–2 tháng đầu sau mổ cần ưu tiên đủ năng lượng và ĐẠM sạch dễ tiêu (đậu phụ, cá trắng, trứng, súp đậu lăng) để liền vết mổ xương ức, ăn nhạt giảm phù; tuyệt đối thận trọng với Vitamin K (Natto, lượng lớn rau xanh) nếu thay van cơ học dùng Warfarin.",
+    "answer": "Phẫu thuật lớn làm cơ thể tiêu hao năng lượng cao. Bữa ăn mềm ấm (cháo gạo lứt lọc cám hoặc cơm lứt mềm, súp rau củ hầm nhừ, cá hấp gừng) giúp tiêu hóa nhẹ nhàng, tránh táo bón (rặn mạnh gây tăng áp lực lồng ngực sau mổ).",
+    "caution": "Bệnh nhân thay van tim cơ học bắt buộc uống thuốc chống đông Warfarin suốt đời và giữ chỉ số INR ổn định cùng bác sĩ tim mạch.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Người bị táo bón mạn tính áp dụng thực dưỡng sao cho đi tiêu đều đặn?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-031",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Bệnh viêm màng ngoài tim hoặc viêm cơ tim sau nhiễm virus: ăn uống thực dưỡng hỗ trợ hồi phục ra sao?",
+    "aliases": [
+      "viem co tim an gi",
+      "phục hồi sau viêm cơ tim thực dưỡng"
+    ],
+    "short_answer": "Ưu tiên nghỉ ngơi tuyệt đối theo chỉ định bác sĩ, ăn thanh đạm chống viêm (nhiều rau củ nấu chín, ngũ cốc lứt mềm, đạm sạch, Omega-3), ăn nhạt, uống đủ nước và kiêng tuyệt đối rượu bia, cà phê và đồ kích thích.",
+    "answer": "Cơ tim đang viêm rất nhạy cảm với stress oxy hóa và gắng sức. Chế độ ăn sạch ít chế biến, chia bữa nhỏ nhẹ nhàng giúp cung cấp năng lượng ổn định mà không làm tăng nhịp tim sau bữa ăn.",
+    "caution": "Tuyệt đối không tự ý tập thể dục nặng trong 3–6 tháng sau viêm cơ tim cho đến khi bác sĩ tim mạch cho phép.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-phuc-hoi-sau-om-day-sau-phau-thuat-mem-am-phu-chinh",
+      "fucoidan-rong-bien-va-re-nguu-bang-ho-tro-giam-viem-man-tinh"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chống viêm mạn tính bằng chế độ ăn thực dưỡng hoạt động như thế nào?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?",
+      "Dầu cá Omega-3 và hạt lanh/hạt chia: cân bằng tỷ lệ Omega-6/Omega-3?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-032",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người có bệnh mạch vành có ăn được tôm, cua, mực, lòng đỏ trứng hay nội tạng trong Thực Dưỡng Hiện Đại không?",
+    "aliases": [
+      "benh tim an trung tom cua duoc khong",
+      "cholesterol thức ăn và mỡ máu"
+    ],
+    "short_answer": "Cần kiêng nội tạng (gan, tim, óc, lòng đỏ số lượng lớn) và mỡ động vật; với tôm/cá nhỏ ít mỡ có thể dùng thỉnh thoảng; riêng trứng gà sạch nên giới hạn khoảng 3–4 quả/tuần (hoặc ăn lòng trắng nhiều hơn) tùy chỉ số LDL-C.",
+    "answer": "Khoa học tim mạch hiện đại khẳng định chất béo BÃO HÒA (mỡ heo, da gà, bơ động vật, dầu dừa, thịt chế biến) và chất béo TRANS mới là tác nhân chính làm tăng LDL-C máu mạnh hơn cả cholesterol có sẵn trong tôm hay trứng. Tuy nhiên, ở người đã đặt stent hoặc tiểu đường, giữ cholesterol ăn vào thấp vẫn là lựa chọn thận trọng.",
+    "caution": "Nên theo dõi xét nghiệm LDL-C sau mỗi 3–6 tháng để điều chỉnh thực đơn phù hợp với cơ địa hấp thu cholesterol của riêng bạn.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Ăn thực dưỡng có cần kiêng tuyệt đối thịt, cá, trứng, sữa không?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-033",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Cá béo nhỏ (cá trích, cá mòi, cá cơm) so với cá lớn (cá ngừ, cá thu lớn) trong thực dưỡng tim mạch?",
+    "aliases": [
+      "ca nao tot cho tim mach",
+      "cá béo nhỏ ít thủy ngân omega 3"
+    ],
+    "short_answer": "Ưu tiên cá biển nhỏ ở tầng thấp chuỗi thức ăn (cá mòi, cá trích, cá cơm, cá nục nhỏ) vì rất giàu EPA/DHA bảo vệ tim mạch nhưng ít tích lũy thủy ngân hơn các loài cá săn mồi lớn (cá kiếm, cá ngừ mắt to).",
+    "answer": "Ăn 2–3 bữa cá béo nhỏ mỗi tuần (hấp gừng, kho nhạt ít muối) là cách tự nhiên bền vững nhất để cung cấp trực tiếp Omega-3 (EPA/DHA) giúp giảm triglyceride, ổn định màng tế bào cơ tim và giảm viêm nội mô mạch máu.",
+    "caution": "Hạn chế cá khô tẩm muối mặn hoặc cá hộp ngâm dầu công nghiệp nhiều Natri.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "nhiet-do-nau-an-an-toan-duong-chat-diem-khoi-dau-an-acrylamide-ages"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Dầu cá Omega-3 và hạt lanh/hạt chia: cân bằng tỷ lệ Omega-6/Omega-3?",
+      "Ăn gạo lứt, đậu hạt có ảnh hưởng đến chỉ số Triglyceride tăng cao không?",
+      "Ăn thực dưỡng có cần kiêng tuyệt đối thịt, cá, trứng, sữa không?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-034",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chế độ ăn 'Portfolio Diet' (đậu nành, chất xơ nhớt, hạt, phytosterol) giống Thực Dưỡng Hiện Đại ở điểm nào?",
+    "aliases": [
+      "portfolio diet ha mo mau",
+      "chế độ ăn giảm ldl cholesterol thực dưỡng"
+    ],
+    "short_answer": "Portfolio Diet là mô hình ăn thực vật được lâm sàng chứng minh giúp giảm LDL-C từ 15–30% (gần tương đương statin liều khởi đầu) nhờ 4 trụ cột đều có sẵn trong Thực Dưỡng Hiện Đại: đạm đậu nành, chất xơ nhớt, các loại hạt và phytosterol thực vật.",
+    "answer": "Mỗi ngày kết hợp: đậu phụ/đậu nành/miso loãng + yến mạch/đậu bắp/cà tím (chất xơ nhớt) + 30g hạt (hạnh nhân, óc chó, mè) + cám gạo lứt/dầu mè ép lạnh (phytosterol) sẽ tạo tác động hiệp đồng kéo LDL-C xuống rất hiệu quả.",
+    "caution": "Dù giảm LDL rất tốt bằng ăn uống, người có nguy cơ tim mạch cao vẫn phải tiếp tục thuốc Statin theo phác đồ bác sĩ.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Vai trò của chất xơ hòa tan, phytosterol và dầu mè trong phòng ngừa xơ vữa?",
+      "Người đang uống thuốc Statin hạ mỡ máu ăn thực dưỡng cần lưu ý gì?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-035",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tại sao người ăn thực dưỡng không dùng thịt đỏ nhưng chỉ số LDL-C vẫn có thể còn cao?",
+    "aliases": [
+      "an chay thuc duong van mo mau cao",
+      "nguyên nhân ldl cao dù ăn gạo lứt"
+    ],
+    "short_answer": "Có 4 nguyên nhân chính: (1) yếu tố di truyền (tăng cholesterol máu gia đình — gan tự tổng hợp LDL quá mức), (2) ăn nhiều dầu dừa/bơ/đồ chay chiên ngập dầu cọ, (3) thiếu chất xơ hòa tan thực sự hoặc (4) suy giáp chưa phát hiện.",
+    "answer": "Khoảng 70–80% cholesterol máu do chính gan sản xuất chứ không chỉ từ thức ăn. Vì vậy đừng tự trách mình khi ăn rất sạch mà LDL-C vẫn cao. Hãy làm xét nghiệm loại trừ suy giáp (TSH), rà lại dầu chiên đồ chay giả mặn và trao đổi với bác sĩ tim mạch về chỉ định thuốc bảo vệ mạch máu.",
+    "caution": "Tăng cholesterol máu gia đình (LDL-C >190 mg/dL) bắt buộc phải điều trị bằng thuốc hạ mỡ máu song song lối sống lành mạnh.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Người tiểu đường nên chọn loại dầu ăn nào: dầu ô-liu, dầu mè hay dầu dừa?",
+      "Người đang uống thuốc Statin hạ mỡ máu ăn thực dưỡng cần lưu ý gì?"
+    ],
+    "priority": 85,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-036",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Cách tăng chỉ số HDL-C ('mỡ tốt') tự nhiên khi ăn Thực Dưỡng Hiện Đại?",
+    "aliases": [
+      "cach tang hdl cholesterol",
+      "mỡ tốt hdl thấp khi ăn chay thực dưỡng"
+    ],
+    "short_answer": "Chế độ ăn thực vật ít béo đôi khi làm HDL-C hơi thấp; tăng hiệu quả nhất bằng vận động aerobic đều đặn (đi bộ nhanh, đạp xe, bơi 150 phút/tuần), bổ sung chất béo không bão hòa đơn (dầu ô-liu, quả bơ, hạt óc chó, mè), cá béo và bỏ thuốc lá.",
+    "answer": "Ngoài ra, theo y văn tim mạch, việc giảm tinh bột tinh chế và giảm mỡ nội tạng vùng bụng giúp tăng chất lượng hoạt động của hạt HDL (dọn dẹp cholesterol thừa hiệu quả hơn) ngay cả khi con số tuyệt đối chỉ tăng nhẹ.",
+    "caution": "Không uống rượu bia để 'tăng HDL' vì tác hại lên gan, huyết áp và triglyceride vượt xa mọi lợi ích giả định.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?",
+      "Chế độ ăn 'Portfolio Diet' giống Thực Dưỡng Hiện Đại ở điểm nào?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-037",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chỉ số Lipoprotein(a) [Lp(a)] cao có giảm được bằng ăn thực dưỡng không?",
+    "aliases": [
+      "lipoprotein a cao an gi",
+      "lpa di truyền tim mạch thực dưỡng"
+    ],
+    "short_answer": "Không. Khoảng 80–90% mức Lp(a) do yếu tố di truyền quyết định và hầu như không giảm bằng ăn kiêng; tuy nhiên Thực Dưỡng Hiện Đại vẫn cực kỳ quan trọng để kéo giảm TỐI ĐA các yếu tố nguy cơ đi kèm (LDL-C, huyết áp, đường máu, viêm nền).",
+    "answer": "Khi phát hiện Lp(a) cao, mục tiêu của bác sĩ tim mạch là tạo ra 'môi trường mạch máu sạch nhất có thể' để giảm tổng nguy cơ đột quỵ và nhồi máu cơ tim. Thực Dưỡng Hiện Đại ít muối, giàu xơ, không đường tinh luyện và tập luyện đều đặn giúp bảo vệ lớp nội mô tối ưu.",
+    "caution": "Chia sẻ kết quả Lp(a) cao với bác sĩ tim mạch để xem xét ngưỡng mục tiêu LDL-C chặt hơn.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tại sao người ăn thực dưỡng không dùng thịt đỏ nhưng LDL-C vẫn cao?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Các xét nghiệm máu định kỳ người ăn thực dưỡng lâu dài nên làm?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-038",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tỷ số Triglyceride / HDL-C nói lên điều gì về sức khỏe tim mạch và kháng insulin?",
+    "aliases": [
+      "ty so triglyceride hdl",
+      "đánh giá kháng insulin qua mỡ máu"
+    ],
+    "short_answer": "Tỷ số Triglyceride / HDL-C (tính bằng đơn vị mg/dL) dưới 2,0 thường phản ánh độ nhạy insulin tốt và hạt LDL ít nguy hại hơn; tỷ số trên 3,0–3,5 là dấu hiệu cảnh báo kháng insulin, gan nhiễm mỡ và nguy cơ tim mạch tăng cao.",
+    "answer": "Đây là chỉ số rất dễ tự kiểm tra từ phiếu xét nghiệm mỡ máu định kỳ. Khi bạn cắt đường lỏng, giảm bớt cơm trắng, thay bằng gạo lứt vừa phải và đi bộ sau ăn, Triglyceride sẽ hạ nhanh rõ rệt trong khi HDL nhích lên — cải thiện chỉ số này chỉ sau 2–3 tháng.",
+    "caution": "Nhịn ăn đủ 10–12 giờ trước khi lấy máu xét nghiệm để con số Triglyceride không bị tăng giả sau bữa ăn.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Ăn gạo lứt, đậu hạt có ảnh hưởng đến chỉ số Triglyceride tăng cao không?",
+      "Chỉ số HOMA-IR là gì và làm thế nào để giảm kháng insulin?",
+      "Người gan nhiễm mỡ không do rượu ăn thực dưỡng hiện đại có cải thiện không?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-039",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị hở van tim nhẹ (hở 1/4) có cần kiêng khem thực dưỡng nghiêm ngặt không?",
+    "aliases": [
+      "ho van tim nhe an gi",
+      "hở van 2 lá 1/4 ăn thực dưỡng"
+    ],
+    "short_answer": "Hở van tim nhẹ 1/4 thường là phát hiện sinh lý lành tính không cần kiêng khem cực đoan; chỉ cần duy trì ăn uống sạch lành mạnh theo Thực Dưỡng Hiện Đại quy tắc 80/20, ăn nhạt vừa phải và kiểm tra siêu âm tim định kỳ theo lời dặn bác sĩ.",
+    "answer": "Đừng vì dòng chữ 'hở van 1/4' trên phiếu siêu âm mà lo lắng ăn kiêng khắt khe gây suy nhược. Tập trung vào lối sống dưỡng sinh bền vững (ngủ đủ, bớt đường và đồ chiên, vận động vừa sức) là cách tốt nhất để giữ cơ tim khỏe mạnh dài lâu.",
+    "caution": "Nếu có kèm khó thở khi nằm, hồi hộp kéo dài hoặc phù chân, cần tái khám chuyên khoa tim mạch.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bình thường khỏe mạnh có cần ăn thực dưỡng 100% nghiêm ngặt không?",
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 73,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-040",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Căng thẳng tức giận (Nộ thương Can theo Đông Y) ảnh hưởng thế nào đến co thắt mạch vành?",
+    "aliases": [
+      "tuc gian dau nguc",
+      "stress gây nhồi máu cơ tim",
+      "nộ thương can và tim mạch"
+    ],
+    "short_answer": "Cơn tức giận hoặc stress đột ngột phóng thích lượng lớn adrenaline và cortisol làm tăng vọt huyết áp, nhịp tim và có thể gây co thắt mạch vành hoặc nứt vỡ mảng xơ vữa; thực hành hít thở chậm và ăn uống thanh đạm giúp hạ nhiệt hệ thần kinh giao cảm.",
+    "answer": "Cả Đông Y (Can hỏa vượng khắc Tâm) lẫn Tây Y (hội chứng Takotsubo – bệnh cơ tim do stress) đều xác nhận mối liên hệ trực tiếp giữa cảm xúc dữ dội và trái tim. Lối sống Thực Dưỡng Hiện Đại coi 'Tâm an' là một trong 5 trụ cột bắt buộc ngang hàng với bữa ăn sạch.",
+    "caution": "Người có bệnh mạch vành nên tránh tranh cãi gay gắt, làm việc kiệt sức hoặc tắm nước quá lạnh đột ngột.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-den-huyen-ngoc-2kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?",
+      "Căng thẳng kéo dài, lo âu và rối loạn thần kinh thực vật: ăn uống thực dưỡng điều chỉnh ra sao?",
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?"
+    ],
+    "priority": 77,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-041",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chế độ ăn Thực Dưỡng Hiện Đại hỗ trợ phòng ngừa đột quỵ (thiếu máu não & xuất huyết não) thế nào?",
+    "aliases": [
+      "phong ngua dot quy an thuc duong",
+      "giảm nguy cơ tai biến mạch máu não",
+      "ăn gì ngừa đột quỵ"
+    ],
+    "short_answer": "Khoảng 80% ca đột quỵ có thể phòng ngừa được thông qua kiểm soát huyết áp, mỡ máu, đường huyết và rung nhĩ; Thực Dưỡng Hiện Đại giảm muối, giàu chất xơ/Kali/Omega-3 và cắt đường/rượu bia tác động trực tiếp vào cả 3 yếu tố nền đầu tiên.",
+    "answer": "Tăng huyết áp là nguyên nhân số 1 của cả đột quỵ xuất huyết não lẫn nhồi máu não. Một chế độ ăn toàn phần nhiều rau củ, đậu hạt, ngũ cốc nguyên cám và ít muối giúp giữ mạch máu não đàn hồi, giảm hình thành mảng xơ vữa và hạ nguy cơ đột quỵ rõ rệt trong các nghiên cứu thuần tập lớn.",
+    "caution": "Nhớ quy tắc FAST nhận diện đột quỵ cấp (Méo mặt, Yếu tay/chân, Nói ngọng, Gọi cấp cứu 115 ngay lập tức trong giờ vàng).",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Ăn thực dưỡng có hỗ trợ kiểm soát tăng huyết áp không?",
+      "Chế độ ăn thực dưỡng hỗ trợ cải thiện trí nhớ, phòng ngừa sa sút trí tuệ như thế nào?",
+      "Thực dưỡng cho người phục hồi sau đột quỵ cần ưu tiên điều gì?"
+    ],
+    "priority": 89,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-042",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thực dưỡng cho người phục hồi sau đột quỵ bị rối loạn nuốt (dễ sặc) cần chế biến ra sao?",
+    "aliases": [
+      "phuc hoi sau dot quy an gi",
+      "người tai biến bị sặc ăn thực dưỡng",
+      "món mềm cho người đột quỵ"
+    ],
+    "short_answer": "Tuyệt đối KHÔNG cho ăn cơm gạo lứt rời hay canh lỏng dễ sặc vào phổi; phải xay nhuyễn sệt đồng nhất (cháo gạo lứt lọc cám nấu đậu lăng xay mịn, súp bí đỏ cà rốt, đậu phụ non nghiền, bột sắn dây chín vừa độ sánh) và ngồi thẳng lưng khi ăn.",
+    "answer": "Viêm phổi hít do sặc thức ăn là biến chứng nguy hiểm hàng đầu sau đột quỵ. Sau khi bác sĩ ngôn ngữ trị liệu đánh giá độ đặc an toàn (IDDSI), hãy vận dụng nguyên liệu sạch của thực dưỡng ở dạng xay sệt mịn (không lợn cợn vỏ cám, không tách nước), nêm thật nhạt và đảm bảo đủ đạm + calo để bệnh nhân có sức tập vật lý trị liệu.",
+    "caution": "Nếu bệnh nhân ho sặc liên tục khi nuốt hoặc sốt khó thở sau ăn, phải ngưng ăn đường miệng tạm thời và báo ngay bác sĩ phục hồi chức năng.",
+    "product_handles": [
+      "bot-san-day-460gr",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi",
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "dinh-duong-phuc-hoi-sau-om-day-sau-phau-thuat-mem-am-phu-chinh"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người cao tuổi ăn thực dưỡng thế nào để dễ nhai nuốt, đủ đạm, không sụt cân?",
+      "Chống táo bón cho người nằm liệt sau đột quỵ bằng thực dưỡng thế nào?",
+      "Phòng ngừa đột quỵ tái phát bằng chế độ ăn Thực Dưỡng Hiện Đại?"
+    ],
+    "priority": 87,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-043",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người sau đột quỵ nằm lâu dễ táo bón: áp dụng thực dưỡng mềm sao cho đi tiêu êm?",
+    "aliases": [
+      "tao bon sau dot quy",
+      "tai biến nằm lâu khó đi tiêu",
+      "chất xơ hòa tan mềm cho người tai biến"
+    ],
+    "short_answer": "Kết hợp chất xơ hòa tan mịn (bí đỏ, cà rốt, bột sắn dây chín, rau mồng tơi/đậu bắp băm nhuyễn, hạt chia ngâm nở xay), 1–2 thìa cà phê dầu mè ép lạnh trộn cháo, súp miso thật loãng và đủ nước ấm theo độ đặc an toàn.",
+    "answer": "Rặn mạnh khi táo bón làm tăng vọt huyết áp trong sọ — cực kỳ nguy hiểm cho người từng bị đột quỵ. Bổ sung dầu béo tốt bôi trơn đường ruột và xoa bụng nhẹ theo chiều kim đồng hồ mỗi sáng giúp cải thiện nhu động ruột an toàn.",
+    "caution": "Tránh lạm dụng trà/thuốc nhuận tràng thảo dược gây co thắt ruột hoặc mất điện giải.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "bot-san-day-460gr",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "dinh-duong-phuc-hoi-sau-om-day-sau-phau-thuat-mem-am-phu-chinh"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng cho người phục hồi sau đột quỵ bị rối loạn nuốt cần chế biến ra sao?",
+      "Người bị táo bón mạn tính áp dụng thực dưỡng sao cho đi tiêu đều đặn?",
+      "Bột sắn dây nguyên chất hỗ trợ dạ dày và tiêu hóa theo cơ chế khoa học nào?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-044",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Uống Natto (nattokinase) để 'tan cục máu đông phòng đột quỵ' theo truyền miệng có an toàn không?",
+    "aliases": [
+      "nattokinase phong dot quy",
+      "ăn natto tan cục máu đông",
+      "uống viên nattokinase cùng thuốc chống đông"
+    ],
+    "short_answer": "Natto là món ăn lên men bổ dưỡng (giàu Vitamin K2, đạm, lợi khuẩn), nhưng KHÔNG có đủ bằng chứng lâm sàng thay thế phác đồ chống đông hay kháng tiểu cầu để ngừa đột quỵ. Đặc biệt NGUY HIỂM nếu dùng cùng thuốc Warfarin hoặc tự ý uống viên nattokinase kèm Aspirin/Clopidogrel.",
+    "answer": "Nhiều quảng cáo thổi phồng enzyme nattokinase làm 'tiêu sạch cục máu đông'. Dưới góc độ y học thực chứng: viên nattokinase không thể thay thế phác đồ phòng đột quỵ thứ phát đã được kiểm chứng trên hàng trăm nghìn bệnh nhân. Hơn nữa, phối hợp bừa bãi với thuốc làm loãng máu có thể gây xuất huyết não hoặc xuất huyết tiêu hóa.",
+    "caution": "Cảnh báo y khoa: Tuyệt đối hỏi bác sĩ tim mạch/thần kinh trước khi dùng viên uống nattokinase hoặc ăn Natto nếu đang uống bất kỳ thuốc chống đông/kháng tiểu cầu nào.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Vai trò của Vitamin D, Vitamin K2 (trong Natto) và vận động chịu lực trong hấp thu canxi?",
+      "Chế độ ăn Thực Dưỡng Hiện Đại hỗ trợ phòng ngừa đột quỵ thế nào?"
+    ],
+    "priority": 90,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-045",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người có cơn thiếu máu não thoáng qua (TIA) nên chuyển đổi thực dưỡng ngay theo lộ trình nào?",
+    "aliases": [
+      "thieu mau nao thoang qua tia",
+      "tiền đột quỵ ăn thực dưỡng",
+      "phòng tai biến sau tia"
+    ],
+    "short_answer": "TIA là 'cảnh báo đỏ' trước đột quỵ thật sự; song song với tuân thủ thuốc kháng tiểu cầu + Statin + huyết áp bác sĩ kê ngay lập tức, hãy bắt đầu Tuần 1–4 Thực Dưỡng Hiện Đại: cắt sạch muối ẩn/đường/đồ chiên/rượu thuốc và tăng rau xanh/gạo lứt/đậu hạt/cá béo.",
+    "answer": "Nghiên cứu cho thấy nguy cơ đột quỵ thật cao nhất trong vài tuần đầu sau cơn TIA. Do đó không được chần chừ hay thử 'ăn kiêng số 7 thải độc' thay thuốc — hãy áp dụng song song phác đồ y khoa chuẩn và chế độ ăn chống viêm lành mạnh ngay từ ngày đầu.",
+    "caution": "Tái khám chuyên khoa thần kinh mạch máu đúng hẹn để siêu âm mạch cảnh và tầm soát rung nhĩ.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn Thực Dưỡng Hiện Đại hỗ trợ phòng ngừa đột quỵ thế nào?",
+      "Quá trình chuyển đổi sang ăn thực dưỡng đúng lộ trình 4 tuần như thế nào?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?"
+    ],
+    "priority": 84,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-046",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Phục hồi sau đột quỵ có nên ăn nhiều gạo lứt muối mè hay kiêng đạm động vật không?",
+    "aliases": [
+      "tai bien an gao lut muoi me",
+      "sau đột quỵ có nên ăn thực dưỡng số 7"
+    ],
+    "short_answer": "TUYỆT ĐỐI KHÔNG. Não bộ và cơ bắp đang phục hồi sau đột quỵ cần rất nhiều đạm sạch, vitamin B, Omega-3 (DHA/EPA) và năng lượng — ăn gạo lứt muối mè vừa quá mặn (tăng huyết áp tái phát) vừa gây suy dinh dưỡng teo cơ.",
+    "answer": "Muối mè chứa Natri không phù hợp nếu dùng nhiều ở người tai biến. Hãy chọn Thực Dưỡng Hiện Đại phiên bản ít muối, nấu mềm đủ đạm (đậu phụ, đậu lăng, cá béo hấp, trứng sạch) và rau củ đa màu sắc để hỗ trợ tái tạo kết nối thần kinh.",
+    "caution": "Không tin theo mẹo truyền miệng bỏ thuốc huyết áp/kháng tiểu cầu để ăn số 7 sau tai biến.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng số 7 (chỉ ăn gạo lứt muối mè) có an toàn không?",
+      "Thực dưỡng cho người phục hồi sau đột quỵ bị rối loạn nuốt cần chế biến ra sao?",
+      "Cách đảm bảo đủ năng lượng và protein sạch cho người phục hồi?"
+    ],
+    "priority": 91,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-047",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Ngâm chân nước ấm muối gừng buổi tối có giúp hỗ trợ tuần hoàn ngoại vi cho người tim mạch không?",
+    "aliases": [
+      "ngam chan nuoc am nguoi cao huyet ap",
+      "ngâm chân gừng tuần hoàn máu"
+    ],
+    "short_answer": "Ngâm chân nước ấm nhẹ (khoảng 37–39°C) trong 10–15 phút buổi tối giúp thư giãn thần kinh, dễ ngủ và hỗ trợ tuần hoàn nhẹ; nhưng KHÔNG dùng nước quá nóng (>42°C) hoặc ngâm lâu nếu có suy giãn tĩnh mạch hay tiểu đường mất cảm giác bàn chân.",
+    "answer": "Theo Đông Y, lòng bàn chân có huyệt Dũng Tuyền; làm ấm nhẹ giúp dẫn hỏa quy nguyên, giảm tình trạng lạnh chân khó ngủ. Với người tim mạch hoặc tiểu đường, luôn dùng khuỷu tay hoặc nhiệt kế kiểm tra nhiệt độ nước trước khi ngâm để tránh bỏng âm thầm.",
+    "caution": "Người có vết loét bàn chân tiểu đường, mất cảm giác nóng lạnh, suy giãn tĩnh mạch nặng hoặc huyết khối chân không nên ngâm chân nước nóng.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại hỗ trợ người mất ngủ mạn tính theo cơ chế nào?",
+      "Ăn thực dưỡng có giúp giảm nhẹ tình trạng giãn tĩnh mạch chân không?",
+      "Biến chứng thần kinh ngoại biên ở người tiểu đường và lưu ý Vitamin B12?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-048",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bị thiếu máu não, hay hoa mắt chóng mặt khi đổi tư thế ăn thực dưỡng cần bổ sung gì?",
+    "aliases": [
+      "thieu mau nao an thuc duong",
+      "hoa mắt chóng mặt ăn gạo lứt",
+      "bổ khí huyết thực dưỡng"
+    ],
+    "short_answer": "Cần kiểm tra loại trừ thiếu máu thiếu sắt, thiếu B12, huyết áp thấp hoặc mất nước; bổ sung thực phẩm giàu sắt/đạm (đậu đỏ, đậu đen, mè đen, rau xanh đậm kèm Vitamin C), uống đủ nước ấm và đứng dậy chậm rãi.",
+    "answer": "Trong thực hành lâm sàng, nhiều ca được chẩn đoán cảm tính 'thiếu máu não' thực chất là rối loạn tiền đình, thiếu sắt ferritin, thiếu ngủ hoặc hạ huyết áp tư thế do ăn quá nhạt/ít calo. Đừng chỉ uống thuốc hoạt huyết mà quên ăn đủ dưỡng chất.",
+    "caution": "Chóng mặt đột ngột kèm nhìn đôi, yếu liệt tay chân, nói khó là dấu hiệu cấp cứu đột quỵ vùng hố sau — đi viện ngay.",
+    "product_handles": [
+      "xich-tieu-dau-song-1-kg",
+      "me-den-huu-co-c-lavie-vn-200g",
+      "bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi"
+    ],
+    "article_slugs": [
+      "thieu-mau-thieu-sat-tay-chan-lanh-dau-lang-do-azuki-nep-cam"
+    ],
+    "book_slugs": [
+      "cam-nang-an-toan-vi-chat-thuc-duong"
+    ],
+    "follow_ups": [
+      "Người gầy yếu, thiếu máu, huyết áp thấp ăn thực dưỡng cần điều chỉnh ra sao?",
+      "Dấu hiệu thiếu Vitamin B12 ở người ăn thực dưỡng thuần chay và cách bổ sung?",
+      "Ăn thực dưỡng lâu dài có nguy cơ thiếu hụt những vi chất nào nhất?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-049",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Phân biệt vai trò của Omega-3 từ cá béo/vi tảo (EPA/DHA) so với hạt lanh/hạt chia (ALA) trong bảo vệ mạch máu não?",
+    "aliases": [
+      "epa dha ala khac nhau the nao",
+      "dầu vi tảo omega 3 cho người ăn thực dưỡng",
+      "bảo vệ mạch máu não omega 3"
+    ],
+    "short_answer": "Cơ thể chỉ chuyển đổi được khoảng 5–10% ALA (từ hạt lanh, hạt chia, óc chó) thành EPA và DHA — hai dạng trực tiếp chống viêm và cấu tạo màng tế bào não; vì vậy người thuần chay nên bổ sung thêm dầu vi tảo DHA/EPA.",
+    "answer": "Người ăn Thực Dưỡng Hiện Đại linh hoạt chỉ cần 2–3 bữa cá biển nhỏ/tuần kết hợp 1 thìa hạt lanh xay/hạt chia mỗi ngày là đã đạt chuẩn bảo vệ cả tim lẫn não.",
+    "caution": "Không dùng viên bổ sung Omega-3 liều cao (>2–3g/ngày) khi đang dùng thuốc chống đông mà chưa hỏi bác sĩ.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "nhiet-do-nau-an-an-toan-duong-chat-diem-khoi-dau-an-acrylamide-ages"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Dầu cá Omega-3 và hạt lanh/hạt chia: cân bằng tỷ lệ Omega-6/Omega-3?",
+      "Chế độ ăn thực dưỡng hỗ trợ cải thiện trí nhớ, phòng ngừa sa sút trí tuệ như thế nào?",
+      "Cá béo nhỏ so với cá lớn trong thực dưỡng tim mạch?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-050",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Ngũ cốc nguyên cám (gạo lứt, yến mạch) giúp giảm bao nhiêu phần trăm nguy cơ bệnh tim mạch theo y văn?",
+    "aliases": [
+      "ngu coc nguyen cam bao ve tim",
+      "lợi ích gạo lứt yến mạch tim mạch pubmed"
+    ],
+    "short_answer": "Các phân tích gộp quy mô lớn trên BMJ và Circulation cho thấy ăn đều đặn 3 khẩu phần ngũ cốc nguyên cám/ngày (~90g) gắn liền với mức giảm khoảng 20–25% nguy cơ bệnh tim mạch và đột quỵ so với ăn chủ yếu tinh bột tinh chế.",
+    "answer": "Tác dụng bảo vệ không chỉ đến từ chất xơ mà là sự cộng hưởng giữa magie, selen, vitamin E, lignan và polyphenol nằm trong lớp cám và phôi gạo — những phần bị đánh bóng mất đi khi xay thành gạo trắng.",
+    "caution": "Hiệu quả bảo vệ đạt cao nhất khi ngũ cốc nguyên cám đi cùng giảm muối, giảm đường và không hút thuốc lá.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Thử nghiệm lâm sàng nào uy tín nhất hiện nay ủng hộ chế độ ăn thực dưỡng hiện đại?",
+      "Tỷ lệ đĩa ăn chuẩn của Thực Dưỡng Hiện Đại gồm những nhóm chất nào?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-051",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang uống thuốc Statin (Atorvastatin, Rosuvastatin) hạ mỡ máu ăn thực dưỡng cần lưu ý tương tác gì?",
+    "aliases": [
+      "uong statin an thuc duong",
+      "tương tác bưởi và statin",
+      "men gan statin thực dưỡng"
+    ],
+    "short_answer": "Tránh ăn/uống bưởi chùm (grapefruit) với Atorvastatin/Simvastatin vì làm tăng vọt nồng độ thuốc trong máu gây đau cơ; còn gạo lứt, rau xanh, đậu hạt, dầu mè và cá béo hoàn toàn an toàn và hỗ trợ Statin bảo vệ mạch máu.",
+    "answer": "Nước ép bưởi chùm ức chế enzyme CYP3A4 tại ruột và gan khiến thuốc nhóm Statin tích tụ cao gấp nhiều lần. Trong Thực Dưỡng Hiện Đại, thay vì dùng bưởi chùm số lượng lớn hay thực phẩm chức năng men gạo đỏ (vốn chứa lovastatin tự nhiên gây trùng thuốc tăng độc tính gan/cơ), hãy ăn uống đa dạng lành mạnh và uống thuốc đúng giờ bác sĩ kê.",
+    "caution": "Nếu bị đau nhức bắp tay/bắp chân yếu cơ kéo dài hoặc nước tiểu sẫm màu khi đang uống Statin, báo ngay bác sĩ để xét nghiệm men cơ CK.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Uống viên men gạo đỏ hạ mỡ máu cùng thuốc Statin có an toàn không?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Tại sao người ăn thực dưỡng không dùng thịt đỏ nhưng LDL-C vẫn cao?"
+    ],
+    "priority": 88,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-052",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Uống viên 'men gạo đỏ' (red yeast rice) để hạ mỡ máu thay hoặc kèm thuốc Statin có an toàn không?",
+    "aliases": [
+      "men gao do ha mo mau",
+      "red yeast rice và statin",
+      "thay thế statin bằng men gạo đỏ"
+    ],
+    "short_answer": "KHÔNG nên tự ý thay thế phác đồ Statin hoặc uống kèm Statin. Hoạt chất chính của men gạo đỏ là monacolin K — bản chất hóa học giống hệt thuốc Lovastatin, nhưng hàm lượng không chuẩn hóa giữa các lô và có nguy cơ nhiễm độc tố thận citrinin.",
+    "answer": "Nhiều người tưởng men gạo đỏ là 'thảo dược vô hại' trong khi nó có tác dụng phụ lên gan và cơ y hệt thuốc Statin kê đơn nhưng lại thiếu sự kiểm soát chất lượng của dược phẩm. Nếu đang dùng Statin, uống thêm men gạo đỏ sẽ gây quá liều trùng thuốc.",
+    "caution": "Luôn chọn thuốc Statin được bác sĩ theo dõi định kỳ thay vì tự mua viên men gạo đỏ trôi nổi.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang uống thuốc Statin hạ mỡ máu ăn thực dưỡng cần lưu ý tương tác gì?",
+      "Chế độ ăn 'Portfolio Diet' giống Thực Dưỡng Hiện Đại ở điểm nào?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?"
+    ],
+    "priority": 85,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-053",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang dùng thuốc huyết áp nhóm ức chế men chuyển (ACEi/ARB: Losartan, Valsartan, Enalapril) ăn thực dưỡng chú ý gì về Kali?",
+    "aliases": [
+      "uong losartan an thuc duong",
+      "thuốc huyết áp giữ kali",
+      "tăng kali máu acei arb"
+    ],
+    "short_answer": "Nhóm thuốc ACEi/ARB làm giảm nhẹ khả năng thải Kali ở thận; nếu chức năng thận bình thường thì ăn rau củ thực dưỡng hoàn toàn tốt, nhưng tuyệt đối TRÁNH dùng muối ăn kiêng gốc Kali (KCl) và thận trọng nếu kèm suy thận.",
+    "answer": "Nhiều người tăng huyết áp mua 'muối ăn kiêng ít natri' (thực chất thay bằng Kali Clorua) trộn vào đồ ăn khi đang uống Losartan/Enalapril — điều này dễ đẩy Kali máu tăng vọt gây rối loạn nhịp tim. Cách an toàn nhất vẫn là nêm nhạt dần bằng gia vị thảo mộc tự nhiên.",
+    "caution": "Kiểm tra điện giải đồ (Kali máu) và chức năng thận (Creatinine, eGFR) định kỳ theo lịch bác sĩ.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?",
+      "Người bệnh thận mạn (CKD giai đoạn 3–5) ăn gạo lứt, đậu và rong biển có nguy hiểm không?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 84,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-054",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang dùng thuốc lợi tiểu hạ huyết áp/suy tim (Furosemide, Indapamide, Spironolactone) cần lưu ý gì về điện giải?",
+    "aliases": [
+      "uong thuoc loi tieu an thuc duong",
+      "lợi tiểu mất kali magie",
+      "spironolactone kiêng kali"
+    ],
+    "short_answer": "Cần phân biệt rõ 2 nhóm: lợi tiểu quai/thiazide (Furosemide, HCTZ) dễ gây mất Kali và Magie (nên ăn đủ rau xanh, đậu hạt); ngược lại lợi tiểu giữ Kali (Spironolactone) có nguy cơ tăng Kali máu nên cần tránh lạm dụng thực phẩm/trà quá giàu Kali.",
+    "answer": "Ngoài ra, thuốc lợi tiểu làm tăng nhẹ acid uric máu (dễ kích hoạt cơn gout) và tăng nguy cơ mất nước mùa nóng. Do đó người dùng thuốc lợi tiểu cần ăn thực dưỡng cân bằng, hạn chế rượu bia và xét nghiệm điện giải đồ định kỳ.",
+    "caution": "Không tự ý uống viên bổ sung Kali hay Magie khi chưa biết chính xác loại thuốc lợi tiểu mình đang dùng và kết quả xét nghiệm máu.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "khoa-hoc-uong-nuoc-dung-cach-trong-thuc-duong-efsa-iom-uong-nuoc-khi-an"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc huyết áp ACEi/ARB ăn thực dưỡng chú ý gì về Kali?",
+      "Người bị bệnh Gout ăn đậu hạt, gạo lứt có làm bùng phát cơn gout không?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-055",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thuốc huyết áp chẹn kênh canxi (Amlodipine, Nifedipine) có tương tác với thực phẩm thực dưỡng nào không?",
+    "aliases": [
+      "uong amlodipine an buoi duoc khong",
+      "tương tác amlodipine thực dưỡng",
+      "amlodipine phù chân"
+    ],
+    "short_answer": "Chủ yếu tránh nước ép bưởi chùm đậm đặc (làm tăng tác dụng giãn mạch gây tụt huyết áp, đỏ bừng mặt); các thực phẩm thực dưỡng thông thường (gạo lứt, đậu, rau, mè, miso nhạt) đều an toàn.",
+    "answer": "Amlodipine đôi khi gây tác dụng phụ phù nhẹ hai mắt cá chân — nhiều người nhầm tưởng do ăn thực dưỡng bị giữ nước. Ăn nhạt dưới 5g muối/ngày và gác chân cao khi nghỉ giúp giảm nhẹ tình trạng này; nếu phù nhiều hãy trao đổi với bác sĩ để điều chỉnh thuốc.",
+    "caution": "Không tự ý ngưng thuốc huyết áp khi thấy phù chân nhẹ mà chưa hỏi bác sĩ.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tại sao có người ăn thực dưỡng bị đầy hơi, béo giả do giữ nước?",
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối giảm bao nhiêu mmHg?",
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-056",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thuốc chẹn beta (Bisoprolol, Metoprolol, Carvedilol) kết hợp Thực Dưỡng Hiện Đại cần lưu ý gì?",
+    "aliases": [
+      "uong bisoprolol an thuc duong",
+      "thuốc chẹn beta và caffeine",
+      "tác dụng phụ mệt mỏi chẹn beta"
+    ],
+    "short_answer": "Chẹn beta làm chậm nhịp tim và bảo vệ tim; nên tránh uống quá nhiều rượu/caffeine gây dao động nhịp, tránh nhịn đói lâu (đặc biệt ở người tiểu đường vì chẹn beta có thể che lấp triệu chứng run tay tim đập nhanh khi hạ đường huyết).",
+    "answer": "Ở người bệnh tiểu đường đang dùng chẹn beta, dấu hiệu cảnh báo hạ đường huyết còn lại rõ nhất thường là VÃ MỒ HÔI LẠNH và đói lả. Do đó việc giữ bữa ăn thực dưỡng đúng giờ và đo đường huyết định kỳ càng quan trọng.",
+    "caution": "Tuyệt đối không ngưng thuốc chẹn beta đột ngột vì có thể gây phản ứng tăng nhịp tim và huyết áp dội ngược nguy hiểm.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "stress-keo-dai-cortisol-cao-on-dinh-duong-huyet-beta-glucan-yen-mach"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Nguy cơ hạ đường huyết khi chuyển sang thực dưỡng và cách xử trí kịp thời?",
+      "Người bị rung nhĩ ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?",
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-057",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang uống thuốc kháng tiểu cầu (Aspirin, Clopidogrel) ăn gừng, nghệ, tỏi, bạch quả cần lưu ý gì?",
+    "aliases": [
+      "uong aspirin an gung nghe duoc khong",
+      "thuốc clopidogrel và thực phẩm thực dưỡng",
+      "tăng nguy cơ chảy máu thảo dược"
+    ],
+    "short_answer": "Dùng gừng, nghệ, tỏi ở mức gia vị nêm nấu bình thường trong bếp hoàn toàn an toàn; nhưng cần TRÁNH uống viên bổ sung gừng/nghệ/tỏi cô đặc, bạch quả (Ginkgo biloba) hoặc dầu cá liều rất cao vì có thể cộng hưởng tăng nguy cơ chảy máu.",
+    "answer": "Kháng tiểu cầu là thuốc bảo vệ sống còn sau đặt stent mạch vành hoặc nhồi máu não. Bảo vệ niêm mạc dạ dày bằng cách ăn uống thực dưỡng mềm ấm, đúng giờ (uống Aspirin sau bữa ăn) và hạn chế rượu bia, đồ chua cay gắt.",
+    "caution": "Đi khám ngay nếu thấy đi ngoài phân đen như bã cà phê, chảy máu chân răng kéo dài hoặc bầm tím tự nhiên nhiều trên da.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-san-day-460gr"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Tác dụng và giới hạn của dầu mè, nghệ và trà bồ công anh?"
+    ],
+    "priority": 84,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-058",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thuốc chống đông thế hệ mới DOAC (Xarelto, Eliquis, Pradaxa) có phải kiêng rau xanh đậm hay Natto vì Vitamin K không?",
+    "aliases": [
+      "uong xarelto eliquis an rau xanh duoc khong",
+      "thuốc doac không cần kiêng vitamin k",
+      "xarelto ăn natto"
+    ],
+    "short_answer": "Khác với Warfarin, nhóm thuốc DOAC KHÔNG phụ thuộc Vitamin K nên bạn không cần kiêng rau xanh đậm hay bông cải; tuy nhiên vẫn nên tránh lạm dụng viên uống nattokinase/gừng/nghệ liều cao và tuân thủ uống đúng giờ.",
+    "answer": "Riêng thuốc Xarelto (Rivaroxaban) liều 15mg hoặc 20mg cần uống CÙNG BỮA ĂN để hấp thu tối đa; thuốc Eliquis (Apixaban) có thể uống cùng hoặc xa bữa ăn. Thực Dưỡng Hiện Đại rất thân thiện với người dùng nhóm thuốc này.",
+    "caution": "Luôn hỏi bác sĩ về tương tác nếu dùng thêm thảo dược hoặc thuốc Đông Y sắc đặc.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Uống Natto (nattokinase) để phòng đột quỵ có an toàn không?",
+      "Người bị rung nhĩ ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-059",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thực dưỡng và trà cam thảo (cam thảo bắc): tại sao người tăng huyết áp và suy tim phải đặc biệt tránh?",
+    "aliases": [
+      "cam thao tang huyet ap",
+      "uống trà cam thảo có hại tim không",
+      "hạ kali do cam thảo"
+    ],
+    "short_answer": "Cam thảo chứa acid glycyrrhizic gây giữ Natri/nước và làm mất Kali mạnh (tình trạng giả cường aldosterone), khiến huyết áp tăng vọt, phù chân và dễ gây rối loạn nhịp tim nguy hiểm ở người tim mạch.",
+    "answer": "Nhiều loại trà thảo mộc giải nhiệt, viên ngậm ho hoặc thang thuốc Đông Y tự mua đều pha cam thảo để tạo vị ngọt hậu. Người tăng huyết áp, suy tim hoặc bệnh thận mạn cần đọc kỹ thành phần trước khi dùng thường xuyên.",
+    "caution": "Loại bỏ hoàn toàn trà cam thảo nếu huyết áp chưa ổn định hoặc đang dùng thuốc Digoxin/thuốc lợi tiểu.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bị tăng huyết áp có uống được trà Bancha, trà gừng hoặc cà phê buổi sáng không?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-060",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang uống thuốc tim mạch Amiodarone có phải kiêng rong biển (Kombu, Wakame) giàu I-ốt không?",
+    "aliases": [
+      "uong amiodarone an rong bien",
+      "i-ốt trong amiodarone và tuyến giáp"
+    ],
+    "short_answer": "CÓ — nên tránh rong biển giàu I-ốt như Kombu/Wakame. Bản thân mỗi viên thuốc Amiodarone đã chứa hàm lượng I-ốt rất lớn (có thể gây suy giáp hoặc cường giáp); nạp thêm I-ốt từ rong biển càng tăng nguy cơ rối loạn tuyến giáp.",
+    "answer": "Kiểm tra chức năng tuyến giáp (TSH, FT4) định kỳ mỗi 6 tháng là quy trình bắt buộc ở người điều trị Amiodarone. Trong bếp thực dưỡng, bạn vẫn có thể dùng đầy đủ gạo lứt, đậu hạt, rau củ, nấm đông cô và dầu mè an toàn.",
+    "caution": "Luôn hỏi bác sĩ tim mạch trước khi dùng thực phẩm giàu I-ốt hoặc viên tảo biển.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-cho-tuyen-giap-suy-giap-cuong-giap-iot-rong-bien-selen"
+    ],
+    "book_slugs": [
+      "thuc-duong-can-bang-noi-tiet"
+    ],
+    "follow_ups": [
+      "Người bị suy giáp (Hashimoto) và cường giáp (Basedow) ăn rong biển cần lưu ý gì về I-ốt?",
+      "Rủi ro kim loại nặng và asen vô cơ trong một số loại rong biển?",
+      "Người bị rung nhĩ ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-061",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Uống thuốc huyết áp và thuốc mỡ máu cách bữa ăn thực dưỡng nhiều chất xơ bao lâu để hấp thu tốt nhất?",
+    "aliases": [
+      "uong thuoc cach bua an gao lut",
+      "chất xơ giảm hấp thu thuốc tim mạch"
+    ],
+    "short_answer": "Đa số thuốc huyết áp và statin không bị ảnh hưởng mạnh bởi cơm gạo lứt thông thường; chỉ riêng nhóm thuốc Levothyroxine (tuyến giáp), Digoxin hoặc resin gắn axit mật cần uống cách xa bữa giàu chất xơ thô ít nhất 2–4 giờ.",
+    "answer": "Để duy trì thói quen nhớ thuốc dễ dàng nhất, hãy uống đúng giờ cố định mỗi ngày theo hướng dẫn trên toa bác sĩ và ghi chú rõ thời điểm ăn thực dưỡng.",
+    "caution": "Không tự ý bẻ nhỏ hoặc đổi giờ uống thuốc khi chưa hỏi dược sĩ hoặc bác sĩ điều trị.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang uống thuốc Statin hạ mỡ máu ăn thực dưỡng cần lưu ý tương tác gì?",
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Người bị suy giáp và cường giáp ăn rong biển cần lưu ý gì về I-ốt?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-062",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người đang uống thuốc tim mạch Digoxin ăn gạo lứt, đậu hạt nhiều chất xơ và giàu Kali cần chú ý gì?",
+    "aliases": [
+      "uong digoxin an gao lut",
+      "digoxin và kali máu"
+    ],
+    "short_answer": "Digoxin có khoảng điều trị hẹp; chất xơ hòa tan số lượng quá lớn uống cùng lúc có thể giảm hấp thu thuốc (nên uống cách 2 giờ), và cần giữ Kali – Magie máu thật ổn định để tránh ngộ độc Digoxin.",
+    "answer": "Hạ Kali máu (do thuốc lợi tiểu) làm tăng mạnh nguy cơ ngộ độc Digoxin gây loạn nhịp tim nặng. Duy trì ăn uống đều đặn, uống đủ nước và xét nghiệm điện giải định kỳ theo chỉ định bác sĩ.",
+    "caution": "Buồn nôn, chán ăn, nhìn mờ ánh vàng/xanh lá là dấu hiệu cảnh báo ngộ độc Digoxin — phải đi khám ngay.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang dùng thuốc lợi tiểu hạ huyết áp/suy tim cần lưu ý gì về điện giải?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?",
+      "Uống thuốc huyết áp và thuốc mỡ máu cách bữa ăn thực dưỡng bao lâu?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-063",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Có nên dùng thuốc nam 'thông mạch máu' (chanh gừng tỏi mật ong giấm táo) thay thuốc tim mạch không?",
+    "aliases": [
+      "cong thuc thong mach mau chanh gung toi",
+      "giấm táo tỏi mật ong chữa tắc mạch"
+    ],
+    "short_answer": "TUYỆT ĐỐI KHÔNG. Không có nghiên cứu lâm sàng nào chứng minh hỗn hợp chanh – gừng – tỏi – mật ong – giấm táo 'đánh tan' được mảng xơ vữa động mạch; dùng lúc đói còn dễ gây viêm loét dạ dày và tăng đường huyết (từ mật ong).",
+    "answer": "Mảng xơ vữa bám chặt bên trong lớp nội mô thành mạch, không giống dầu mỡ đóng cặn trong ống nước rửa chén. Dùng tỏi, gừng, giấm táo làm gia vị bữa ăn hằng ngày thì rất tốt, nhưng bỏ thuốc tim mạch để uống hỗn hợp truyền miệng là cực kỳ nguy hiểm.",
+    "caution": "Hỗn hợp axit chanh + giấm táo + tỏi sống còn gây tương tác chảy máu nhẹ nếu dùng kèm thuốc kháng tiểu cầu.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn thực vật toàn phần có làm thoái lui mảng xơ vữa mạch vành không?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Người đang uống thuốc kháng tiểu cầu ăn gừng, nghệ, tỏi cần lưu ý gì?"
+    ],
+    "priority": 89,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-064",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Bổ sung CoQ10 (Coenzyme Q10) cho người uống Statin bị mỏi cơ có phù hợp với Thực Dưỡng Hiện Đại không?",
+    "aliases": [
+      "uong coq10 cung statin",
+      "mỏi cơ do thuốc mỡ máu statin",
+      "thực phẩm giàu coq10 thực dưỡng"
+    ],
+    "short_answer": "Các nguồn thực vật giàu CoQ10 tự nhiên gồm hạt mè, lạc, đậu nành, bông cải xanh và cá béo nhỏ; với viên uống CoQ10, một số người mỏi cơ nhẹ thấy dễ chịu hơn dù bằng chứng lâm sàng còn pha trộn — nên hỏi bác sĩ trước khi bổ sung.",
+    "answer": "Statin ức chế con đường tổng hợp cholesterol cũng làm giảm nhẹ CoQ10 nội sinh trong cơ. Trước khi mua thực phẩm chức năng, hãy luôn báo bác sĩ kiểm tra men cơ CK và xem xét đổi sang dòng Statin khác phù hợp hơn nếu mỏi cơ nhiều.",
+    "caution": "CoQ10 có cấu trúc hơi giống Vitamin K nên người dùng Warfarin cần hỏi bác sĩ trước khi uống.",
+    "product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người đang uống thuốc Statin hạ mỡ máu ăn thực dưỡng cần lưu ý tương tác gì?",
+      "Uống viên men gạo đỏ hạ mỡ máu cùng thuốc Statin có an toàn không?",
+      "Người đang dùng thuốc chống đông máu (như Warfarin) cần lưu ý gì?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-065",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thực dưỡng và huyết áp dao động thất thường ở phụ nữ tiền mãn kinh: khi nào nên phối hợp thuốc?",
+    "aliases": [
+      "huyet ap dao dong tien man kinh",
+      "mãn kinh tăng huyết áp thực dưỡng"
+    ],
+    "short_answer": "Suy giảm estrogen khiến mạch máu kém đàn hồi và dễ bốc hỏa kèm tăng huyết áp; duy trì Thực Dưỡng Hiện Đại giảm muối + đậu nành/hạt lanh + ngủ đủ + tập luyện, và đi khám tim mạch khi huyết áp trung bình tại nhà thường xuyên ≥135/85 mmHg.",
+    "answer": "Ghi sổ tay huyết áp 7 ngày liên tiếp sáng – tối trước khi tái khám để bác sĩ phân biệt tăng huyết áp thật với cơn tăng thoáng qua do bốc hỏa, lo âu hay mất ngủ.",
+    "caution": "Không tự ý ngưng hoặc tự tăng liều thuốc huyết áp theo cảm giác nóng mặt bốc hỏa.",
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "gao-lut-tim-than-export-1kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "tien-man-kinh-can-bang-noi-tiet-nu-phytoestrogen-isoflavone-lignan"
+    ],
+    "book_slugs": [
+      "thuc-duong-can-bang-noi-tiet"
+    ],
+    "follow_ups": [
+      "Phụ nữ tiền mãn kinh, mãn kinh bốc hỏa áp dụng thực dưỡng hiện đại thế nào?",
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?",
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối giảm bao nhiêu mmHg?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-066",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bệnh tim mạch đang dùng thuốc NSAID giảm đau khớp (Ibuprofen, Diclofenac) ăn thực dưỡng chú ý gì?",
+    "aliases": [
+      "thuoc giam dau khop hai tim mach",
+      "nsaid tăng huyết áp suy tim"
+    ],
+    "short_answer": "Thuốc giảm đau NSAID gây giữ nước, tăng huyết áp, hại thận và tăng nguy cơ xuất huyết dạ dày khi dùng cùng Aspirin; nên hạn chế tối đa theo hướng dẫn bác sĩ và tăng cường lối sống chống viêm Thực Dưỡng Hiện Đại để giảm nhu cầu dùng thuốc giảm đau.",
+    "answer": "Một bữa ăn giàu Omega-3, rau củ chống viêm, nghệ/gừng vừa phải, giảm cân thừa và tập vật lý trị liệu giúp người thoái hóa khớp có kèm bệnh tim kiểm soát đau an toàn hơn nhiều.",
+    "caution": "Luôn hỏi bác sĩ tim mạch trước khi mua bất kỳ thuốc giảm đau xương khớp không kê đơn nào.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "dau-nhuc-xuong-khop-giao-mua-khau-phan-khang-viem-thuc-vat-polyphenol"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-xuong-khop"
+    ],
+    "follow_ups": [
+      "Người thoái hóa khớp, đau lưng mỏi gối áp dụng thực dưỡng thế nào?",
+      "Người đang uống thuốc kháng tiểu cầu ăn gừng, nghệ, tỏi cần lưu ý gì?",
+      "Người suy tim ăn thực dưỡng cần giới hạn nước uống và muối nghiêm ngặt thế nào?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-067",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Khi đang bị cảm cúm, người bệnh tăng huyết áp dùng thuốc cảm mua tự do cần cảnh giác thành phần nào?",
+    "aliases": [
+      "thuoc cam tang huyet ap",
+      "người cao huyết áp bị cảm cúm ăn uống gì"
+    ],
+    "short_answer": "Cảnh giác thuốc thông mũi chứa Pseudoephedrine/Phenylephrine vì làm co mạch gây tăng vọt huyết áp; ưu tiên nghỉ ngơi, uống nước ấm, ăn cháo gạo lứt gừng ấm nhạt, súp rau củ ấm và hỏi dược sĩ chọn thuốc cảm an toàn cho người tim mạch.",
+    "answer": "Một chén súp rau củ hành baro nấm đông cô ấm nóng giúp thông mũi và cung cấp chất lỏng dịu nhẹ hoàn toàn không gây ảnh hưởng huyết áp.",
+    "caution": "Không uống Trà Bình Minh pha quá mặn (mơ muối + tamari) nhiều lần trong ngày khi đang tăng huyết áp.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-san-day-460gr"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "bot-san-day-va-chao-gao-lut-lam-diu-da-day-trao-nguoc"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Trà Bình Minh uống khi nào tốt nhất và ai không nên uống?",
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối giảm bao nhiêu mmHg?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-068",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tương tác giữa thuốc ức chế bơm proton (dạ dày PPI như Omeprazole) và bệnh nhân tim mạch uống Clopidogrel?",
+    "aliases": [
+      "uong omeprazole cung clopidogrel",
+      "thuốc dạ dày và thuốc đặt stent tim"
+    ],
+    "short_answer": "Omeprazole và Esomeprazole có thể làm giảm hiệu quả chống đông của Clopidogrel; bác sĩ thường chuyển sang Pantoprazole/Rabeprazole nếu cần bảo vệ dạ dày. Về ăn uống, thực dưỡng mềm ấm giúp dạ dày êm dịu tự nhiên hơn.",
+    "answer": "Ăn uống đúng giờ, không bỏ bữa, nhai kỹ cơm gạo lứt mềm, tránh chua cay gắt giúp giảm rõ rệt nguy cơ viêm loét dạ dày khi phải dùng thuốc kháng tiểu cầu dài ngày.",
+    "caution": "Không tự ý ngưng thuốc dạ dày bảo vệ khi đang dùng Aspirin/Clopidogrel sau đặt stent; hãy hỏi bác sĩ loại PPI phù hợp nhất.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "bot-san-day-460gr"
+    ],
+    "article_slugs": [
+      "bot-san-day-va-chao-gao-lut-lam-diu-da-day-trao-nguoc"
+    ],
+    "book_slugs": [
+      "thuc-duong-phuc-hoi-tieu-hoa"
+    ],
+    "follow_ups": [
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Người đau dạ dày, viêm loét hang vị ăn cơm gạo lứt cứng có sao không?",
+      "Người đang uống thuốc kháng tiểu cầu ăn gừng, nghệ, tỏi cần lưu ý gì?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-069",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Bệnh nhân tăng huyết áp đang dùng thuốc có phải uống thuốc cả đời không khi ăn thực dưỡng tốt?",
+    "aliases": [
+      "cao huyet ap uong thuoc ca doi",
+      "ăn thực dưỡng bỏ thuốc huyết áp được không"
+    ],
+    "short_answer": "Đa số cần duy trì thuốc lâu dài, nhưng một số người tăng huyết áp nhẹ nếu giảm cân, ăn nhạt và tập luyện xuất sắc có thể được bác sĩ giảm dần liều thuốc; TUYỆT ĐỐI không tự ý ngưng thuốc đột ngột.",
+    "answer": "Thuốc huyết áp không gây 'nghiện' — nó bảo vệ não, tim và thận khỏi áp lực máu cao âm thầm từng phút. Khi lối sống Thực Dưỡng Hiện Đại giúp chỉ số tại nhà ổn định đẹp (<120/75 mmHg kéo dài nhiều tuần), hãy mang nhật ký huyết áp đi khám để bác sĩ quyết định giảm liều an toàn.",
+    "caution": "Ngưng thuốc huyết áp đột ngột có thể gây cơn tăng huyết áp kịch phát và đột quỵ.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối giảm bao nhiêu mmHg?",
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 90,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-070",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tăng huyết áp kèm bệnh Gout: chọn món thực dưỡng thế nào để không tăng cả muối lẫn acid uric?",
+    "aliases": [
+      "cao huyet ap kem benh gout an gi",
+      "thực đơn huyết áp gout thực dưỡng"
+    ],
+    "short_answer": "Ưu tiên cơm gạo lứt mềm, rau xanh đậm, củ cải trắng, cà rốt, bí đỏ, đậu phụ, sữa hạt không đường, cá nhỏ lượng vừa, uống đủ 2 lít nước/trà đậu đen rang loãng; tránh tuyệt đối bia rượu, nội tạng, thịt đỏ, nước mắm mặn và mơ muối.",
+    "answer": "Hai bệnh lý này cùng nhạy cảm với bia rượu, đường lỏng (fructose) và thực phẩm chế biến sẵn. Ăn thực phẩm toàn phần tươi nấu nhạt sẽ cải thiện đồng thời cả huyết áp lẫn acid uric.",
+    "caution": "Hỏi bác sĩ tim mạch về thuốc huyết áp Losartan — đây là nhóm thuốc có lợi ích kép giúp hỗ trợ tăng nhẹ thải acid uric qua thận.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "nguoi-benh-gut-co-an-duoc-dau-hat-khong-giai-oan-dam-thuc-vat"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-gan-than"
+    ],
+    "follow_ups": [
+      "Người bị bệnh Gout ăn đậu hạt, gạo lứt, đậu nành lên men có làm bùng phát cơn gout không?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Uống nước trong thực dưỡng: quan niệm 'uống ít nước' có đúng không?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-071",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Gợi ý thực đơn 1 ngày chuẩn Thực Dưỡng Hiện Đại ít muối cho người tăng huyết áp & mỡ máu cao?",
+    "aliases": [
+      "thuc don 1 ngay cao huyet ap mo mau",
+      "thực đơn thực dưỡng ít muối tim mạch"
+    ],
+    "short_answer": "Sáng: cháo yến mạch hạt lanh xay + quả táo xanh; Trưa: cơm gạo lứt tím than trộn đậu đỏ + cá hấp gừng/đậu phụ áp chảo nhạt + đĩa lớn bông cải xanh hấp rưới dầu ô-liu; Phụ: 25g óc chó + trà đậu đen rang; Tối: canh củ cải nấm đông cô + rau lá xanh + 1/2 chén cơm lứt.",
+    "answer": "Thực đơn này ước tính dưới 1.500–1.800 mg Natri, trên 30g chất xơ hòa tan/không hòa tan, dồi dào Kali, Magie, Omega-3 và hầu như không có chất béo bão hòa.",
+    "caution": "Điều chỉnh lượng đạm và Kali nếu bạn có kèm bệnh thận mạn giai đoạn 3b–5.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?"
+    ],
+    "priority": 87,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-072",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Cách làm món nước chấm thực dưỡng thật ít muối cho người tăng huyết áp mà vẫn thơm ngon?",
+    "aliases": [
+      "nuoc cham it muoi huyet ap",
+      "thay thế tương tamari ăn nhạt"
+    ],
+    "short_answer": "Pha 1 thìa cà phê tương Tamari với 2–3 thìa nước ấm, thêm vài giọt chanh tươi, gừng băm, tỏi băm và 1/2 thìa cà phê dầu mè rang thơm — giúp giảm tới 65% lượng Natri so với chấm tương nguyên chất.",
+    "answer": "Hương thơm từ gừng, tỏi, hành baro, dầu mè và vị chua dịu của chanh kích thích vị giác mạnh mẽ, đánh lừa não bộ rằng món ăn rất đậm đà dù lượng muối cực nhỏ.",
+    "caution": "Chấm nhẹ đầu đũa, không chan ngập chén nước chấm vào cơm.",
+    "product_handles": [
+      "nuoc-tuong-dau-den-huu-co-joyspring-210ml",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tương Tamari, Miso và Mơ muối có nhiều muối — người tăng huyết áp có dùng được không?",
+      "Muối mè (Gomasio) có thay thế hoàn toàn muối ăn cho người tim mạch không?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-073",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Nấm đông cô (shiitake) và nấm mộc nhĩ đen (nấm mèo) có tác dụng gì đối với mỡ máu và mạch máu?",
+    "aliases": [
+      "nam dong co ha mo mau",
+      "mộc nhĩ đen tốt cho tim mạch",
+      "eritadenine nấm đông cô"
+    ],
+    "short_answer": "Nấm đông cô chứa hợp chất eritadenine và beta-glucan hỗ trợ giảm LDL-C máu; nấm mộc nhĩ đen giàu chất xơ hòa tan và polyphenol hỗ trợ chống oxy hóa mạch máu — dùng như món ăn hằng ngày rất tốt cho người tim mạch.",
+    "answer": "Nấm gần như không có chất béo bão hòa và rất ít calo, đồng thời tạo vị ngọt umami giúp nấu canh/kho nhạt ít muối mà vẫn ngon.",
+    "caution": "Người đang dùng thuốc chống đông liều cao không nên ăn nấm mộc nhĩ đen dạng thuốc sắc đậm đặc hằng ngày; dùng lượng thực phẩm bình thường (vài tai nấm/bữa) thì an toàn. Người bệnh Gout đang lên cơn cấp nên giảm nấm.",
+    "product_handles": [
+      "bot-nem-nguu-bang-450g"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Canh dưỡng sinh có giá trị dinh dưỡng và chống oxy hóa thế nào?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Người bị bệnh Gout ăn đậu hạt, gạo lứt có làm bùng phát cơn gout không?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-074",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Đậu đen xanh lòng và xích tiểu đậu (đậu đỏ nhỏ) khác nhau thế nào khi chăm sóc tim mạch?",
+    "aliases": [
+      "dau den xanh long tim mach",
+      "so sánh đậu đen và xích tiểu đậu huyết áp"
+    ],
+    "short_answer": "Cả hai đều giàu chất xơ hòa tan, Kali, Magie và protein thực vật; đậu đen xanh lòng nổi bật với sắc tố anthocyanin (chống oxy hóa nội mô mạch máu) trong lớp vỏ đen, còn xích tiểu đậu rất dễ tiêu và hợp nấu cùng cơm/súp.",
+    "answer": "Nên luân phiên cả hai loại đậu trong tuần: nấu trà đậu đen rang nhạt uống ban ngày và nấu xích tiểu đậu trộn cơm gạo lứt cho bữa trưa.",
+    "caution": "Không cho nhiều đường khi nấu chè đậu đen/đậu đỏ vì đường sẽ xóa sạch lợi ích tim mạch.",
+    "product_handles": [
+      "dau-do-azuki-huu-co-c-lavie-vn-xich-tieu-dau-200g",
+      "xich-tieu-dau-song-1-kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?",
+      "Xích tiểu đậu và bí đỏ trong thực dưỡng có thật sự tốt cho người tiểu đường?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-075",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Mè đen rang và mè vàng rang: loại nào giàu chất chống oxy hóa cho tim mạch hơn?",
+    "aliases": [
+      "me den va me vang tim mach",
+      "sesamin trong mè đen mè vàng"
+    ],
+    "short_answer": "Mè đen nguyên vỏ giàu chất chống oxy hóa (anthocyanin + sesamin + vitamin E), Canxi và sắt nhỉnh hơn mè vàng; cả hai đều chứa chất béo không bão hòa rất tốt cho thành mạch khi giã dập ăn với lượng 1–2 thìa canh/ngày.",
+    "answer": "Nếu bị tăng huyết áp, hãy dùng mè rang giã dập không pha muối hoặc làm muối mè (Gomasio) tỷ lệ thật nhạt 18:1 đến 20:1.",
+    "caution": "Mè giàu năng lượng (~170 kcal/30g) và oxalat — người cần giảm cân hoặc sỏi thận canxi oxalat nên dùng lượng vừa phải.",
+    "product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g",
+      "muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g",
+      "hat-me-vang-huu-co-c-lavie-200g"
+    ],
+    "article_slugs": [
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Muối mè (Gomasio) có thay thế hoàn toàn muối ăn cho người tim mạch không?",
+      "Mè đen, cá cơm nhỏ, rong biển và rau họ cải: so sánh hàm lượng canxi?",
+      "Vai trò của chất xơ hòa tan, phytosterol và dầu mè trong phòng ngừa xơ vữa?"
+    ],
+    "priority": 77,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-076",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Củ sen và ngó sen trong bếp thực dưỡng có tác dụng gì với sức khỏe mạch máu và hô hấp?",
+    "aliases": [
+      "cu sen tim mach",
+      "công dụng củ sen thực dưỡng",
+      "canh củ sen dưỡng sinh"
+    ],
+    "short_answer": "Củ sen giàu chất xơ không hòa tan/hòa tan, Vitamin C, Kali và polyphenol — giúp ổn định huyết áp nhẹ, hỗ trợ tiêu hóa và làm dịu đường thở theo Đông Y (ích khí, dưỡng tâm, thanh nhiệt).",
+    "answer": "Củ sen rất linh hoạt: hầm canh với nấm đông cô và cà rốt, hấp nhạt hoặc thái lát mỏng áp chảo với chút dầu mè và xíu tương tamari loãng.",
+    "caution": "Củ sen chứa lượng tinh bột khá (~17g/100g) nên người tiểu đường ăn canh củ sen thì giảm nhẹ cơm gạo lứt tương ứng.",
+    "product_handles": [
+      "bot-nem-nguu-bang-450g",
+      "nuoc-tuong-dau-den-huu-co-joyspring-210ml"
+    ],
+    "article_slugs": [
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Canh dưỡng sinh có giá trị dinh dưỡng và chống oxy hóa thế nào?",
+      "Thực đơn mẫu 1 ngày chuẩn Thực Dưỡng Hiện Đại cho người bận rộn?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-077",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bệnh tim mạch ăn thực dưỡng có nên dùng nước hầm xương (bone broth) không?",
+    "aliases": [
+      "nuoc ham xuong tim mach",
+      "mỡ bão hòa trong nước hầm xương"
+    ],
+    "short_answer": "Hạn chế hoặc dùng rất ít khi đã hớt sạch hoàn toàn lớp váng mỡ đông phía trên và không nêm mặn; nước dùng rau củ thực dưỡng (dashi nấm đông cô, củ cải, hành tây, cà rốt) thanh nhẹ và bảo vệ mạch máu hơn hẳn.",
+    "answer": "Nước hầm xương đậm đặc dễ chứa nhiều chất béo bão hòa, Natri (nếu nêm mắm/muối) và purin (bất lợi cho người kèm Gout). Chuyển sang nước dùng rau củ nấm vừa giảm mỡ máu vừa rất giàu chất chống oxy hóa.",
+    "caution": "Nếu người cao tuổi suy kiệt cần đạm, hãy ăn phần thịt nạc/cá hấp/đậu phụ thay vì chỉ húp nước hầm xương.",
+    "product_handles": [
+      "bot-nem-nguu-bang-450g",
+      "chiet-xuat-rau-cu-hon-hop-vegetable-drink-canh-duong-sinh-hoa-tan-h-60-goi"
+    ],
+    "article_slugs": [
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Món súp rau củ nấu đậu đỏ/đậu đen không muối có tác dụng gì cho người tăng huyết áp?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Người bị bệnh Gout ăn đậu hạt, gạo lứt có làm bùng phát cơn gout không?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-078",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chế độ ăn thực dưỡng không hút thuốc, không khói thuốc thụ động bảo vệ tim nhanh đến mức nào?",
+    "aliases": [
+      "bo thuoc la tim mach",
+      "khói thuốc và thực dưỡng"
+    ],
+    "short_answer": "Chỉ sau 24 giờ bỏ thuốc lá nguy cơ nhồi máu cơ tim đã bắt đầu giảm; sau 1 năm giảm tới 50% nguy cơ bệnh mạch vành so với người tiếp tục hút — hiệu quả vượt xa bất kỳ siêu thực phẩm đơn lẻ nào.",
+    "answer": "Khói thuốc trực tiếp phá hủy lớp nội mô mạch máu và làm LDL-C bị oxy hóa rất nhanh. Kết hợp bỏ thuốc lá với Thực Dưỡng Hiện Đại giàu chất chống oxy hóa (vitamin C, anthocyanin, catechin trà bancha) giúp tăng tốc độ hồi phục thành mạch.",
+    "caution": "Nếu khó tự bỏ thuốc lá, hãy trao đổi với bác sĩ để được hỗ trợ chương trình cai thuốc lá bài bản.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-tim-than-export-1kg"
+    ],
+    "article_slugs": [
+      "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?",
+      "Chế độ ăn Thực Dưỡng Hiện Đại hỗ trợ phòng ngừa đột quỵ thế nào?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-079",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Thực phẩm siêu chế biến chay (giò chả chay, mì gói chay, đồ hộp chay) có hại tim mạch không?",
+    "aliases": [
+      "do chay gia man tim mach",
+      "mì gói chay tăng huyết áp mỡ máu",
+      "thực dưỡng khác đồ chay công nghiệp"
+    ],
+    "short_answer": "CÓ — rất hại tim mạch. Đồ chay công nghiệp thường chứa rất nhiều muối (Natri), dầu cọ/mỡ bão hòa, chất nhũ hóa và tinh bột tinh chế, làm tăng huyết áp và triglyceride không kém đồ mặn công nghiệp.",
+    "answer": "Đây là lý do Thực Dưỡng Hiện Đại nhấn mạnh 'thực phẩm toàn phần, nhận diện được nguyên bản tự nhiên': thay giò chả chay bằng đậu phụ, tempeh, đậu lăng, nấm đông cô tươi và ngũ cốc lứt.",
+    "caution": "Luôn đọc bảng thành phần dinh dưỡng: tránh sản phẩm có Natri > 400 mg hoặc chất béo bão hòa > 3g mỗi khẩu phần nhỏ.",
+    "product_handles": [
+      "gao-lut-dinh-duong-phuc-tho-1kg",
+      "xich-tieu-dau-song-1-kg",
+      "bot-nem-nguu-bang-450g"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực Dưỡng Hiện Đại khác gì ăn chay trường (Vegan) và chế độ ăn Địa Trung Hải?",
+      "Tại sao người ăn thực dưỡng không dùng thịt đỏ nhưng LDL-C vẫn cao?",
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?"
+    ],
+    "priority": 84,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-080",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Uống rượu vang đỏ mỗi ngày 'bổ tim' có đúng theo góc nhìn tim mạch học hiện đại và thực dưỡng không?",
+    "aliases": [
+      "ruou vang do bo tim",
+      "resveratrol rượu vang tim mạch"
+    ],
+    "short_answer": "KHÔNG còn được khuyến nghị nữa. Các tổng quan mới từ WHO và ESC khẳng định không có ngưỡng cồn nào thực sự 'an toàn tuyệt đối' cho sức khỏe; rượu làm tăng huyết áp, nguy cơ rung nhĩ và ung thư — hãy lấy chất chống oxy hóa từ nho nguyên quả, gạo lứt tím than, đậu đen và trà bancha.",
+    "answer": "Lượng resveratrol có ích trong rượu vang đỏ rất nhỏ; bạn sẽ phải uống lượng cồn độc hại rất lớn mới đạt liều thí nghiệm. Thực Dưỡng Hiện Đại ưu tiên hạn chế tối đa hoặc kiêng hoàn toàn rượu bia để bảo vệ cả gan lẫn tim.",
+    "caution": "Người đã có tăng huyết áp, suy tim, rung nhĩ hoặc gan nhiễm mỡ cần kiêng rượu vang hoàn toàn.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "tra-la-sen-20-goi",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người bị rung nhĩ ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?",
+      "Đồ uống thực dưỡng tốt cho hệ tim mạch gồm những loại nào?",
+      "Uống rượu bia trong các buổi tiệc ảnh hưởng thế nào đến đường huyết?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-081",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Sô-cô-la đen (>75% cacao) ăn lượng nhỏ có hợp với Thực Dưỡng Hiện Đại chăm sóc tim mạch không?",
+    "aliases": [
+      "socola den tot cho tim mach",
+      "flavanol cacao huyết áp"
+    ],
+    "short_answer": "Một miếng nhỏ (10–15g) sô-cô-la đen nguyên chất ≥75–85% cacao ít đường có giàu flavanol hỗ trợ giãn mạch và chống oxy hóa nhẹ; tuy nhiên vẫn chứa caffeine và calo nên dùng thỉnh thoảng và tránh vào buổi tối.",
+    "answer": "Cần phân biệt rõ sô-cô-la đen ít đường với sô-cô-la sữa hoặc kẹo bánh công nghiệp nhiều đường và dầu cọ (gây hại tim mạch).",
+    "caution": "Người trào ngược dạ dày, mất ngủ, đau nửa đầu (migraine) hoặc nhạy cảm caffeine nên hạn chế sô-cô-la đen.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Trào ngược dạ dày thực quản (GERD) ăn thực dưỡng thế nào để giảm ợ chua?",
+      "Người bị tăng huyết áp có uống được trà Bancha, trà gừng hoặc cà phê buổi sáng không?",
+      "Thực dưỡng hiện đại hỗ trợ người mất ngủ mạn tính theo cơ chế nào?"
+    ],
+    "priority": 73,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-082",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Hạnh nhân và óc chó: loại hạt nào tốt hơn cho việc giảm LDL-C và bảo vệ tim mạch?",
+    "aliases": [
+      "hanh nhan hay oc cho tot cho tim",
+      "ăn hạt óc chó giảm mỡ máu"
+    ],
+    "short_answer": "Cả hai đều xuất sắc: óc chó dẫn đầu về Omega-3 thực vật (ALA) chống viêm nội mô mạch máu, còn hạnh nhân nổi trội về Vitamin E, chất xơ và phytosterol giúp kéo giảm LDL-C — lý tưởng nhất là ăn xen kẽ mỗi ngày 25–30g.",
+    "answer": "Luôn chọn hạt rang mộc/sống không muối, không tẩm mật ong hay đường, và bảo quản ngăn mát tủ lạnh để chất béo tốt không bị oxy hóa hôi dầu.",
+    "caution": "Người có bệnh thận mạn hoặc sỏi thận oxalat cần kiểm soát lượng hạnh nhân (giàu oxalat và kali).",
+    "product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Các loại hạt dinh dưỡng: người tiểu đường ăn bao nhiêu mỗi ngày là chuẩn?",
+      "Người cần giảm cân ăn thực dưỡng nên kiểm soát lượng hạt và dầu thế nào?",
+      "Chế độ ăn 'Portfolio Diet' giống Thực Dưỡng Hiện Đại ở điểm nào?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-083",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Dầu ô-liu Extra Virgin và dầu mè ép lạnh: cách kết hợp trong bếp người tim mạch?",
+    "aliases": [
+      "dau oliu va dau me tim mach",
+      "cách dùng dầu ô-liu thực dưỡng"
+    ],
+    "short_answer": "Dùng dầu ô-liu Extra Virgin (giàu Omega-9, polyphenol hydroxytyrosol) cho món xào áp chảo lửa vừa hoặc trộn salad; dùng dầu mè ép lạnh (giàu sesamin, Vitamin E) rưới vào canh ấm, rau hấp sau khi tắt bếp để bảo toàn chất chống oxy hóa.",
+    "answer": "Hai loại dầu này tạo nên cặp đôi chất béo không bão hòa hoàn hảo thay thế mỡ động vật và dầu cọ/dầu chiên tinh luyện. Tổng lượng dùng vừa phải khoảng 1–2 thìa cà phê mỗi bữa.",
+    "caution": "Bảo quản trong chai thủy tinh tối màu, tránh để cạnh bếp lửa nóng.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml"
+    ],
+    "article_slugs": [
+      "dau-dua-ep-lanh-nguyen-chat-su-that-khoa-hoc-va-lieu-dung-an-toan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Dầu ăn trong thực dưỡng dùng thế nào để không bị oxy hóa khi nấu nướng?",
+      "Vai trò của chất xơ hòa tan, phytosterol và dầu mè trong phòng ngừa xơ vữa?",
+      "Có phải 'ăn béo gây béo' không?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-084",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bệnh tim mạch đi bộ nhanh bao nhiêu phút mỗi tuần là đạt chuẩn bảo vệ tim theo AHA/WHO?",
+    "aliases": [
+      "di bo bao nhieu phut tot cho tim",
+      "vận động cho người tăng huyết áp đặt stent"
+    ],
+    "short_answer": "Mục tiêu chuẩn là tối thiểu 150 phút/tuần vận động hiếu khí cường độ vừa (như đi bộ nhanh 30 phút × 5 ngày/tuần — vẫn nói được từng câu ngắn khi đi) kết hợp 2 buổi tập kháng lực nhẹ.",
+    "answer": "Đi bộ đều đặn giúp tăng sản xuất Oxit Nitric giãn mạch, hạ huyết áp tâm thu 5–8 mmHg, tăng HDL-C, giảm triglyceride và giúp ngủ sâu hơn. Người mới hoặc sau đặt stent hãy tăng thời gian dần từ 10 phút/ngày lên 30 phút/ngày.",
+    "caution": "Ngừng tập ngay và đi khám nếu xuất hiện tức ngực, khó thở bất thường, chóng mặt hoặc hồi hộp kéo dài khi đang đi bộ.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Đi bộ nhẹ sau ăn bao nhiêu phút là tối ưu để tiêu thụ glucose?",
+      "Tập kháng lực có giúp cải thiện kháng insulin hơn chỉ đi bộ không?",
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-085",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tắm nước lạnh đột ngột buổi sáng có an toàn cho người tăng huyết áp hoặc bệnh mạch vành không?",
+    "aliases": [
+      "tam nuoc lanh cao huyet ap",
+      "nguy cơ đột quỵ khi tắm nước lạnh"
+    ],
+    "short_answer": "KHÔNG an toàn. Nước lạnh đột ngột gây co mạch ngoại vi mạnh, tăng vọt huyết áp và nhịp tim trong tích tắc (phản xạ sốc lạnh), dễ kích hoạt cơn đau thắt ngực, loạn nhịp hoặc đột quỵ ở người lớn tuổi/có bệnh tim mạch.",
+    "answer": "Luôn tắm bằng nước ấm dễ chịu, lau người từ tay chân vào ngực trước để cơ thể thích nghi dần và tránh tắm ngay sau khi mới đi ngoài nắng nóng về hoặc ngay sau bữa ăn no.",
+    "caution": "Người lớn tuổi nên tránh tắm đêm muộn sau 21h và luôn giữ kín gió trong phòng tắm.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Huyết áp sáng sớm tăng vọt (Morning Surge): ăn tối và uống nước thế nào?",
+      "Chế độ ăn Thực Dưỡng Hiện Đại hỗ trợ phòng ngừa đột quỵ thế nào?",
+      "Căng thẳng tức giận ảnh hưởng thế nào đến co thắt mạch vành?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-086",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Sữa đậu nành không đường có tốt cho người mỡ máu cao và tăng huyết áp không?",
+    "aliases": [
+      "sua dau nanh mo mau cao",
+      "đậu nành hạ cholesterol ldl"
+    ],
+    "short_answer": "CÓ. Sữa đậu nành nguyên chất không đường không có cholesterol hay chất béo bão hòa, cung cấp đạm đậu nành (~7–8g/ly) và isoflavone hỗ trợ giảm nhẹ LDL-C khoảng 3–5% và cải thiện chức năng nội mô mạch máu.",
+    "answer": "Uống 1 ly nhỏ (200 ml) sữa đậu nành tự nấu không đường vào buổi sáng hoặc bữa phụ là lựa chọn rất kinh tế và thân thiện tim mạch hơn sữa bò nguyên kem hoặc sữa đặc.",
+    "caution": "Tránh mua sữa đậu nành đóng hộp nhiều đường; người đang uống Levothyroxine cần uống cách sữa đậu nành ít nhất 4 giờ.",
+    "product_handles": [
+      "me-den-huu-co-c-lavie-vn-200g"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Sữa hạt: người tiểu đường nên chọn loại nào?",
+      "Chế độ ăn 'Portfolio Diet' giống Thực Dưỡng Hiện Đại ở điểm nào?",
+      "Người ung thư vú ăn đậu nành lên men có an toàn không?"
+    ],
+    "priority": 77,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-087",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chế độ ăn thực dưỡng cho người bị cao huyết áp có ăn được quả chuối, quả bơ không?",
+    "aliases": [
+      "cao huyet ap an chuoi duoc khong",
+      "quả bơ cho người tăng huyết áp mỡ máu"
+    ],
+    "short_answer": "Rất tốt nếu chức năng thận bình thường: chuối chín vừa và quả bơ rất giàu Kali (giúp đào thải Natri hạ huyết áp) và quả bơ còn chứa chất béo không bão hòa đơn hỗ trợ giảm LDL-C rất hiệu quả.",
+    "answer": "Dùng 1/4–1/2 quả bơ sáp trộn salad hoặc 1 quả chuối vừa làm bữa phụ là cách ngon miệng để cân bằng tỷ lệ Kali/Natri tự nhiên. Lưu ý người tiểu đường nên chọn chuối vừa chín tới (ít đường hơn chuối chín kỹ) và ăn lượng nhỏ.",
+    "caution": "Người bệnh thận mạn giai đoạn 3b–5 có Kali máu tăng cần tránh chuối và hạn chế bơ.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?",
+      "Người bệnh thận mạn (CKD giai đoạn 3–5) ăn gạo lứt, đậu và rong biển có nguy hiểm không?",
+      "Người tiểu đường nên chọn trái cây gì ít làm tăng đường huyết nhất?"
+    ],
+    "priority": 78,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-088",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tại sao chất xơ hòa tan trong yến mạch (beta-glucan) được FDA Hoa Kỳ công nhận bảo vệ tim mạch?",
+    "aliases": [
+      "beta glucan yen mach ha mo mau",
+      "ăn yến mạch giảm cholesterol"
+    ],
+    "short_answer": "3g beta-glucan mỗi ngày (tương đương ~40–60g yến mạch cán dẹt/cắt thép) tạo gel nhớt trong ruột non giúp gắn kết và đào thải axit mật, buộc gan kéo LDL-C từ máu ra tái tạo — giúp giảm LDL-C khoảng 5–10%.",
+    "answer": "Xen kẽ bữa sáng bằng cháo yến mạch nguyên hạt với các bữa trưa/tối cơm gạo lứt đậu đỏ là cách tuyệt vời để tận dụng cả chất xơ hòa tan lẫn không hòa tan cho trái tim.",
+    "caution": "Chọn yến mạch nguyên chất không đường, không hương liệu nhân tạo.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?",
+      "Người tiểu đường ăn thực dưỡng có dùng được yến mạch nguyên hạt, hạt kê, diêm mạch?",
+      "Chế độ ăn 'Portfolio Diet' giống Thực Dưỡng Hiện Đại ở điểm nào?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-089",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tập thở chậm (thở bụng sâu 4–6) mỗi ngày hỗ trợ hạ huyết áp theo cơ chế nào?",
+    "aliases": [
+      "tap tho ha huyet ap",
+      "thở bụng sâu thần kinh phế vị"
+    ],
+    "short_answer": "Thở chậm khoảng 6 nhịp/phút (hít vào 4 giây, thở ra 6 giây) trong 10 phút kích hoạt mạnh dây thần kinh phế vị (hệ phó giao cảm), làm chậm nhẹ nhịp tim và giúp mạch máu ngoại vi thư giãn, hạ huyết áp tức thời và dài hạn.",
+    "answer": "Các nghiên cứu lâm sàng (kể cả hướng dẫn AHA) xếp tập thở chậm có kiểm soát vào nhóm can thiệp không dùng thuốc hữu ích cho người tăng huyết áp nhẹ đến vừa, đặc biệt khi kết hợp với giảm muối và ngủ đủ giấc.",
+    "caution": "Không nín thở quá lâu khi tập vì có thể gây choáng hoặc tăng áp lực lồng ngực.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "lo-trinh-14-ngay-chuyen-sang-bep-thuc-duong-hien-dai-khong-soc-tieu-hoa"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Căng thẳng kéo dài, lo âu và rối loạn thần kinh thực vật: ăn uống thực dưỡng điều chỉnh ra sao?",
+      "Hội chứng 'tăng huyết áp áo choàng trắng' có cần điều chỉnh ăn uống thực dưỡng không?",
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?"
+    ],
+    "priority": 76,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-090",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chỉ số hs-CRP (phản ứng viêm tim mạch) có giảm được khi ăn Thực Dưỡng Hiện Đại không?",
+    "aliases": [
+      "hs crp tim mach",
+      "giảm viêm mạch máu bằng thực dưỡng"
+    ],
+    "short_answer": "CÓ. Nghiên cứu hậu kiểm thử nghiệm MADIAB (BMJ Open Diabetes Res Care 2015) và nhiều nghiên cứu về chế độ ăn thực vật toàn phần đều cho thấy mức giảm rõ rệt hs-CRP, IL-6 và TNF-alpha sau vài tuần chuyển sang ăn toàn phần ít đường.",
+    "answer": "Viêm âm ỉ tại mảng xơ vữa là thứ khiến mảng bám dễ nứt vỡ gây nhồi máu cơ tim. Cắt đường tinh luyện, giảm thịt chế biến sẵn, tăng chất xơ và Omega-3 là cách bền vững để dập tắt ngọn lửa viêm này.",
+    "caution": "hs-CRP tăng rất cao (>10 mg/L) thường do nhiễm trùng cấp tính hoặc bệnh viêm khớp đang bùng phát chứ không phản ánh nguy cơ tim mạch nền.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "fucoidan-rong-bien-va-re-nguu-bang-ho-tro-giam-viem-man-tinh"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chống viêm mạn tính bằng chế độ ăn thực dưỡng hoạt động như thế nào?",
+      "Thử nghiệm lâm sàng nào uy tín nhất hiện nay ủng hộ chế độ ăn thực dưỡng hiện đại?",
+      "Đường tinh luyện và thực phẩm siêu chế biến tác động thế nào đến môi trường viêm?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-091",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người có tiền sử gia đình bệnh tim mạch sớm (cha/mẹ bị trước 55–65 tuổi) nên bắt đầu Thực Dưỡng Hiện Đại từ lúc nào?",
+    "aliases": [
+      "di truyen benh tim mach phong ngua",
+      "gia đình có người đột quỵ ăn gì"
+    ],
+    "short_answer": "Bắt đầu càng sớm càng tốt (từ tuổi 20–30) bằng quy tắc 80/20 bền vững: giữ vòng eo <1/2 chiều cao, ăn nhạt vừa phải, ít đường/đồ chiên, bỏ thuốc lá và chủ động tầm soát bộ mỡ máu (kèm Lp(a)), đường huyết, huyết áp từ sớm.",
+    "answer": "Di truyền nạp sẵn đạn, nhưng lối sống quyết định có bóp cò hay không. Nhiều nghiên cứu trên các cặp sinh đôi và người mang gene nguy cơ tim mạch cao cho thấy lối sống lành mạnh giúp kéo giảm tới 40–50% nguy cơ biến cố tim mạch.",
+    "caution": "Nếu gia đình có người bị nhồi máu cơ tim rất sớm (<50 tuổi), nên chủ động khám sàng lọc tim mạch dù bản thân chưa có triệu chứng.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chỉ số Lipoprotein(a) cao có giảm được bằng ăn thực dưỡng không?",
+      "Tỷ lệ vòng eo / chiều cao (WHtR) đánh giá nguy cơ tim mạch chuẩn hơn cân nặng thế nào?",
+      "5 trụ cột lối sống đồng hành cùng ăn uống thực dưỡng là gì?"
+    ],
+    "priority": 82,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-092",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Bệnh động mạch vành có liên quan đến sức khỏe đường ruột (chất chuyển hóa TMAO) không?",
+    "aliases": [
+      "tmao va benh tim mach",
+      "thịt đỏ tạo tmao xơ vữa",
+      "hệ vi sinh ruột bảo vệ tim"
+    ],
+    "short_answer": "CÓ. Khi ăn nhiều thịt đỏ và trứng liên tục, một số vi khuẩn đường ruột chuyển hóa L-carnitine/choline thành TMAO — chất làm tăng nguy cơ kết dính tiểu cầu và xơ vữa động mạch; ngược lại chế độ ăn giàu thực vật thực dưỡng tạo rất ít TMAO.",
+    "answer": "Đây là một trong những phát hiện ấn tượng nhất của tim mạch học hiện đại về trục Ruột – Tim (Gut–Heart Axis): thay thịt đỏ bằng đậu hạt, gạo lứt, rau củ và súp miso loãng giúp thay đổi cấu trúc hệ vi sinh theo hướng bảo vệ lòng mạch.",
+    "caution": "Vẫn giữ lượng vừa phải cá nhỏ giàu Omega-3 vì lợi ích tim mạch của cá vượt xa lượng TMAO thoáng qua.",
+    "product_handles": [
+      "nuoc-tuong-huu-co-it-muoi-joyspring-210ml",
+      "gao-lut-tim-than-export-1kg",
+      "xich-tieu-dau-song-1-kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "thuc-pham-len-men-tu-nhien-tuong-dau-den-va-he-vi-sinh-duong-ruot"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mối liên hệ giữa thực phẩm lên men tự nhiên và hệ vi sinh đường ruột là gì?",
+      "Thực dưỡng cho người bệnh mạch vành và sau đặt stent: nên ăn gì và tránh gì?",
+      "Cân bằng hệ vi sinh đường ruột giúp giảm cân và giảm đề kháng insulin như thế nào?"
+    ],
+    "priority": 79,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-093",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người cao huyết áp đi ăn phở, bún, hủ tiếu ngoài quán nên ăn thế nào để tránh nạp quá nhiều muối?",
+    "aliases": [
+      "cao huyet ap an pho ngoai quan",
+      "cách giảm muối khi ăn bún phở"
+    ],
+    "short_answer": "Quy tắc đơn giản nhất: KHÔNG húp hết nước lèo (một tô nước dùng quán có thể chứa 3–5g muối — bằng cả định mức 1 ngày!), không thêm tương/nước mắm/chao, xin thêm nhiều rau giá tươi và chỉ ăn phần sợi vừa phải kèm đạm.",
+    "answer": "Áp dụng mẹo này giúp bạn giảm được tới 60–70% lượng Natri nạp vào ngay cả khi phải ăn ngoài vì công việc bận rộn.",
+    "caution": "Tránh ăn mì gói ăn liền vì gói gia vị chứa hàm lượng muối và chất béo bão hòa rất cao.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "thuc-duong-hien-dai-la-gi-phan-biet-an-lanh-va-cuc-doan"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Mỗi ngày người tăng huyết áp được ăn tối đa bao nhiêu muối biển, nước mắm, tương tamari?",
+      "Người tăng huyết áp ăn thực dưỡng theo lối 80/20 có bị huyết áp tăng vọt sau 1 bữa tiệc mặn?",
+      "Tỷ lệ Kali / Natri trong bữa ăn thực dưỡng giúp giãn mạch và hạ huyết áp thế nào?"
+    ],
+    "priority": 80,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-094",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Tăng huyết áp ở người trẻ (dưới 35 tuổi): áp dụng Thực Dưỡng Hiện Đại và kiểm tra nguyên nhân gì?",
+    "aliases": [
+      "tang huyet ap nguoi tre",
+      "cao huyết áp tuổi 30 ăn gì"
+    ],
+    "short_answer": "Ở người dưới 35 tuổi bị tăng huyết áp, cần khám tầm soát nguyên nhân thứ phát (bệnh thận, cường giáp, u tuyến thượng thận, hẹp động mạch thận, ngưng thở khi ngủ); đồng thời áp dụng ngay Thực Dưỡng Hiện Đại cắt đồ ăn nhanh/trà sữa/nước tăng lực và ngủ đủ.",
+    "answer": "Nguyên nhân phổ biến nhất ở người trẻ vẫn là béo bụng, thức khuya, căng thẳng công việc, ăn uống giao hàng nhiều muối và dùng nhiều nước tăng lực/cà phê sữa. Điều chỉnh sớm ở tuổi 30 giúp phòng ngừa tổn thương tim thận suốt mấy chục năm sau.",
+    "caution": "Không chủ quan bỏ qua con số huyết áp ≥140/90 mmHg dù cảm thấy cơ thể không có triệu chứng đau đầu.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Người tăng huyết áp độ 1 áp dụng Thực Dưỡng Hiện Đại giảm muối giảm bao nhiêu mmHg?",
+      "Đường lỏng hại chuyển hóa hơn đường rắn như thế nào?",
+      "Căng thẳng kéo dài và thiếu ngủ làm đường huyết tăng thế nào?"
+    ],
+    "priority": 81,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-095",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Mối liên hệ giữa bệnh nha chu (viêm nướu chảy máu) và nguy cơ bệnh tim mạch khi ăn thực dưỡng?",
+    "aliases": [
+      "viem nuou benh tim mach",
+      "chăm sóc răng miệng phòng bệnh tim"
+    ],
+    "short_answer": "Vi khuẩn và chất gây viêm từ ổ viêm nha chu mạn tính có thể đi vào máu góp phần thúc đẩy viêm nội mô và mảng xơ vữa động mạch; ăn thực dưỡng không đường tinh luyện, nấu gạo lứt mềm khi nướu yếu và khám răng 6 tháng/lần giúp bảo vệ kép.",
+    "answer": "Kết hợp đánh răng đúng cách, dùng chỉ nha khoa mỗi tối và súc miệng sạch sau mỗi bữa cơm gạo lứt đậu hạt giúp khoang miệng khỏe mạnh và giảm viêm nền toàn thân.",
+    "caution": "Người thay van tim cơ học hoặc tiền sử viêm nội tâm mạc cần báo nha sĩ trước khi nhổ răng/lấy cao răng để cân nhắc kháng sinh dự phòng.",
+    "product_handles": [
+      "gao-lut-st25-export-tui-2kg"
+    ],
+    "article_slugs": [
+      "khoa-hoc-nhai-ky-no-lau-he-enzyme-nuoc-bot-nen-tang-thuc-duong-hien-dai"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Tiểu đường và sức khỏe răng miệng: nhai gạo lứt kỹ cần lưu ý gì?",
+      "Chống viêm mạn tính bằng chế độ ăn thực dưỡng hoạt động như thế nào?",
+      "Cách nấu cơm gạo lứt dẻo ngon không bị khô cứng?"
+    ],
+    "priority": 73,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-096",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Chỉ số Triglyceride tăng cao (>500 mg/dL) ăn thực dưỡng khác gì so với LDL-C tăng cao?",
+    "aliases": [
+      "triglyceride tren 500 an gi",
+      "phân biệt chế độ ăn giảm triglyceride và giảm ldl"
+    ],
+    "short_answer": "Với Triglyceride rất cao (>500 mg/dL — nguy cơ viêm tụy cấp), phải KIÊNG TUYỆT ĐỐI rượu bia, đường lỏng, trái cây quá ngọt và giảm mạnh lượng cơm gạo lứt + chất béo tổng; còn với LDL-C cao thì tập trung cắt mỡ bão hòa và tăng chất xơ hòa tan.",
+    "answer": "Không áp dụng chung 1 thực đơn đầy cơm gạo lứt cho mọi kiểu mỡ máu. Người tăng Triglyceride cần đĩa ăn nhiều rau xanh, đạm nạc/cá béo Omega-3, rất ít đường/tinh bột và đi bộ mỗi ngày.",
+    "caution": "Triglyceride >500 mg/dL cần điều trị thuốc hạ mỡ máu ngay theo chỉ định bác sĩ để phòng ngừa viêm tụy cấp.",
+    "product_handles": [
+      "xich-tieu-dau-song-1-kg",
+      "gao-lut-tim-than-export-1kg"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Ăn gạo lứt, đậu hạt có ảnh hưởng đến chỉ số Triglyceride tăng cao không?",
+      "Tỷ số Triglyceride / HDL-C nói lên điều gì về sức khỏe tim mạch và kháng insulin?",
+      "Thực dưỡng hiện đại tác động thế nào lên mỡ máu cao?"
+    ],
+    "priority": 83,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-097",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Củ cải trắng và cà rốt hầm nhạt trong thực dưỡng có lợi ích gì cho người xơ vữa động mạch?",
+    "aliases": [
+      "cu cai trang ca rot tim mach",
+      "món canh dưỡng sinh bảo vệ thành mạch"
+    ],
+    "short_answer": "Củ cải trắng giàu Kali, Vitamin C, chất xơ và hợp chất isothiocyanate giúp lợi tiểu nhẹ và chống oxy hóa; cà rốt giàu beta-carotene và pectin giúp hỗ trợ giảm nhẹ cholesterol — kết hợp nấu nhạt rất lý tưởng cho bữa tối tim mạch.",
+    "answer": "Khi nấu canh củ cải + cà rốt, thêm 1 thìa cà phê dầu mè ép lạnh lúc tắt bếp giúp cơ thể hấp thu tốt hơn beta-carotene tan trong dầu.",
+    "caution": "Cà rốt nấu quá nhừ có chỉ số GI cao hơn chút — người tiểu đường nên ăn lượng vừa phải kèm rau lá xanh.",
+    "product_handles": [
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "bot-nem-nguu-bang-450g"
+    ],
+    "article_slugs": [
+      "gao-lut-tim-than-anthocyanin-bao-ve-tim-mach-va-mo-mau-ldl",
+      "canh-duong-sinh-5-loai-rau-cu-ngu-hanh-cong-dung-va-cach-dung"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Món súp rau củ nấu đậu đỏ/đậu đen không muối có tác dụng gì cho người tăng huyết áp?",
+      "Canh dưỡng sinh có giá trị dinh dưỡng và chống oxy hóa thế nào?",
+      "Thực đơn 1 ngày chuẩn Thực Dưỡng Hiện Đại ít muối cho người tăng huyết áp?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-098",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Ăn thực dưỡng có làm giảm nhịp tim nghỉ (resting heart rate) về mức khỏe mạnh hơn không?",
+    "aliases": [
+      "giam nhip tim nghi thuc duong",
+      "nhịp tim lúc nghỉ bao nhiêu là tốt"
+    ],
+    "short_answer": "Nhịp tim nghỉ khỏe mạnh thường từ 60–80 lần/phút; kết hợp Thực Dưỡng Hiện Đại (cắt caffeine/rượu/đường, đủ magie/kali) với tập aerobic đều đặn và ngủ sâu sẽ giúp hạ nhịp tim nghỉ dần sau vài tháng.",
+    "answer": "Nhịp tim nghỉ thấp hơn trong giới hạn bình thường phản ánh trái tim bơm máu hiệu quả hơn và hệ thần kinh phó giao cảm cân bằng tốt hơn.",
+    "caution": "Nếu nhịp tim nghỉ đột ngột dưới 50 lần/phút kèm chóng mặt hoặc thường xuyên trên 100 lần/phút, cần đi khám chuyên khoa tim mạch.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc",
+      "gao-lut-dinh-duong-phuc-tho-1kg"
+    ],
+    "article_slugs": [
+      "stress-keo-dai-cortisol-cao-on-dinh-duong-huyet-beta-glucan-yen-mach"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Chế độ ăn thực dưỡng có giúp giảm nhịp tim nhanh, hồi hộp không?",
+      "Người bệnh tim mạch đi bộ nhanh bao nhiêu phút mỗi tuần là đạt chuẩn?",
+      "Tập thở chậm (4–6) mỗi ngày hỗ trợ hạ huyết áp theo cơ chế nào?"
+    ],
+    "priority": 75,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-099",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Người bệnh tim mạch có cần mua máy đo nồng độ oxy máu (SpO2) hay đồng hồ theo dõi nhịp tim khi áp dụng thực dưỡng?",
+    "aliases": [
+      "theo doi tim mach tai nha",
+      "đồng hồ thông minh rung nhĩ huyết áp"
+    ],
+    "short_answer": "Thiết bị quan trọng và đáng tin cậy nhất vẫn là MÁY ĐO HUYẾT ÁP BẮP TAY; đồng hồ thông minh có thể hỗ trợ cảnh báo nhịp tim nhanh hoặc rung nhĩ sớm nhưng không thay thế điện tâm đồ (ECG) y khoa tại bệnh viện.",
+    "answer": "Giữ thói quen ghi chép số liệu khách quan (huyết áp, cân nặng, vòng eo, xét nghiệm máu mỗi 3–6 tháng) là tinh thần cốt lõi của Thực Dưỡng Hiện Đại.",
+    "caution": "Không tự ý đổi liều thuốc chỉ dựa trên cảnh báo đơn lẻ của đồng hồ đeo tay.",
+    "product_handles": [
+      "tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Cách đo huyết áp tại nhà chuẩn xác để theo dõi hiệu quả ăn thực dưỡng?",
+      "Các xét nghiệm máu định kỳ người ăn thực dưỡng lâu dài nên làm?",
+      "Người bị rung nhĩ ăn thực dưỡng nên ưu tiên và tránh những yếu tố nào?"
+    ],
+    "priority": 74,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
+    "hit_count": 0,
+    "updated_at": "2026-12-30T00:00:00.000Z",
+    "is_active": true
+  },
+  {
+    "id": "qa-tm2-100",
+    "topic": "Tim mạch, Huyết áp & Mỡ máu",
+    "question": "Ba sai lầm lớn nhất của người bệnh tim mạch – huyết áp khi tự áp dụng thực dưỡng cổ điển?",
+    "aliases": [
+      "sai lam cao huyet ap an thuc duong",
+      "cảnh báo thực dưỡng tim mạch"
+    ],
+    "short_answer": "3 sai lầm hàng đầu gồm: (1) Ăn quá mặn vì tin 'muối biển/tamari/mơ muối dương tính không tăng huyết áp', (2) Tự ý ngưng thuốc huyết áp/statin/chống đông, (3) Ăn Natto hoặc uống thực phẩm chức năng trùng tương tác khi đang dùng Warfarin.",
+    "answer": "Tránh 3 sai lầm này và kiên trì áp dụng Thực Dưỡng Hiện Đại ít muối, giàu rau củ đậu hạt, đủ đạm sạch và Omega-3 cùng vận động đều đặn là công thức bền vững nhất để bảo vệ trái tim suốt đời.",
+    "caution": "Luôn xem xét nghiệm sinh hóa và chỉ định bác sĩ tim mạch là cơ sở an toàn cao nhất.",
+    "product_handles": [
+      "gao-lut-tim-than-export-1kg",
+      "dau-dua-duong-sanh-ep-thu-cong-500ml",
+      "tra-la-sen-20-goi"
+    ],
+    "article_slugs": [
+      "dinh-duong-tien-cao-huyet-ap-khau-phan-dash-kieu-viet-ty-le-kali-natri",
+      "muoi-hong-himalaya-va-khuyen-nghi-duoi-5g-natri-moi-ngay-who"
+    ],
+    "book_slugs": [
+      "thuc-duong-cham-soc-tim-mach"
+    ],
+    "follow_ups": [
+      "Muối biển thô, muối hồng Himalaya có 'an toàn cho huyết áp' hơn muối tinh luyện không?",
+      "Người đang dùng thuốc chống đông máu (như Warfarin) ăn rong biển, Natto cần lưu ý gì?",
+      "Bệnh nhân tăng huyết áp đang dùng thuốc có phải uống thuốc cả đời không?"
+    ],
+    "priority": 94,
+    "source": "core",
+    "source_sheet_name": "03_tim_mach_huyet_ap_va_dot_quy",
     "hit_count": 0,
     "updated_at": "2026-12-30T00:00:00.000Z",
     "is_active": true

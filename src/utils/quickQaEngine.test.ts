@@ -15,8 +15,8 @@ import { QUICK_QA_CORE_SEED } from '../data/quickQaCoreSeed';
 import { HEALTH_ARTICLES_20 } from '../data/healthArticles20';
 import { CATALOG_PRODUCTS } from '../data/catalog';
 
-test('QUICK_QA_CORE_SEED contains all 200 upgraded Q&A items (Phase 1 + Phase 2) across 11 specialized clusters', () => {
-  assert.equal(QUICK_QA_CORE_SEED.length, 200);
+test('QUICK_QA_CORE_SEED contains all 300 upgraded Q&A items (Phase 1 + Phase 2 + Phase 3) across 11 specialized clusters', () => {
+  assert.equal(QUICK_QA_CORE_SEED.length, 300);
   const topics = new Map<string, number>();
   for (const item of QUICK_QA_CORE_SEED) {
     topics.set(item.topic, (topics.get(item.topic) || 0) + 1);
@@ -24,6 +24,7 @@ test('QUICK_QA_CORE_SEED contains all 200 upgraded Q&A items (Phase 1 + Phase 2)
   assert.equal(topics.size, 11);
   assert.equal(topics.get('Tiểu đường & Đường huyết'), 70);
   assert.equal(topics.get('Giảm cân & Chuyển hóa'), 40);
+  assert.equal(topics.get('Tim mạch, Huyết áp & Mỡ máu'), 110);
   assert.equal(topics.get('Nền tảng Thực Dưỡng Hiện Đại'), 10);
 });
 
@@ -39,7 +40,7 @@ test('correctVietnameseQuery repairs missing diacritics, phonetic swaps, Telex g
   assert.ok(q2.normalized.includes('trao nguoc'));
   assert.ok(q2.normalized.includes('san day'));
 
-  // Protect medical acronyms (PCOS, IBS, Hashimoto, PBA asen, SGLT2i, GLP-1, HOMA-IR) from Telex stripping
+  // Protect medical acronyms (PCOS, IBS, Hashimoto, PBA asen, SGLT2i, GLP-1, HOMA-IR, DOAC, Statin, CoQ10, hs-CRP)
   const q3 = correctVietnameseQuery('suy giap hashimoto an rong bien');
   assert.ok(q3.normalized.includes('hashimoto'));
   assert.ok(q3.detectedTopics.includes('Nội tiết, Tuyến giáp & Giấc ngủ'));
@@ -54,6 +55,11 @@ test('correctVietnameseQuery repairs missing diacritics, phonetic swaps, Telex g
   const q6 = correctVietnameseQuery('nhin an gian doan 16:8 giam mo noi tang homa-ir');
   assert.ok(q6.detectedTopics.includes('Giảm cân & Chuyển hóa'));
   assert.ok(q6.normalized.includes('homa ir'));
+
+  const q7 = correctVietnameseQuery('uong thuoc chong dong doac xarelto va statin coq10');
+  assert.ok(q7.detectedTopics.includes('Tim mạch, Huyết áp & Mỡ máu'));
+  assert.ok(q7.normalized.includes('doac'));
+  assert.ok(q7.normalized.includes('coq10'));
 });
 
 test('damerauLevenshtein measures adjacent character transposition as edit distance 1', () => {
@@ -62,7 +68,7 @@ test('damerauLevenshtein measures adjacent character transposition as edit dista
   assert.equal(damerauLevenshtein('gout', 'gut'), 1);
 });
 
-test('answerQuickQuestion returns exact/high match with real products & articles across Phase 1 & Phase 2 clusters', () => {
+test('answerQuickQuestion returns exact/high match with real products & articles across Phase 1, 2 & 3 clusters', () => {
   const index = buildQuickQaSearchIndex(QUICK_QA_CORE_SEED);
   const queries = [
     'nguoi bi tieu duong an gao lut co on dinh duong huyet ko?',
@@ -78,6 +84,15 @@ test('answerQuickQuestion returns exact/high match with real products & articles
     'nhin an gian doan 16:8 ket hop thuc duong hien dai co an toan khong',
     'chi so homa-ir la gi va giam khang insulin bang thuc duong',
     'tai sao an thuc duong giam can thang dau sau do bi chung can plateau',
+    // Phase 3: Cardiology, Hypertension, Stroke & Drug interactions
+    'dang uong thuoc statin atorvastatin ha mo mau an thuc duong luu y gi',
+    'thuoc chong dong the he moi doac xarelto eliquis co phai kieng rau xanh khong',
+    'uong thuoc huyet ap acei arb losartan an thuc duong chu y gi ve kali',
+    'bo sung coq10 cho nguoi uong statin bi moi co',
+    'thuc duong cho nguoi phuc hoi sau dot quy bi roi loan nuot de sac',
+    'tai sao nguoi tang huyet ap va suy tim phai tranh tra cam thao',
+    'chi so hs-crp phan ung viem tim mach co giam khi an thuc duong khong',
+    'benh dong mach vanh lien quan suc khoe duong ruot tmao',
   ];
 
   for (const q of queries) {
@@ -108,12 +123,14 @@ test('answerQuickQuestion returns exact/high match with real products & articles
   assert.ok(bunRes.relatedProducts.some((p) => p.handle === 'bun-gao-lut-do'));
 });
 
-test('closed-loop follow-up questions resolve directly to Tier 1 matches with zero gap logging across Phase 1 & Phase 2', () => {
+test('closed-loop follow-up questions resolve directly to Tier 1 matches with zero gap logging across Phase 1, 2 & 3', () => {
   const index = buildQuickQaSearchIndex(QUICK_QA_CORE_SEED);
   const sampleFollowUps = [
-    ...QUICK_QA_CORE_SEED.slice(0, 8),
-    ...QUICK_QA_CORE_SEED.slice(100, 108),
-    ...QUICK_QA_CORE_SEED.slice(140, 148),
+    ...QUICK_QA_CORE_SEED.slice(0, 6),
+    ...QUICK_QA_CORE_SEED.slice(100, 106),
+    ...QUICK_QA_CORE_SEED.slice(140, 146),
+    ...QUICK_QA_CORE_SEED.slice(200, 206),
+    ...QUICK_QA_CORE_SEED.slice(250, 256),
   ].flatMap((it) => it.follow_ups.slice(0, 1));
 
   for (const followUp of sampleFollowUps) {

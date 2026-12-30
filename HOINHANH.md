@@ -32,12 +32,12 @@ Module **Hỏi Nhanh** đóng vai trò một **trợ lý hỏi–đáp giống c
 | Thành phần | Đường dẫn | Vai trò |
 | --- | --- | --- |
 | Kiểu dữ liệu chuẩn | `src/types/quickQa.ts` | Định nghĩa `QuickQaItem`, `QuickQaUnansweredItem`, `QuickQaMediaAsset`, `QuickQaSyncLog`, API responses |
-| Kho tri thức lõi (Seed) | `src/data/quickQaCoreSeed.ts` | 200 câu hỏi chuẩn Đông – Tây Y (Đợt 1: 100 câu × 10 nhóm + Đợt 2: 100 câu Tiểu đường, Giảm cân & Chuyển hóa — tổng 11 nhóm chuyên đề) |
-| Bộ máy NLP & Tìm kiếm | `src/utils/quickQaEngine.ts` | Sửa chính tả tiếng Việt & thuật ngữ y khoa (`PCOS`, `IBS`, `eGFR`, `MASLD`, `HbA1c`, `HOMA-IR`, `SGLT2i`, `GLP-1`, `16:8`...), Damerau-Levenshtein, chỉ mục đảo (`buildQuickQaSearchIndex`), bộ chấm điểm 3 tầng, parser CSV RFC-4180, xuất mẫu/xuất Gap CSV |
+| Kho tri thức lõi (Seed) | `src/data/quickQaCoreSeed.ts` | 300 câu hỏi chuẩn Đông – Tây Y (Đợt 1: 100 câu × 10 nhóm + Đợt 2: 100 câu Tiểu đường & Giảm cân + Đợt 3: 100 câu Tim mạch, Huyết áp & Đột quỵ — tổng 11 nhóm chuyên đề) |
+| Bộ máy NLP & Tìm kiếm | `src/utils/quickQaEngine.ts` | Sửa chính tả tiếng Việt & thuật ngữ y khoa (`PCOS`, `IBS`, `eGFR`, `HbA1c`, `HOMA-IR`, `SGLT2i`, `GLP-1`, `Statin`, `DOAC`, `ACEi/ARB`, `CoQ10`, `hs-CRP`, `TMAO`...), Damerau-Levenshtein, chỉ mục đảo (`buildQuickQaSearchIndex`), chấm điểm raw không trần + 3 tầng, parser CSV RFC-4180 |
 | Đồng bộ Google Drive | `src/utils/quickQaDriveSync.ts` | Quét đệ quy Google Sheets & thư mục MEDIA bằng Google Drive API v3 kèm **fallback không cần API key** cho thư mục công khai (`embeddedfolderview` + export CSV/`gviz`), nhân bản ảnh sang R2 |
 | Backend Cloudflare Worker | `src/routes/quickQaWorkerRoutes.ts` | Route `/api/quick-qa/*` & `/api/admin/quick-qa/*` với kiến trúc đệm L0/L1/L2/L3 + `db.batch` + incremental R2 |
 | Backend Express (Dev) | `src/routes/quickQaExpressRoutes.ts` | Bản phản chiếu 1:1 cho máy chủ dev cục bộ (`.data/quick-qa-store.json` + `.data/quickqa-media/`) |
-| Gọi API + Cache trình duyệt | `src/services/api.ts` | `PhucThoApi.getQuickQaKnowledgeCached()` (L-1 `localStorage` `phuctho_quickqa_kb_v4` + fallback RAM tự động khi kho vượt 1.000+ câu tránh `QuotaExceededError` + `If-None-Match` ETag `304`) |
+| Gọi API + Cache trình duyệt | `src/services/api.ts` | `PhucThoApi.getQuickQaKnowledgeCached()` (L-1 `localStorage` `phuctho_quickqa_kb_v5` + fallback RAM tự động khi kho vượt 1.000+ câu tránh `QuotaExceededError` + `If-None-Match` ETag `304`) |
 | Giao diện hội thoại AI | `src/components/QuickQaExperience.tsx` | Component dùng chung cho cả `mode="widget"` (khung nổi) và `mode="page"` (trang đầy đủ) |
 | Nút nổi góc dưới phải | `src/components/OmniConsultationDock.tsx` | Tích hợp nút **Hỏi nhanh** hòa hợp cạnh `Chat Zalo` + `Tư vấn` (desktop) và nút nổi gọn trên `MobileBottomBar` (mobile), lazy-load panel |
 | Trang chuyên mục đầy đủ | `src/pages/QuickQaPage.tsx` | Route `/hoi-nhanh` (cùng alias `/hoi-dap`, `/hoi-nhanh-thuc-duong`) gồm khung hội thoại + danh bạ lọc theo nhóm bệnh |
@@ -101,7 +101,7 @@ Mỗi file Google Sheet (hoặc CSV) trong thư mục Q&A (kể cả trong các 
 [L1: Cloudflare Edge Cache API]        ──► caches.default, s-maxage=3600 (0 KV / 0 D1)
    │
    ▼
-[L2: Cloudflare KV Snapshot]           ──► key `quick_qa:knowledge:v4`, TTL 24h (0 D1)
+[L2: Cloudflare KV Snapshot]           ──► key `quick_qa:knowledge:v5`, TTL 24h (0 D1)
    │ (chỉ chạm D1 khi KV cold miss hoặc Admin vừa sửa/sync)
    ▼
 [L3: Cloudflare D1 Database]           ──► Rebuild snapshot 1 lần → ghi ngược L2/L1/L0

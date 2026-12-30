@@ -121,6 +121,16 @@ const PHRASE_CORRECTION_MAP: Array<[RegExp, string, string]> = [
   [/\b(chung\s*can|plateau)\b/gi, 'chững cân plateau', 'chung can plateau'],
   [/\b(bun\s*gao\s*lut)\b/gi, 'bún gạo lứt', 'bun gao lut'],
   [/\b(pho\s*gao\s*lut)\b/gi, 'phở gạo lứt', 'pho gao lut'],
+  [/\b(statin|atorvastatin|rosuvastatin)\b/gi, 'thuốc mỡ máu Statin', 'statin atorvastatin rosuvastatin'],
+  [/\b(doac|xarelto|eliquis|pradaxa)\b/gi, 'thuốc chống đông DOAC', 'doac xarelto eliquis pradaxa'],
+  [/\b(clopidogrel|aspirin)\b/gi, 'thuốc kháng tiểu cầu', 'clopidogrel aspirin'],
+  [/\b(acei|arb|losartan|valsartan|enalapril)\b/gi, 'thuốc huyết áp ACEi/ARB', 'acei arb losartan valsartan enalapril'],
+  [/\b(amlodipine|nifedipine)\b/gi, 'thuốc chẹn kênh canxi Amlodipine', 'amlodipine nifedipine'],
+  [/\b(coq10|coenzyme\s*q10)\b/gi, 'CoQ10', 'coq10'],
+  [/\b(hs\s*[-]?\s*crp)\b/gi, 'chỉ số viêm hs-CRP', 'hs crp'],
+  [/\b(dot\s*quy|tai\s*bien|thieu\s*mau\s*nao\s*thoang\s*qua|\btia\b)\b/gi, 'đột quỵ tai biến TIA', 'dot quy tia'],
+  [/\b(suy\s*tim|rung\s*nhi|mach\s*vanh|xo\s*vua)\b/gi, 'suy tim rung nhĩ mạch vành', 'suy tim rung nhi mach vanh'],
+  [/\b(men\s*gao\s*do|red\s*yeast\s*rice)\b/gi, 'men gạo đỏ', 'men gao do'],
   [/\b(tai\s*sach|sach\s*pdf|thu\s*vien\s*sach)\b/gi, 'sách PDF', 'sach pdf'],
 ];
 
@@ -195,6 +205,17 @@ const DOMAIN_VOCABULARY: Array<{ normalized: string; display: string }> = [
   { normalized: 'kombucha', display: 'kombucha' },
   { normalized: 'plateau', display: 'plateau' },
   { normalized: 'gastroparesis', display: 'gastroparesis' },
+  { normalized: 'statin', display: 'Statin' },
+  { normalized: 'coq10', display: 'CoQ10' },
+  { normalized: 'homocysteine', display: 'Homocysteine' },
+  { normalized: 'nattokinase', display: 'Nattokinase' },
+  { normalized: 'clopidogrel', display: 'Clopidogrel' },
+  { normalized: 'aspirin', display: 'Aspirin' },
+  { normalized: 'losartan', display: 'Losartan' },
+  { normalized: 'amlodipine', display: 'Amlodipine' },
+  { normalized: 'spironolactone', display: 'Spironolactone' },
+  { normalized: 'furosemide', display: 'Furosemide' },
+  { normalized: 'omeprazole', display: 'Omeprazole' },
   { normalized: 'sach', display: 'sách' },
   { normalized: 'pdf', display: 'PDF' },
 ];
@@ -230,8 +251,13 @@ const TOPIC_SIGNAL_KEYWORDS: Array<{ topic: string; keywords: string[] }> = [
   {
     topic: 'Tim mạch, Huyết áp & Mỡ máu',
     keywords: [
-      'huyet ap', 'tim mach', 'mo mau', 'cholesterol', 'ldl', 'triglyceride', 'xo vua',
-      'tang xong', 'dash', 'natri', 'giam muoi', 'warfarin', 'stent', 'natto', 'dot quy',
+      'huyet ap', 'tim mach', 'mo mau', 'cholesterol', 'ldl', 'hdl', 'triglyceride', 'xo vua',
+      'tang xong', 'dash', 'natri', 'giam muoi', 'warfarin', 'stent', 'natto', 'nattokinase', 'dot quy',
+      'tai bien', 'tia', 'suy tim', 'rung nhi', 'mach vanh', 'statin', 'atorvastatin', 'rosuvastatin',
+      'men gao do', 'doac', 'xarelto', 'eliquis', 'pradaxa', 'clopidogrel', 'aspirin', 'acei', 'arb',
+      'losartan', 'valsartan', 'amlodipine', 'nifedipine', 'furosemide', 'spironolactone', 'coq10',
+      'tmao', 'hs crp', 'homocysteine', 'portfolio', 'tien san giat', 'cam thao', 'nsaid', 'ppi',
+      'gian tinh mach', 'roi loan nuot', 'epa', 'dha',
     ],
   },
   {
@@ -306,6 +332,10 @@ const PROTECTED_MEDICAL_TOKENS = new Set([
   'glp1', 'sglt2', 'sglt2i', 'homa', 'whtr', 'bmi', 'osa', 'gdm', 'cgm', 'scfa', 'cck', 'pyy',
   'glut4', 'keto', 'acarbose', 'metformin', 'ozempic', 'rybelsus', 'jardiance', 'forxiga',
   'gastroparesis', 'remission', 'plateau', 'stevia', 'erythritol', 'quinoa', 'kombucha',
+  'statin', 'doac', 'xarelto', 'eliquis', 'pradaxa', 'acei', 'arb', 'losartan', 'valsartan',
+  'enalapril', 'amlodipine', 'nifedipine', 'furosemide', 'indapamide', 'spironolactone',
+  'clopidogrel', 'aspirin', 'coq10', 'tmao', 'hscrp', 'homocysteine', 'nattokinase', 'tia',
+  'nsaid', 'ibuprofen', 'diclofenac', 'omeprazole', 'ppi', 'epa', 'dha', 'kcl', 'hctz', 'aha', 'esc',
 ]);
 
 /**
@@ -627,6 +657,7 @@ const PRODUCT_HANDLE_ALIASES: Record<string, string> = {
   'dau-me-ep-lanh': 'dau-dua-duong-sanh-ep-thu-cong-500ml',
   'muoi-me-gomasio': 'muoi-hong-himalaya-xay-nhuyen-vipep-hu-nhua-500g',
   'tra-bancha-lau-nam': 'tra-rau-cu-tui-loc-canh-duong-sinh-tui-loc',
+  'tra-binh-minh-thuc-duong': 'bot-san-day-460gr',
   'tra-gao-lut-rang': 'tra-la-sen-20-goi',
   'tra-dau-den-xanh-long': 'tra-la-sen-20-goi',
   'bot-ngu-coc-dinh-duong': 'bot-ngu-coc-tami-khong-duong-900g-18-g-x-50-goi',
