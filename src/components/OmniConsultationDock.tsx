@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import {
   Phone,
   MessageCircle,
@@ -10,19 +10,28 @@ import {
   QrCode,
   ExternalLink,
   Copy,
+  Sparkles,
 } from 'lucide-react';
-import type { AdminUser, OmniPublicConfig, StoreSettings } from '../types/commerce';
+import type { AdminUser, OmniPublicConfig, Product, StoreSettings } from '../types/commerce';
 import { PhucThoApi } from '../services/api';
 import { track } from '../utils/analytics';
 
+const QuickQaExperience = lazy(() =>
+  import('./QuickQaExperience').then((m) => ({ default: m.QuickQaExperience })),
+);
+
 interface OmniConsultationDockProps {
   settings: StoreSettings;
+  allProducts?: Product[];
+  currentPath?: string;
   zaloUrlOverride?: string;
   adminToken: string | null;
   adminUser: AdminUser | null;
   adminUnreadCount: number;
   onAdminUnreadUpdate: (count: number) => void;
   onOpenAdminDrawer: () => void;
+  onNavigate?: (path: string) => void;
+  onQuickAddProduct?: (product: Product) => void;
 }
 
 const formatPhoneDisplay = (digits: string) => {
@@ -35,14 +44,23 @@ const formatPhoneDisplay = (digits: string) => {
 
 export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   settings,
+  allProducts = [],
+  currentPath = '/',
   zaloUrlOverride,
   adminToken,
   adminUser,
   adminUnreadCount,
   onAdminUnreadUpdate,
   onOpenAdminDrawer,
+  onNavigate,
+  onQuickAddProduct,
 }) => {
   const isAdmin = Boolean(adminToken && adminUser);
+  const isOnQuickQaPage =
+    currentPath === '/hoi-nhanh' ||
+    currentPath === '/hoi-dap' ||
+    currentPath === '/hoi-nhanh-thuc-duong' ||
+    currentPath === '/pages/hoi-nhanh';
 
   const [publicCfg, setPublicCfg] = useState<OmniPublicConfig>({
     zalo_personal_enabled: true,
@@ -59,6 +77,7 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   });
 
   const [expanded, setExpanded] = useState(false);
+  const [quickQaOpen, setQuickQaOpen] = useState(false);
   const [zaloQrOpen, setZaloQrOpen] = useState(false);
   const [zaloQrDataUrl, setZaloQrDataUrl] = useState<string>('');
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -68,6 +87,24 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  // Close Quick Q&A widget when navigating onto the full /hoi-nhanh page or pressing Escape
+  useEffect(() => {
+    if (isOnQuickQaPage && quickQaOpen) {
+      setQuickQaOpen(false);
+    }
+  }, [isOnQuickQaPage, quickQaOpen]);
+
+  useEffect(() => {
+    if (!quickQaOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQuickQaOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quickQaOpen]);
 
   // Defer non-critical omnichannel public widget config fetch so it never competes with initial LCP/API load
   useEffect(() => {
@@ -167,9 +204,40 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
     if (window.innerWidth >= 768) {
       e.preventDefault();
       setExpanded(false);
+      setQuickQaOpen(false);
       setZaloQrOpen(true);
     }
   };
+
+  const handleToggleQuickQa = () => {
+    setExpanded(false);
+    setZaloQrOpen(false);
+    setQuickQaOpen((prev) => !prev);
+  };
+
+  const handleNavigateSafe = useCallback(
+    (path: string) => {
+      setQuickQaOpen(false);
+      setExpanded(false);
+      if (onNavigate) {
+        onNavigate(path);
+      } else {
+        window.location.href = path;
+      }
+    },
+    [onNavigate],
+  );
+
+  const handleExpandQuickQaToPage = useCallback(
+    (currentQuery?: string) => {
+      const target =
+        currentQuery && currentQuery.trim()
+          ? `/hoi-nhanh?q=${encodeURIComponent(currentQuery.trim())}`
+          : '/hoi-nhanh';
+      handleNavigateSafe(target);
+    },
+    [handleNavigateSafe],
+  );
 
   const handleCopyPhone = async () => {
     try {
@@ -215,6 +283,53 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
         />
       )}
 
+      {/* Floating Quick Q&A Conversational Panel (Desktop bottom-right anchored / Mobile full-sheet) */}
+      {quickQaOpen && !isOnQuickQaPage && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/35 md:hidden"
+            onClick={() => setQuickQaOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-label="Hỏi nhanh Thực Dưỡng Phúc Thọ"
+            className="fixed z-50 inset-x-3 bottom-3 top-14 md:inset-auto md:right-6 md:bottom-[76px] md:w-[440px] md:h-[min(78vh,640px)] shadow-2xl border border-[#2D4A3E]/25 bg-white flex flex-col overflow-hidden"
+          >
+            <Suspense
+              fallback={
+                <div className="flex-1 flex flex-col items-center justify-center p-6 bg-[#FAF8F4] text-xs text-[#57534E] gap-2">
+                  <Sparkles className="w-5 h-5 text-[#2D4A3E] animate-pulse" />
+                  <span>Đang mở Trợ lý Hỏi nhanh Thực Dưỡng...</span>
+                </div>
+              }
+            >
+              <QuickQaExperience
+                mode="widget"
+                allProducts={allProducts}
+                settings={settings}
+                onNavigate={handleNavigateSafe}
+                onQuickAddProduct={onQuickAddProduct}
+                onCloseWidget={() => setQuickQaOpen(false)}
+                onExpandToPage={handleExpandQuickQaToPage}
+              />
+            </Suspense>
+          </div>
+        </>
+      )}
+
+      {/* Mobile Compact Bottom-Right "Hỏi nhanh" Trigger (harmonized above MobileBottomBar) */}
+      {!isOnQuickQaPage && !quickQaOpen && (
+        <button
+          type="button"
+          onClick={handleToggleQuickQa}
+          aria-label="Mở Hỏi nhanh Thực Dưỡng"
+          className="md:hidden fixed right-3.5 bottom-[74px] z-40 h-11 px-3.5 bg-[#FAF8F4] hover:bg-[#2D4A3E] text-[#1E352B] hover:text-white border border-[#C89B3C] shadow-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-[#B8863B] shrink-0" />
+          <span className="text-xs font-bold tracking-tight whitespace-nowrap">Hỏi nhanh</span>
+        </button>
+      )}
+
       {/* Floating Consultation Dock (desktop >=768px for customers; admin trigger stays visible on all viewports) */}
       <div
         className={`fixed right-4 bottom-20 md:right-6 md:bottom-6 z-40 flex-col items-end gap-2 ${
@@ -239,11 +354,22 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
           </button>
         )}
 
-        {/* Customer Consultation Dock — Hidden on mobile (<768px) where MobileBottomBar / sticky bars provide Zalo */}
+        {/* Customer Consultation Dock — Hidden on mobile (<768px) where MobileBottomBar + compact Hỏi nhanh sit */}
         <div className="hidden md:flex flex-col items-end gap-2">
           {/* Expanded Public Consultation Menu */}
           {expanded && (
-            <div className="bg-white border border-[var(--border-subtle)] shadow-2xl p-2.5 w-[240px] space-y-1">
+            <div className="bg-white border border-[var(--border-subtle)] shadow-2xl p-2.5 w-[244px] space-y-1">
+              {!isOnQuickQaPage && (
+                <button
+                  type="button"
+                  onClick={handleToggleQuickQa}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[#1E352B] bg-[#FAF8F4] hover:bg-[#EEF4F0] transition-colors cursor-pointer text-left border border-[#E7E2D9]"
+                >
+                  <Sparkles className="w-4 h-4 text-[#B8863B] shrink-0" />
+                  <span>Hỏi nhanh Thực Dưỡng</span>
+                </button>
+              )}
+
               {publicCfg.zalo_personal_enabled && (
                 <a
                   href={primaryZaloUrl}
@@ -311,8 +437,29 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
             </div>
           )}
 
-          {/* Primary Compact Consultation Dock Triggers */}
+          {/* Primary Compact Consultation Dock Triggers — Harmonized [Hỏi nhanh] [Chat Zalo] [Tư vấn] */}
           <div className="flex items-center gap-2">
+            {!isOnQuickQaPage && (
+              <button
+                type="button"
+                onClick={handleToggleQuickQa}
+                aria-expanded={quickQaOpen}
+                aria-label={quickQaOpen ? 'Đóng Hỏi nhanh Thực Dưỡng' : 'Mở Hỏi nhanh Thực Dưỡng'}
+                className={`min-h-[44px] px-3.5 shadow-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border ${
+                  quickQaOpen
+                    ? 'bg-[#1E352B] text-white border-[#1E352B]'
+                    : 'bg-[#FAF8F4] hover:bg-[#2D4A3E] text-[#1E352B] hover:text-white border-[#C89B3C] hover:border-[#2D4A3E]'
+                }`}
+              >
+                {quickQaOpen ? (
+                  <X className="w-4 h-4 shrink-0" />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-[#B8863B] shrink-0" />
+                )}
+                <span className="text-xs font-bold">Hỏi nhanh</span>
+              </button>
+            )}
+
             {publicCfg.zalo_personal_enabled && !expanded && (
               <a
                 href={primaryZaloUrl}
@@ -328,7 +475,10 @@ export const OmniConsultationDock: React.FC<OmniConsultationDockProps> = ({
 
             <button
               type="button"
-              onClick={() => setExpanded((prev) => !prev)}
+              onClick={() => {
+                setQuickQaOpen(false);
+                setExpanded((prev) => !prev);
+              }}
               aria-expanded={expanded}
               aria-label={expanded ? 'Đóng tiện ích hỗ trợ' : 'Mở hỗ trợ tư vấn thực dưỡng'}
               className="min-h-[44px] px-3.5 sm:px-4 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white shadow-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"

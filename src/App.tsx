@@ -70,6 +70,9 @@ const VideoLibraryPage = lazy(() =>
 const BookLibraryPage = lazy(() =>
   import('./pages/BookLibraryPage').then((m) => ({ default: m.BookLibraryPage }))
 );
+const QuickQaPage = lazy(() =>
+  import('./pages/QuickQaPage').then((m) => ({ default: m.QuickQaPage }))
+);
 const HealthGuideListPage = lazy(() =>
   import('./pages/HealthGuidePages').then((m) => ({ default: m.HealthGuideListPage }))
 );
@@ -436,6 +439,11 @@ export default function App() {
     pathname === '/thu-vien-sach-thuc-duong' ||
     pathname === '/thu-vien-sach' ||
     pathname === '/pages/thu-vien-sach-thuc-duong';
+  const isQuickQaRoute =
+    pathname === '/hoi-nhanh' ||
+    pathname === '/hoi-dap' ||
+    pathname === '/hoi-nhanh-thuc-duong' ||
+    pathname === '/pages/hoi-nhanh';
   const healthArticleSlug = useMemo(() => {
     if (pathname.startsWith('/cam-nang-suc-khoe/')) {
       return decodeURIComponent(pathname.slice('/cam-nang-suc-khoe/'.length).split('/')[0] || '');
@@ -686,6 +694,29 @@ export default function App() {
       return;
     }
 
+    if (isQuickQaRoute) {
+      const qaTitle = 'Hỏi Nhanh Thực Dưỡng Hiện Đại & Bệnh Mạn Tính | Thực Dưỡng Phúc Thọ';
+      const qaDesc =
+        'Kho hỏi đáp thực dưỡng hiện đại: tiểu đường, dạ dày, huyết áp, mỡ máu, gout, gan thận, cách ăn gạo lứt và dùng gia vị tự nhiên kèm sản phẩm, bài viết & sách PDF miễn phí.';
+      updatePageSeo({
+        title: qaTitle,
+        description: qaDesc,
+        canonicalPath: '/hoi-nhanh',
+        ogType: 'website',
+        ogImage: BRAND_IMAGES.blogMeal,
+        ogImageAlt: qaTitle,
+        extraJsonLd: buildWebPageJsonLd(
+          {
+            path: '/hoi-nhanh',
+            title: qaTitle,
+            description: qaDesc,
+          },
+          origin
+        ),
+      });
+      return;
+    }
+
     if (isVideoLibraryRoute) {
       let alive = true;
       const videoTitle = 'Thư Viện Video Thực Dưỡng Hiện Đại — Duy Võ | Thực Dưỡng Phúc Thọ';
@@ -795,6 +826,8 @@ export default function App() {
     isAdminRoute,
     isHealthGuideRoute,
     isVideoLibraryRoute,
+    isBookLibraryRoute,
+    isQuickQaRoute,
     healthArticleSlug,
     allProducts,
     collections,
@@ -956,6 +989,17 @@ export default function App() {
       return <BookLibraryPage onNavigate={navigate} />;
     }
 
+    if (isQuickQaRoute) {
+      return (
+        <QuickQaPage
+          allProducts={allProducts}
+          settings={settings}
+          onNavigate={navigate}
+          onQuickAddProduct={(product) => handleRequestAddToCart(product, 1)}
+        />
+      );
+    }
+
     if (pathname === '/lien-he' || pathname.startsWith('/pages/')) {
       const pageHandle =
         pathname === '/lien-he' ? 'lien-he' : pathname.replace('/pages/', '');
@@ -1101,6 +1145,8 @@ export default function App() {
               />
               <OmniConsultationDock
                 settings={settings}
+                allProducts={allProducts}
+                currentPath={pathname}
                 zaloUrlOverride={
                   healthArticleSlug
                     ? buildContextualZaloUrl(
@@ -1114,6 +1160,8 @@ export default function App() {
                 adminUnreadCount={omniUnreadCount}
                 onAdminUnreadUpdate={setOmniUnreadCount}
                 onOpenAdminDrawer={() => handleOpenOmniDrawer('all')}
+                onNavigate={navigate}
+                onQuickAddProduct={(product) => handleRequestAddToCart(product, 1)}
               />
               {adminToken && adminUser && (
                 <Suspense fallback={null}>

@@ -106,6 +106,7 @@ import {
 import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressRoutes';
 import { registerOmniExpressRoutes } from './src/omni/expressRoutes';
 import { registerBookLibraryExpressRoutes } from './src/routes/bookLibraryExpressRoutes';
+import { registerQuickQaExpressRoutes } from './src/routes/quickQaExpressRoutes';
 import {
   CANONICAL_ORIGIN,
   buildSitemapXml,
@@ -3586,6 +3587,14 @@ async function startServer() {
     requireAdminAuth,
     requireModuleAccess,
     recordAudit,
+  });
+
+  // Register "Hỏi Nhanh Thực Dưỡng" (Google Sheets + MEDIA Folder + Coverage Queue)
+  registerQuickQaExpressRoutes(app, {
+    requireAdminAuth,
+    requireModuleAccess,
+    recordAudit: (req, action, entityType, entityId, summary) =>
+      recordAudit(req.adminUser, action, entityType, entityId, summary),
   });
 
   app.get('/api/admin/cloudflare/blueprint', requireAdminAuth, requireSuperAdmin, (_req: Request, res: Response) => {

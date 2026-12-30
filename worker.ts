@@ -116,6 +116,10 @@ import {
   autoSyncBookLibraryOnCronD1,
 } from './src/routes/bookLibraryWorkerRoutes';
 import {
+  handleQuickQaPublicWorker,
+  handleQuickQaAdminWorker,
+} from './src/routes/quickQaWorkerRoutes';
+import {
   CANONICAL_ORIGIN,
   buildSitemapXml,
   injectSeoIntoHtml,
@@ -215,7 +219,7 @@ export interface R2Bucket {
   put(
     key: string,
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string,
-    options?: { httpMetadata?: { contentType?: string } }
+    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }
   ): Promise<unknown>;
   list?(options?: {
     prefix?: string;
@@ -3850,6 +3854,18 @@ export default {
         if (libraryPublicRes) return libraryPublicRes;
       }
 
+      // Public Quick Q&A ("Hỏi nhanh") KV + Google Sheets Routes (/api/quick-qa/*)
+      if (pathname.startsWith('/api/quick-qa')) {
+        const quickQaPublicRes = await handleQuickQaPublicWorker({
+          request,
+          pathname,
+          method,
+          env,
+          ctx,
+        });
+        if (quickQaPublicRes) return quickQaPublicRes;
+      }
+
       // ======================================================================
       // 6. PROTECTED ADMIN ROUTES (/api/admin/*)
       // ======================================================================
@@ -4022,6 +4038,19 @@ export default {
           },
         });
         if (libraryAdminRes) return libraryAdminRes;
+
+        // Quick Q&A ("Hỏi nhanh") Admin Routes (/api/admin/quick-qa/*)
+        const quickQaAdminRes = await handleQuickQaAdminWorker({
+          request,
+          pathname,
+          method,
+          env,
+          currentAdmin,
+          recordAudit: async (action, targetId, summary) => {
+            await recordAuditD1(env, currentAdmin, action, 'quick_qa', targetId, summary);
+          },
+        });
+        if (quickQaAdminRes) return quickQaAdminRes;
 
         // SuperAdmin / Owner: Manage Admin Accounts (/api/admin/users)
         if (pathname === '/api/admin/users' && method === 'GET') {

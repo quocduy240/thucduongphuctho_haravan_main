@@ -26,6 +26,7 @@ import {
   MessagesSquare,
   KeyRound,
   BookOpen,
+  Sparkles,
 } from 'lucide-react';
 import type {
   Product,
@@ -96,6 +97,11 @@ const AdminOmnichannelSettingsTab = lazy(() =>
 const AdminBookLibraryTab = lazy(() =>
   import('../components/admin/AdminBookLibraryTab').then((m) => ({
     default: m.AdminBookLibraryTab,
+  }))
+);
+const AdminQuickQaTab = lazy(() =>
+  import('../components/admin/AdminQuickQaTab').then((m) => ({
+    default: m.AdminQuickQaTab,
   }))
 );
 
@@ -633,6 +639,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     },
     { key: 'cms', label: '8. Nội dung & Ảnh R2', icon: FileText },
     { key: 'library', label: 'Thư viện Sách PDF', icon: BookOpen },
+    { key: 'quick-qa', label: 'Hỏi nhanh (Sheets/KV)', icon: Sparkles },
     { key: 'theme-scheduler', label: '9. 14 Chủ đề động', icon: Palette },
     { key: 'kiotviet', label: 'Đồng bộ KiotViet', icon: RefreshCw },
     { key: 'omnichannel', label: 'Kết nối Đa kênh', icon: MessagesSquare },
@@ -959,6 +966,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
             {safeActiveTab === 'library' && (
               <AdminBookLibraryTab adminToken={adminToken} />
+            )}
+
+            {safeActiveTab === 'quick-qa' && (
+              <AdminQuickQaTab adminToken={adminToken} onNotify={notify} />
             )}
 
             {safeActiveTab === 'theme-scheduler' && (

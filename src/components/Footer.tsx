@@ -427,6 +427,18 @@ export const Footer: React.FC<FooterProps> = ({
                     Thư viện sách PDF miễn phí
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="/hoi-nhanh"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/hoi-nhanh');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Hỏi nhanh Thực Dưỡng
+                  </a>
+                </li>
                 {policyPages.map((p) => (
                   <li key={p.id}>
                     <a
@@ -483,6 +495,18 @@ export const Footer: React.FC<FooterProps> = ({
                     className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
                     Thư viện sách PDF miễn phí
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/hoi-nhanh"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/hoi-nhanh');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Hỏi nhanh Thực Dưỡng
                   </a>
                 </li>
                 {policyPages.map((p) => (

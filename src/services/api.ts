@@ -6,6 +6,13 @@ import type {
   LibrarySyncResponse,
 } from '../types/bookLibrary';
 import type {
+  QuickQaAdminOverviewResponse,
+  QuickQaConfigSummary,
+  QuickQaItem,
+  QuickQaPublicResponse,
+  QuickQaSyncResponse,
+} from '../types/quickQa';
+import type {
   Product,
   Collection,
   Promotion,
@@ -2257,6 +2264,195 @@ export const PhucThoApi = {
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),
       }
+    );
+  },
+
+  // Quick Q&A ("Hỏi nhanh Thực Dưỡng") Public & Admin APIs
+  // Multi-layer browser SWR + ETag 304 cache => ZERO KV/D1/R2 reads on repeat visits
+  async getQuickQaKnowledge(): Promise<QuickQaPublicResponse> {
+    return fetchJson<QuickQaPublicResponse>('/api/quick-qa/knowledge');
+  },
+
+  clearQuickQaKnowledgeCache(): void {
+    try {
+      localStorage.removeItem('phuctho_quickqa_kb_v2');
+    } catch {
+      // ignore storage errors
+    }
+  },
+
+  async getQuickQaKnowledgeCached(forceRefresh = false): Promise<QuickQaPublicResponse> {
+    const STORAGE_KEY = 'phuctho_quickqa_kb_v2';
+    const FRESH_MS = 15 * 60 * 1000; // 15 minutes instant browser hit (0 network / 0 KV / 0 D1)
+    let cached: { savedAt: number; etag?: string; data: QuickQaPublicResponse } | null = null;
+
+    if (!forceRefresh) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            savedAt?: number;
+            etag?: string;
+            data?: QuickQaPublicResponse;
+          };
+          if (parsed?.data && Array.isArray(parsed.data.items)) {
+            cached = {
+              savedAt: Number(parsed.savedAt || 0),
+              etag: parsed.etag,
+              data: parsed.data,
+            };
+            if (Date.now() - cached.savedAt < FRESH_MS) {
+              return cached.data;
+            }
+          }
+        }
+      } catch {
+        // ignore corrupted cache
+      }
+    }
+
+    try {
+      const headers: Record<string, string> = {};
+      if (!forceRefresh && cached?.etag) {
+        headers['If-None-Match'] = cached.etag;
+      }
+      const res = await fetch('/api/quick-qa/knowledge', { headers });
+      if (res.status === 304 && cached) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ savedAt: Date.now(), etag: cached.etag, data: cached.data }),
+          );
+        } catch {
+          // ignore quota
+        }
+        return cached.data;
+      }
+      if (!res.ok) {
+        if (cached) return cached.data;
+        throw new Error(`Quick Q&A HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as QuickQaPublicResponse;
+      const etag = res.headers.get('ETag') || undefined;
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ savedAt: Date.now(), etag, data }),
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+      return data;
+    } catch (err) {
+      if (cached) return cached.data;
+      throw err;
+    }
+  },
+
+  async logQuickQaQuestion(payload: {
+    original_query: string;
+    corrected_query?: string;
+    matched_item_id?: string | null;
+    matched_topic?: string;
+    best_score?: number;
+    is_gap?: boolean;
+  }): Promise<{ ok: boolean }> {
+    try {
+      return await fetchJson<{ ok: boolean }>('/api/quick-qa/log-question', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      return { ok: false };
+    }
+  },
+
+  async getAdminQuickQaOverview(token: string): Promise<QuickQaAdminOverviewResponse> {
+    return fetchJson<QuickQaAdminOverviewResponse>('/api/admin/quick-qa/overview', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async syncAdminQuickQa(
+    token: string,
+    options?: { mirror_r2?: boolean },
+  ): Promise<QuickQaSyncResponse> {
+    const res = await fetchJson<QuickQaSyncResponse>('/api/admin/quick-qa/sync', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ mirror_r2: options?.mirror_r2 !== false }),
+    });
+    this.clearQuickQaKnowledgeCache();
+    return res;
+  },
+
+  async updateAdminQuickQaConfig(
+    token: string,
+    payload: {
+      sheets_folder_url?: string;
+      media_folder_url?: string;
+      auto_sync_interval_minutes?: number;
+      is_auto_sync_enabled?: boolean;
+    },
+  ): Promise<{ ok: boolean; config: QuickQaConfigSummary }> {
+    const res = await fetchJson<{ ok: boolean; config: QuickQaConfigSummary }>(
+      '/api/admin/quick-qa/config',
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      },
+    );
+    this.clearQuickQaKnowledgeCache();
+    return res;
+  },
+
+  async upsertAdminQuickQaItem(
+    token: string,
+    payload: Partial<QuickQaItem> & { from_unanswered_id?: string },
+  ): Promise<{ ok: boolean; id: string }> {
+    const res = await fetchJson<{ ok: boolean; id: string }>('/api/admin/quick-qa/items', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    this.clearQuickQaKnowledgeCache();
+    return res;
+  },
+
+  async deleteAdminQuickQaItem(token: string, id: string): Promise<{ ok: boolean }> {
+    const res = await fetchJson<{ ok: boolean }>(
+      `/api/admin/quick-qa/items/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+    this.clearQuickQaKnowledgeCache();
+    return res;
+  },
+
+  async dismissAdminQuickQaUnanswered(token: string, id: string): Promise<{ ok: boolean }> {
+    return fetchJson<{ ok: boolean }>(
+      `/api/admin/quick-qa/unanswered/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+  },
+
+  async uploadAdminQuickQaMedia(
+    token: string,
+    payload: { file_name: string; content_type: string; base64_data: string },
+  ): Promise<{ ok: boolean; url: string; r2_key: string }> {
+    return fetchJson<{ ok: boolean; url: string; r2_key: string }>(
+      '/api/admin/quick-qa/upload-media',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      },
     );
   },
 
