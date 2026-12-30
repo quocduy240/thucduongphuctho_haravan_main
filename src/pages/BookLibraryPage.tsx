@@ -1,18 +1,14 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   BookOpen,
   Download,
-  RefreshCw,
   Search,
   History,
-  ExternalLink,
-  FolderOpen,
+  Eye,
   X,
   FileText,
-  ArrowUpRight,
-  CheckCircle2,
+  Layers,
   AlertCircle,
-  LogOut,
 } from 'lucide-react';
 import type {
   LibraryBook,
@@ -21,16 +17,9 @@ import type {
 } from '../types/bookLibrary';
 import { PhucThoApi } from '../services/api';
 import {
-  getCachedGoogleAccessToken,
-  getCachedGoogleUser,
-  logoutGoogleAccount,
-  signInWithGoogleDrive,
-  subscribeGoogleAuthUser,
-  GoogleUnauthorizedDomainError,
-} from '../services/googleAuth';
-import {
-  DEFAULT_DRIVE_ROOT_FOLDER_URL,
+  buildDrivePreviewUrl,
   formatFileSizeVietnamese,
+  isValidDriveId,
 } from '../utils/bookLibraryDrive';
 
 interface BookLibraryPageProps {
@@ -40,9 +29,9 @@ interface BookLibraryPageProps {
 type SortMode = 'number' | 'updated' | 'downloads';
 
 function formatDateVi(iso?: string | null): string {
-  if (!iso) return 'Chưa cập nhật';
+  if (!iso) return 'Đang cập nhật';
   const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return 'Chưa cập nhật';
+  if (Number.isNaN(ts)) return 'Đang cập nhật';
   return new Intl.DateTimeFormat('vi-VN', {
     day: '2-digit',
     month: '2-digit',
@@ -50,305 +39,158 @@ function formatDateVi(iso?: string | null): string {
   }).format(new Date(ts));
 }
 
-function formatDateTimeVi(iso?: string | null): string {
-  if (!iso) return 'Chưa đồng bộ';
-  const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return 'Chưa đồng bộ';
-  return new Intl.DateTimeFormat('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(ts));
+function getSafePreviewUrl(version: LibraryBookVersion): string | null {
+  if (!isValidDriveId(version.drive_file_id)) return null;
+  return buildDrivePreviewUrl(version.drive_file_id);
 }
 
-const GoogleLogoMark: React.FC = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="shrink-0">
-    <path
-      fill="#4285F4"
-      d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
-    />
-    <path
-      fill="#34A853"
-      d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
-    />
-    <path
-      fill="#FBBC05"
-      d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
-    />
-    <path
-      fill="#EA4335"
-      d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
-    />
-  </svg>
-);
+function getSafeDownloadHref(version: LibraryBookVersion): string {
+  if (version.download_url && version.download_url.startsWith('/api/library/download/')) {
+    return version.download_url;
+  }
+  return `/api/library/download/${encodeURIComponent(version.drive_file_id)}`;
+}
 
 const EditorialBookCover: React.FC<{
   book: LibraryBook;
-}> = ({ book }) => {
+  onPreview: () => void;
+}> = ({ book, onPreview }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (book.cover_url && !imgFailed) {
-    return (
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F0EA] border-b border-[#E7E5E4]">
-        <img
-          src={book.cover_url}
-          alt={`Bìa sách ${book.title}`}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        {book.folder_code && (
-          <span className="absolute top-3 left-3 bg-white/95 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#2D4A3E] border border-[#E7E5E4] tabular-nums">
-            TẬP {book.folder_code}
-          </span>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F1EA] border-b border-[#E7E5E4] p-5 flex flex-col justify-between select-none">
-      <div className="absolute inset-3 border border-[#D8D1C5]/80 pointer-events-none" />
-      <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.14em] uppercase text-[#6B705C]">
-        <span>Tủ Sách Phúc Thọ</span>
-        <span className="tabular-nums font-semibold text-[#2D4A3E]">
-          {book.folder_code ? `SỐ ${book.folder_code}` : 'PDF'}
-        </span>
-      </div>
-      <div className="relative z-10 my-auto py-2">
-        <div className="font-serif-display text-xl sm:text-[21px] font-semibold text-[#1F2E27] leading-snug line-clamp-3">
-          {book.title}
+    <button
+      type="button"
+      onClick={onPreview}
+      aria-label={`Xem trước sách ${book.title}`}
+      className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F1EA] border-b border-[#E7E5E4] text-left cursor-pointer group/cover block"
+    >
+      {book.cover_url && !imgFailed ? (
+        <>
+          <img
+            src={book.cover_url}
+            alt={`Bìa sách ${book.title}`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover/cover:scale-[1.03]"
+          />
+          {book.folder_code && (
+            <span className="absolute top-3 left-3 bg-white/95 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-[#2D4A3E] border border-[#E7E5E4] tabular-nums">
+              TẬP {book.folder_code}
+            </span>
+          )}
+        </>
+      ) : (
+        <div className="relative h-full w-full p-5 flex flex-col justify-between select-none">
+          <div className="absolute inset-3 border border-[#D8D1C5]/80 pointer-events-none" />
+          <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.14em] uppercase text-[#6B705C]">
+            <span>Tủ Sách Phúc Thọ</span>
+            <span className="tabular-nums font-semibold text-[#2D4A3E]">
+              {book.folder_code ? `SỐ ${book.folder_code}` : 'PDF'}
+            </span>
+          </div>
+          <div className="relative z-10 my-auto py-2">
+            <div className="font-serif-display text-xl sm:text-[21px] font-semibold text-[#1F2E27] leading-snug line-clamp-3">
+              {book.title}
+            </div>
+          </div>
+          <div className="relative z-10 flex items-center justify-between text-[11px] text-[#78716C] border-t border-[#DFD8CB] pt-2.5">
+            <span className="truncate pr-2">{book.author || 'Thực Dưỡng Phúc Thọ'}</span>
+            <span className="shrink-0 font-medium text-[#2D4A3E]">
+              {book.latest_version_label || 'PDF'}
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="relative z-10 flex items-center justify-between text-[11px] text-[#78716C] border-t border-[#DFD8CB] pt-2.5">
-        <span className="truncate pr-2">{book.author || 'Thực Dưỡng Phúc Thọ'}</span>
-        <span className="shrink-0 font-medium text-[#2D4A3E]">
-          {book.latest_version_label || 'PDF'}
-        </span>
-      </div>
-    </div>
+      )}
+
+      {/* Subtle hover preview affordance */}
+      <span className="absolute bottom-3 right-3 bg-[#1C1917]/85 text-white text-[11px] font-medium px-2.5 py-1.5 inline-flex items-center gap-1.5 opacity-90 sm:opacity-0 sm:group-hover/cover:opacity-100 transition-opacity">
+        <Eye className="w-3.5 h-3.5" />
+        Đọc thử PDF
+      </span>
+    </button>
   );
 };
 
 export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) => {
   const [books, setBooks] = useState<LibraryBook[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
   const [config, setConfig] = useState<LibraryConfigSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [downloadingFileId, setDownloadingFileId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortMode, setSortMode] = useState<SortMode>('number');
 
-  const [selectedBook, setSelectedBook] = useState<LibraryBook | null>(null);
-  const [googleUserEmail, setGoogleUserEmail] = useState<string | null>(
-    () => getCachedGoogleUser()?.email || null
-  );
-  const [hasDriveToken, setHasDriveToken] = useState<boolean>(() =>
-    Boolean(getCachedGoogleAccessToken())
-  );
-
-  const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-    detailUrl?: string;
+  // Preview Reader state (book + active version inside embedded PDF viewer)
+  const [previewState, setPreviewState] = useState<{
+    book: LibraryBook;
+    version: LibraryBookVersion;
   } | null>(null);
+  const [previewIframeLoaded, setPreviewIframeLoaded] = useState(false);
 
-  const autoSyncTriggeredRef = useRef(false);
+  // Version history modal state
+  const [versionsModalBook, setVersionsModalBook] = useState<LibraryBook | null>(null);
 
   const fetchLibrary = useCallback(async () => {
+    setLoadError(null);
     try {
       const data = await PhucThoApi.getLibraryBooks();
       setBooks(data.books || []);
-      setCategories(data.categories || []);
       setConfig(data.config || null);
-      if (data.config?.last_sync_error) {
-        setFeedback({
-          type: 'error',
-          message: data.config.last_sync_error,
-        });
-      }
-      return data;
     } catch (err) {
-      setFeedback({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'Không thể tải danh mục Thư Viện Sách. Vui lòng thử lại.',
-      });
-      return null;
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể tải danh mục Thư Viện Sách lúc này. Quý khách vui lòng thử lại sau.'
+      );
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  const runGoogleDriveSync = useCallback(
-    async (providedToken?: string, silent = false) => {
-      const token = providedToken || getCachedGoogleAccessToken() || '';
-      if (!token && !config?.server_api_key_configured) {
-        return;
-      }
-      setIsSyncing(true);
-      if (!silent) setFeedback(null);
-      try {
-        const res = await PhucThoApi.syncLibraryFromGoogleDrive(token || undefined);
-        await fetchLibrary();
-        if (!silent) {
-          const { books_found, books_added, versions_found, versions_added } = res.summary;
-          setFeedback({
-            type: 'success',
-            message: `Đồng bộ thành công từ Google Drive: ${books_found} đầu sách (${
-              books_added > 0 ? `+${books_added} sách mới` : 'đã cập nhật'
-            }), ${versions_found} tệp PDF (${
-              versions_added > 0 ? `+${versions_added} phiên bản mới` : 'đầy đủ phiên bản'
-            }).`,
-          });
-        }
-      } catch (err) {
-        if (!silent) {
-          setFeedback({
-            type: 'error',
-            message:
-              err instanceof Error
-                ? err.message
-                : 'Không thể đồng bộ thư mục Google Drive lúc này.',
-          });
-        }
-      } finally {
-        setIsSyncing(false);
-      }
-    },
-    [config?.server_api_key_configured, fetchLibrary]
-  );
-
   useEffect(() => {
-    const unsubscribe = subscribeGoogleAuthUser((user) => {
-      setGoogleUserEmail(user?.email || null);
-      setHasDriveToken(Boolean(getCachedGoogleAccessToken()));
-    });
-    return unsubscribe;
-  }, []);
+    void fetchLibrary();
+  }, [fetchLibrary]);
 
+  // Close active modal on Escape
   useEffect(() => {
-    void fetchLibrary().then((data) => {
-      // Auto-sync silently if the user already holds a Google Drive token in memory and data is stale
-      if (
-        !autoSyncTriggeredRef.current &&
-        data?.stale &&
-        getCachedGoogleAccessToken()
-      ) {
-        autoSyncTriggeredRef.current = true;
-        void runGoogleDriveSync(getCachedGoogleAccessToken() || undefined, true);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (previewState) setPreviewState(null);
+        else if (versionsModalBook) setVersionsModalBook(null);
       }
-    });
-  }, [fetchLibrary, runGoogleDriveSync]);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewState, versionsModalBook]);
 
-  const handleConnectAndSyncGoogleDrive = async () => {
-    setFeedback(null);
-    setIsSyncing(true);
-    try {
-      const result = await signInWithGoogleDrive();
-      setGoogleUserEmail(result.user.email || null);
-      setHasDriveToken(Boolean(result.accessToken));
-      await runGoogleDriveSync(result.accessToken, false);
-    } catch (err) {
-      setIsSyncing(false);
-      if (err instanceof GoogleUnauthorizedDomainError) {
-        setFeedback({
-          type: 'error',
-          message: err.message,
-          detailUrl: err.consoleUrl,
-        });
-      } else {
-        setFeedback({
-          type: 'error',
-          message:
-            err instanceof Error
-              ? err.message
-              : 'Không thể kết nối Google Drive. Vui lòng thử lại.',
-        });
-      }
+  // Build ordered categories with live book counts
+  const categoryStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of books) {
+      const cat = (b.category || 'Thực Dưỡng Căn Bản').trim();
+      counts.set(cat, (counts.get(cat) || 0) + 1);
     }
-  };
-
-  const handleDisconnectGoogle = async () => {
-    await logoutGoogleAccount();
-    setGoogleUserEmail(null);
-    setHasDriveToken(false);
-  };
-
-  const handleDownloadVersion = async (book: LibraryBook, version: LibraryBookVersion) => {
-    setFeedback(null);
-    const token = getCachedGoogleAccessToken();
-
-    // Update UI download counter optimistically
-    setBooks((prev) =>
-      prev.map((b) =>
-        b.id === book.id
-          ? {
-              ...b,
-              download_count: b.download_count + 1,
-              versions: b.versions.map((v) =>
-                v.id === version.id ? { ...v, download_count: v.download_count + 1 } : v
-              ),
-            }
-          : b
-      )
-    );
-    setSelectedBook((prev) =>
-      prev && prev.id === book.id
-        ? {
-            ...prev,
-            download_count: prev.download_count + 1,
-            versions: prev.versions.map((v) =>
-              v.id === version.id ? { ...v, download_count: v.download_count + 1 } : v
-            ),
-          }
-        : prev
-    );
-
-    if (token) {
-      setDownloadingFileId(version.drive_file_id);
-      try {
-        await PhucThoApi.downloadLibraryPdfAuthenticated(
-          version.drive_file_id,
-          version.file_name,
-          token
-        );
-        return;
-      } catch {
-        // Fallback to direct public download endpoint below
-      } finally {
-        setDownloadingFileId(null);
-      }
-    }
-
-    const link = document.createElement('a');
-    link.href = version.download_url || `/api/library/download/${encodeURIComponent(version.drive_file_id)}`;
-    link.download = version.file_name;
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  }, [books]);
 
   const filteredBooks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     let list = books;
     if (selectedCategory !== 'all') {
-      list = list.filter((b) => b.category === selectedCategory);
+      list = list.filter(
+        (b) => (b.category || 'Thực Dưỡng Căn Bản').trim() === selectedCategory
+      );
     }
     if (q) {
       list = list.filter(
         (b) =>
           b.title.toLowerCase().includes(q) ||
           b.author.toLowerCase().includes(q) ||
+          b.category.toLowerCase().includes(q) ||
           b.description.toLowerCase().includes(q) ||
           b.folder_code.toLowerCase().includes(q) ||
           b.versions.some(
@@ -372,7 +214,58 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
     return [...list].sort((a, b) => a.book_number - b.book_number);
   }, [books, searchQuery, selectedCategory, sortMode]);
 
-  const rootFolderUrl = config?.root_folder_url || DEFAULT_DRIVE_ROOT_FOLDER_URL;
+  const openPreview = (book: LibraryBook, version?: LibraryBookVersion) => {
+    const targetVersion =
+      version || book.versions.find((v) => v.is_latest) || book.versions[0];
+    if (!targetVersion) return;
+    setPreviewIframeLoaded(false);
+    setVersionsModalBook(null);
+    setPreviewState({ book, version: targetVersion });
+  };
+
+  const trackOptimisticDownload = (bookId: string, versionId: string) => {
+    setBooks((prev) =>
+      prev.map((b) =>
+        b.id === bookId
+          ? {
+              ...b,
+              download_count: b.download_count + 1,
+              versions: b.versions.map((v) =>
+                v.id === versionId ? { ...v, download_count: v.download_count + 1 } : v
+              ),
+            }
+          : b
+      )
+    );
+    setVersionsModalBook((prev) =>
+      prev && prev.id === bookId
+        ? {
+            ...prev,
+            download_count: prev.download_count + 1,
+            versions: prev.versions.map((v) =>
+              v.id === versionId ? { ...v, download_count: v.download_count + 1 } : v
+            ),
+          }
+        : prev
+    );
+    setPreviewState((prev) =>
+      prev && prev.book.id === bookId
+        ? {
+            book: {
+              ...prev.book,
+              download_count: prev.book.download_count + 1,
+              versions: prev.book.versions.map((v) =>
+                v.id === versionId ? { ...v, download_count: v.download_count + 1 } : v
+              ),
+            },
+            version:
+              prev.version.id === versionId
+                ? { ...prev.version, download_count: prev.version.download_count + 1 }
+                : prev.version,
+          }
+        : prev
+    );
+  };
 
   return (
     <div className="bg-[#FAF8F5] min-h-[75vh] pb-20">
@@ -397,172 +290,127 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2D4A3E] mb-2">
-                Tài Liệu Miễn Phí · Định Dạng PDF
+                Tài Liệu Thực Dưỡng Miễn Phí · Định Dạng PDF
               </p>
               <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[#1C1917] tracking-tight leading-tight">
                 Thư Viện Sách Thực Dưỡng Phúc Thọ
               </h1>
               <p className="mt-3 text-sm sm:text-base text-[#57534E] leading-relaxed">
-                Kho sách và tài liệu thực dưỡng hiện đại chia sẻ miễn phí cho cộng đồng. Mỗi đầu sách được lưu trữ khoa học theo số thứ tự, tự động cập nhật khi có đầu sách mới và lưu đầy đủ các phiên bản tái bản để bạn dễ dàng tra cứu, tải về định dạng PDF.
+                Tuyển tập sách và tài liệu thực dưỡng hiện đại chia sẻ hoàn toàn miễn phí cho bạn đọc. Chọn danh mục sách bên dưới để xem trước nội dung trực tiếp hoặc tải tệp <span className="font-medium text-[#292524]">.pdf</span> mới nhất về máy.
               </p>
             </div>
 
-            <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
-              {books.length > 0 && config && (
-                <div className="text-xs sm:text-sm text-[#57534E] tabular-nums">
+            {books.length > 0 && config && (
+              <div className="text-xs sm:text-sm text-[#57534E] tabular-nums lg:text-right shrink-0 space-y-1">
+                <div>
                   <span className="font-semibold text-[#1C1917]">{config.total_books}</span> đầu sách
                   <span className="mx-2 text-[#D6D3D1]">·</span>
-                  <span className="font-semibold text-[#1C1917]">{config.total_versions}</span> phiên bản PDF
+                  <span className="font-semibold text-[#1C1917]">{categoryStats.length}</span> danh mục
                   <span className="mx-2 text-[#D6D3D1]">·</span>
-                  <span className="font-semibold text-[#1C1917]">
-                    {config.total_downloads.toLocaleString('vi-VN')}
-                  </span>{' '}
-                  lượt tải
+                  <span className="font-semibold text-[#1C1917]">{config.total_versions}</span> bản PDF
                 </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                {hasDriveToken || config?.server_api_key_configured ? (
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => void runGoogleDriveSync()}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#2D4A3E] bg-[#F3F6F4] border border-[#C9D8D0] hover:bg-[#E7EFEA] transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                    {isSyncing ? 'Đang quét sách mới...' : 'Cập nhật sách mới từ Drive'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => void handleConnectAndSyncGoogleDrive()}
-                    className="inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <GoogleLogoMark />
-                    {isSyncing ? 'Đang kết nối Google Drive...' : 'Đồng bộ Google Drive'}
-                  </button>
-                )}
-
-                <a
-                  href={rootFolderUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#57534E] border border-[#E7E5E4] bg-white hover:text-[#2D4A3E] hover:border-[#2D4A3E] transition-colors"
-                >
-                  <FolderOpen className="w-3.5 h-3.5" />
-                  Thư mục gốc Drive
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-
-                {googleUserEmail && (
-                  <button
-                    type="button"
-                    onClick={() => void handleDisconnectGoogle()}
-                    title={`Đang kết nối: ${googleUserEmail}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-2 text-xs text-[#78716C] hover:text-[#1C1917] transition-colors cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline max-w-[140px] truncate">{googleUserEmail}</span>
-                  </button>
-                )}
+                <div className="text-xs text-[#78716C]">
+                  {config.total_downloads.toLocaleString('vi-VN')} lượt tải miễn phí
+                  {config.last_synced_at
+                    ? ` · Cập nhật ${formatDateVi(config.last_synced_at)}`
+                    : ''}
+                </div>
               </div>
-
-              {config?.last_synced_at && (
-                <p className="text-[11px] text-[#78716C] tabular-nums">
-                  Cập nhật gần nhất: {formatDateTimeVi(config.last_synced_at)}
-                </p>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        {/* Status Feedback Banner */}
-        {feedback && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7">
+        {/* Error Notice */}
+        {loadError && (
           <div
-            role="status"
-            className={`mb-6 p-4 border flex items-start justify-between gap-4 text-sm ${
-              feedback.type === 'success'
-                ? 'bg-[#F2F7F4] border-[#BBD4C6] text-[#1E3B2E]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
-            }`}
+            role="alert"
+            className="mb-6 p-4 border bg-[#FEF2F2] border-[#FECACA] text-[#991B1B] text-sm flex items-start gap-2.5"
           >
-            <div className="flex items-start gap-2.5">
-              {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-              )}
-              <div className="space-y-1">
-                <p>{feedback.message}</p>
-                {feedback.detailUrl && (
-                  <a
-                    href={feedback.detailUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs underline font-medium"
-                  >
-                    Mở cấu hình Firebase Auth Domains
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setFeedback(null)}
-              aria-label="Đóng thông báo"
-              className="p-1 opacity-70 hover:opacity-100 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{loadError}</span>
           </div>
         )}
 
-        {/* Filter & Search Bar (Shown when library has books) */}
+        {/* Book Categories Strip + Search & Sort Controls */}
         {books.length > 0 && (
-          <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#E7E5E4]">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm tên sách, số tập (01, 02...), tác giả, phiên bản..."
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-[#D6D3D1] text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#2D4A3E]"
-              />
+          <div className="mb-8 space-y-4">
+            {/* Editorial Category Tabs */}
+            <div className="bg-white border border-[#E7E5E4] px-4 py-3">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#78716C] mb-2.5">
+                <Layers className="w-3.5 h-3.5 text-[#2D4A3E]" />
+                <span>Danh mục sách</span>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Danh mục sách thực dưỡng"
+                className="flex flex-wrap items-center gap-2"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === 'all'}
+                  onClick={() => setSelectedCategory('all')}
+                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium border transition-colors cursor-pointer tabular-nums ${
+                    selectedCategory === 'all'
+                      ? 'bg-[#2D4A3E] text-white border-[#2D4A3E]'
+                      : 'bg-[#FAF8F5] text-[#44403C] border-[#E7E5E4] hover:border-[#2D4A3E] hover:text-[#2D4A3E]'
+                  }`}
+                >
+                  Tất cả sách ({books.length})
+                </button>
+                {categoryStats.map((cat) => {
+                  const active = selectedCategory === cat.name;
+                  return (
+                    <button
+                      key={cat.name}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSelectedCategory(cat.name)}
+                      className={`px-3.5 py-2 text-xs sm:text-sm font-medium border transition-colors cursor-pointer tabular-nums ${
+                        active
+                          ? 'bg-[#2D4A3E] text-white border-[#2D4A3E]'
+                          : 'bg-[#FAF8F5] text-[#44403C] border-[#E7E5E4] hover:border-[#2D4A3E] hover:text-[#2D4A3E]'
+                      }`}
+                    >
+                      {cat.name} ({cat.count})
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {categories.length > 1 && (
+            {/* Search & Sort Row */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm tên sách, số tập (01, 02...), tác giả, phiên bản..."
+                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-[#D6D3D1] text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#2D4A3E]"
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-[#78716C] tabular-nums hidden sm:inline">
+                  Hiển thị {filteredBooks.length} / {books.length} đầu sách
+                </span>
                 <select
-                  aria-label="Lọc theo chuyên mục sách"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  aria-label="Sắp xếp danh sách sách"
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as SortMode)}
                   className="px-3 py-2.5 text-xs sm:text-sm bg-white border border-[#D6D3D1] text-[#292524] focus:outline-none focus:border-[#2D4A3E]"
                 >
-                  <option value="all">Tất cả chuyên mục ({books.length})</option>
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
+                  <option value="number">Sắp xếp: Thứ tự bộ sách (01 → 99)</option>
+                  <option value="updated">Sắp xếp: Mới cập nhật nhất</option>
+                  <option value="downloads">Sắp xếp: Được tải nhiều nhất</option>
                 </select>
-              )}
-
-              <select
-                aria-label="Sắp xếp danh sách sách"
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                className="px-3 py-2.5 text-xs sm:text-sm bg-white border border-[#D6D3D1] text-[#292524] focus:outline-none focus:border-[#2D4A3E]"
-              >
-                <option value="number">Sắp xếp: Thứ tự thư mục (01 → 99)</option>
-                <option value="updated">Sắp xếp: Mới cập nhật nhất</option>
-                <option value="downloads">Sắp xếp: Được tải nhiều nhất</option>
-              </select>
+              </div>
             </div>
           </div>
         )}
@@ -587,101 +435,42 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
           </div>
         )}
 
-        {/* Real Empty / Initial Google Drive Connect State (Strictly Zero Fake Data) */}
+        {/* Clean Reader Empty State (No root folder links exposed) */}
         {!isLoading && books.length === 0 && (
-          <div className="max-w-2xl mx-auto bg-white border border-[#E7E5E4] p-8 sm:p-10 text-center">
-            <div className="w-12 h-12 mx-auto mb-5 bg-[#F3F6F4] border border-[#DCE6E0] flex items-center justify-center text-[#2D4A3E]">
+          <div className="max-w-xl mx-auto bg-white border border-[#E7E5E4] p-8 sm:p-10 text-center">
+            <div className="w-12 h-12 mx-auto mb-4 bg-[#F3F6F4] border border-[#DCE6E0] flex items-center justify-center text-[#2D4A3E]">
               <BookOpen className="w-6 h-6" />
             </div>
             <h2 className="font-serif-display text-2xl font-semibold text-[#1C1917]">
-              Kết nối Google Drive để đồng bộ Thư Viện Sách
+              Thư viện sách đang được cập nhật
             </h2>
             <p className="mt-3 text-sm text-[#57534E] leading-relaxed">
-              Thư viện đọc trực tiếp từ thư mục Google Drive gốc của Thực Dưỡng Phúc Thọ. Mọi thư mục con đánh số theo chuẩn{' '}
-              <code className="px-1.5 py-0.5 bg-[#F5F5F4] text-[#292524] text-xs">
-                01_ten_sach
-              </code>
-              ,{' '}
-              <code className="px-1.5 py-0.5 bg-[#F5F5F4] text-[#292524] text-xs">
-                02_ten_sach
-              </code>{' '}
-              và các tệp <code className="px-1.5 py-0.5 bg-[#F5F5F4] text-[#292524] text-xs">.pdf</code> bên trong sẽ tự động hiển thị kèm đầy đủ lịch sử phiên bản.
+              Các đầu sách thực dưỡng định dạng PDF đang được Thực Dưỡng Phúc Thọ biên tập và đồng bộ lên thư viện. Quý bạn đọc vui lòng quay lại sau ít phút hoặc ghé đọc chuyên mục Cẩm Nang Sức Khỏe.
             </p>
-
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              {config?.server_api_key_configured ? (
-                <>
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => void runGoogleDriveSync()}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2D4A3E] hover:bg-[#1F352C] transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-                    {isSyncing ? 'Đang quét thư mục Google Drive...' : 'Quét & Đồng bộ từ Google Drive'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isSyncing}
-                    onClick={() => void handleConnectAndSyncGoogleDrive()}
-                    className="inline-flex items-center justify-center gap-2.5 px-4 py-3 text-sm font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <GoogleLogoMark />
-                    Đăng nhập Google (thư mục riêng tư)
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  disabled={isSyncing}
-                  onClick={() => void handleConnectAndSyncGoogleDrive()}
-                  className="inline-flex items-center justify-center gap-3 px-5 py-3 text-sm font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] shadow-xs transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <GoogleLogoMark />
-                  {isSyncing
-                    ? 'Đang quét thư mục Google Drive...'
-                    : 'Đăng nhập Google & Đồng bộ thư viện'}
-                </button>
-              )}
-
-              <a
-                href={rootFolderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-[#2D4A3E] hover:underline"
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('/cam-nang-suc-khoe')}
+                className="px-5 py-2.5 bg-[#2D4A3E] text-white text-xs sm:text-sm font-semibold hover:bg-[#1F352C] transition-colors cursor-pointer"
               >
-                Mở thư mục gốc trên Drive
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-[#E7E5E4] text-left grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#57534E]">
-              <div>
-                <p className="font-semibold text-[#1C1917] mb-1">1. Quy ước thư mục sách</p>
-                <p>
-                  Tạo thư mục con <span className="font-mono text-[#292524]">01_ten_sach</span>,{' '}
-                  <span className="font-mono text-[#292524]">02_ten_sach</span> trong thư mục gốc. Có thể đặt thêm ảnh bìa{' '}
-                  <span className="font-mono text-[#292524]">cover.jpg</span>.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-[#1C1917] mb-1">2. Quản lý nhiều phiên bản PDF</p>
-                <p>
-                  Đặt nhiều tệp PDF trong cùng thư mục sách (ví dụ{' '}
-                  <span className="font-mono text-[#292524]">v1.pdf</span>,{' '}
-                  <span className="font-mono text-[#292524]">v2.pdf</span> hoặc{' '}
-                  <span className="font-mono text-[#292524]">2026-03.pdf</span>) — hệ thống tự nhận bản mới nhất và lưu bản cũ.
-                </p>
-              </div>
+                Đọc Cẩm Nang Sức Khỏe
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/lien-he')}
+                className="px-5 py-2.5 bg-white text-[#292524] border border-[#D6D3D1] hover:border-[#2D4A3E] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Liên hệ nhận tài liệu
+              </button>
             </div>
           </div>
         )}
 
-        {/* No Search Match */}
+        {/* No Search / Category Match */}
         {!isLoading && books.length > 0 && filteredBooks.length === 0 && (
           <div className="bg-white border border-[#E7E5E4] p-10 text-center">
             <p className="text-sm text-[#57534E]">
-              Không tìm thấy đầu sách phù hợp với từ khóa "{searchQuery}".
+              Không tìm thấy đầu sách phù hợp với bộ lọc hiện tại.
             </p>
             <button
               type="button"
@@ -691,26 +480,28 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
               }}
               className="mt-3 text-xs font-semibold text-[#2D4A3E] underline cursor-pointer"
             >
-              Xóa bộ lọc tìm kiếm
+              Xem tất cả đầu sách
             </button>
           </div>
         )}
 
-        {/* Book Grid */}
+        {/* Editorial Book Grid */}
         {!isLoading && filteredBooks.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredBooks.map((book) => {
               const latestVersion =
                 book.versions.find((v) => v.is_latest) || book.versions[0];
-              const isDownloadingThis =
-                latestVersion && downloadingFileId === latestVersion.drive_file_id;
+              const downloadHref = latestVersion ? getSafeDownloadHref(latestVersion) : '';
 
               return (
                 <article
                   key={book.id}
-                  className="group bg-white border border-[#E7E5E4] hover:border-[#C7C2B8] transition-colors flex flex-col"
+                  className="bg-white border border-[#E7E5E4] hover:border-[#C7C2B8] transition-colors flex flex-col"
                 >
-                  <EditorialBookCover book={book} />
+                  <EditorialBookCover
+                    book={book}
+                    onPreview={() => openPreview(book, latestVersion)}
+                  />
 
                   <div className="p-5 flex-1 flex flex-col">
                     <div className="text-xs text-[#78716C] tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -718,7 +509,9 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
                         {book.folder_code ? `Sách ${book.folder_code}` : 'Sách PDF'}
                       </span>
                       <span>·</span>
-                      <span>{book.latest_version_label || 'Bản chuẩn'}</span>
+                      <span>{book.category || 'Thực Dưỡng Căn Bản'}</span>
+                      <span>·</span>
+                      <span>{book.latest_version_label || 'PDF'}</span>
                       <span>·</span>
                       <span>{formatFileSizeVietnamese(book.latest_file_size_bytes)}</span>
                     </div>
@@ -727,10 +520,7 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
                       {book.title}
                     </h2>
 
-                    <p className="mt-1 text-xs text-[#57534E]">
-                      {book.author}
-                      {book.category ? ` · ${book.category}` : ''}
-                    </p>
+                    <p className="mt-1 text-xs text-[#57534E]">{book.author}</p>
 
                     {book.description && (
                       <p className="mt-2.5 text-sm text-[#57534E] leading-relaxed line-clamp-2">
@@ -738,34 +528,49 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
                       </p>
                     )}
 
-                    <div className="mt-4 pt-3 border-t border-[#F0EDE8] text-xs text-[#78716C] tabular-nums flex items-center justify-between gap-2">
-                      <span>Cập nhật {formatDateVi(book.latest_modified_time || book.updated_at)}</span>
-                      <span>{book.download_count.toLocaleString('vi-VN')} lượt tải</span>
-                    </div>
+                    <div className="mt-auto pt-4">
+                      <div className="pt-3 border-t border-[#F0EDE8] text-xs text-[#78716C] tabular-nums flex items-center justify-between gap-2">
+                        <span>
+                          Cập nhật {formatDateVi(book.latest_modified_time || book.updated_at)}
+                        </span>
+                        <span>{book.download_count.toLocaleString('vi-VN')} lượt tải</span>
+                      </div>
 
-                    <div className="mt-4 pt-1 flex items-center gap-2.5">
+                      {/* Primary Action Row: Direct PDF Download + Built-in Preview */}
                       {latestVersion && (
-                        <button
-                          type="button"
-                          disabled={Boolean(isDownloadingThis)}
-                          onClick={() => void handleDownloadVersion(book, latestVersion)}
-                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#2D4A3E] text-white text-xs sm:text-sm font-semibold hover:bg-[#1F352C] transition-colors cursor-pointer disabled:opacity-60"
-                        >
-                          <Download className="w-4 h-4 shrink-0" />
-                          {isDownloadingThis ? 'Đang tải PDF...' : 'Tải PDF miễn phí'}
-                        </button>
+                        <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => openPreview(book, latestVersion)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white text-[#2D4A3E] border border-[#2D4A3E] hover:bg-[#F3F6F4] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-4 h-4 shrink-0" />
+                            Xem trước
+                          </button>
+
+                          <a
+                            href={downloadHref}
+                            download={latestVersion.file_name}
+                            onClick={() => trackOptimisticDownload(book.id, latestVersion.id)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#2D4A3E] text-white hover:bg-[#1F352C] text-xs sm:text-sm font-semibold transition-colors"
+                          >
+                            <Download className="w-4 h-4 shrink-0" />
+                            Tải PDF
+                          </a>
+                        </div>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedBook(book)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white text-[#292524] border border-[#D6D3D1] hover:border-[#2D4A3E] hover:text-[#2D4A3E] text-xs font-semibold transition-colors cursor-pointer shrink-0 tabular-nums"
-                      >
-                        <History className="w-3.5 h-3.5" />
-                        {book.version_count > 1
-                          ? `${book.version_count} phiên bản`
-                          : 'Chi tiết'}
-                      </button>
+                      {/* Multi-version Switcher Link (Shown when > 1 PDF version exists) */}
+                      {book.version_count > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setVersionsModalBook(book)}
+                          className="mt-2.5 w-full py-1.5 text-xs font-medium text-[#57534E] hover:text-[#2D4A3E] inline-flex items-center justify-center gap-1.5 border-t border-[#F5F2EC] cursor-pointer tabular-nums"
+                        >
+                          <History className="w-3.5 h-3.5" />
+                          Xem tất cả {book.version_count} phiên bản PDF của sách này
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -775,14 +580,134 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
         )}
       </div>
 
-      {/* Version History & Free PDF Download Modal */}
-      {selectedBook && (
+      {/* Built-in In-Page Book PDF Preview Reader Modal (Never opens root Drive folder) */}
+      {previewState && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="book-preview-modal-title"
+          onClick={() => setPreviewState(null)}
+        >
+          <div
+            className="bg-white border border-[#E7E5E4] w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Preview Top Bar */}
+            <div className="px-4 sm:px-6 py-3.5 border-b border-[#E7E5E4] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2D4A3E] tabular-nums">
+                  {previewState.book.folder_code
+                    ? `Sách ${previewState.book.folder_code}`
+                    : 'Xem trước PDF'}{' '}
+                  · {previewState.book.category || 'Thực Dưỡng Căn Bản'} ·{' '}
+                  {formatFileSizeVietnamese(previewState.version.file_size_bytes)}
+                </p>
+                <h3
+                  id="book-preview-modal-title"
+                  className="font-serif-display text-base sm:text-lg font-semibold text-[#1C1917] truncate"
+                >
+                  {previewState.book.title}
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {previewState.book.versions.length > 1 && (
+                  <select
+                    aria-label="Chọn phiên bản sách để xem trước"
+                    value={previewState.version.id}
+                    onChange={(e) => {
+                      const next = previewState.book.versions.find(
+                        (v) => v.id === e.target.value
+                      );
+                      if (next) {
+                        setPreviewIframeLoaded(false);
+                        setPreviewState({ book: previewState.book, version: next });
+                      }
+                    }}
+                    className="px-2.5 py-2 text-xs bg-white border border-[#D6D3D1] text-[#1C1917] focus:outline-none focus:border-[#2D4A3E]"
+                  >
+                    {previewState.book.versions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.version_label}
+                        {v.is_latest ? ' (Mới nhất)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <a
+                  href={getSafeDownloadHref(previewState.version)}
+                  download={previewState.version.file_name}
+                  onClick={() =>
+                    trackOptimisticDownload(previewState.book.id, previewState.version.id)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2D4A3E] text-white hover:bg-[#1F352C] text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Tải PDF ({previewState.version.version_label})
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewState(null)}
+                  aria-label="Đóng cửa sổ xem trước sách"
+                  className="p-2 text-[#57534E] hover:text-[#1C1917] hover:bg-[#E7E5E4]/60 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Embedded PDF Reader Frame */}
+            <div className="relative flex-1 bg-[#EAE6DF]">
+              {!previewIframeLoaded && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-[#57534E]">
+                  <BookOpen className="w-6 h-6 text-[#2D4A3E] animate-pulse" />
+                  <span>Đang tải bản xem trước sách PDF...</span>
+                </div>
+              )}
+
+              {getSafePreviewUrl(previewState.version) ? (
+                <iframe
+                  key={previewState.version.drive_file_id}
+                  src={getSafePreviewUrl(previewState.version)!}
+                  title={`Xem trước ${previewState.book.title} - ${previewState.version.version_label}`}
+                  onLoad={() => setPreviewIframeLoaded(true)}
+                  className="w-full h-full border-0 relative z-10"
+                  allow="autoplay"
+                />
+              ) : (
+                <div className="h-full flex items-center justify-center p-6 text-sm text-[#57534E]">
+                  Không thể hiển thị bản xem trước cho tệp này. Quý khách vui lòng bấm nút &ldquo;Tải PDF&rdquo; ở góc trên để đọc trực tiếp trên máy.
+                </div>
+              )}
+            </div>
+
+            {/* Footer Note with Release Notes if present */}
+            <div className="px-4 sm:px-6 py-2.5 border-t border-[#E7E5E4] bg-white flex flex-wrap items-center justify-between gap-2 text-xs text-[#78716C]">
+              <span className="truncate font-mono text-[11px]">
+                {previewState.version.file_name}
+                {previewState.version.release_notes
+                  ? ` — ${previewState.version.release_notes}`
+                  : ''}
+              </span>
+              <span className="tabular-nums shrink-0">
+                Cập nhật {formatDateVi(previewState.version.drive_modified_time || previewState.version.updated_at)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Version History Modal (All PDF Editions of a Book) */}
+      {versionsModalBook && (
         <div
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="book-versions-modal-title"
-          onClick={() => setSelectedBook(null)}
+          onClick={() => setVersionsModalBook(null)}
         >
           <div
             className="bg-white border border-[#E7E5E4] w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
@@ -791,28 +716,26 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
             <div className="px-6 py-5 border-b border-[#E7E5E4] flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#2D4A3E] tabular-nums">
-                  {selectedBook.folder_code
-                    ? `Sách số ${selectedBook.folder_code}`
+                  {versionsModalBook.folder_code
+                    ? `Sách số ${versionsModalBook.folder_code}`
                     : 'Thư Viện Phúc Thọ'}{' '}
-                  · {selectedBook.version_count} phiên bản PDF
+                  · {versionsModalBook.category || 'Thực Dưỡng Căn Bản'} ·{' '}
+                  {versionsModalBook.version_count} phiên bản PDF
                 </p>
                 <h3
                   id="book-versions-modal-title"
                   className="mt-1 font-serif-display text-2xl font-semibold text-[#1C1917] leading-snug"
                 >
-                  {selectedBook.title}
+                  {versionsModalBook.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#57534E]">
-                  {selectedBook.author}
-                  {selectedBook.category ? ` · ${selectedBook.category}` : ''} ·{' '}
-                  <span className="tabular-nums">
-                    {selectedBook.download_count.toLocaleString('vi-VN')} lượt tải tổng
-                  </span>
+                <p className="mt-1 text-xs text-[#57534E] tabular-nums">
+                  {versionsModalBook.author} ·{' '}
+                  {versionsModalBook.download_count.toLocaleString('vi-VN')} lượt tải tổng
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedBook(null)}
+                onClick={() => setVersionsModalBook(null)}
                 aria-label="Đóng danh sách phiên bản"
                 className="p-1.5 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
               >
@@ -821,80 +744,76 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
             </div>
 
             <div className="px-6 py-5 overflow-y-auto space-y-5">
-              {selectedBook.description && (
+              {versionsModalBook.description && (
                 <p className="text-sm text-[#44403C] leading-relaxed">
-                  {selectedBook.description}
+                  {versionsModalBook.description}
                 </p>
               )}
 
               <div>
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-3">
-                  Danh sách các phiên bản (.PDF)
+                  Chọn phiên bản để xem trước hoặc tải (.PDF)
                 </h4>
                 <div className="divide-y divide-[#E7E5E4] border border-[#E7E5E4]">
-                  {selectedBook.versions.map((ver) => {
-                    const isDownloading = downloadingFileId === ver.drive_file_id;
-                    return (
-                      <div
-                        key={ver.id}
-                        className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                          ver.is_latest ? 'bg-[#F8FAF8]' : 'bg-white'
-                        }`}
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <FileText className="w-4 h-4 text-[#2D4A3E] shrink-0" />
-                            <span className="text-sm font-semibold text-[#1C1917]">
-                              {ver.version_label}
+                  {versionsModalBook.versions.map((ver) => (
+                    <div
+                      key={ver.id}
+                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                        ver.is_latest ? 'bg-[#F8FAF8]' : 'bg-white'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <FileText className="w-4 h-4 text-[#2D4A3E] shrink-0" />
+                          <span className="text-sm font-semibold text-[#1C1917]">
+                            {ver.version_label}
+                          </span>
+                          {ver.is_latest && (
+                            <span className="text-xs font-semibold text-[#2D4A3E]">
+                              · Bản mới nhất
                             </span>
-                            {ver.is_latest && (
-                              <span className="text-xs font-semibold text-[#2D4A3E]">
-                                · Bản mới nhất (khuyên dùng)
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-[#78716C] truncate font-mono">
-                            {ver.file_name}
-                          </p>
-                          <p className="text-xs text-[#57534E] tabular-nums">
-                            {formatFileSizeVietnamese(ver.file_size_bytes)} · Cập nhật{' '}
-                            {formatDateVi(ver.drive_modified_time || ver.updated_at)} ·{' '}
-                            {ver.download_count.toLocaleString('vi-VN')} lượt tải
-                          </p>
-                          {ver.release_notes && (
-                            <p className="text-xs text-[#44403C] pt-1 leading-relaxed">
-                              Ghi chú: {ver.release_notes}
-                            </p>
                           )}
                         </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <a
-                            href={ver.preview_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#44403C] bg-white border border-[#D6D3D1] hover:border-[#2D4A3E] hover:text-[#2D4A3E] transition-colors"
-                          >
-                            Xem trước
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                          <button
-                            type="button"
-                            disabled={isDownloading}
-                            onClick={() => void handleDownloadVersion(selectedBook, ver)}
-                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
-                              ver.is_latest
-                                ? 'bg-[#2D4A3E] text-white hover:bg-[#1F352C]'
-                                : 'bg-[#F5F5F4] text-[#1C1917] border border-[#D6D3D1] hover:bg-[#E7E5E4]'
-                            }`}
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            {isDownloading ? 'Đang tải...' : 'Tải PDF'}
-                          </button>
-                        </div>
+                        <p className="text-xs text-[#78716C] truncate font-mono">
+                          {ver.file_name}
+                        </p>
+                        <p className="text-xs text-[#57534E] tabular-nums">
+                          {formatFileSizeVietnamese(ver.file_size_bytes)} · Cập nhật{' '}
+                          {formatDateVi(ver.drive_modified_time || ver.updated_at)} ·{' '}
+                          {ver.download_count.toLocaleString('vi-VN')} lượt tải
+                        </p>
+                        {ver.release_notes && (
+                          <p className="text-xs text-[#44403C] pt-1 leading-relaxed">
+                            Ghi chú: {ver.release_notes}
+                          </p>
+                        )}
                       </div>
-                    );
-                  })}
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openPreview(versionsModalBook, ver)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#2D4A3E] bg-white border border-[#2D4A3E] hover:bg-[#F3F6F4] transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Xem trước
+                        </button>
+                        <a
+                          href={getSafeDownloadHref(ver)}
+                          download={ver.file_name}
+                          onClick={() => trackOptimisticDownload(versionsModalBook.id, ver.id)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors ${
+                            ver.is_latest
+                              ? 'bg-[#2D4A3E] text-white hover:bg-[#1F352C]'
+                              : 'bg-[#F5F5F4] text-[#1C1917] border border-[#D6D3D1] hover:bg-[#E7E5E4]'
+                          }`}
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Tải PDF
+                        </a>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

@@ -827,10 +827,22 @@ export async function handleBookLibraryPublicWorker(params: {
           filtered = [...filtered].sort((a, b) => a.book_number - b.book_number);
         }
 
+        const publicConfig = {
+          ...buildConfigSummary(settings, allBooks, Boolean(apiKey), lastSyncError),
+          root_folder_id: '',
+          root_folder_url: '',
+        };
+
+        const publicBooks = filtered.map((b) => ({
+          ...b,
+          drive_folder_id: '',
+          drive_folder_name: '',
+        }));
+
         const payload: LibraryBooksResponse = {
-          books: filtered,
+          books: publicBooks,
           categories,
-          config: buildConfigSummary(settings, allBooks, Boolean(apiKey), lastSyncError),
+          config: publicConfig,
           stale,
         };
 
@@ -851,7 +863,13 @@ export async function handleBookLibraryPublicWorker(params: {
     if (!book) {
       return jsonRes({ error: 'Không tìm thấy đầu sách trong thư viện.' }, 404);
     }
-    return jsonRes({ book });
+    return jsonRes({
+      book: {
+        ...book,
+        drive_folder_id: '',
+        drive_folder_name: '',
+      },
+    });
   }
 
   // GET /api/library/download/:fileId — Track download + stream or redirect to free PDF

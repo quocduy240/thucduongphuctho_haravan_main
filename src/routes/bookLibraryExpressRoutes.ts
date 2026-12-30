@@ -546,10 +546,22 @@ export function registerBookLibraryExpressRoutes(
       filtered = [...filtered].sort((a, b) => a.book_number - b.book_number);
     }
 
+    const publicConfig = {
+      ...buildConfigSummary(state, allBooks, Boolean(apiKey), lastSyncError),
+      root_folder_id: '',
+      root_folder_url: '',
+    };
+
+    const publicBooks = filtered.map((b) => ({
+      ...b,
+      drive_folder_id: '',
+      drive_folder_name: '',
+    }));
+
     const payload: LibraryBooksResponse = {
-      books: filtered,
+      books: publicBooks,
       categories,
-      config: buildConfigSummary(state, allBooks, Boolean(apiKey), lastSyncError),
+      config: publicConfig,
       stale,
     };
 
@@ -565,7 +577,13 @@ export function registerBookLibraryExpressRoutes(
       res.status(404).json({ error: 'Không tìm thấy đầu sách trong thư viện.' });
       return;
     }
-    res.json({ book });
+    res.json({
+      book: {
+        ...book,
+        drive_folder_id: '',
+        drive_folder_name: '',
+      },
+    });
   });
 
   // GET /api/library/download/:fileId
