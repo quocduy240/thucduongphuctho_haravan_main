@@ -42,6 +42,7 @@ import {
 } from '../components/HealthConversionWidgets';
 import { PhucThoWatermarkSeal } from '../components/PhucThoWatermarkSeal';
 import { ArticleStickyBundleBar } from '../components/ArticleStickyBundleBar';
+import { SocialShareBar, SocialShareTrigger } from '../components/SocialShareKit';
 import { updatePageSeo } from '../utils/seo';
 import { track } from '../utils/analytics';
 
@@ -533,9 +534,25 @@ export const HealthGuideListPage: React.FC<HealthGuideListPageProps> = ({
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-[#F3EFE6] flex items-center gap-1.5 text-xs text-[#5C646D]">
-                      <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
-                      <span>{article.reading_minutes} phút đọc</span>
+                    <div className="pt-2 border-t border-[#F3EFE6] flex items-center justify-between gap-2 text-xs text-[#5C646D]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
+                        <span>{article.reading_minutes} phút đọc</span>
+                      </span>
+                      <SocialShareTrigger
+                        payload={{
+                          type: 'article',
+                          title: article.title,
+                          canonicalPath: `/cam-nang-suc-khoe/${article.slug}`,
+                          category: article.cluster_name,
+                          readingMinutes: article.reading_minutes,
+                          summary: article.meta_description,
+                          highlights: article.summary_points,
+                          imageUrl: resolveArticleImageSrc(article.cover_image_url),
+                        }}
+                        variant="subtle"
+                        label="Chia sẻ"
+                      />
                     </div>
                   </div>
                 </a>
@@ -853,16 +870,33 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
             {article.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-[13.5px] text-[#4B5563] border-y border-[#EFECE4] py-3">
-            <span className="font-semibold text-[#2D5A27]">{article.author}</span>
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-[#C89B3C]" />
-              Cập nhật: {formatViDate(article.published_at)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
-              {article.reading_minutes} phút đọc
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-[13.5px] text-[#4B5563] border-y border-[#EFECE4] py-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <span className="font-semibold text-[#2D5A27]">{article.author}</span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-[#C89B3C]" />
+                Cập nhật: {formatViDate(article.published_at)}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-[#2D5A27]" />
+                {article.reading_minutes} phút đọc
+              </span>
+            </div>
+            <SocialShareTrigger
+              payload={{
+                type: 'article',
+                title: article.title,
+                canonicalPath: `/cam-nang-suc-khoe/${article.slug}`,
+                category: article.cluster_name,
+                author: article.author,
+                readingMinutes: article.reading_minutes,
+                summary: article.meta_description,
+                highlights: article.summary_points,
+                imageUrl: resolveArticleImageSrc(article.cover_image_url),
+              }}
+              variant="button"
+              label="Chia sẻ 1 chạm"
+            />
           </div>
 
           {/* 16:9 Cover Image with gentle bottom-right seal */}
@@ -1041,7 +1075,24 @@ export const HealthArticleDetailPage: React.FC<HealthArticleDetailPageProps> = (
           </section>
         )}
 
-        {/* 8b. End-of-Article Brand Verification Block */}
+        {/* 8b. 1-Tap Social Share Strip */}
+        <SocialShareBar
+          payload={{
+            type: 'article',
+            title: article.title,
+            canonicalPath: `/cam-nang-suc-khoe/${article.slug}`,
+            category: article.cluster_name,
+            author: article.author,
+            readingMinutes: article.reading_minutes,
+            summary: article.meta_description,
+            highlights: article.summary_points,
+            imageUrl: resolveArticleImageSrc(article.cover_image_url),
+          }}
+          heading="Chia sẻ bài viết này đến người thân"
+          className="my-7"
+        />
+
+        {/* 8c. End-of-Article Brand Verification Block */}
         <ArticleVerificationSeal zaloHref={contextualZaloUrl} />
       </article>
 

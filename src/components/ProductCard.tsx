@@ -15,6 +15,8 @@ import {
   PhucThoWatermarkSeal,
   ProductAuthenticBadge,
 } from './PhucThoWatermarkSeal';
+import { SocialShareTrigger } from './SocialShareKit';
+import type { SharePayload } from '../utils/socialShare';
 
 interface ProductCardProps {
   product: Product;
@@ -71,6 +73,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     onQuickAdd(product);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1400);
+  };
+
+  const sharePayload: SharePayload = {
+    type: 'product',
+    title: cleanTitle,
+    canonicalPath: `/products/${product.handle}`,
+    priceText: isContactPrice ? 'Liên hệ tư vấn' : formatVND(price),
+    category: product.product_type || 'Thực phẩm Thực Dưỡng',
+    summary:
+      subtitleText !== 'Thực dưỡng Phúc Thọ'
+        ? `${subtitleText} · Thực phẩm thực dưỡng tuyển chọn chính hãng tại Thực Dưỡng Phúc Thọ.`
+        : 'Thực phẩm thực dưỡng nguyên chất tuyển chọn theo tiêu chuẩn 5 Không tại Thực Dưỡng Phúc Thọ.',
+    highlights:
+      dietTagLabels.length > 0
+        ? [...dietTagLabels, 'Cam kết 5 Không · Đồng kiểm khi nhận hàng']
+        : ['Cam kết 5 Không · Chính hãng Thực Dưỡng Phúc Thọ', 'Đồng kiểm khi nhận hàng'],
+    imageUrl: resolvedSrc,
   };
 
   return (
@@ -195,42 +214,50 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </div>
           )}
 
-          {isContactPrice ? (
-            <a
-              href="https://zalo.me/0767518592"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Liên hệ tư vấn ${cleanTitle}`}
-              className="tap-44 w-full sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border border-[#B8863B] bg-[#FAF7F2] text-[#8B5E1A] hover:bg-[#B8863B] hover:text-white transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 shrink-0" />
-              <span>Liên hệ tư vấn</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={handleQuickAddClick}
-              aria-label={`Thêm ${cleanTitle} vào giỏ hàng`}
-              className={`tap-44 w-full sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
-                justAdded
-                  ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
-                  : 'bg-white border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
-              }`}
-            >
-              {justAdded ? (
-                <>
-                  <Check className="w-3.5 h-3.5 shrink-0" />
-                  <span>Đã thêm</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                  <span className="sm:hidden">+ Thêm</span>
-                  <span className="hidden sm:inline">+ Thêm vào giỏ</span>
-                </>
-              )}
-            </button>
-          )}
+          <div className="flex items-stretch gap-1.5">
+            {isContactPrice ? (
+              <a
+                href="https://zalo.me/0767518592"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Liên hệ tư vấn ${cleanTitle}`}
+                className="tap-44 flex-1 sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border border-[#B8863B] bg-[#FAF7F2] text-[#8B5E1A] hover:bg-[#B8863B] hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 shrink-0" />
+                <span>Liên hệ tư vấn</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleQuickAddClick}
+                aria-label={`Thêm ${cleanTitle} vào giỏ hàng`}
+                className={`tap-44 flex-1 sm:min-h-[38px] px-2.5 sm:px-3 text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                  justAdded
+                    ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+                    : 'bg-white border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
+                }`}
+              >
+                {justAdded ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 shrink-0" />
+                    <span>Đã thêm</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                    <span className="sm:hidden">+ Thêm</span>
+                    <span className="hidden sm:inline">+ Thêm vào giỏ</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <SocialShareTrigger
+              payload={sharePayload}
+              variant="icon"
+              className="tap-44 w-10 h-auto sm:min-h-[38px] border-[var(--border-subtle)]"
+            />
+          </div>
         </div>
       </div>
     </article>

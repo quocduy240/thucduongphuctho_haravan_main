@@ -22,6 +22,7 @@ import { ARTICLE_SHOPPABLE_HANDLES, enrichProductV2 } from '../data/v2Catalog';
 import { formatProductTitle, formatVND } from '../utils/commerceRules';
 import { PhucThoApi } from '../services/api';
 import { formatShippingAddress } from '../utils/address/shippingAddress';
+import { SocialShareBar, SocialShareTrigger } from '../components/SocialShareKit';
 
 interface BlogPageProps {
   articles: Article[];
@@ -102,10 +103,25 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         {activeArticle ? (
           <article className="max-w-3xl mx-auto space-y-6">
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs text-[#5C646D]">
-                <span>{activeArticle.author || 'Thực Dưỡng Phúc Thọ'}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeArticle.read_time || '4 phút đọc'}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C646D]">
+                <div className="flex items-center gap-2">
+                  <span>{activeArticle.author || 'Thực Dưỡng Phúc Thọ'}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{activeArticle.read_time || '4 phút đọc'}</span>
+                </div>
+                <SocialShareTrigger
+                  payload={{
+                    type: 'article',
+                    title: activeArticle.title,
+                    canonicalPath: `/blogs/cam-nang-suc-khoe/${activeArticle.handle}`,
+                    author: activeArticle.author || 'Thực Dưỡng Phúc Thọ',
+                    category: 'Cẩm Nang Thực Dưỡng',
+                    summary: activeArticle.excerpt || activeArticle.title,
+                    imageUrl: resolveBlogCoverImage(activeArticle.handle, activeArticleIdx),
+                  }}
+                  variant="button"
+                  label="Chia sẻ 1 chạm"
+                />
               </div>
               <h1 className="font-serif-display text-2xl md:text-3xl font-bold text-[var(--color-primary)] leading-snug">
                 {activeArticle.title}
@@ -211,6 +227,19 @@ export const BlogPage: React.FC<BlogPageProps> = ({
               </section>
             )}
 
+            <SocialShareBar
+              payload={{
+                type: 'article',
+                title: activeArticle.title,
+                canonicalPath: `/blogs/cam-nang-suc-khoe/${activeArticle.handle}`,
+                author: activeArticle.author || 'Thực Dưỡng Phúc Thọ',
+                category: 'Cẩm Nang Thực Dưỡng',
+                summary: activeArticle.excerpt || activeArticle.title,
+                imageUrl: resolveBlogCoverImage(activeArticle.handle, activeArticleIdx),
+              }}
+              heading="Chia sẻ bài viết này đến người thân"
+            />
+
             <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -295,7 +324,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         </p>
                       </div>
                     </div>
-                    <div className="px-5 pb-5">
+                    <div className="px-5 pb-5 flex items-center justify-between gap-2">
                       <a
                         href={`/blogs/cam-nang-suc-khoe/${article.handle}`}
                         onClick={(e) => {
@@ -307,6 +336,19 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Đọc bài &amp; chọn nguyên liệu</span>
                       </a>
+                      <SocialShareTrigger
+                        payload={{
+                          type: 'article',
+                          title: article.title,
+                          canonicalPath: `/blogs/cam-nang-suc-khoe/${article.handle}`,
+                          author: article.author || 'Thực Dưỡng Phúc Thọ',
+                          category: 'Cẩm Nang Thực Dưỡng',
+                          summary: article.excerpt || article.title,
+                          imageUrl: resolveBlogCoverImage(article.handle, idx),
+                        }}
+                        variant="subtle"
+                        label="Chia sẻ"
+                      />
                     </div>
                   </article>
                 );

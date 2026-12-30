@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   BookOpen,
   Download,
@@ -25,6 +25,8 @@ import {
   formatFileSizeVietnamese,
   isValidDriveId,
 } from '../utils/bookLibraryDrive';
+import { SocialShareBar, SocialShareTrigger } from '../components/SocialShareKit';
+import type { SharePayload } from '../utils/socialShare';
 
 interface BookLibraryPageProps {
   onNavigate: (path: string) => void;
@@ -90,6 +92,38 @@ function buildBookCoverCandidates(
   }
 
   return urls;
+}
+
+function buildBookSharePayload(
+  book: LibraryBook,
+  version?: LibraryBookVersion,
+): SharePayload {
+  const targetVersion =
+    version || book.versions.find((v) => v.is_latest) || book.versions[0];
+  const coverCandidates = buildBookCoverCandidates(book, targetVersion);
+  const slugParam = book.slug || book.id;
+
+  return {
+    type: 'book',
+    title: book.title,
+    canonicalPath: `/thu-vien-sach-thuc-duong?book=${encodeURIComponent(slugParam)}`,
+    summary:
+      book.description ||
+      'Tài liệu thực dưỡng bản PDF chia sẻ hoàn toàn miễn phí cho bạn đọc từ Thư Viện Sách Thực Dưỡng Phúc Thọ.',
+    highlights: [
+      'Đọc thử trực tiếp và tải file .PDF miễn phí 100%',
+      book.version_count > 1
+        ? `Lưu giữ đủ ${book.version_count} phiên bản cập nhật`
+        : 'Bản PDF rõ nét, tiện lưu đọc trên điện thoại & máy tính',
+    ],
+    imageUrl: coverCandidates[0],
+    category: book.category || 'Thực Dưỡng Căn Bản',
+    author: book.author || 'Thực Dưỡng Phúc Thọ',
+    versionLabel: targetVersion?.version_label || book.latest_version_label || 'PDF',
+    fileSizeText: formatFileSizeVietnamese(
+      targetVersion?.file_size_bytes || book.latest_file_size_bytes,
+    ),
+  };
 }
 
 interface BookCoverShowcaseProps {
@@ -286,6 +320,10 @@ const BookItemCard: React.FC<BookCardProps> = ({
 }) => {
   const latestVersion = book.versions.find((v) => v.is_latest) || book.versions[0];
   const downloadHref = latestVersion ? getSafeDownloadHref(latestVersion) : '';
+  const sharePayload = useMemo(
+    () => buildBookSharePayload(book, latestVersion),
+    [book, latestVersion],
+  );
 
   if (viewMode === 'list') {
     return (
@@ -373,6 +411,11 @@ const BookItemCard: React.FC<BookCardProps> = ({
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   Tải PDF
                 </a>
+                <SocialShareTrigger
+                  payload={sharePayload}
+                  variant="icon"
+                  className="w-8 h-8"
+                />
               </div>
             )}
           </div>
@@ -430,11 +473,11 @@ const BookItemCard: React.FC<BookCardProps> = ({
           </div>
 
           {latestVersion && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-3 flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onPreview(book, latestVersion)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white text-[#2D4A3E] border border-[#2D4A3E] hover:bg-[#F3F6F4] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 bg-white text-[#2D4A3E] border border-[#2D4A3E] hover:bg-[#F3F6F4] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Eye className="w-3.5 h-3.5 shrink-0" />
                 Xem trước
@@ -444,11 +487,17 @@ const BookItemCard: React.FC<BookCardProps> = ({
                 href={downloadHref}
                 download={latestVersion.file_name}
                 onClick={() => onTrackDownload(book.id, latestVersion.id)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#2D4A3E] text-white hover:bg-[#1E352B] text-xs font-semibold transition-colors whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 bg-[#2D4A3E] text-white hover:bg-[#1E352B] text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 Tải PDF
               </a>
+
+              <SocialShareTrigger
+                payload={sharePayload}
+                variant="icon"
+                className="w-[38px] h-[38px]"
+              />
             </div>
           )}
 
@@ -488,6 +537,7 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
 
   // Version history modal state
   const [versionsModalBook, setVersionsModalBook] = useState<LibraryBook | null>(null);
+  const handledBookQueryRef = useRef(false);
 
   const fetchLibrary = useCallback(async () => {
     setLoadError(null);
@@ -509,6 +559,28 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
   useEffect(() => {
     void fetchLibrary();
   }, [fetchLibrary]);
+
+  // Deep-link support: opening /thu-vien-sach-thuc-duong?book=<slug> directly previews the shared book
+  useEffect(() => {
+    if (handledBookQueryRef.current || books.length === 0 || typeof window === 'undefined') {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const sharedBookSlug = params.get('book')?.trim();
+    if (!sharedBookSlug) return;
+
+    const matched = books.find(
+      (item) => item.slug === sharedBookSlug || item.id === sharedBookSlug,
+    );
+    handledBookQueryRef.current = true;
+    if (matched) {
+      const latest = matched.versions.find((v) => v.is_latest) || matched.versions[0];
+      if (latest) {
+        setPreviewIframeLoaded(false);
+        setPreviewState({ book: matched, version: latest });
+      }
+    }
+  }, [books]);
 
   // Close active modal on Escape
   useEffect(() => {
@@ -1039,6 +1111,12 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
                   </select>
                 )}
 
+                <SocialShareTrigger
+                  payload={buildBookSharePayload(previewState.book, previewState.version)}
+                  variant="button"
+                  label="Chia sẻ sách"
+                />
+
                 <a
                   href={getSafeDownloadHref(previewState.version)}
                   download={previewState.version.file_name}
@@ -1166,6 +1244,12 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
                   {versionsModalBook.description}
                 </p>
               )}
+
+              <SocialShareBar
+                payload={buildBookSharePayload(versionsModalBook)}
+                heading="Chia sẻ sách PDF này"
+                compact
+              />
 
               <div>
                 <h4 className="text-xs font-semibold tracking-wider uppercase text-[#78716C] mb-3">

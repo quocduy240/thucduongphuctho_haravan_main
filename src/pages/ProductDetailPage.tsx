@@ -58,6 +58,8 @@ import {
 } from '../data/v2Catalog';
 import { PhucThoApi } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { SocialShareBar } from '../components/SocialShareKit';
+import type { SharePayload } from '../utils/socialShare';
 import { RelatedArticlesForProduct } from '../components/RelatedArticlesForProduct';
 import {
   PhucThoWatermarkSeal,
@@ -355,6 +357,29 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const productZaloUrl = `${zaloBase}${zaloSep}text=${encodeURIComponent(
     `Tôi muốn hỏi thêm về sản phẩm: ${cleanTitle}`
   )}`;
+
+  const productSharePayload: SharePayload = {
+    type: 'product',
+    title: cleanTitle,
+    canonicalPath: `/products/${product.handle}`,
+    priceText:
+      product.show_contact_price === 1
+        ? 'Liên hệ tư vấn'
+        : activeVariant?.title && activeVariant.title.toLowerCase() !== 'default title'
+          ? `${formatVND(price)} (${activeVariant.title})`
+          : formatVND(price),
+    category: product.product_type || 'Thực phẩm Thực Dưỡng',
+    summary:
+      cleanIngredients ||
+      yinYangNote ||
+      'Thực phẩm thực dưỡng nguyên chất đạt tiêu chuẩn 5 Không tại Thực Dưỡng Hiện Đại Phúc Thọ.',
+    highlights: [
+      yinYangNature ? `Tính chất thực dưỡng: ${yinYangNature}` : '',
+      'Cam kết 5 Không: Không chất bảo quản, không hóa chất, không phụ gia độc hại',
+      'Đồng kiểm khi nhận hàng · Đổi trả trong 07 ngày',
+    ].filter(Boolean),
+    imageUrl: mainImgSrc,
+  };
 
   return (
     <div className="w-full bg-[var(--bg-page)] pb-24 sm:pb-16 pt-themed">
@@ -703,6 +728,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     </div>
                   )}
                 </div>
+
+                <SocialShareBar
+                  payload={productSharePayload}
+                  heading="Chia sẻ sản phẩm 1 chạm"
+                  compact
+                />
               </div>
             </div>
           </div>
