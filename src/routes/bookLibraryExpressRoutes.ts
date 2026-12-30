@@ -208,11 +208,12 @@ export function registerBookLibraryExpressRoutes(
   function mergeScannedBooks(params: {
     rootFolderId: string;
     scannedBooks: ScannedDriveBook[];
+    foldersScanned: number;
     triggerSource: string;
     syncedBy: string;
     startedAtMs: number;
   }): { summary: LibrarySyncSummary; lastSyncedAt: string } {
-    const { rootFolderId, scannedBooks, triggerSource, syncedBy, startedAtMs } = params;
+    const { rootFolderId, scannedBooks, foldersScanned, triggerSource, syncedBy, startedAtMs } = params;
     const nowIso = new Date().toISOString();
 
     const byFolderId = new Map<string, LibraryBook>();
@@ -270,15 +271,23 @@ export function registerBookLibraryExpressRoutes(
         byFolderId.set(existing.drive_folder_id, existing);
         booksAdded += 1;
       } else {
+        const shouldUpdateCategory =
+          (!existing.category || existing.category === 'Thực Dưỡng Căn Bản') &&
+          Boolean(scanned.category) &&
+          scanned.category !== existing.category;
         const changed =
           existing.drive_folder_name !== scanned.driveFolderName ||
           existing.book_number !== scanned.bookNumber ||
           existing.cover_drive_file_id !== scanned.coverDriveFileId ||
+          shouldUpdateCategory ||
           !existing.is_active;
 
         existing.book_number = scanned.bookNumber;
         existing.folder_code = scanned.folderCode;
         existing.drive_folder_name = scanned.driveFolderName;
+        if (shouldUpdateCategory) {
+          existing.category = scanned.category;
+        }
         if (scanned.coverDriveFileId) {
           existing.cover_drive_file_id = scanned.coverDriveFileId;
           existing.cover_url = scanned.coverUrl;
@@ -367,10 +376,12 @@ export function registerBookLibraryExpressRoutes(
       if (idx >= 0) state.books[idx] = recomputed;
     }
 
-    for (const prevBook of state.books) {
-      if (prevBook.is_active && !activeFolders.has(prevBook.drive_folder_id)) {
-        prevBook.is_active = false;
-        prevBook.updated_at = nowIso;
+    if (scannedBooks.length > 0) {
+      for (const prevBook of state.books) {
+        if (prevBook.is_active && !activeFolders.has(prevBook.drive_folder_id)) {
+          prevBook.is_active = false;
+          prevBook.updated_at = nowIso;
+        }
       }
     }
 
@@ -380,6 +391,7 @@ export function registerBookLibraryExpressRoutes(
 
     const durationMs = Math.max(1, Date.now() - startedAtMs);
     const summary: LibrarySyncSummary = {
+      folders_scanned: foldersScanned,
       books_found: scannedBooks.length,
       books_added: booksAdded,
       books_updated: booksUpdated,
@@ -429,8 +441,9 @@ export function registerBookLibraryExpressRoutes(
         apiKey: params.apiKey,
       });
       const { summary, lastSyncedAt } = mergeScannedBooks({
-        rootFolderId,
+        rootFolderId: scanned.rootFolderId,
         scannedBooks: scanned.books,
+        foldersScanned: scanned.foldersScanned,
         triggerSource: params.triggerSource,
         syncedBy: params.syncedBy,
         startedAtMs,

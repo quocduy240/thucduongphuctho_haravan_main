@@ -379,11 +379,12 @@ async function upsertScannedBooksD1(params: {
   db: D1Database;
   rootFolderId: string;
   scannedBooks: ScannedDriveBook[];
+  foldersScanned: number;
   triggerSource: string;
   syncedBy: string;
   startedAtMs: number;
 }): Promise<{ summary: LibrarySyncSummary; lastSyncedAt: string }> {
-  const { db, rootFolderId, scannedBooks, triggerSource, syncedBy, startedAtMs } = params;
+  const { db, rootFolderId, scannedBooks, foldersScanned, triggerSource, syncedBy, startedAtMs } = params;
   const nowIso = new Date().toISOString();
 
   const existingBooksRes = await db.prepare('SELECT * FROM library_books').all<DbBookRow>();
@@ -451,10 +452,15 @@ async function upsertScannedBooksD1(params: {
     } else {
       bookId = existingBook.id;
       pinnedVersionId = existingBook.pinned_version_id || '';
+      const shouldUpdateCategory =
+        (!existingBook.category || existingBook.category === 'Thực Dưỡng Căn Bản') &&
+        Boolean(book.category) &&
+        book.category !== existingBook.category;
       const folderChanged =
         existingBook.drive_folder_name !== book.driveFolderName ||
         existingBook.book_number !== book.bookNumber ||
         existingBook.cover_drive_file_id !== book.coverDriveFileId ||
+        shouldUpdateCategory ||
         Number(existingBook.is_active) !== 1;
 
       await db
@@ -463,6 +469,7 @@ async function upsertScannedBooksD1(params: {
            SET book_number = ?,
                folder_code = ?,
                drive_folder_name = ?,
+               category = ?,
                cover_drive_file_id = ?,
                cover_url = ?,
                description = CASE WHEN COALESCE(description, '') = '' THEN ? ELSE description END,
@@ -474,6 +481,7 @@ async function upsertScannedBooksD1(params: {
           book.bookNumber,
           book.folderCode,
           book.driveFolderName,
+          shouldUpdateCategory ? book.category : existingBook.category || book.category,
           book.coverDriveFileId || existingBook.cover_drive_file_id || '',
           book.coverUrl || existingBook.cover_url || '',
           book.description,
@@ -581,13 +589,15 @@ async function upsertScannedBooksD1(params: {
     await recomputeBookLatestD1(db, bookId, pinnedVersionId);
   }
 
-  // Soft-deactivate books whose Drive folder was removed
-  for (const prevBook of existingBooksRes.results || []) {
-    if (Number(prevBook.is_active) === 1 && !activeFolderIds.has(prevBook.drive_folder_id)) {
-      await db
-        .prepare('UPDATE library_books SET is_active = 0, updated_at = ? WHERE id = ?')
-        .bind(nowIso, prevBook.id)
-        .run();
+  // Soft-deactivate books whose Drive folder was removed (only when scan actually found books to prevent accidental wipe)
+  if (scannedBooks.length > 0) {
+    for (const prevBook of existingBooksRes.results || []) {
+      if (Number(prevBook.is_active) === 1 && !activeFolderIds.has(prevBook.drive_folder_id)) {
+        await db
+          .prepare('UPDATE library_books SET is_active = 0, updated_at = ? WHERE id = ?')
+          .bind(nowIso, prevBook.id)
+          .run();
+      }
     }
   }
 
@@ -598,6 +608,7 @@ async function upsertScannedBooksD1(params: {
 
   const durationMs = Math.max(1, Date.now() - startedAtMs);
   const summary: LibrarySyncSummary = {
+    folders_scanned: foldersScanned,
     books_found: scannedBooks.length,
     books_added: booksAdded,
     books_updated: booksUpdated,
@@ -658,8 +669,9 @@ async function runDriveSyncD1(params: {
 
     const { summary, lastSyncedAt } = await upsertScannedBooksD1({
       db: env.DB,
-      rootFolderId,
+      rootFolderId: scanned.rootFolderId,
       scannedBooks: scanned.books,
+      foldersScanned: scanned.foldersScanned,
       triggerSource,
       syncedBy,
       startedAtMs,

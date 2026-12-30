@@ -87,6 +87,7 @@ export interface LibraryBooksResponse {
 }
 
 export interface LibrarySyncSummary {
+  folders_scanned?: number;
   books_found: number;
   books_added: number;
   books_updated: number;

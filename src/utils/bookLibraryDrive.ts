@@ -18,6 +18,17 @@ export interface ParsedBookFolder {
   isNumbered: boolean;
 }
 
+const DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder';
+const DRIVE_SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
+const MAX_SCAN_DEPTH = 4;
+const MAX_FOLDERS_SCANNED = 120;
+const DEFAULT_BOOK_CATEGORY = 'Thực Dưỡng Căn Bản';
+
+export interface DriveShortcutDetails {
+  targetId?: string;
+  targetMimeType?: string;
+}
+
 export interface DriveFileItem {
   id: string;
   name: string;
@@ -29,6 +40,7 @@ export interface DriveFileItem {
   webViewLink?: string;
   webContentLink?: string;
   description?: string;
+  shortcutDetails?: DriveShortcutDetails;
 }
 
 export interface ParsedBookVersion {
@@ -121,8 +133,9 @@ export function buildDriveDirectDownloadUrl(fileId: string): string {
   return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
 }
 
-export function buildDriveThumbnailUrl(fileId: string): string {
-  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w800`;
+export function buildDriveThumbnailUrl(fileId: string, width = 1000): string {
+  const safeWidth = Math.max(320, Math.min(1600, Math.round(width)));
+  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${safeWidth}`;
 }
 
 export function sanitizePdfFilename(fileName: string): string {
@@ -323,10 +336,43 @@ export function formatFileSizeVietnamese(bytes: number): string {
   return `${(safe / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-interface DriveListResponse {
+interface DriveErrorBody {
+  error?: { code?: number; message?: string };
+}
+
+interface DriveListResponse extends DriveErrorBody {
   files?: DriveFileItem[];
   nextPageToken?: string;
-  error?: { code?: number; message?: string };
+}
+
+interface DriveMetaResponse extends DriveFileItem, DriveErrorBody {}
+
+async function fetchDriveFileMeta(params: {
+  fileId: string;
+  fields: string;
+  accessToken?: string;
+  apiKey?: string;
+  fetchImpl: typeof fetch;
+}): Promise<{ ok: boolean; status: number; data: DriveMetaResponse }> {
+  const { fileId, fields, accessToken, apiKey, fetchImpl } = params;
+  const url = new URL(`${DRIVE_API_FILES_URL}/${encodeURIComponent(fileId)}`);
+  url.searchParams.set('fields', fields);
+  url.searchParams.set('supportsAllDrives', 'true');
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  } else if (apiKey) {
+    url.searchParams.set('key', apiKey);
+  } else {
+    throw new Error('Thiếu thông tin xác thực Google Drive để đồng bộ thư viện.');
+  }
+
+  const res = await fetchImpl(url.toString(), { method: 'GET', headers });
+  const data = (await res.json().catch(() => ({}))) as DriveMetaResponse;
+  return { ok: res.ok, status: res.status, data };
 }
 
 async function listDriveFiles(params: {
@@ -336,6 +382,7 @@ async function listDriveFiles(params: {
   apiKey?: string;
   fetchImpl: typeof fetch;
 }): Promise<DriveFileItem[]> {
+  const { query, fields, accessToken, apiKey, fetchImpl } = params;
   const allFiles: DriveFileItem[] = [];
   let pageToken: string | undefined;
   let guard = 0;
@@ -343,8 +390,8 @@ async function listDriveFiles(params: {
   while (guard < 10) {
     guard += 1;
     const url = new URL(DRIVE_API_FILES_URL);
-    url.searchParams.set('q', params.query);
-    url.searchParams.set('fields', `nextPageToken,files(${params.fields})`);
+    url.searchParams.set('q', query);
+    url.searchParams.set('fields', `nextPageToken,files(${fields})`);
     url.searchParams.set('pageSize', '200');
     url.searchParams.set('supportsAllDrives', 'true');
     url.searchParams.set('includeItemsFromAllDrives', 'true');
@@ -355,20 +402,25 @@ async function listDriveFiles(params: {
     const headers: Record<string, string> = {
       Accept: 'application/json',
     };
-    if (params.accessToken) {
-      headers.Authorization = `Bearer ${params.accessToken}`;
-    } else if (params.apiKey) {
-      url.searchParams.set('key', params.apiKey);
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    } else if (apiKey) {
+      url.searchParams.set('key', apiKey);
     } else {
       throw new Error('Thiếu thông tin xác thực Google Drive để đồng bộ thư viện.');
     }
 
-    const res = await params.fetchImpl(url.toString(), { method: 'GET', headers });
+    const res = await fetchImpl(url.toString(), { method: 'GET', headers });
     const data = (await res.json().catch(() => ({}))) as DriveListResponse;
 
     if (!res.ok) {
       const apiMsg = data?.error?.message || `HTTP ${res.status}`;
       if (res.status === 401 || res.status === 403) {
+        if (!accessToken && apiKey) {
+          throw new Error(
+            `Không đủ quyền đọc thư mục Google Drive bằng API Key (${res.status}): ${apiMsg}. Vui lòng chia sẻ thư mục gốc ở chế độ "Bất kỳ ai có đường liên kết → Người xem" hoặc bấm "Đồng bộ bằng tài khoản Google".`
+          );
+        }
         throw new Error(
           `Không đủ quyền đọc thư mục Google Drive (${res.status}): ${apiMsg}. Vui lòng đăng nhập tài khoản Google có quyền xem thư mục gốc.`
         );
@@ -403,21 +455,22 @@ async function fetchOptionalMetadataJson(params: {
   apiKey?: string;
   fetchImpl: typeof fetch;
 }): Promise<OptionalBookMetadata | null> {
-  if (!isValidDriveId(params.fileId)) return null;
+  const { fileId, accessToken, apiKey, fetchImpl } = params;
+  if (!isValidDriveId(fileId)) return null;
   try {
-    const url = new URL(`${DRIVE_API_FILES_URL}/${encodeURIComponent(params.fileId)}`);
+    const url = new URL(`${DRIVE_API_FILES_URL}/${encodeURIComponent(fileId)}`);
     url.searchParams.set('alt', 'media');
     url.searchParams.set('supportsAllDrives', 'true');
     const headers: Record<string, string> = {};
-    if (params.accessToken) {
-      headers.Authorization = `Bearer ${params.accessToken}`;
-    } else if (params.apiKey) {
-      url.searchParams.set('key', params.apiKey);
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    } else if (apiKey) {
+      url.searchParams.set('key', apiKey);
     } else {
       return null;
     }
 
-    const res = await params.fetchImpl(url.toString(), { method: 'GET', headers });
+    const res = await fetchImpl(url.toString(), { method: 'GET', headers });
     if (!res.ok) return null;
     const parsed = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (!parsed || typeof parsed !== 'object') return null;
@@ -501,14 +554,196 @@ async function runWithConcurrency<T, R>(
   return results;
 }
 
+interface ResolvedFolderEntry {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+const CHILD_FIELDS =
+  'id,name,mimeType,size,modifiedTime,md5Checksum,version,webViewLink,webContentLink,description,shortcutDetails(targetId,targetMimeType)';
+
+function isFolderItem(item: DriveFileItem): boolean {
+  if (item.mimeType === DRIVE_FOLDER_MIME) return true;
+  if (
+    item.mimeType === DRIVE_SHORTCUT_MIME &&
+    item.shortcutDetails?.targetMimeType === DRIVE_FOLDER_MIME &&
+    isValidDriveId(item.shortcutDetails?.targetId || '')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function toResolvedFolder(item: DriveFileItem): ResolvedFolderEntry | null {
+  if (item.mimeType === DRIVE_FOLDER_MIME && isValidDriveId(item.id)) {
+    return { id: item.id, name: item.name, description: item.description };
+  }
+  if (
+    item.mimeType === DRIVE_SHORTCUT_MIME &&
+    item.shortcutDetails?.targetMimeType === DRIVE_FOLDER_MIME &&
+    isValidDriveId(item.shortcutDetails?.targetId || '')
+  ) {
+    return {
+      id: item.shortcutDetails!.targetId!,
+      name: item.name,
+      description: item.description,
+    };
+  }
+  return null;
+}
+
+function isPdfOrPdfShortcut(item: DriveFileItem): boolean {
+  if (item.mimeType === DRIVE_SHORTCUT_MIME) {
+    const targetId = item.shortcutDetails?.targetId || '';
+    const targetMime = String(item.shortcutDetails?.targetMimeType || '').toLowerCase();
+    const nameLower = String(item.name || '').toLowerCase();
+    return isValidDriveId(targetId) && (targetMime === 'application/pdf' || nameLower.endsWith('.pdf'));
+  }
+  return isValidDriveId(item.id) && parseBookVersionFromFile(item).isPdf;
+}
+
+async function resolvePdfFileItem(
+  item: DriveFileItem,
+  auth: { accessToken?: string; apiKey?: string; fetchImpl: typeof fetch }
+): Promise<DriveFileItem | null> {
+  if (item.mimeType !== DRIVE_SHORTCUT_MIME) {
+    return isValidDriveId(item.id) ? item : null;
+  }
+  const targetId = item.shortcutDetails?.targetId || '';
+  if (!isValidDriveId(targetId)) return null;
+
+  try {
+    const metaRes = await fetchDriveFileMeta({
+      fileId: targetId,
+      fields: 'id,name,mimeType,size,modifiedTime,md5Checksum,version,webViewLink,webContentLink,description',
+      accessToken: auth.accessToken,
+      apiKey: auth.apiKey,
+      fetchImpl: auth.fetchImpl,
+    });
+    if (metaRes.ok && metaRes.data?.id) {
+      return {
+        ...metaRes.data,
+        id: targetId,
+        name: metaRes.data.name || item.name,
+        mimeType: 'application/pdf',
+      };
+    }
+  } catch {
+    // Fallback to shortcut metadata below
+  }
+
+  return {
+    id: targetId,
+    name: item.name,
+    mimeType: 'application/pdf',
+    modifiedTime: item.modifiedTime,
+    description: item.description,
+  };
+}
+
+function buildScannedVersion(file: DriveFileItem, subfolderHint?: string): ScannedDriveVersion | null {
+  if (!isValidDriveId(file.id)) return null;
+  const versionInfo = parseBookVersionFromFile(file);
+  if (!versionInfo.isPdf) return null;
+
+  let versionLabel = versionInfo.versionLabel;
+  if (subfolderHint) {
+    const hintParsed = parseBookVersionFromFile({
+      name: `${subfolderHint}.pdf`,
+      mimeType: 'application/pdf',
+      modifiedTime: file.modifiedTime,
+    });
+    // If filename itself had no explicit version tag (fell back to date/default) and subfolder carries one (e.g. v1, tai_ban_2)
+    if (versionInfo.versionRank < 500_000_000 && hintParsed.versionRank >= 500_000_000) {
+      versionLabel = hintParsed.versionLabel;
+    }
+  }
+
+  return {
+    driveFileId: file.id,
+    fileName: sanitizePdfFilename(file.name),
+    versionLabel,
+    versionRank: versionInfo.versionRank,
+    releaseNotes: String(file.description || '').trim().slice(0, 600),
+    fileSizeBytes: Math.max(0, Number.parseInt(String(file.size || '0'), 10) || 0),
+    mimeType: 'application/pdf',
+    md5Checksum: String(file.md5Checksum || ''),
+    driveModifiedTime: String(file.modifiedTime || ''),
+    driveVersion: String(file.version || '1'),
+    webViewLink: String(file.webViewLink || buildDrivePreviewUrl(file.id)),
+    webContentLink: String(file.webContentLink || buildDriveDirectDownloadUrl(file.id)),
+    isLatest: false,
+  };
+}
+
+function finalizeVersions(rawVersions: ScannedDriveVersion[]): ScannedDriveVersion[] {
+  // Deduplicate by driveFileId first in case a shortcut points to an already-listed PDF
+  const byFileId = new Map<string, ScannedDriveVersion>();
+  for (const v of rawVersions) {
+    if (!byFileId.has(v.driveFileId)) {
+      byFileId.set(v.driveFileId, v);
+    }
+  }
+
+  const unique = Array.from(byFileId.values());
+  unique.sort((a, b) => {
+    if (b.versionRank !== a.versionRank) return b.versionRank - a.versionRank;
+    const timeB = Date.parse(b.driveModifiedTime || '') || 0;
+    const timeA = Date.parse(a.driveModifiedTime || '') || 0;
+    if (timeB !== timeA) return timeB - timeA;
+    return b.fileName.localeCompare(a.fileName, 'vi');
+  });
+
+  return deduplicateVersionLabels(unique).map((v, index) => ({
+    ...v,
+    isLatest: index === 0,
+  }));
+}
+
+function buildStandaloneBookFromPdf(
+  pdfFile: DriveFileItem,
+  inheritedCategory: string
+): ScannedDriveBook | null {
+  const ver = buildScannedVersion(pdfFile);
+  if (!ver) return null;
+
+  const stem = String(pdfFile.name || '').replace(/\.pdf$/i, '').trim();
+  const parsed = parseBookFolderName(stem);
+
+  return {
+    bookNumber: parsed.bookNumber,
+    folderCode: parsed.folderCode,
+    driveFolderId: pdfFile.id,
+    driveFolderName: pdfFile.name,
+    slug: parsed.slug,
+    title: parsed.title,
+    author: 'Thực Dưỡng Phúc Thọ',
+    category: inheritedCategory || DEFAULT_BOOK_CATEGORY,
+    description: String(pdfFile.description || '').trim().slice(0, 1500),
+    coverDriveFileId: '',
+    coverUrl: '',
+    versions: [{ ...ver, isLatest: true }],
+  };
+}
+
+function sortFoldersForScan(folders: ResolvedFolderEntry[]): ResolvedFolderEntry[] {
+  return [...folders].sort((a, b) => {
+    const pa = parseBookFolderName(a.name);
+    const pb = parseBookFolderName(b.name);
+    if (pa.bookNumber !== pb.bookNumber) return pa.bookNumber - pb.bookNumber;
+    return a.name.localeCompare(b.name, 'vi');
+  });
+}
+
 export async function scanGoogleDriveBookLibrary(options: {
   rootFolderId?: string;
   accessToken?: string;
   apiKey?: string;
   fetchImpl?: typeof fetch;
 }): Promise<ScannedDriveLibrary> {
-  const rootFolderId = (options.rootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID).trim();
-  if (!isValidDriveId(rootFolderId)) {
+  const requestedRootId = (options.rootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID).trim();
+  if (!isValidDriveId(requestedRootId)) {
     throw new Error('ID thư mục Google Drive không hợp lệ.');
   }
 
@@ -516,36 +751,131 @@ export async function scanGoogleDriveBookLibrary(options: {
     ? (input, init) => options.fetchImpl!(input, init)
     : (input, init) => globalThis.fetch(input, init);
 
-  const folders = await listDriveFiles({
-    query: `'${rootFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
-    fields: 'id,name,modifiedTime,description',
+  const auth = {
     accessToken: options.accessToken,
     apiKey: options.apiKey,
     fetchImpl,
+  };
+
+  // Step 1: Verify root folder exists and is readable (prevents Google Drive API Key silently returning 200 { files: [] } on Restricted folders)
+  const rootMetaRes = await fetchDriveFileMeta({
+    fileId: requestedRootId,
+    fields: 'id,name,mimeType,shortcutDetails(targetId,targetMimeType)',
+    ...auth,
   });
 
-  const parsedFolders = folders
-    .filter((f) => isValidDriveId(f.id))
-    .map((folder) => ({
-      folder,
-      parsed: parseBookFolderName(folder.name),
-    }))
-    .sort((a, b) => {
-      if (a.parsed.bookNumber !== b.parsed.bookNumber) {
-        return a.parsed.bookNumber - b.parsed.bookNumber;
+  if (!rootMetaRes.ok) {
+    const apiMsg = rootMetaRes.data?.error?.message || `HTTP ${rootMetaRes.status}`;
+    if (rootMetaRes.status === 401 || rootMetaRes.status === 403 || rootMetaRes.status === 404) {
+      if (!options.accessToken && options.apiKey) {
+        throw new Error(
+          `Không thể đọc thư mục gốc Google Drive bằng API Key (${rootMetaRes.status}: ${apiMsg}). Thư mục đang ở chế độ "Bị hạn chế" (riêng tư). Hãy mở thư mục trên Google Drive → Chia sẻ → chọn "Bất kỳ ai có đường liên kết → Người xem", hoặc bấm "Đồng bộ bằng tài khoản Google".`
+        );
       }
-      return a.folder.name.localeCompare(b.folder.name, 'vi');
+      throw new Error(
+        `Không thể truy cập thư mục gốc Google Drive (${rootMetaRes.status}: ${apiMsg}). Vui lòng kiểm tra quyền truy cập của tài khoản Google đã đăng nhập.`
+      );
+    }
+    throw new Error(`Lỗi kết nối Google Drive (${rootMetaRes.status}): ${apiMsg}`);
+  }
+
+  let effectiveRootId = requestedRootId;
+  const rootMime = rootMetaRes.data?.mimeType;
+  if (rootMime === DRIVE_SHORTCUT_MIME) {
+    const targetId = rootMetaRes.data.shortcutDetails?.targetId || '';
+    const targetMime = rootMetaRes.data.shortcutDetails?.targetMimeType || '';
+    if (targetMime !== DRIVE_FOLDER_MIME || !isValidDriveId(targetId)) {
+      throw new Error('Lối tắt (Shortcut) thư mục gốc không trỏ tới một thư mục Google Drive hợp lệ.');
+    }
+    effectiveRootId = targetId;
+  } else if (rootMime && rootMime !== DRIVE_FOLDER_MIME) {
+    throw new Error('Đường dẫn được cấu hình không phải là một thư mục Google Drive.');
+  }
+
+  const visitedFolders = new Set<string>([effectiveRootId]);
+  let foldersScanned = 0;
+
+  async function collectNestedPdfsAndCover(
+    subfolders: ResolvedFolderEntry[],
+    depth: number
+  ): Promise<{ versions: ScannedDriveVersion[]; coverFile: DriveFileItem | null }> {
+    const collectedVersions: ScannedDriveVersion[] = [];
+    let foundCover: DriveFileItem | null = null;
+
+    if (depth > MAX_SCAN_DEPTH || subfolders.length === 0) {
+      return { versions: collectedVersions, coverFile: foundCover };
+    }
+
+    const nestedResults = await runWithConcurrency(subfolders, 4, async (sub) => {
+      if (visitedFolders.has(sub.id) || foldersScanned >= MAX_FOLDERS_SCANNED) {
+        return { versions: [] as ScannedDriveVersion[], coverFile: null as DriveFileItem | null };
+      }
+      visitedFolders.add(sub.id);
+      foldersScanned += 1;
+
+      const children = await listDriveFiles({
+        query: `'${sub.id}' in parents and trashed = false`,
+        fields: CHILD_FIELDS,
+        ...auth,
+      });
+
+      const subCover = pickCoverImage(children);
+      const pdfItems = children.filter(isPdfOrPdfShortcut);
+      const resolvedPdfs = await runWithConcurrency(pdfItems, 4, (item) =>
+        resolvePdfFileItem(item, auth)
+      );
+      const localVersions: ScannedDriveVersion[] = [];
+      for (const pdf of resolvedPdfs) {
+        if (!pdf) continue;
+        const built = buildScannedVersion(pdf, sub.name);
+        if (built) localVersions.push(built);
+      }
+
+      const deeperFolders = children
+        .filter(isFolderItem)
+        .map(toResolvedFolder)
+        .filter((f): f is ResolvedFolderEntry => Boolean(f));
+
+      const deeper = await collectNestedPdfsAndCover(deeperFolders, depth + 1);
+      return {
+        versions: [...localVersions, ...deeper.versions],
+        coverFile: subCover || deeper.coverFile,
+      };
     });
 
-  const scannedBooks = await runWithConcurrency(parsedFolders, 5, async ({ folder, parsed }) => {
+    for (const res of nestedResults) {
+      collectedVersions.push(...res.versions);
+      if (!foundCover && res.coverFile) foundCover = res.coverFile;
+    }
+
+    return { versions: collectedVersions, coverFile: foundCover };
+  }
+
+  async function scanSubfolderAsCategoryOrBook(
+    folder: ResolvedFolderEntry,
+    depth: number,
+    inheritedCategory: string
+  ): Promise<ScannedDriveBook[]> {
+    if (visitedFolders.has(folder.id) || foldersScanned >= MAX_FOLDERS_SCANNED) {
+      return [];
+    }
+    visitedFolders.add(folder.id);
+    foldersScanned += 1;
+
+    const parsed = parseBookFolderName(folder.name);
     const children = await listDriveFiles({
       query: `'${folder.id}' in parents and trashed = false`,
-      fields: 'id,name,mimeType,size,modifiedTime,md5Checksum,version,webViewLink,webContentLink,description',
-      accessToken: options.accessToken,
-      apiKey: options.apiKey,
-      fetchImpl,
+      fields: CHILD_FIELDS,
+      ...auth,
     });
 
+    const childFolders = sortFoldersForScan(
+      children
+        .filter(isFolderItem)
+        .map(toResolvedFolder)
+        .filter((f): f is ResolvedFolderEntry => Boolean(f))
+    );
+    const directPdfItems = children.filter(isPdfOrPdfShortcut);
     const coverFile = pickCoverImage(children);
     const metaFile = children.find((f) => {
       const lower = String(f.name || '').toLowerCase();
@@ -553,68 +883,133 @@ export async function scanGoogleDriveBookLibrary(options: {
       return (lower === 'book.json' || lower === 'metadata.json' || lower === 'meta.json') && size <= 32 * 1024;
     });
 
-    const optionalMeta = metaFile
-      ? await fetchOptionalMetadataJson({
-          fileId: metaFile.id,
-          accessToken: options.accessToken,
-          apiKey: options.apiKey,
-          fetchImpl,
-        })
-      : null;
+    const hasNumberedChildFolders = childFolders.some(
+      (cf) => parseBookFolderName(cf.name).isNumbered
+    );
 
-    const rawVersions: ScannedDriveVersion[] = [];
-    for (const child of children) {
-      if (!isValidDriveId(child.id)) continue;
-      const versionInfo = parseBookVersionFromFile(child);
-      if (!versionInfo.isPdf) continue;
+    // Case 1: Container / Category folder (has child subfolders, and either has no direct PDFs
+    // while not being a numbered book folder with non-numbered version folders, OR is an unnumbered
+    // category folder containing numbered book subfolders alongside optional loose PDFs).
+    const isCategoryWithBooks =
+      depth < MAX_SCAN_DEPTH &&
+      childFolders.length > 0 &&
+      (
+        (!parsed.isNumbered && hasNumberedChildFolders) ||
+        (directPdfItems.length === 0 && (!parsed.isNumbered || hasNumberedChildFolders))
+      );
 
-      rawVersions.push({
-        driveFileId: child.id,
-        fileName: sanitizePdfFilename(child.name),
-        versionLabel: versionInfo.versionLabel,
-        versionRank: versionInfo.versionRank,
-        releaseNotes: String(child.description || '').trim().slice(0, 600),
-        fileSizeBytes: Math.max(0, Number.parseInt(String(child.size || '0'), 10) || 0),
-        mimeType: 'application/pdf',
-        md5Checksum: String(child.md5Checksum || ''),
-        driveModifiedTime: String(child.modifiedTime || ''),
-        driveVersion: String(child.version || '1'),
-        webViewLink: String(child.webViewLink || buildDrivePreviewUrl(child.id)),
-        webContentLink: String(child.webContentLink || buildDriveDirectDownloadUrl(child.id)),
-        isLatest: false,
-      });
+    if (isCategoryWithBooks) {
+      const categoryLabel = parsed.title || inheritedCategory || DEFAULT_BOOK_CATEGORY;
+      const results: ScannedDriveBook[] = [];
+
+      // Any loose PDF files directly inside a category folder become standalone books in this category
+      if (directPdfItems.length > 0) {
+        const resolvedLoose = await runWithConcurrency(directPdfItems, 4, (item) =>
+          resolvePdfFileItem(item, auth)
+        );
+        for (const pdf of resolvedLoose) {
+          if (!pdf) continue;
+          const standalone = buildStandaloneBookFromPdf(pdf, categoryLabel);
+          if (standalone) results.push(standalone);
+        }
+      }
+
+      const nestedBookGroups = await runWithConcurrency(childFolders, 5, (childFolder) =>
+        scanSubfolderAsCategoryOrBook(childFolder, depth + 1, categoryLabel)
+      );
+      for (const group of nestedBookGroups) {
+        results.push(...group);
+      }
+
+      // Fallback: if child folders yielded nothing (e.g. empty version subfolders inside a numbered folder),
+      // still register this folder as a book so Admin can see it.
+      if (results.length > 0) {
+        return results;
+      }
     }
 
-    rawVersions.sort((a, b) => {
-      if (b.versionRank !== a.versionRank) return b.versionRank - a.versionRank;
-      const timeB = Date.parse(b.driveModifiedTime || '') || 0;
-      const timeA = Date.parse(a.driveModifiedTime || '') || 0;
-      if (timeB !== timeA) return timeB - timeA;
-      return b.fileName.localeCompare(a.fileName, 'vi');
-    });
+    // Case 2: Book folder — collect direct PDFs + any PDFs inside nested version subfolders (e.g. v1/, ban_cu/)
+    const optionalMeta = metaFile
+      ? await fetchOptionalMetadataJson({ fileId: metaFile.id, ...auth })
+      : null;
 
-    const versions = deduplicateVersionLabels(rawVersions).map((v, index) => ({
-      ...v,
-      isLatest: index === 0,
-    }));
+    const resolvedDirectPdfs = await runWithConcurrency(directPdfItems, 4, (item) =>
+      resolvePdfFileItem(item, auth)
+    );
+    const directVersions: ScannedDriveVersion[] = [];
+    for (const pdf of resolvedDirectPdfs) {
+      if (!pdf) continue;
+      const built = buildScannedVersion(pdf);
+      if (built) directVersions.push(built);
+    }
 
-    return {
-      bookNumber: parsed.bookNumber,
-      folderCode: parsed.folderCode,
-      driveFolderId: folder.id,
-      driveFolderName: folder.name,
-      slug: parsed.slug,
-      title: optionalMeta?.title || parsed.title,
-      author: optionalMeta?.author || 'Thực Dưỡng Phúc Thọ',
-      category: optionalMeta?.category || 'Thực Dưỡng Căn Bản',
-      description: optionalMeta?.description || String(folder.description || '').trim().slice(0, 1500),
-      coverDriveFileId: coverFile ? coverFile.id : '',
-      coverUrl: coverFile ? buildDriveThumbnailUrl(coverFile.id) : '',
-      versions,
-    } satisfies ScannedDriveBook;
+    const nestedFromBook = await collectNestedPdfsAndCover(childFolders, depth + 1);
+    const allVersions = finalizeVersions([...directVersions, ...nestedFromBook.versions]);
+    const finalCover = coverFile || nestedFromBook.coverFile;
+
+    return [
+      {
+        bookNumber: parsed.bookNumber,
+        folderCode: parsed.folderCode,
+        driveFolderId: folder.id,
+        driveFolderName: folder.name,
+        slug: parsed.slug,
+        title: optionalMeta?.title || parsed.title,
+        author: optionalMeta?.author || 'Thực Dưỡng Phúc Thọ',
+        category: optionalMeta?.category || inheritedCategory || DEFAULT_BOOK_CATEGORY,
+        description:
+          optionalMeta?.description || String(folder.description || '').trim().slice(0, 1500),
+        coverDriveFileId: finalCover ? finalCover.id : '',
+        coverUrl: finalCover ? buildDriveThumbnailUrl(finalCover.id) : '',
+        versions: allVersions,
+      } satisfies ScannedDriveBook,
+    ];
+  }
+
+  // Step 2: List ALL non-trashed children in root folder (subfolders, folder shortcuts, and direct PDFs)
+  const rootChildren = await listDriveFiles({
+    query: `'${effectiveRootId}' in parents and trashed = false`,
+    fields: CHILD_FIELDS,
+    ...auth,
   });
 
-  // Deduplicate slugs safely if two folders somehow resolve to the same slug
+  const rootSubfolders = sortFoldersForScan(
+    rootChildren
+      .filter(isFolderItem)
+      .map(toResolvedFolder)
+      .filter((f): f is ResolvedFolderEntry => Boolean(f))
+  );
+  const rootDirectPdfItems = rootChildren.filter(isPdfOrPdfShortcut);
+
+  const scannedBooks: ScannedDriveBook[] = [];
+
+  // Process direct PDF files placed in root folder
+  if (rootDirectPdfItems.length > 0) {
+    const resolvedRootPdfs = await runWithConcurrency(rootDirectPdfItems, 4, (item) =>
+      resolvePdfFileItem(item, auth)
+    );
+    for (const pdf of resolvedRootPdfs) {
+      if (!pdf) continue;
+      const standalone = buildStandaloneBookFromPdf(pdf, DEFAULT_BOOK_CATEGORY);
+      if (standalone) scannedBooks.push(standalone);
+    }
+  }
+
+  // Recursively scan every subfolder under root
+  const subfolderGroups = await runWithConcurrency(rootSubfolders, 5, (folder) =>
+    scanSubfolderAsCategoryOrBook(folder, 1, '')
+  );
+  for (const group of subfolderGroups) {
+    scannedBooks.push(...group);
+  }
+
+  // Sort books deterministically by book number then title
+  scannedBooks.sort((a, b) => {
+    if (a.bookNumber !== b.bookNumber) return a.bookNumber - b.bookNumber;
+    return a.title.localeCompare(b.title, 'vi');
+  });
+
+  // Deduplicate slugs safely if two folders/files resolve to the same slug
   const usedSlugs = new Set<string>();
   const normalizedBooks = scannedBooks.map((book) => {
     let candidate = book.slug || `sach-${book.driveFolderId.slice(0, 8).toLowerCase()}`;
@@ -626,9 +1021,9 @@ export async function scanGoogleDriveBookLibrary(options: {
   });
 
   return {
-    rootFolderId,
+    rootFolderId: effectiveRootId,
     scannedAt: new Date().toISOString(),
-    foldersScanned: folders.length,
+    foldersScanned,
     books: normalizedBooks,
   };
 }

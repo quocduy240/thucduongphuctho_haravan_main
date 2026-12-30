@@ -93,7 +93,7 @@ export const AdminBookLibraryTab: React.FC<AdminBookLibraryTabProps> = ({ adminT
     Record<string, { version_label: string; release_notes: string }>
   >({});
 
-  const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ type: 'success' | 'warning' | 'error'; text: string } | null>(null);
 
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
@@ -163,10 +163,21 @@ export const AdminBookLibraryTab: React.FC<AdminBookLibraryTabProps> = ({ adminT
       });
 
       await loadOverview();
-      setNotice({
-        type: 'success',
-        text: `Đồng bộ hoàn tất (${res.summary.duration_ms}ms): tìm thấy ${res.summary.books_found} đầu sách (+${res.summary.books_added} mới, ${res.summary.books_updated} cập nhật) và ${res.summary.versions_found} phiên bản PDF (+${res.summary.versions_added} mới).`,
-      });
+      const scannedFoldersLabel =
+        typeof res.summary.folders_scanned === 'number'
+          ? ` (đã quét ${res.summary.folders_scanned} thư mục con)`
+          : '';
+      if (res.summary.books_found === 0 || res.summary.versions_found === 0) {
+        setNotice({
+          type: 'warning',
+          text: `Đã quét thư mục gốc${scannedFoldersLabel} trong ${res.summary.duration_ms}ms nhưng chỉ thấy ${res.summary.books_found} đầu sách và ${res.summary.versions_found} tệp PDF. Kiểm tra lại quyền chia sẻ các thư mục con trên Google Drive (đặt "Bất kỳ ai có đường liên kết → Người xem") hoặc bấm "Đồng bộ bằng tài khoản Google" nếu thư mục đang để riêng tư.`,
+        });
+      } else {
+        setNotice({
+          type: 'success',
+          text: `Đồng bộ hoàn tất${scannedFoldersLabel} (${res.summary.duration_ms}ms): tìm thấy ${res.summary.books_found} đầu sách (+${res.summary.books_added} mới, ${res.summary.books_updated} cập nhật) và ${res.summary.versions_found} phiên bản PDF (+${res.summary.versions_added} mới).`,
+        });
+      }
     } catch (err) {
       if (err instanceof GoogleUnauthorizedDomainError) {
         setNotice({ type: 'error', text: err.message });
@@ -436,7 +447,9 @@ export const AdminBookLibraryTab: React.FC<AdminBookLibraryTabProps> = ({ adminT
           className={`p-3.5 border text-xs flex items-start gap-2.5 ${
             notice.type === 'success'
               ? 'bg-[#F2F7F4] border-[#BBD4C6] text-[#1E3B2E]'
-              : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+              : notice.type === 'warning'
+                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
           }`}
         >
           {notice.type === 'success' ? (

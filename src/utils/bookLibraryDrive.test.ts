@@ -114,14 +114,33 @@ describe('bookLibraryDrive', () => {
       assert.ok(urlStr.startsWith('https://www.googleapis.com/drive/v3/files'));
 
       const parsed = new URL(urlStr);
+      if (parsed.pathname === `/drive/v3/files/${DEFAULT_DRIVE_ROOT_FOLDER_ID}`) {
+        return new Response(
+          JSON.stringify({
+            id: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+            name: 'Thu_Vien_Sach_Thuc_Duong',
+            mimeType: 'application/vnd.google-apps.folder',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
       const q = parsed.searchParams.get('q') || '';
 
       if (q.includes(`'${DEFAULT_DRIVE_ROOT_FOLDER_ID}' in parents`)) {
         return new Response(
           JSON.stringify({
             files: [
-              { id: 'folder_book_02_id', name: '02_Canh_Duong_Sinh' },
-              { id: 'folder_book_01_id', name: '01_Thuc_Duong_Phuc_Tho' },
+              {
+                id: 'folder_book_02_id',
+                name: '02_Canh_Duong_Sinh',
+                mimeType: 'application/vnd.google-apps.folder',
+              },
+              {
+                id: 'folder_book_01_id',
+                name: '01_Thuc_Duong_Phuc_Tho',
+                mimeType: 'application/vnd.google-apps.folder',
+              },
             ],
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -186,6 +205,7 @@ describe('bookLibraryDrive', () => {
       fetchImpl: fetchMock,
     });
 
+    assert.equal(result.foldersScanned, 2);
     assert.equal(result.books.length, 2);
     assert.equal(result.books[0].folderCode, '01');
     assert.equal(result.books[0].coverDriveFileId, 'file_cover_01_id');
@@ -200,11 +220,219 @@ describe('bookLibraryDrive', () => {
     assert.equal(result.books[1].versions[0].isLatest, true);
   });
 
+  it('recursively scans nested category folders, nested version subfolders, Drive shortcuts, and direct root PDFs', async () => {
+    const fetchMock: typeof fetch = async (urlInput) => {
+      const parsed = new URL(String(urlInput));
+
+      if (parsed.pathname === `/drive/v3/files/${DEFAULT_DRIVE_ROOT_FOLDER_ID}`) {
+        return new Response(
+          JSON.stringify({
+            id: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+            name: 'Thu_Vien_Goc',
+            mimeType: 'application/vnd.google-apps.folder',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (parsed.pathname === '/drive/v3/files/target_pdf_shortcut_id') {
+        return new Response(
+          JSON.stringify({
+            id: 'target_pdf_shortcut_id',
+            name: 'cam_nang_duong_sinh_v3.pdf',
+            mimeType: 'application/pdf',
+            size: '3145728',
+            modifiedTime: '2026-04-01T00:00:00.000Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const q = parsed.searchParams.get('q') || '';
+
+      if (q.includes(`'${DEFAULT_DRIVE_ROOT_FOLDER_ID}' in parents`)) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              // Category folder containing numbered book folders
+              {
+                id: 'cat_dinh_duong_id',
+                name: 'Dinh Dưỡng Chữa Lành',
+                mimeType: 'application/vnd.google-apps.folder',
+              },
+              // Shortcut to a book folder
+              {
+                id: 'shortcut_book_03_wrapper',
+                name: '03_Cam_Nang_Duong_Sinh',
+                mimeType: 'application/vnd.google-apps.shortcut',
+                shortcutDetails: {
+                  targetId: 'folder_book_03_target',
+                  targetMimeType: 'application/vnd.google-apps.folder',
+                },
+              },
+              // Direct PDF placed directly inside root
+              {
+                id: 'direct_root_pdf_04_id',
+                name: '04_Huong_Dan_Nhanh_v1.pdf',
+                mimeType: 'application/pdf',
+                size: '256000',
+                modifiedTime: '2026-01-20T00:00:00.000Z',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (q.includes(`'cat_dinh_duong_id' in parents`)) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'nested_book_01_id',
+                name: '01_Gao_Lut_Muoi_Me',
+                mimeType: 'application/vnd.google-apps.folder',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (q.includes(`'nested_book_01_id' in parents`)) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'nested_pdf_01_v2_id',
+                name: 'gao_lut_v2.pdf',
+                mimeType: 'application/pdf',
+                size: '1200000',
+                modifiedTime: '2026-03-10T00:00:00.000Z',
+              },
+              // Nested subfolder containing older PDF version
+              {
+                id: 'nested_ver_subfolder_id',
+                name: 'ban_cu_v1',
+                mimeType: 'application/vnd.google-apps.folder',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (q.includes(`'nested_ver_subfolder_id' in parents`)) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'nested_pdf_01_v1_id',
+                name: 'gao_lut_v1.pdf',
+                mimeType: 'application/pdf',
+                size: '900000',
+                modifiedTime: '2025-10-01T00:00:00.000Z',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (q.includes(`'folder_book_03_target' in parents`)) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              {
+                id: 'shortcut_pdf_03_wrapper',
+                name: 'cam_nang_duong_sinh_v3.pdf',
+                mimeType: 'application/vnd.google-apps.shortcut',
+                shortcutDetails: {
+                  targetId: 'target_pdf_shortcut_id',
+                  targetMimeType: 'application/pdf',
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      return new Response(JSON.stringify({ files: [] }), { status: 200 });
+    };
+
+    const result = await scanGoogleDriveBookLibrary({
+      rootFolderId: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+      apiKey: 'test-api-key',
+      fetchImpl: fetchMock,
+    });
+
+    assert.equal(result.foldersScanned, 4);
+    assert.equal(result.books.length, 3);
+
+    // Book 01: nested inside category folder + merged version from nested subfolder
+    assert.equal(result.books[0].folderCode, '01');
+    assert.equal(result.books[0].category, 'Dinh Dưỡng Chữa Lành');
+    assert.equal(result.books[0].versions.length, 2);
+    assert.equal(result.books[0].versions[0].versionLabel, 'v2');
+    assert.equal(result.books[0].versions[1].versionLabel, 'v1');
+
+    // Book 03: resolved via folder shortcut + PDF shortcut targetId
+    assert.equal(result.books[1].folderCode, '03');
+    assert.equal(result.books[1].versions.length, 1);
+    assert.equal(result.books[1].versions[0].driveFileId, 'target_pdf_shortcut_id');
+    assert.equal(result.books[1].versions[0].versionLabel, 'v3');
+    assert.equal(result.books[1].versions[0].fileSizeBytes, 3145728);
+
+    // Book 04: standalone direct root PDF
+    assert.equal(result.books[2].folderCode, '04');
+    assert.equal(result.books[2].versions.length, 1);
+    assert.equal(result.books[2].versions[0].driveFileId, 'direct_root_pdf_04_id');
+  });
+
+  it('throws an explicit Vietnamese sharing error instead of silently returning 0 books when API key hits a restricted folder', async () => {
+    const fetchMock: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: { code: 404, message: `File not found: ${DEFAULT_DRIVE_ROOT_FOLDER_ID}.` },
+        }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+
+    await assert.rejects(
+      () =>
+        scanGoogleDriveBookLibrary({
+          rootFolderId: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+          apiKey: 'test-api-key',
+          fetchImpl: fetchMock,
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.match(err.message, /Bị hạn chế/);
+        assert.match(err.message, /Bất kỳ ai có đường liên kết/);
+        return true;
+      }
+    );
+  });
+
   it('invokes fetch without binding `this` to an internal params object (prevents Cloudflare Workers Illegal invocation)', async () => {
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = function strictWorkerFetch(this: unknown) {
+    globalThis.fetch = function strictWorkerFetch(this: unknown, urlInput: RequestInfo | URL) {
       if (this !== undefined && this !== globalThis) {
         throw new TypeError('Illegal invocation: function called with incorrect `this` reference.');
+      }
+      const urlStr = String(urlInput);
+      if (urlStr.includes(`/files/${DEFAULT_DRIVE_ROOT_FOLDER_ID}?`)) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+              name: 'Root',
+              mimeType: 'application/vnd.google-apps.folder',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
       }
       return Promise.resolve(
         new Response(JSON.stringify({ files: [] }), {
