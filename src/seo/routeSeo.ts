@@ -56,6 +56,8 @@ export function isSeoInjectablePath(pathname: string): boolean {
     pathname === '/' ||
     pathname === '/cam-nang-suc-khoe' ||
     pathname === '/thu-vien-video-thuc-duong' ||
+    pathname === '/thu-vien-sach-thuc-duong' ||
+    pathname === '/thu-vien-sach' ||
     pathname === '/lien-he' ||
     pathname === '/tra-cuu-don-hang' ||
     pathname === '/cart' ||
@@ -102,6 +104,7 @@ export function buildStorefrontSitemapEntries(data: {
     { loc: `${origin}/collections/chon-theo-nhu-cau`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${origin}/cam-nang-suc-khoe`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${origin}/thu-vien-video-thuc-duong`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${origin}/thu-vien-sach-thuc-duong`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${origin}/lien-he`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${origin}/tra-cuu-don-hang`, changefreq: 'monthly', priority: '0.5' },
   ];
@@ -439,6 +442,37 @@ export function resolveStorefrontSeoRoute(
         ogImageAlt: title,
         jsonLd: buildVideoLibraryJsonLd(data.videos, origin),
         ssrBodyHtml: buildVideoLibrarySsrHtml(data.videos),
+      },
+    };
+  }
+
+  if (pathname === '/thu-vien-sach-thuc-duong' || pathname === '/thu-vien-sach') {
+    const title = 'Thư Viện Sách Thực Dưỡng Phúc Thọ — Tải Sách PDF Miễn Phí';
+    const desc =
+      'Kho sách thực dưỡng hiện đại miễn phí định dạng PDF của Thực Dưỡng Phúc Thọ, tự động cập nhật đầu sách mới theo số thứ tự và lưu đầy đủ lịch sử các phiên bản tái bản.';
+    return {
+      status: 200,
+      cacheKeySuffix: 'book:library',
+      payload: {
+        title,
+        description: desc,
+        canonicalUrl: `${origin}/thu-vien-sach-thuc-duong`,
+        ogType: 'website',
+        ogImage: '/blog-assets/bai-01-cover.webp',
+        ogImageAlt: title,
+        jsonLd: buildWebPageJsonLd(
+          {
+            path: '/thu-vien-sach-thuc-duong',
+            title,
+            description: desc,
+            pageType: 'CollectionPage',
+          },
+          origin
+        ),
+        ssrBodyHtml: buildStaticPageSsrHtml(
+          'Thư Viện Sách Thực Dưỡng Phúc Thọ — Tải Sách PDF Miễn Phí',
+          desc
+        ),
       },
     };
   }

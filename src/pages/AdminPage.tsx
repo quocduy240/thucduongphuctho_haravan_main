@@ -25,6 +25,7 @@ import {
   RefreshCw,
   MessagesSquare,
   KeyRound,
+  BookOpen,
 } from 'lucide-react';
 import type {
   Product,
@@ -90,6 +91,11 @@ const AdminKiotVietTab = lazy(() =>
 const AdminOmnichannelSettingsTab = lazy(() =>
   import('../components/admin/AdminOmnichannelSettingsTab').then((m) => ({
     default: m.AdminOmnichannelSettingsTab,
+  }))
+);
+const AdminBookLibraryTab = lazy(() =>
+  import('../components/admin/AdminBookLibraryTab').then((m) => ({
+    default: m.AdminBookLibraryTab,
   }))
 );
 
@@ -626,6 +632,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       icon: Users,
     },
     { key: 'cms', label: '8. Nội dung & Ảnh R2', icon: FileText },
+    { key: 'library', label: 'Thư viện Sách PDF', icon: BookOpen },
     { key: 'theme-scheduler', label: '9. 14 Chủ đề động', icon: Palette },
     { key: 'kiotviet', label: 'Đồng bộ KiotViet', icon: RefreshCw },
     { key: 'omnichannel', label: 'Kết nối Đa kênh', icon: MessagesSquare },
@@ -948,6 +955,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 onReload={reloadAll}
                 onNotify={notify}
               />
+            )}
+
+            {safeActiveTab === 'library' && (
+              <AdminBookLibraryTab adminToken={adminToken} />
             )}
 
             {safeActiveTab === 'theme-scheduler' && (

@@ -67,6 +67,9 @@ const AdminPage = lazy(() =>
 const VideoLibraryPage = lazy(() =>
   import('./pages/VideoLibraryPage').then((m) => ({ default: m.VideoLibraryPage }))
 );
+const BookLibraryPage = lazy(() =>
+  import('./pages/BookLibraryPage').then((m) => ({ default: m.BookLibraryPage }))
+);
 const HealthGuideListPage = lazy(() =>
   import('./pages/HealthGuidePages').then((m) => ({ default: m.HealthGuideListPage }))
 );
@@ -429,6 +432,10 @@ export default function App() {
     pathname === '/thu-vien-video-thuc-duong' ||
     pathname === '/pages/thu-vien-video-thuc-duong' ||
     pathname === '/video-thuc-duong';
+  const isBookLibraryRoute =
+    pathname === '/thu-vien-sach-thuc-duong' ||
+    pathname === '/thu-vien-sach' ||
+    pathname === '/pages/thu-vien-sach-thuc-duong';
   const healthArticleSlug = useMemo(() => {
     if (pathname.startsWith('/cam-nang-suc-khoe/')) {
       return decodeURIComponent(pathname.slice('/cam-nang-suc-khoe/'.length).split('/')[0] || '');
@@ -712,6 +719,29 @@ export default function App() {
       };
     }
 
+    if (isBookLibraryRoute) {
+      const bookTitle = 'Thư Viện Sách Thực Dưỡng Phúc Thọ — Tải Sách PDF Miễn Phí';
+      const bookDesc =
+        'Kho sách thực dưỡng hiện đại miễn phí định dạng PDF của Thực Dưỡng Phúc Thọ, tự động cập nhật đầu sách mới theo số thứ tự và lưu đầy đủ lịch sử các phiên bản tái bản.';
+      updatePageSeo({
+        title: bookTitle,
+        description: bookDesc,
+        canonicalPath: '/thu-vien-sach-thuc-duong',
+        ogType: 'website',
+        ogImage: BRAND_IMAGES.blogMeal,
+        ogImageAlt: bookTitle,
+        extraJsonLd: buildWebPageJsonLd(
+          {
+            path: '/thu-vien-sach-thuc-duong',
+            title: bookTitle,
+            description: bookDesc,
+          },
+          origin
+        ),
+      });
+      return;
+    }
+
     if (pathname === '/tra-cuu-don-hang') {
       const desc = 'Tra cứu tình trạng xử lý và vận chuyển đơn hàng tại Thực Dưỡng Phúc Thọ.';
       updatePageSeo({
@@ -920,6 +950,10 @@ export default function App() {
           onBatchAddToCart={handleBatchAddToCart}
         />
       );
+    }
+
+    if (isBookLibraryRoute) {
+      return <BookLibraryPage onNavigate={navigate} />;
     }
 
     if (pathname === '/lien-he' || pathname.startsWith('/pages/')) {

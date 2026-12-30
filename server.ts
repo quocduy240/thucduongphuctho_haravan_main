@@ -104,6 +104,7 @@ import {
 } from './src/data/healthArticles20';
 import { registerPosWmsKiotVietExpressRoutes } from './src/routes/posWmsExpressRoutes';
 import { registerOmniExpressRoutes } from './src/omni/expressRoutes';
+import { registerBookLibraryExpressRoutes } from './src/routes/bookLibraryExpressRoutes';
 import {
   CANONICAL_ORIGIN,
   buildSitemapXml,
@@ -3576,6 +3577,13 @@ async function startServer() {
   // Register 2-Way Omnichannel Consultation & Multi-Platform Comment Routes
   registerOmniExpressRoutes(app, {
     requireAdminAuth,
+    recordAudit,
+  });
+
+  // Register Thư Viện Sách Thực Dưỡng Phúc Thọ (Google Drive Auto-Sync & Version Management)
+  registerBookLibraryExpressRoutes(app, {
+    requireAdminAuth,
+    requireModuleAccess,
     recordAudit,
   });
 

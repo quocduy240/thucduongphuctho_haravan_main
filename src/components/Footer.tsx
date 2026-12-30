@@ -415,6 +415,18 @@ export const Footer: React.FC<FooterProps> = ({
                     Kiểm tra đơn hàng
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="/thu-vien-sach-thuc-duong"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/thu-vien-sach-thuc-duong');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Thư viện sách PDF miễn phí
+                  </a>
+                </li>
                 {policyPages.map((p) => (
                   <li key={p.id}>
                     <a
@@ -459,6 +471,18 @@ export const Footer: React.FC<FooterProps> = ({
                     className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
                   >
                     Kiểm tra đơn hàng
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/thu-vien-sach-thuc-duong"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/thu-vien-sach-thuc-duong');
+                    }}
+                    className="py-2 inline-block hover:text-[#F4D9B8] transition-colors"
+                  >
+                    Thư viện sách PDF miễn phí
                   </a>
                 </li>
                 {policyPages.map((p) => (

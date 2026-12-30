@@ -619,7 +619,7 @@ export function buildWebPageJsonLd(
     path: string;
     title: string;
     description: string;
-    pageType?: 'WebPage' | 'ContactPage' | 'AboutPage';
+    pageType?: 'WebPage' | 'ContactPage' | 'AboutPage' | 'CollectionPage';
   },
   canonicalOrigin = CANONICAL_ORIGIN
 ): Array<Record<string, unknown>> {

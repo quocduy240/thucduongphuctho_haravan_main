@@ -1,4 +1,11 @@
 import type {
+  AdminLibraryOverviewResponse,
+  LibraryBook,
+  LibraryBooksResponse,
+  LibraryConfigSummary,
+  LibrarySyncResponse,
+} from '../types/bookLibrary';
+import type {
   Product,
   Collection,
   Promotion,
@@ -2110,6 +2117,147 @@ export const PhucThoApi = {
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ status }),
     });
+  },
+
+  // ============================================================================
+  // THƯ VIỆN SÁCH THỰC DƯỠNG PHÚC THỌ (GOOGLE DRIVE AUTO-SYNC & VERSIONING)
+  // ============================================================================
+
+  async getLibraryBooks(params?: {
+    q?: string;
+    category?: string;
+    sort?: 'number' | 'updated' | 'downloads';
+  }): Promise<LibraryBooksResponse> {
+    const qs = new URLSearchParams();
+    if (params?.q?.trim()) qs.set('q', params.q.trim());
+    if (params?.category && params.category !== 'all') qs.set('category', params.category);
+    if (params?.sort) qs.set('sort', params.sort);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return fetchJson<LibraryBooksResponse>(`/api/library/books${suffix}`);
+  },
+
+  async getLibraryBookDetail(slug: string): Promise<{ book: LibraryBook }> {
+    return fetchJson<{ book: LibraryBook }>(
+      `/api/library/books/${encodeURIComponent(slug)}`
+    );
+  },
+
+  async syncLibraryFromGoogleDrive(googleAccessToken?: string): Promise<LibrarySyncResponse> {
+    const headers: Record<string, string> = {};
+    if (googleAccessToken) {
+      headers.Authorization = `Bearer ${googleAccessToken}`;
+    }
+    return fetchJson<LibrarySyncResponse>('/api/library/sync', {
+      method: 'POST',
+      headers,
+    });
+  },
+
+  async downloadLibraryPdfAuthenticated(
+    driveFileId: string,
+    fileName: string,
+    googleAccessToken: string
+  ): Promise<void> {
+    const res = await fetch(`/api/library/download/${encodeURIComponent(driveFileId)}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${googleAccessToken}`,
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`Không thể tải tệp PDF (${res.status}).`);
+    }
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 15_000);
+  },
+
+  async getAdminLibraryOverview(token: string): Promise<AdminLibraryOverviewResponse> {
+    return fetchJson<AdminLibraryOverviewResponse>('/api/admin/library/overview', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+
+  async syncAdminLibraryFromGoogleDrive(
+    token: string,
+    params?: { googleAccessToken?: string; rootFolderId?: string }
+  ): Promise<LibrarySyncResponse> {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+    };
+    if (params?.googleAccessToken) {
+      headers['X-Google-Access-Token'] = params.googleAccessToken;
+    }
+    return fetchJson<LibrarySyncResponse>('/api/admin/library/sync', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        root_folder_id: params?.rootFolderId || undefined,
+      }),
+    });
+  },
+
+  async updateAdminLibrarySettings(
+    token: string,
+    payload: {
+      root_folder_id?: string;
+      auto_sync_interval_minutes?: number;
+      is_auto_sync_enabled?: boolean;
+    }
+  ): Promise<{ config: LibraryConfigSummary }> {
+    return fetchJson<{ config: LibraryConfigSummary }>('/api/admin/library/settings', {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAdminLibraryBook(
+    token: string,
+    bookId: string,
+    payload: {
+      title?: string;
+      author?: string;
+      category?: string;
+      description?: string;
+      is_published?: boolean;
+      pinned_version_id?: string;
+    }
+  ): Promise<{ book: LibraryBook }> {
+    return fetchJson<{ book: LibraryBook }>(
+      `/api/admin/library/books/${encodeURIComponent(bookId)}`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async updateAdminLibraryVersion(
+    token: string,
+    versionId: string,
+    payload: {
+      version_label?: string;
+      release_notes?: string;
+      is_active?: boolean;
+      promote_to_latest?: boolean;
+    }
+  ): Promise<{ book: LibraryBook }> {
+    return fetchJson<{ book: LibraryBook }>(
+      `/api/admin/library/versions/${encodeURIComponent(versionId)}`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      }
+    );
   },
 
   // Cart storage helper (non-credential shopping cart items only)

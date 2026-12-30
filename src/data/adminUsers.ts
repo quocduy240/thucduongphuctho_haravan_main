@@ -16,6 +16,7 @@ export type AdminModuleKey =
   | 'promotions'
   | 'crm'
   | 'cms'
+  | 'library'
   | 'theme-scheduler'
   | 'kiotviet'
   | 'omnichannel'
@@ -71,6 +72,7 @@ export function canAccessAdminModule(role: AdminRole, moduleKey: AdminModuleKey)
       moduleKey === 'products' ||
       moduleKey === 'collections' ||
       moduleKey === 'cms' ||
+      moduleKey === 'library' ||
       moduleKey === 'theme-scheduler' ||
       moduleKey === 'omnichannel'
     );
