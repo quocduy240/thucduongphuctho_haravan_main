@@ -512,7 +512,9 @@ export async function scanGoogleDriveBookLibrary(options: {
     throw new Error('ID thư mục Google Drive không hợp lệ.');
   }
 
-  const fetchImpl = options.fetchImpl || fetch;
+  const fetchImpl: typeof fetch = options.fetchImpl
+    ? (input, init) => options.fetchImpl!(input, init)
+    : (input, init) => globalThis.fetch(input, init);
 
   const folders = await listDriveFiles({
     query: `'${rootFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,

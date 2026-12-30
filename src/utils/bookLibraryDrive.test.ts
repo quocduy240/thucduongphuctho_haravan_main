@@ -199,4 +199,29 @@ describe('bookLibraryDrive', () => {
     assert.equal(result.books[1].versions[0].versionLabel, 'Bản 2026.02');
     assert.equal(result.books[1].versions[0].isLatest, true);
   });
+
+  it('invokes fetch without binding `this` to an internal params object (prevents Cloudflare Workers Illegal invocation)', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = function strictWorkerFetch(this: unknown) {
+      if (this !== undefined && this !== globalThis) {
+        throw new TypeError('Illegal invocation: function called with incorrect `this` reference.');
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ files: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+    } as typeof fetch;
+
+    try {
+      const result = await scanGoogleDriveBookLibrary({
+        rootFolderId: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+        apiKey: 'test-api-key',
+      });
+      assert.equal(result.books.length, 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

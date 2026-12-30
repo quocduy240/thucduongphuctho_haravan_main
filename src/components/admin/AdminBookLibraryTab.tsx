@@ -293,7 +293,7 @@ export const AdminBookLibraryTab: React.FC<AdminBookLibraryTabProps> = ({ adminT
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {hasGoogleToken ? (
+            {hasGoogleToken || config?.server_api_key_configured ? (
               <button
                 type="button"
                 disabled={isSyncing}
@@ -312,6 +312,18 @@ export const AdminBookLibraryTab: React.FC<AdminBookLibraryTabProps> = ({ adminT
               >
                 <GoogleMarkSmall />
                 {isSyncing ? 'Đang kết nối & đồng bộ...' : 'Kết nối Google Drive & Đồng bộ'}
+              </button>
+            )}
+
+            {config?.server_api_key_configured && !hasGoogleToken && (
+              <button
+                type="button"
+                disabled={isSyncing}
+                onClick={() => void handleSyncDrive(true)}
+                className="inline-flex items-center gap-2 px-3 py-2.5 bg-white text-[#44403C] border border-[#DADCE0] hover:bg-[#F8F9FA] text-xs font-medium cursor-pointer disabled:opacity-60"
+              >
+                <GoogleMarkSmall />
+                Đồng bộ bằng tài khoản Google
               </button>
             )}
 

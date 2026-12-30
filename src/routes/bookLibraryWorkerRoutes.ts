@@ -303,7 +303,8 @@ async function loadLibraryBooksD1(db: D1Database, includeUnpublished: boolean): 
 function buildConfigSummary(
   settings: DbSettingsRow,
   books: LibraryBook[],
-  serverApiKeyConfigured: boolean
+  serverApiKeyConfigured: boolean,
+  lastSyncError?: string | null
 ): LibraryConfigSummary {
   return {
     root_folder_id: settings.root_folder_id || DEFAULT_DRIVE_ROOT_FOLDER_ID,
@@ -312,6 +313,7 @@ function buildConfigSummary(
     auto_sync_interval_minutes: Number(settings.auto_sync_interval_minutes) || 15,
     is_auto_sync_enabled: Number(settings.is_auto_sync_enabled) === 1,
     server_api_key_configured: serverApiKeyConfigured,
+    last_sync_error: lastSyncError || null,
     total_books: books.length,
     total_versions: books.reduce((sum, b) => sum + b.version_count, 0),
     total_downloads: books.reduce((sum, b) => sum + b.download_count, 0),
@@ -750,13 +752,31 @@ export async function handleBookLibraryPublicWorker(params: {
         allowedQueryParams: ['q', 'category', 'sort'],
       },
       async () => {
-        const settings = await loadSettingsD1(env.DB);
-        const allBooks = await loadLibraryBooksD1(env.DB, false);
-        const stale = isLibraryStale(settings);
+        let settings = await loadSettingsD1(env.DB);
+        let allBooks = await loadLibraryBooksD1(env.DB, false);
+        let stale = isLibraryStale(settings);
         const apiKey = (env.GOOGLE_DRIVE_API_KEY || '').trim();
+        let lastSyncError: string | null = null;
 
-        // Non-blocking background refresh when server API key is configured and data is stale
-        if (stale && Number(settings.is_auto_sync_enabled) === 1 && apiKey && ctx?.waitUntil) {
+        // Cold-start first sync: await inline when API key is configured and no books are synced yet
+        if (allBooks.length === 0 && stale && Number(settings.is_auto_sync_enabled) === 1 && apiKey) {
+          try {
+            await runDriveSyncD1({
+              env,
+              apiKey,
+              triggerSource: 'auto_api_key',
+              syncedBy: 'server-api-key',
+              invalidateCache,
+            });
+            settings = await loadSettingsD1(env.DB);
+            allBooks = await loadLibraryBooksD1(env.DB, false);
+            stale = isLibraryStale(settings);
+          } catch (err) {
+            lastSyncError =
+              err instanceof Error ? err.message : 'Không thể tự động đọc thư mục Google Drive.';
+          }
+        } else if (stale && Number(settings.is_auto_sync_enabled) === 1 && apiKey && ctx?.waitUntil) {
+          // Non-blocking background refresh when books are already cached and interval elapsed
           ctx.waitUntil(
             runDriveSyncD1({
               env,
@@ -810,11 +830,14 @@ export async function handleBookLibraryPublicWorker(params: {
         const payload: LibraryBooksResponse = {
           books: filtered,
           categories,
-          config: buildConfigSummary(settings, allBooks, Boolean(apiKey)),
+          config: buildConfigSummary(settings, allBooks, Boolean(apiKey), lastSyncError),
           stale,
         };
 
-        return { body: JSON.stringify(payload) };
+        return {
+          body: JSON.stringify(payload),
+          cacheable: allBooks.length > 0 && !lastSyncError,
+        };
       }
     );
   }

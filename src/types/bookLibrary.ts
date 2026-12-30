@@ -73,6 +73,7 @@ export interface LibraryConfigSummary {
   auto_sync_interval_minutes: number;
   is_auto_sync_enabled: boolean;
   server_api_key_configured: boolean;
+  last_sync_error?: string | null;
   total_books: number;
   total_versions: number;
   total_downloads: number;

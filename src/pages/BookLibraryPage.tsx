@@ -167,6 +167,12 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
       setBooks(data.books || []);
       setCategories(data.categories || []);
       setConfig(data.config || null);
+      if (data.config?.last_sync_error) {
+        setFeedback({
+          type: 'error',
+          message: data.config.last_sync_error,
+        });
+      }
       return data;
     } catch (err) {
       setFeedback({
@@ -603,17 +609,40 @@ export const BookLibraryPage: React.FC<BookLibraryPageProps> = ({ onNavigate }) 
             </p>
 
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                disabled={isSyncing}
-                onClick={() => void handleConnectAndSyncGoogleDrive()}
-                className="inline-flex items-center justify-center gap-3 px-5 py-3 text-sm font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] shadow-xs transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <GoogleLogoMark />
-                {isSyncing
-                  ? 'Đang quét thư mục Google Drive...'
-                  : 'Đăng nhập Google & Đồng bộ thư viện'}
-              </button>
+              {config?.server_api_key_configured ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={isSyncing}
+                    onClick={() => void runGoogleDriveSync()}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2D4A3E] hover:bg-[#1F352C] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                    {isSyncing ? 'Đang quét thư mục Google Drive...' : 'Quét & Đồng bộ từ Google Drive'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSyncing}
+                    onClick={() => void handleConnectAndSyncGoogleDrive()}
+                    className="inline-flex items-center justify-center gap-2.5 px-4 py-3 text-sm font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <GoogleLogoMark />
+                    Đăng nhập Google (thư mục riêng tư)
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isSyncing}
+                  onClick={() => void handleConnectAndSyncGoogleDrive()}
+                  className="inline-flex items-center justify-center gap-3 px-5 py-3 text-sm font-medium text-[#1F1F1F] bg-white border border-[#DADCE0] hover:bg-[#F8F9FA] shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <GoogleLogoMark />
+                  {isSyncing
+                    ? 'Đang quét thư mục Google Drive...'
+                    : 'Đăng nhập Google & Đồng bộ thư viện'}
+                </button>
+              )}
 
               <a
                 href={rootFolderUrl}

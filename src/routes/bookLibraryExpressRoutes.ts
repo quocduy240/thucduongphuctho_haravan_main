@@ -144,7 +144,8 @@ function recomputeBookState(book: LibraryBook): LibraryBook {
 function buildConfigSummary(
   state: PersistedLibraryState,
   books: LibraryBook[],
-  serverApiKeyConfigured: boolean
+  serverApiKeyConfigured: boolean,
+  lastSyncError?: string | null
 ): LibraryConfigSummary {
   const rootId = state.settings.root_folder_id || DEFAULT_DRIVE_ROOT_FOLDER_ID;
   return {
@@ -154,6 +155,7 @@ function buildConfigSummary(
     auto_sync_interval_minutes: state.settings.auto_sync_interval_minutes || 15,
     is_auto_sync_enabled: Boolean(state.settings.is_auto_sync_enabled),
     server_api_key_configured: serverApiKeyConfigured,
+    last_sync_error: lastSyncError || null,
     total_books: books.length,
     total_versions: books.reduce((sum, b) => sum + b.version_count, 0),
     total_downloads: books.reduce((sum, b) => sum + b.download_count, 0),
@@ -465,11 +467,33 @@ export function registerBookLibraryExpressRoutes(
   }
 
   // GET /api/library/books
-  app.get('/api/library/books', (req: Request, res: Response) => {
+  app.get('/api/library/books', async (req: Request, res: Response) => {
     const apiKey = String(process.env.GOOGLE_DRIVE_API_KEY || '').trim();
-    const stale = isLibraryStale(state.settings);
+    let stale = isLibraryStale(state.settings);
+    let lastSyncError: string | null = null;
 
-    if (stale && state.settings.is_auto_sync_enabled && apiKey && !backgroundSyncInFlight) {
+    if (
+      getPublishedBooks().length === 0 &&
+      stale &&
+      state.settings.is_auto_sync_enabled &&
+      apiKey &&
+      !backgroundSyncInFlight
+    ) {
+      backgroundSyncInFlight = true;
+      try {
+        await runSync({
+          apiKey,
+          triggerSource: 'auto_api_key',
+          syncedBy: 'server-api-key',
+        });
+        stale = isLibraryStale(state.settings);
+      } catch (err) {
+        lastSyncError =
+          err instanceof Error ? err.message : 'Không thể tự động đọc thư mục Google Drive.';
+      } finally {
+        backgroundSyncInFlight = false;
+      }
+    } else if (stale && state.settings.is_auto_sync_enabled && apiKey && !backgroundSyncInFlight) {
       backgroundSyncInFlight = true;
       void runSync({
         apiKey,
@@ -525,7 +549,7 @@ export function registerBookLibraryExpressRoutes(
     const payload: LibraryBooksResponse = {
       books: filtered,
       categories,
-      config: buildConfigSummary(state, allBooks, Boolean(apiKey)),
+      config: buildConfigSummary(state, allBooks, Boolean(apiKey), lastSyncError),
       stale,
     };
 
